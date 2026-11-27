@@ -1337,8 +1337,18 @@ async function taiLichSuDuyet(){
             || (r.tenCH || r.tenCh || r.ten_ch || '').toLowerCase().includes(qLower);
       });
     }
-    // [v10.85 YC#1] Sort client-side: mới → cũ (theo ngày + giờ)
+    // [v10.85 YC#1] Sort client-side: mới → cũ.
+    // [v18.225] 2 kiểu: 'ngay' (mặc định, theo NGÀY CA + giờ chấm) |
+    //   'phatsinh' (theo THỜI ĐIỂM PHÁT SINH lỗi = canh_bao.created_at — bổ sung ca
+    //   xin cho ngày cũ sẽ nổi lên đầu theo lúc xin). Fallback 'ngay' nếu thiếu field.
+    const _lsdSortMode = ((document.getElementById('lsd-sort') || {}).value) || 'ngay';
     list.sort((a, b) => {
+      if (_lsdSortMode === 'phatsinh') {
+        const pA = a.thoiGianPhatSinh || ((a.ngay || '') + 'T' + (a.gioCham || '00:00'));
+        const pB = b.thoiGianPhatSinh || ((b.ngay || '') + 'T' + (b.gioCham || '00:00'));
+        if (pA === pB) return String(b.id || '').localeCompare(String(a.id || ''));
+        return String(pB).localeCompare(String(pA));
+      }
       const dA = (a.ngay || '') + 'T' + (a.gioCham || '00:00');
       const dB = (b.ngay || '') + 'T' + (b.gioCham || '00:00');
       if (dA === dB){
