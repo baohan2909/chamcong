@@ -1337,6 +1337,14 @@ async function taiLichSuDuyet(){
             || (r.tenCH || r.tenCh || r.ten_ch || '').toLowerCase().includes(qLower);
       });
     }
+    // [v18.226] Lọc theo CHỨC VỤ (NV/TC/CĐ/CTV) — nguồn nhan_vien.chuc_vu (cột G sheet)
+    const _lsdChucVu = ((document.getElementById('lsd-chucvu') || {}).value || '').trim();
+    if (_lsdChucVu && _lsdNVList && _lsdNVList.length) {
+      const _cvWant = _lsdChucVu.toUpperCase();
+      const _cvMap = {};
+      _lsdNVList.forEach(n => { _cvMap[n.ma_nv] = (n.chuc_vu || '').trim().toUpperCase(); });
+      list = list.filter(r => (_cvMap[r.maNV || r.ma_nv || r.maNv] || '') === _cvWant);
+    }
     // [v10.85 YC#1] Sort client-side: mới → cũ.
     // [v18.225] 2 kiểu: 'ngay' (mặc định, theo NGÀY CA + giờ chấm) |
     //   'phatsinh' (theo THỜI ĐIỂM PHÁT SINH lỗi = canh_bao.created_at — bổ sung ca
@@ -1719,7 +1727,7 @@ async function _lsdLoadNVList(){
     let _from = 0; const _PAGE = 1000;
     while (true) {
       const { data, error } = await supa.from('nhan_vien')
-        .select('ma_nv, ho_ten, role, ma_ch_mac_dinh, avatar_url, ghi_chu, trang_thai')
+        .select('ma_nv, ho_ten, role, chuc_vu, ma_ch_mac_dinh, avatar_url, ghi_chu, trang_thai')
         .order('ho_ten', { ascending: true })
         .range(_from, _from + _PAGE - 1);
       if (error) { console.warn('[_lsdLoadNVList] Lỗi:', error?.message); if (!rows.length) return []; break; }
@@ -1735,6 +1743,7 @@ async function _lsdLoadNVList(){
       ma_nv: r.ma_nv,
       ten_nv: r.ho_ten || r.ma_nv,
       role: r.role || 'NV',
+      chuc_vu: (r.chuc_vu || '').trim(),   // [v18.226] CHỨC VỤ (cột G sheet): NV/TC/CĐ/CTV
       ma_ch: r.ma_ch_mac_dinh || '',
       avatar: r.avatar_url || ''
     }));
@@ -1906,6 +1915,8 @@ function lsdResetFilters(){
   document.getElementById('lsd-ch-ma').value = '';
   document.getElementById('lsd-nd-inp').value = '';
   document.getElementById('lsd-nd-ma').value = '';
+  // [v18.226] reset ô Chức vụ (ô Sắp xếp giữ nguyên lựa chọn)
+  const _cvEl = document.getElementById('lsd-chucvu'); if (_cvEl) _cvEl.value = '';
   taiLichSuDuyet();
 }
 
