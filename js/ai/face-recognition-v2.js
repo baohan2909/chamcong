@@ -667,6 +667,10 @@ async function _waitStable(video, prefix, abortRef) {
  *     chụp 2 embedding LIỀN NHAU rồi trung bình → thấy mặt là xong luôn.
  *     Bản cũ chờ nửa vòng + hết vòng + nháy 0.8s = ~3.3s NGHI THỨC; nay ~1s.
  *     Ring ép transition-duration INLINE nên v1 (dùng chung CSS 2.5s) KHÔNG bị đụng. ─── */
+// [v18.227] Khung ảnh chụp ĐÚNG LÚC QUÉT (mặt đang trong khung) cho luồng xác minh 'fv'.
+//   Dùng làm ảnh chấm công thay vì chụp lại sau khi gửi server — tránh ảnh ra cái sàn
+//   khi NV hạ máy ngay sau lúc khớp (độ trễ mạng giữa quét và chụp).
+var _lastScanFrame = null;
 async function _smoothScan(video, prefix, abortRef) {
   var box = await _waitStable(video, prefix, abortRef);
   if (!box || abortRef.aborted) return null;
@@ -686,15 +690,17 @@ async function _smoothScan(video, prefix, abortRef) {
   }
 
   // Chụp 2 embedding liền nhau (~150ms) — KHÔNG chờ nửa/hết vòng như bản cũ
+  // [v18.227] Chụp khung NGAY lúc có embedding (mặt chắc chắn trong khung) — chỉ luồng xác minh.
+  if (prefix === 'fv') _lastScanFrame = null;
   var embs = [];
   var e1 = await _refineAndEmbed(video, box);
-  if (e1) embs.push(e1);
+  if (e1) { embs.push(e1); if (prefix === 'fv') _lastScanFrame = _captureFaceFrame(video); }
   await new Promise(function (r) { setTimeout(r, 150); });
   if (abortRef.aborted) return null;
   var d2 = await _trackOnce(video);
   var box2 = (!d2.none && !d2.tooSmall) ? d2 : box;
   var e2 = await _refineAndEmbed(video, box2);
-  if (e2) embs.push(e2);
+  if (e2) { embs.push(e2); if (prefix === 'fv' && !_lastScanFrame) _lastScanFrame = _captureFaceFrame(video); }
   _dbgShow(prefix);
 
   // Để ring chạy cho tròn (nhưng TỐI ĐA SCAN_MS — nếu chụp lâu hơn thì flash ngay)
@@ -1020,7 +1026,8 @@ async function _runVerifyAttempt(video, attempt) {
 
   if (result && result.passed) {
     var matchPct = result.match_pct !== undefined ? result.match_pct : '?';
-    var faceImageB64 = _captureFaceFrame(video);
+    // [v18.227] Ưu tiên khung ĐÃ CHỤP LÚC QUÉT (mặt trong khung); chỉ chụp lại nếu thiếu.
+    var faceImageB64 = _lastScanFrame || _captureFaceFrame(video);
     _showVerifySuccess(matchPct);
     _haptic([30, 50, 30, 50, 60]);
     var cb = _verifyCallback.onSuccess;
