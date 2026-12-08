@@ -773,6 +773,10 @@ async function bgSubmit(){
 
   if (window._bgSubmitting) return;   // chống gửi biên bản đúp (double-submit)
   window._bgSubmitting = true;
+  // [v18.228] Đang gửi bàn giao (upload ảnh, có thể lâu trên wifi yếu) → HOÃN auto-reload khi có
+  //   bản mới (SW). Nếu không, user khóa màn/chuyển app giữa upload → app ẩn → _nsReloadIfSafe()
+  //   reload → VĂNG RA MÀN HÌNH CHÍNH, mất biên bản. Giống cơ chế quét mặt (face-recognition.js).
+  try { window._nsBusy = true; } catch(e){}
   btn.disabled = true;
   btn.innerHTML = 'Đang gửi...';
 
@@ -965,9 +969,12 @@ async function bgSubmit(){
     bgTimelineCache = null;   // [fix-cache] buộc timeline nạp lại từ server → thấy ngay biên bản vừa gửi (trước dùng cache cũ, tưởng "mất")
     bgSwitchSub('timeline');
     window._bgSubmitting = false;
+    // [v18.228] Gửi xong → cho phép auto-reload bản mới trở lại (reload khi app chuyển nền)
+    try { window._nsBusy = false; if (typeof window.nsReloadIfPending === 'function') window.nsReloadIfPending(); } catch(e){}
   } catch(e){
     console.error(e);
     window._bgSubmitting = false;
+    try { window._nsBusy = false; if (typeof window.nsReloadIfPending === 'function') window.nsReloadIfPending(); } catch(_){}
     showToast('⚠ ' + (e.message||'Lỗi gửi'), 'warn');
     btn.disabled = false; btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg> Hoàn tất & gửi';
   }
