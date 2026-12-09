@@ -22,6 +22,19 @@ let bgDanhMucCache = null;
 let bgNhomCache = null;      // [v3-bg] danh sách nhóm tài sản động (fn_bg_nhom_list); null → dùng 3 nhóm gốc mặc định
 let bgSoLuongSet = new Set(); // [18/07] stt các mục admin bật "cần số lượng" → biên bản hiện ô nhập số
 let bgPhotos = [];          // [{ blob, dataUrl }]
+// [v18.229] WAKE LOCK — giữ MÀN HÌNH SÁNG suốt lúc gửi bàn giao. Chống: màn tự khóa giữa upload
+//   chậm (wifi yếu) → iOS đưa PWA xuống nền → iOS TỰ TẢI LẠI app → VĂNG RA MÀN HÌNH CHÍNH, mất biên bản.
+//   (iOS 16.4+ / Safari hỗ trợ Screen Wake Lock. Không hỗ trợ thì bỏ qua êm.)
+let _bgWakeLock = null;
+async function _bgWakeLockOn(){
+  try { if (navigator.wakeLock && !_bgWakeLock){ _bgWakeLock = await navigator.wakeLock.request('screen');
+    try { _bgWakeLock.addEventListener('release', function(){ _bgWakeLock = null; }); } catch(_){ } } } catch(e){}
+}
+function _bgWakeLockOff(){
+  try { if (_bgWakeLock){ _bgWakeLock.release(); _bgWakeLock = null; } } catch(e){}
+}
+// Wake Lock tự nhả khi app ẩn → xin lại khi app sáng lại NẾU đang còn gửi
+try { document.addEventListener('visibilitychange', function(){ if (document.visibilityState==='visible' && window._bgSubmitting) _bgWakeLockOn(); }); } catch(e){}
 
 // [B1] Cơ động = NV có phạm vi khu vực (chức danh CDxx) → xem sự vụ cả VÙNG
 function _bgLaCoDong(){
@@ -777,6 +790,7 @@ async function bgSubmit(){
   //   bản mới (SW). Nếu không, user khóa màn/chuyển app giữa upload → app ẩn → _nsReloadIfSafe()
   //   reload → VĂNG RA MÀN HÌNH CHÍNH, mất biên bản. Giống cơ chế quét mặt (face-recognition.js).
   try { window._nsBusy = true; } catch(e){}
+  _bgWakeLockOn();   // [v18.229] giữ màn sáng → chống iOS tải lại app giữa upload
   btn.disabled = true;
   btn.innerHTML = 'Đang gửi...';
 
@@ -971,10 +985,12 @@ async function bgSubmit(){
     window._bgSubmitting = false;
     // [v18.228] Gửi xong → cho phép auto-reload bản mới trở lại (reload khi app chuyển nền)
     try { window._nsBusy = false; if (typeof window.nsReloadIfPending === 'function') window.nsReloadIfPending(); } catch(e){}
+    _bgWakeLockOff();   // [v18.229] nhả wake lock
   } catch(e){
     console.error(e);
     window._bgSubmitting = false;
     try { window._nsBusy = false; if (typeof window.nsReloadIfPending === 'function') window.nsReloadIfPending(); } catch(_){}
+    _bgWakeLockOff();   // [v18.229] nhả wake lock
     showToast('⚠ ' + (e.message||'Lỗi gửi'), 'warn');
     btn.disabled = false; btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg> Hoàn tất & gửi';
   }
