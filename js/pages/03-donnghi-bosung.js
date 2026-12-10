@@ -803,12 +803,13 @@ function dongModalBoSungCa(){
   document.getElementById('bsc-modal').style.display = 'none';
 }
 
-// [v18.77 #7] Ngày sớm nhất được bổ sung: trước ngày 10 → về đầu THÁNG TRƯỚC;
-// từ ngày 10 → đầu THÁNG NÀY. (Điểm + lượt bổ sung sẽ trừ vào tháng của ca.)
+// [v18.230] LUÔN cho bổ sung THÁNG NÀY + THÁNG LIỀN TRƯỚC (bỏ luật mốc-10 cũ: trước đây
+//   chỉ 9 ngày đầu tháng mới cho về tháng trước). Min = đầu THÁNG TRƯỚC, max = hôm nay.
+//   (Điểm + lượt bổ sung vẫn trừ vào tháng của ca — fn_bs_trang_thai_nv theo p_ngay_ca.)
 function _bscMinBoSung(){
   const d = new Date();
-  let y = d.getFullYear(), m = d.getMonth();   // m: 0-based
-  if (d.getDate() <= 9){ m -= 1; if (m < 0){ m = 11; y -= 1; } }
+  let y = d.getFullYear(), m = d.getMonth() - 1;   // m: 0-based, luôn lùi 1 tháng
+  if (m < 0){ m = 11; y -= 1; }
   return y + '-' + pad(m+1) + '-01';
 }
 
