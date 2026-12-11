@@ -36,6 +36,33 @@ function _bgWakeLockOff(){
 // Wake Lock tự nhả khi app ẩn → xin lại khi app sáng lại NẾU đang còn gửi
 try { document.addEventListener('visibilitychange', function(){ if (document.visibilityState==='visible' && window._bgSubmitting) _bgWakeLockOn(); }); } catch(e){}
 
+// [v18.231] TẠO ẢNH PREVIEW NHỎ (~200px) để hiển thị — chống HẾT RAM (iOS tắt app/tab khi gửi
+//   bàn giao). Trước đây giữ base64 ĐỘ PHÂN GIẢI ĐẦY ĐỦ cho mỗi ảnh preview → iOS giải mã bitmap
+//   lớn (ảnh 1500px ≈ 12MB/ảnh) × nhiều ảnh → OOM → văng. Nay chỉ giữ thumbnail nhỏ + blob gốc để upload.
+function _bgMakeThumb(blob){
+  return new Promise(function(resolve){
+    try {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var MAX = 200;
+          var w = img.naturalWidth || 200, h = img.naturalHeight || 200;
+          var sc = Math.min(1, MAX / Math.max(w, h));
+          w = Math.max(1, Math.round(w*sc)); h = Math.max(1, Math.round(h*sc));
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          var thumb = cv.toDataURL('image/jpeg', 0.6);
+          try { URL.revokeObjectURL(url); } catch(_){}
+          resolve(thumb);
+        } catch(e){ try{URL.revokeObjectURL(url);}catch(_){} resolve(url); }   // lỗi canvas → dùng objectURL (vẫn hiện)
+      };
+      img.onerror = function(){ try{URL.revokeObjectURL(url);}catch(_){} resolve(''); };
+      img.src = url;
+    } catch(e){ resolve(''); }
+  });
+}
+
 // [B1] Cơ động = NV có phạm vi khu vực (chức danh CDxx) → xem sự vụ cả VÙNG
 function _bgLaCoDong(){
   return (typeof SESSION!=='undefined' && SESSION && SESSION.vaiTro==='NV' &&
@@ -408,12 +435,11 @@ window.bgAddTaiSanPhoto = function(id, input){
   if (typeof csOpenFromFile === 'function') {
     csOpenFromFile(f, {
       onComplete: blob => {
-        const r = new FileReader();
-        r.onload = e => {
+        _bgMakeThumb(blob).then(thumb => {   // [v18.231] thumbnail nhỏ, giữ blob gốc để upload
           if (!bgState[id]) bgState[id] = { status:'VD' };
           if (!bgState[id].anh_urls) bgState[id].anh_urls = [];
           if (bgState[id].anh_urls.length >= 20) { showToast('Tối đa 20 ảnh / mục', 'warn'); return; }
-          bgState[id].anh_urls.push({ blob, dataUrl: e.target.result });
+          bgState[id].anh_urls.push({ blob, thumb });
           const g = bgGroups.find(g=>g.items.some(x=>x.id===id));
           const it = g.items.find(x=>x.id===id);
           bgWarnAnhLe(bgState[id].anh_urls.length, 'Ảnh mục "' + it.ten + '"');
@@ -423,7 +449,7 @@ window.bgAddTaiSanPhoto = function(id, input){
           });
           // Patch state: render lưu dataUrl trong anh_urls
           // Hiển thị lại detail
-          const det = bgState[id].anh_urls.map((p,i)=>p.dataUrl);
+          const det = bgState[id].anh_urls.map((p,i)=>p.thumb||p.dataUrl||'');
           // re-render
           const it2 = it;
           const stCopy = bgState[id];
@@ -448,8 +474,7 @@ window.bgAddTaiSanPhoto = function(id, input){
               </div>
             </div>`;
           })();
-        };
-        r.readAsDataURL(blob);
+        });
       },
       onCancel: ()=>{}
     });
@@ -465,7 +490,7 @@ window.bgDelTaiSanPhoto = function(id, idx){
     const g = bgGroups.find(g=>g.items.some(x=>x.id===id));
     const it = g.items.find(x=>x.id===id);
     bgWarnAnhLe(bgState[id].anh_urls.length, 'Ảnh mục "' + it.ten + '"');
-    const det = bgState[id].anh_urls.map(p=>p.dataUrl);
+    const det = bgState[id].anh_urls.map(p=>p.thumb||p.dataUrl||'');
     const stCopy = bgState[id];
     const photos = det.map((url,i)=>`<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${url}"><div class="chk-photo-del" onclick="bgDelTaiSanPhoto('${id}',${i})">×</div></div>`).join('');
     document.getElementById('bg-detail-'+id).innerHTML = `<div class="chk-vd-detail">
@@ -560,7 +585,7 @@ window.bgUpdateHangNote = function(id, v){
 // ─── Group Ảnh biên bản giấy ───────────────────────────────────────────
 function bgRenderGroupAnh(g){
   const photos = bgPhotos.map((p,i) => 
-    `<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${p.dataUrl}" style="width:84px;height:84px"><div class="chk-photo-del" onclick="bgDelBienBanPhoto(${i})">×</div></div>`
+    `<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${p.thumb||p.dataUrl||''}" style="width:84px;height:84px"><div class="chk-photo-del" onclick="bgDelBienBanPhoto(${i})">×</div></div>`
   ).join('');
   const canAdd = bgPhotos.length < 6;
   return `<div class="chk-photo-row" id="bg-anh-row" style="padding:6px 0 4px">
@@ -649,15 +674,14 @@ window.bgAddBienBanPhoto = function(input){
   if (typeof csOpenFromFile !== 'function') { showToast('Module xử lý ảnh chưa tải xong', 'warn'); return; }
   csOpenFromFile(f, {
     onComplete: blob => {
-      const r = new FileReader();
-      r.onload = e => {
-        bgPhotos.push({ blob, dataUrl: e.target.result });
+      // [v18.231] chỉ giữ thumbnail nhỏ để hiện (RAM thấp); blob gốc để upload
+      _bgMakeThumb(blob).then(thumb => {
+        bgPhotos.push({ blob, thumb });
         document.getElementById('bg-g-anh').querySelector('.chk-group-body').innerHTML = bgRenderGroupAnh({type:'anh',items:[]});
         document.getElementById('bg-gstatus-anh').textContent = _bgAnhStatusText();
         bgUpdateProgress();
         bgWarnAnhLe(bgPhotos.length, 'Ảnh biên bản');
-      };
-      r.readAsDataURL(blob);
+      });
     },
     onCancel: ()=>{}
   });
