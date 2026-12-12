@@ -772,3 +772,7 @@ v17.67 → **v17.68**, 5 chỗ: index.html `?v=` (37), login sub, tab Tài kho�
   Kiểm: CUA_HANG = Trang chủ · Gửi ảnh · Nhân sự · Giờ công CH · Thêm; NV/ADMIN = Trang chủ · Chấm công · Giờ công · Gửi ảnh · Thêm; QLNS (không có quyền gửi ảnh) giữ Hướng dẫn.
 
 **Bản version: v18.234** (đủ 5 chỗ).
+
+## ⏩ NỐI TIẾP (12/12/2026 16:10 — dọn dữ liệu thử CH04035)
+- Đã XÓA 2 ảnh thử của CH04035 (ĐNI Biên Hòa 8): 2 dòng `ch_anh` + 6 tệp trong kho `ch-hinh-anh` (xóa qua cổng kho bằng `net.http_delete` + quyền xóa tạm `cha_xoa_tam`, đã gỡ quyền ngay sau đó).
+- `cha.mien_vi_tri` = `[]` → MỌI cửa hàng theo luật chung 100 m (đã kiểm CH04035 gửi từ xa bị chặn NGOAI_VUNG). Cơ chế miễn vẫn còn trong `fn_cha_xac_dinh`, cần thì thêm mã CH vào mảng.
