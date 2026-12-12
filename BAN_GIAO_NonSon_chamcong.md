@@ -727,3 +727,30 @@ v17.67 → **v17.68**, 5 chỗ: index.html `?v=` (37), login sub, tab Tài kho�
 - **KHÔNG cần sửa code** — điểm tính theo THÁNG (tháng 7 tự tách khỏi tháng 8), có sẵn công cụ "Xóa hàng loạt" (`fn_diem_mien_hang_loat` — CÓ trong DB). Reset = miễn lỗi **ngày 01-02/08** (2 ngày chạy thử còn trong tháng 8; probe 03/08: 66 NV bị trừ, toàn lỗi 1-2/8 — 41 thiếu lịch/20 bổ sung/9 thiếu bàn giao). Dùng nút Xóa hàng loạt (NS00490): tháng 8, ngày 01/08 → miễn; ngày 02/08 → miễn.
 
 **Bản version: v17.96** · auto-deploy qua GitHub Actions.
+
+---
+
+## ⏩ NỐI TIẾP (v18.232 · 12/12/2026 — HÌNH ẢNH CỬA HÀNG)
+
+> Lưu ý: nhật ký v18.00 → v18.231 (08–12/2026) CHƯA ghi vào file này — xem `git log` (mỗi commit đã mô tả rõ).
+
+### Tính năng mới: Hình ảnh cửa hàng (nhóm menu riêng `hinhanh` trong HUB_GROUPS — để thêm tính năng cửa hàng về sau)
+- **Gửi ảnh cửa hàng** (`page-hinhanh`, `js/pages/15-hinhanh.js`, quyền nền `hinhanh.gui` gd:true, vai trò NV/CTV/CUA_HANG):
+  GPS (lấy điểm chính xác nhất ≤9s) → `fn_cha_xac_dinh` (máy chủ tự xác định CH: tài khoản CH phải trong bán kính CHÍNH CH đó; tài khoản cá nhân = CH gần nhất trong bán kính, không cho tự chọn; 2 CH cùng trong bán kính → bắt dùng tài khoản CH) →
+  chụp bằng `<input capture="environment">` (ảnh GỐC đủ phân giải, không nén lại) → chặn ảnh cũ (lastModified + EXIF DateTimeOriginal > 10 phút), ảnh dọc, cạnh dài < 1600px →
+  GPS lần 2 lúc chụp phải ra CÙNG CH → tải 3 tệp `ma_ch/yyyy-mm/<id>-goc.<ext>`, `-in.jpg` (cạnh dài 3200, q0.9), `-nho.jpg` (720) có thử lại + kiểm đã lên →
+  `fn_cha_gui` xác minh LẠI toàn bộ (vị trí, CH khai = CH máy chủ tính, chụp trong 20 phút, ảnh ngang, đường dẫn đúng CH, 3 tệp ĐÃ có trong kho). Gửi lại trùng đường dẫn → trả bản cũ (không tạo trùng).
+  Bán kính + ngưỡng GPS dùng chung cài đặt chấm công `cc.gps_radius_m` / `cc.gps_weak_threshold_m`. `_nsBusy` + Wake Lock khi mở camera/gửi.
+- **Hình ảnh cửa hàng** (`page-hinhanh-ql`, `js/admin/13-hinhanh-ql.js`, quyền `hinhanh.quanly` — ADMIN tự có, vai trò khác cấp trong Phân quyền; QLBH tự lọc theo khu vực phụ trách):
+  4 thẻ lọc (Cửa hàng / Đã có ảnh / Chưa có ảnh / Quá 30 ngày) · tìm · khu vực · sắp xếp · chọn tất cả · **In N ảnh** 1 lần.
+  Chi tiết: ảnh lớn + lưu vết (chụp lúc, người gửi, loại tài khoản, cách CH bao nhiêu m, GPS ±, kích thước gốc, thiết bị) + lịch sử 30 ảnh + Tải ảnh gốc / In ảnh này / Ẩn ảnh.
+- **In** (`CHA.inAnh`): iframe ẩn (như bàn giao v13.37), `@page A4 dọc margin 0`, mỗi trang 2 ô 210×147mm cách 2mm, ảnh `object-fit:cover` tràn mép, tên CH góc dưới trái (cách mép 8mm để không bị máy in cắt). Đợi toàn bộ ảnh tải xong (có thanh tiến độ + Hủy) rồi mở hộp thoại in. In từ PC.
+- **CSS**: `css/31-hinhanh-v18.css` (.cha-* / .chq-*), modal mượn khung `.bsk-*`.
+
+### SQL (file riêng, KHÔNG nằm trong repo): `v18.232_HINH_ANH_CUA_HANG.sql`
+- Bảng `ch_anh` (RLS khóa cứng, revoke anon/authenticated — chỉ đi qua hàm security definer). Cột `loai` (mặc định TONG_QUAN) + `meta jsonb` để mở rộng.
+- Kho `ch-hinh-anh` (công khai, 25 MB/ảnh). Quyền kho: thêm + đọc; GHI ĐÈ chỉ trong 15 phút đầu; KHÔNG có quyền xóa.
+- Hàm: `_cha_ch_hoat_dong`, `_cha_tai_khoan` (nội bộ), `fn_cha_xac_dinh`, `fn_cha_gui`, `fn_cha_ds`, `fn_cha_lich_su`, `fn_cha_an` (ẩn, không xóa tệp).
+- Đã kiểm trên Postgres cục bộ: chạy 2 lần không lỗi, 33 tình huống đúng (CH A gửi cho CH B → chặn SAI_CH; ảnh cũ/dọc/nhỏ → chặn; anon đọc bảng → bị từ chối).
+
+**Bản version: v18.232** (đủ 5 chỗ; chỗ 5 `app_settings.sys.cache_version` nằm trong file SQL — trước đó DB đang lệch ở v18.119).

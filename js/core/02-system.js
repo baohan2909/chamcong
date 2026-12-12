@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.231',
+  'sys.cache_version': 'v18.232',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -368,6 +368,8 @@ const PAGE_TITLES={
   'bs-kiemsoat':'KIỂM SOÁT BỔ SUNG',   // [v18.71]
   'theodoi':'THEO DÕI PHONG ĐỘ',       // [v18.86]
   'huongdan':'HƯỚNG DẪN CHẤM CÔNG',    // [v18.170]
+  'hinhanh':'GỬI ẢNH CỬA HÀNG',        // [v18.232]
+  'hinhanh-ql':'HÌNH ẢNH CỬA HÀNG',    // [v18.232]
   'donhang':   '',
   'donhang-nhan': '',
   'donhang-ql': '',
@@ -507,6 +509,8 @@ function goToPage(page){
   if(page==='taikhoan'){renderTaiKhoan();_silentUpdateAccBadges();}
   if(page==='bandochidung')khoiDongBanDo();
   if(page==='huongdan' && typeof hdRenderPage==='function') hdRenderPage();   // [v18.172] trang hướng dẫn render động từ app_settings
+  if(page==='hinhanh' && typeof chaInitPage==='function') chaInitPage();      // [v18.232] gửi ảnh cửa hàng
+  if(page==='hinhanh-ql' && typeof chqInitPage==='function') chqInitPage();   // [v18.232] hình ảnh cửa hàng (quản lý + in)
   if(page==='nhansu'){
     taiNhanSu();startNSPolling();
     // [v18.161] Tab "Lịch sử chấm công": gate theo quyền giocong.xem_all (ADMIN luôn có) thay vì chỉ vai trò ADMIN cứng → cấp linh hoạt
@@ -585,6 +589,12 @@ function hubRenderHeader(){
     dhCard.style.display = show ? '' : 'none';
   }
   // [v18.59] Thẻ Livestream: hiện theo gate ls.bat (off→ẩn; ns00490→chỉ Aroma; all→tất cả)
+  // [v18.232] Thẻ Hình ảnh cửa hàng: chỉ hiện khi có ít nhất 1 mục dùng được
+  const haCard=document.getElementById('hub-card-hinhanh');
+  if(haCard){
+    let ok=false; try{ ok=HUB_GROUPS.hinhanh.items.some(_hubItemVisible); }catch(e){}
+    haCard.style.display = ok ? '' : 'none';
+  }
   const lsCard=document.getElementById('hub-card-livestream');
   if(lsCard){
     lsCard.style.display = (typeof _lsOn==='function' && _lsOn()) ? '' : 'none';
@@ -690,6 +700,15 @@ const HUB_GROUPS = {
       { label:'Gửi ảnh nón',        desc:'Gửi ảnh nón sưu tầm',   ic:_hubIc.img,   roles:['NV','CTV'],               quyen:'muanon.xem',       act:()=>moPageMuanon() },  // [v18.14] Aroma đổi tên; [v18.23] icon ảnh (bỏ cart)
     ]
   },
+  // [v18.232] HÌNH ẢNH CỬA HÀNG — nhóm riêng để thêm tính năng cửa hàng về sau.
+  //   Gửi ảnh: quyền nền (gd) theo vai trò NV/CTV/CUA_HANG. Quản lý + in: ADMIN, vai trò khác cấp trong Phân quyền.
+  hinhanh: {
+    title: 'Hình ảnh cửa hàng',
+    items: [
+      { label:'Gửi ảnh cửa hàng',   desc:'Chụp ảnh tại cửa hàng',  ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>', roles:['NV','CTV','CUA_HANG'], quyen:'hinhanh.gui', act:()=>goToPage('hinhanh') },
+      { label:'Hình ảnh cửa hàng',  desc:'Xem · in ảnh toàn hệ thống', ic:_hubIc.img, roles:[],                      quyen:'hinhanh.quanly',   act:()=>goToPage('hinhanh-ql') },
+    ]
+  },
 };
 // [v18.154] Quyền THIẾT YẾU/CÁ NHÂN (gd:true trong PQ_GROUPS) — ai cũng cần: chấm công của mình,
 //   xem giờ/lịch/phiếu TN-TU của mình, bổ sung ca, xem KM, giao diện, phong độ, khuôn mặt, livestream.
@@ -697,7 +716,8 @@ const HUB_GROUPS = {
 //   (vd NV cấu hình thiếu → mất nút chấm công). GIỮ ĐỒNG BỘ với gd:true trong js/admin/07-phanquyen.js.
 var PQ_GD_QUYEN = ['chamcong.tu_cham','giocong.xem_minh','lichca.xem_minh','donnghi.tao','chuongtrinh.xem',
                    'giaodien.dung','phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
-                   'huongdan.xem'];   // [v18.170]
+                   'huongdan.xem',    // [v18.170]
+                   'hinhanh.gui'];    // [v18.232]
 function _hubItemVisible(it){
   if(typeof SESSION==='undefined'||!SESSION) return false;
   if(it.setting && _getSetting(it.setting, true) === false) return false; // [v17.67] tắt theo công tắc tính năng

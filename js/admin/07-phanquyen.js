@@ -68,6 +68,10 @@ const PQ_GROUPS = [
     { id:'tu.xem_minh', ten:'Xem phiếu tạm ứng của mình', gd:true },
     { id:'tu.quanly',   ten:'Quản lý Tạm ứng (đồng bộ / mở-ẩn / phản hồi)' },
   ]},
+  { id:'hinhanh', ten:'Hình ảnh cửa hàng', quyen:[   // [v18.232]
+    { id:'hinhanh.gui',    ten:'Chụp & gửi ảnh cửa hàng', gd:true },
+    { id:'hinhanh.quanly', ten:'Xem & in ảnh toàn hệ thống' },
+  ]},
   { id:'livestream', ten:'Livestream', quyen:[
     { id:'livestream.xem',      ten:'Xem Livestream · điểm danh lượt', gd:true },
     { id:'livestream.kiemsoat', ten:'Kiểm soát Livestream (tần suất / phản hồi / toàn cảnh)' },
@@ -93,7 +97,8 @@ const PQ_DEF_NV = ['chamcong.tu_cham','giocong.xem_minh','bando.xem','lichca.xem
                    'donnghi.tao','bangiao.ca','muanon.xem','chuongtrinh.xem','giaodien.dung',
                    // [v18.153] cá nhân/thiết yếu NV-CTV đang thấy hôm nay
                    'phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
-                   'huongdan.xem'];   // [v18.170] hướng dẫn chấm công — bật mặc định mọi NV/CTV
+                   'huongdan.xem',    // [v18.170] hướng dẫn chấm công — bật mặc định mọi NV/CTV
+                   'hinhanh.gui'];    // [v18.232] gửi ảnh cửa hàng
 const PQ_DEFAULT = {
   ADMIN: PQ_ALL_IDS.slice(),
   QLNS:  ['nhansu.xem','nhansu.quanly','lichca.quanly','lichca.hoatdong','duyetyc.duyet','giocong.xem_all',
@@ -111,7 +116,8 @@ const PQ_DEFAULT = {
           // [v18.154] các tile QLNS/CUA_HANG mà cửa hàng đang thấy theo vai trò (kẻo bật restrictive là mất)
           'nhansu.xem','lichca.quanly','duyetyc.duyet','nhansu.giamsat','diem.xem',
           // [v18.153] cửa hàng đang thấy hôm nay
-          'giocong.xem_ch','donnghi.xem_ch','livestream.xem','huongdan.xem'],
+          'giocong.xem_ch','donnghi.xem_ch','livestream.xem','huongdan.xem',
+          'hinhanh.gui'],   // [v18.232]
   NV:  PQ_DEF_NV.slice(), CTV: PQ_DEF_NV.slice(),
 };
 function pqDefaultFor(cd){

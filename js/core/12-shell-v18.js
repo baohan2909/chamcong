@@ -22,7 +22,7 @@
     'page-donhang', 'page-donhang-nhan', 'page-donhang-ql',
     'page-muanon', 'page-muanon-admin',
     'page-home', 'page-admin', 'page-giaodien', 'page-nvai',
-    'page-tn', 'page-tn-admin', 'page-tu', 'page-tu-admin', 'page-livestream', 'page-ls-control', 'page-ls-feedback', 'page-bs-kiemsoat', 'page-theodoi', 'page-huongdan'];
+    'page-tn', 'page-tn-admin', 'page-tu', 'page-tu-admin', 'page-livestream', 'page-ls-control', 'page-ls-feedback', 'page-bs-kiemsoat', 'page-theodoi', 'page-huongdan', 'page-hinhanh', 'page-hinhanh-ql'];
   function ns18Enabled() {
     if (typeof SESSION === 'undefined' || !SESSION) return false;
     // [v18.25] MỞ v18 CHO TẤT CẢ (~540 người) — Aroma chốt 08/08 "đổi giao diện toàn hệ thống".
@@ -62,7 +62,8 @@
       'Bàn giao ca': 'Bàn giao', 'Bàn giao (Quản lý)': 'Bàn giao', 'Phiên bán hàng': 'Bán hàng',
       'Dashboard bán hàng': 'Dashboard', 'Giám sát Trưởng ca': 'Trưởng ca', 'Điểm hệ thống': 'Điểm',
       'Lịch ca hệ thống': 'Lịch ca', 'Lịch hoạt động CH': 'Hoạt động', 'Mục kiểm tra bàn giao': 'Mục BG',
-      'Mẫu nón sưu tầm': 'Mẫu nón', 'Khuôn mặt (AI)': 'Khuôn mặt', 'Duyệt yêu cầu': 'Duyệt' };
+      'Mẫu nón sưu tầm': 'Mẫu nón', 'Khuôn mặt (AI)': 'Khuôn mặt', 'Duyệt yêu cầu': 'Duyệt',
+      'Gửi ảnh cửa hàng': 'Gửi ảnh', 'Hình ảnh cửa hàng': 'Ảnh CH' };
     return m[l] || l;
   }
 
