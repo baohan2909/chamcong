@@ -1,9 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
 //  [v18.232] HÌNH ẢNH CỬA HÀNG — phần DÙNG CHUNG (CHA.*) + trang GỬI ẢNH
-//  Luồng gửi: GPS → máy chủ xác định cửa hàng (fn_cha_xac_dinh) → chụp bằng camera sau
-//  (ảnh GỐC đủ độ phân giải, không nén lại) → GPS lần 2 phải ra CÙNG cửa hàng →
-//  tải 3 tệp (gốc / bản in / ảnh nhỏ) → fn_cha_gui: máy chủ xác minh LẠI vị trí,
-//  thời điểm chụp, ảnh ngang, tệp đã có trong kho. Không cho chọn ảnh thư viện.
+//  Luồng gửi: GPS → máy chủ xác định cửa hàng (fn_cha_xac_dinh) → chụp HOẶC chọn ảnh có sẵn
+//  (ảnh GỐC đủ độ phân giải, không nén lại) → GPS lần 2 phải ra CÙNG cửa hàng → ảnh có GPS
+//  trong máy phải gần cửa hàng → tải 3 tệp (gốc / bản in / ảnh nhỏ) → fn_cha_gui: máy chủ
+//  xác minh LẠI vị trí, GPS trong ảnh, ảnh ngang, tệp đã có trong kho.
+//  [v18.233] Cho đính kèm ảnh có sẵn (bỏ luật "vừa chụp"); cửa hàng trong cha.mien_vi_tri gửi từ xa được.
 //  Mở rộng sau: thêm loại ảnh = đổi CHA.LOAI / truyền p_loai (bảng ch_anh có cột loai + meta).
 //  Màn quản lý + in: js/admin/13-hinhanh-ql.js
 // ════════════════════════════════════════════════════════════════════════
@@ -13,7 +14,13 @@ const CHA = window.CHA = {
   IN_CANH: 3200,     // cạnh dài bản in ≈ 390 dpi trên bề ngang A4
   NHO_CANH: 720,     // ảnh nhỏ hiển thị lưới
   MIN_CANH: 1600,    // khớp fn_cha_gui
-  TUOI_ANH_MS: 10 * 60 * 1000   // ảnh phải chụp trong 10 phút gần nhất
+  TUOI_ANH_MS: 10 * 60 * 1000,  // [v18.233] chỉ để GHI NHẬN "chụp trực tiếp" (ảnh có sẵn vẫn được gửi)
+  LECH_ANH_M: 100               // ảnh có GPS: cho lệch tối đa bán kính + 100 m (khớp fn_cha_gui)
+};
+CHA.cachM = function(a1, o1, a2, o2){
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(a2 - a1) / 2) ** 2 + Math.cos(r(a1)) * Math.cos(r(a2)) * Math.sin(r(o2 - o1) / 2) ** 2;
+  return Math.round(2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
 };
 
 CHA.esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); };
@@ -99,15 +106,16 @@ CHA.xacDinh = async function(g){
   return r.data || { ok: false, loi: 'Không có phản hồi.' };
 };
 
-// ─── Ngày chụp trong EXIF (DateTimeOriginal) — ảnh JPEG; không có → null ───
-CHA.exifNgayChup = async function(file){
+// ─── EXIF ảnh JPEG: ngày chụp (DateTimeOriginal) + GPS — không có → null ───
+CHA.docExif = async function(file){
+  const kq = { ngay: null, lat: null, lng: null };
   try {
     const buf = await file.slice(0, 131072).arrayBuffer();
     const v = new DataView(buf);
-    if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
+    if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return kq;
     let o = 2;
     while (o + 4 < v.byteLength) {
-      if (v.getUint8(o) !== 0xFF) return null;
+      if (v.getUint8(o) !== 0xFF) return kq;
       const mk = v.getUint8(o + 1), len = v.getUint16(o + 2);
       if (mk === 0xE1 && v.getUint32(o + 4) === 0x45786966) {            // "Exif"
         const t = o + 10, le = v.getUint16(t) === 0x4949;
@@ -130,18 +138,35 @@ CHA.exifNgayChup = async function(file){
           if (e) chuoi = t + u32(e + 8);
         }
         if (chuoi == null) { const e = docTag(ifd0, 0x0132); if (e) chuoi = t + u32(e + 8); }
-        if (chuoi == null || chuoi + 19 > v.byteLength) return null;
-        let s = ''; for (let i = 0; i < 19; i++) s += String.fromCharCode(v.getUint8(chuoi + i));
-        const m = s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
-        if (!m) return null;
-        const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
-        return isNaN(d) ? null : d;
+        if (chuoi != null && chuoi + 19 <= v.byteLength) {
+          let s = ''; for (let i = 0; i < 19; i++) s += String.fromCharCode(v.getUint8(chuoi + i));
+          const m = s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+          if (m) { const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]); if (!isNaN(d)) kq.ngay = d; }
+        }
+        // GPS IFD (0x8825): 1/3 = N|S, E|W · 2/4 = 3 số hữu tỉ (độ, phút, giây)
+        const gpsPtr = docTag(ifd0, 0x8825);
+        if (gpsPtr) {
+          const g = t + u32(gpsPtr + 8);
+          const ref = tag => { const e = docTag(g, tag); return e ? String.fromCharCode(v.getUint8(e + 8)) : ''; };
+          const dms = tag => {
+            const e = docTag(g, tag); if (!e) return null;
+            const p = t + u32(e + 8); if (p + 24 > v.byteLength) return null;
+            const q = i => { const n = u32(p + i * 8), d = u32(p + i * 8 + 4); return d ? n / d : 0; };
+            return q(0) + q(1) / 60 + q(2) / 3600;
+          };
+          const la = dms(2), lo = dms(4);
+          if (la != null && lo != null && (la || lo)) {
+            kq.lat = ref(1) === 'S' ? -la : la;
+            kq.lng = ref(3) === 'W' ? -lo : lo;
+          }
+        }
+        return kq;
       }
-      if (mk === 0xDA) return null;
+      if (mk === 0xDA) return kq;
       o += 2 + len;
     }
   } catch(e){}
-  return null;
+  return kq;
 };
 
 // ─── Đọc ảnh + thu nhỏ (giữ hướng EXIF, chất lượng cao) ───
@@ -328,14 +353,14 @@ async function _chaXuLy(file){
   try {
     if (file.type && !/^image\//.test(file.type)) throw new Error('Tệp không phải ảnh.');
     const lm = file.lastModified || t0;
-    if (Math.abs(t0 - lm) > CHA.TUOI_ANH_MS) throw new Error('Ảnh không phải vừa chụp. Hãy chụp trực tiếp bằng camera.');
-    const ex = await CHA.exifNgayChup(file);
-    if (ex && Math.abs(t0 - ex.getTime()) > CHA.TUOI_ANH_MS) throw new Error('Ảnh không phải vừa chụp. Hãy chụp trực tiếp bằng camera.');
+    const ex = await CHA.docExif(file);
+    const ngayAnh = ex.ngay ? ex.ngay.getTime() : lm;          // ưu tiên ngày chụp trong ảnh
+    const vuaChup = Math.abs(t0 - ngayAnh) <= CHA.TUOI_ANH_MS;
 
     mo = await CHA.docAnh(file);
     const w = mo.img.naturalWidth, h = mo.img.naturalHeight;
-    if (h > w) throw new Error('Ảnh phải chụp NGANG. Xoay ngang điện thoại rồi chụp lại.');
-    if (Math.max(w, h) < CHA.MIN_CANH) throw new Error('Ảnh độ phân giải thấp. Dùng camera sau để chụp.');
+    if (h > w) throw new Error('Ảnh phải là ảnh NGANG. Xoay ngang điện thoại khi chụp.');
+    if (Math.max(w, h) < CHA.MIN_CANH) throw new Error('Ảnh độ phân giải thấp. Chọn ảnh khác.');
     const inBlob = await CHA.thuNho(mo.img, w, h, CHA.IN_CANH, 0.9);
     const nhoBlob = await CHA.thuNho(mo.img, w, h, CHA.NHO_CANH, 0.82);
     URL.revokeObjectURL(mo.url); mo.img.src = ''; mo = null;
@@ -343,10 +368,14 @@ async function _chaXuLy(file){
     const vt = await pVt;
     if (vt.e) throw new Error(vt.e.message || 'Không lấy được vị trí lúc chụp.');
     if (!vt.d.ok) throw new Error(vt.d.loi || 'Vị trí lúc chụp không hợp lệ.');
-    if (!ch0 || vt.d.ma_ch !== ch0.ma_ch) throw new Error('Vị trí lúc chụp thuộc ' + (vt.d.ten_ch || 'cửa hàng khác') + '. Chụp lại tại đúng cửa hàng.');
+    if (!ch0 || vt.d.ma_ch !== ch0.ma_ch) throw new Error('Vị trí hiện tại thuộc ' + (vt.d.ten_ch || 'cửa hàng khác') + '. Gửi tại đúng cửa hàng.');
+    if (!vt.d.mien && ex.lat != null && vt.d.ch_lat != null) {
+      const cach = CHA.cachM(ex.lat, ex.lng, vt.d.ch_lat, vt.d.ch_lng);
+      if (cach > (vt.d.ban_kinh_m || 100) + CHA.LECH_ANH_M) throw new Error('Ảnh này chụp ở nơi khác (cách cửa hàng ' + cach + ' m). Chọn ảnh chụp tại cửa hàng.');
+    }
 
     _cha.anh = { file, inBlob, nhoBlob, nhoUrl: URL.createObjectURL(nhoBlob), w, h,
-                 chupLuc: Math.abs(t0 - lm) <= CHA.TUOI_ANH_MS ? lm : t0, g: vt.g, base: null, daTai: {} };
+                 chupLuc: ngayAnh, vuaChup, exLat: ex.lat, exLng: ex.lng, g: vt.g, base: null, daTai: {} };
     _cha.st = 'xem'; _chaVe();
   } catch(e){
     if (mo) { try { URL.revokeObjectURL(mo.url); } catch(_){} }
@@ -387,7 +416,8 @@ window.chaGui = async function(){
       p_chup_luc: new Date(a.chupLuc).toISOString(),
       p_path_goc: tep[2].path, p_path_in: tep[1].path, p_path_nho: tep[0].path,
       p_mime: mime, p_rong: a.w, p_cao: a.h,
-      p_thiet_bi: String(navigator.userAgent || '').slice(0, 300), p_loai: CHA.LOAI
+      p_thiet_bi: String(navigator.userAgent || '').slice(0, 300), p_loai: CHA.LOAI,
+      p_meta: Object.assign({ vua_chup: !!a.vuaChup }, a.exLat != null ? { exif_lat: +a.exLat.toFixed(6), exif_lng: +a.exLng.toFixed(6) } : {})
     });
     if (r.error) throw new Error(r.error.message || 'Lỗi máy chủ.');
     const d = r.data || {};
@@ -441,34 +471,34 @@ function _chaVe(){
          '<button type="button" class="btn btn-mini" onclick="chaXacDinh()">Thử lại</button></div>';
   } else {
     vt = '<div class="cha-vt ok"><span class="cha-vt-ic">' + ic.pin + '</span><div class="cha-vt-tt"><b>' + e(ch ? ch.ten_ch : '') + '</b>' +
-         '<small>Cách ' + e(ch ? ch.khoang_cach_m : '') + ' m · GPS ±' + e(_cha.g ? _cha.g.acc : '') + ' m</small></div>' +
+         '<small>Cách ' + e(ch ? ch.khoang_cach_m : '') + ' m · GPS ±' + e(_cha.g ? _cha.g.acc : '') + ' m' + (ch && ch.mien ? ' · đang mở gửi từ xa' : '') + '</small></div>' +
          (st === 'san_sang' || st === 'xong' ? '<button type="button" class="cha-vt-lai" aria-label="Xác định lại" onclick="chaXacDinh()">' + ic.lai + '</button>' : '') + '</div>';
   }
 
   // Khung ảnh
   let khung, nut = '';
   if (st === 'vitri' || st === 'loi_vt') {
-    khung = '<div class="cha-khung tat"><div class="cha-khung-ic">' + ic.cam + '</div><div class="cha-khung-t">Chụp ảnh</div></div>';
+    khung = '<div class="cha-khung tat"><div class="cha-khung-ic">' + ic.cam + '</div><div class="cha-khung-t">Chụp hoặc chọn ảnh</div></div>';
   } else if (st === 'san_sang') {
     khung = '<button type="button" class="cha-khung mo" onclick="chaChup()"><div class="cha-khung-ic">' + ic.cam + '</div>' +
-            '<div class="cha-khung-t">Chụp ảnh</div><div class="cha-khung-s">' + ic.xoay + 'Xoay ngang điện thoại</div></button>';
+            '<div class="cha-khung-t">Chụp hoặc chọn ảnh</div><div class="cha-khung-s">' + ic.xoay + 'Ảnh ngang</div></button>';
   } else if (st === 'xu_ly') {
     khung = '<div class="cha-khung tat"><span class="cha-xoay"></span><div class="cha-khung-t">Đang kiểm tra ảnh…</div></div>';
   } else {
     khung = '<div class="cha-xem"><img src="' + e(a ? a.nhoUrl : '') + '" alt="">' +
             (st === 'xong' ? '<span class="cha-xem-ok">' + ic.ok + 'Đã gửi · ' + e(CHA.ngayGio(a && a.guiLuc).slice(11)) + '</span>' : '') + '</div>';
     if (st === 'xem') {
-      nut = '<div class="cha-nut"><button type="button" class="btn btn-ghost" onclick="chaChupLai()">' + ic.lai + 'Chụp lại</button>' +
+      nut = '<div class="cha-nut"><button type="button" class="btn btn-ghost" onclick="chaChupLai()">' + ic.lai + 'Chọn lại</button>' +
             '<button type="button" class="btn btn-ai" onclick="chaGui()">' + ic.gui + 'Gửi ảnh</button></div>';
     } else if (st === 'dang_gui') {
       nut = '<div class="cha-tien"><div class="kt-info"><span class="kt-nhan">Đang gửi</span><span class="kt-so"><b class="cha-tien-so">' + _cha.tien + '%</b></span></div>' +
             '<div class="kt-bar"><div class="kt-fill cha-tien-fill" style="width:' + _cha.tien + '%"><div class="kt-song"></div></div></div></div>';
     } else if (st === 'loi_gui') {
       nut = '<div class="cha-loi">' + e(_cha.loi) + '</div>' +
-            '<div class="cha-nut"><button type="button" class="btn btn-ghost" onclick="chaChupLai()">' + ic.lai + 'Chụp lại</button>' +
+            '<div class="cha-nut"><button type="button" class="btn btn-ghost" onclick="chaChupLai()">' + ic.lai + 'Chọn lại</button>' +
             '<button type="button" class="btn btn-ai" onclick="chaGui()">' + ic.gui + 'Gửi lại</button></div>';
     } else if (st === 'xong') {
-      nut = '<div class="cha-nut"><button type="button" class="btn btn-ai" onclick="chaChup()">' + ic.cam + 'Chụp ảnh khác</button></div>';
+      nut = '<div class="cha-nut"><button type="button" class="btn btn-ai" onclick="chaChup()">' + ic.cam + 'Gửi ảnh khác</button></div>';
     }
   }
   const loiAnh = _cha.loiAnh ? '<div class="cha-loi">' + e(_cha.loiAnh) + '</div>' : '';

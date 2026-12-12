@@ -187,7 +187,9 @@ function _chqVeCt(){
   const a = _chqCt.ds[_chqCt.i] || ch.anh, e = CHA.esc, ic = CHA.ic;
   const dong = (k, v) => v ? '<div class="chq-ct-d"><span>' + k + '</span><b>' + v + '</b></div>' : '';
   const guiTre = a.gui_luc && a.chup_luc && (new Date(a.gui_luc) - new Date(a.chup_luc)) > 120000;
-  const vt = (a.khoang_cach_m != null) ? 'Cách cửa hàng ' + e(a.khoang_cach_m) + ' m' + (a.gps_acc != null ? ' · GPS ±' + e(Math.round(a.gps_acc)) + ' m' : '') : '';
+  const vt = (a.khoang_cach_m != null) ? 'Cách cửa hàng ' + e(a.khoang_cach_m) + ' m' + (a.gps_acc != null ? ' · GPS ±' + e(Math.round(a.gps_acc)) + ' m' : '') +
+             (a.mien_vi_tri ? ' <small>(mở gửi từ xa)</small>' : '') : '';
+  const nguon = a.vua_chup === true ? 'Chụp trực tiếp' : a.vua_chup === false ? 'Ảnh có sẵn trong máy' : '';
   const goc = (a.rong && a.cao) ? e(a.rong) + ' × ' + e(a.cao) + (a.bytes_goc ? ' · ' + e(CHA.mb(a.bytes_goc)) : '') : '';
   _chqModal().innerHTML =
     '<div class="bsk-ov chq-ov" onclick="if(event.target===this)chqDong()"><div class="bsk-modal chq-modal">' +
@@ -196,7 +198,8 @@ function _chqVeCt(){
       '<div class="bsk-mbody chq-ct">' +
         '<a class="chq-ct-anh" href="' + e(CHA.url(a.path_in)) + '" target="_blank" rel="noopener"><img src="' + e(CHA.url(a.path_in)) + '" alt=""></a>' +
         '<div class="chq-ct-tt">' +
-          dong('Chụp lúc', e(CHA.ngayGio(a.chup_luc)) + (guiTre ? ' <small>(gửi ' + e(CHA.ngayGio(a.gui_luc).slice(11)) + ')</small>' : '')) +
+          dong('Chụp lúc', e(CHA.ngayGio(a.chup_luc)) + (guiTre ? ' <small>(gửi ' + e(CHA.ngayGio(a.gui_luc)) + ')</small>' : '')) +
+          dong('Nguồn ảnh', e(nguon)) +
           dong('Người gửi', e(a.nguoi_gui_ten || '') + ' <small>' + e(a.nguoi_gui_ma || '') + '</small>') +
           dong('Tài khoản', e(CHA.vaiTro(a.vai_tro_gui))) +
           dong('Vị trí', vt) +

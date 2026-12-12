@@ -754,3 +754,15 @@ v17.67 → **v17.68**, 5 chỗ: index.html `?v=` (37), login sub, tab Tài kho�
 - Đã kiểm trên Postgres cục bộ: chạy 2 lần không lỗi, 33 tình huống đúng (CH A gửi cho CH B → chặn SAI_CH; ảnh cũ/dọc/nhỏ → chặn; anon đọc bảng → bị từ chối).
 
 **Bản version: v18.232** (đủ 5 chỗ; chỗ 5 `app_settings.sys.cache_version` nằm trong file SQL — trước đó DB đang lệch ở v18.119).
+
+## ⏩ NỐI TIẾP (v18.233 · 12/12/2026 — đính kèm ảnh có sẵn + miễn vị trí + header iOS mới)
+
+- **Đính kèm ảnh có sẵn** (Aroma: "tất cả cửa hàng được đính kèm ảnh, không cần chỉ chụp trực tiếp"): bỏ `capture` ở `#cha-file` → iOS/Android cho chọn chụp mới HOẶC ảnh trong máy. Bỏ luật "ảnh phải vừa chụp" (client + `fn_cha_gui`).
+  Giữ: người gửi phải đứng tại CH lúc gửi (GPS 2 lần), ảnh ngang, cạnh dài ≥ 1600px. MỚI: ảnh có GPS trong EXIF mà cách CH > bán kính + 100 m → chặn `ANH_NOI_KHAC` (client đọc EXIF GPS + máy chủ kiểm lại). Ảnh không có GPS → nhận.
+  `chup_luc` = ngày chụp trong EXIF (không có → lastModified). `meta.vua_chup` = chụp trong 10 phút gần nhất → màn quản lý hiện "Nguồn ảnh: Chụp trực tiếp / Ảnh có sẵn trong máy".
+- **Miễn vị trí (thử nghiệm)**: `app_settings.cha.mien_vi_tri` = `["CH04035"]` (ĐNI Biên Hòa 8) — tài khoản CH trong danh sách gửi từ xa được (bỏ kiểm bán kính, GPS yếu, GPS ảnh); ảnh ghi `meta.mien_vi_tri=true`, màn quản lý hiện "(mở gửi từ xa)". Bỏ miễn: `update app_settings set value='[]' where key='cha.mien_vi_tri';`
+- `fn_cha_xac_dinh` trả thêm `ch_lat`, `ch_lng`, `mien`. `fn_cha_lich_su` trả thêm `vua_chup`, `mien_vi_tri`.
+- **Header nhòe trên iOS bản mới**: `.cc-header-modern` (08-redesign) nền rgba(.85) + backdrop-filter → iOS Liquid Glass phủ lớp nhòe hệ thống lên tên/giờ/chuông. Sửa ở `css/24-overlays-v18.css`: `body.ns18-shell #main-header.cc-header-modern{background:#FFFFFF; backdrop-filter:none}` (nền đặc).
+- SQL `v18.233_HINH_ANH_CUA_HANG.sql` ĐÃ CHẠY trên Supabase (12/12). Kiểm cục bộ + 23/23 bước giao diện đạt.
+
+**Bản version: v18.233** (đủ 5 chỗ, DB đã cập nhật).

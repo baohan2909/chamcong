@@ -251,6 +251,10 @@ body.ns18-shell .cc-header-home-btn{background:var(--surface)!important;border:1
 body.ns18-shell .cc-header-home-btn:active{background:var(--teal-tint)!important}
 body.ns18-shell .cc-header-home-btn svg{stroke:var(--teal-deep)!important}
 body.ns18-shell .cc-header-bell-btn{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink-2)!important}
+/* [v18.233] iOS bản mới (Liquid Glass): header nền TRONG SUỐT + backdrop-filter (08-redesign)
+   → iOS không lấy được màu đặc của thanh đầu trang nên phủ lớp NHÒE của hệ thống lên cả
+   tên/giờ/chuông. Nền TRẮNG ĐẶC + bỏ backdrop-filter → iOS kéo màu đặc lên thanh trạng thái, chữ nét. */
+body.ns18-shell #main-header.cc-header-modern{background:#FFFFFF!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* (c) MENU CON CỦA HUB (#hub-submenu-overlay — body-level, trước giờ dark+icon
    hộp gradient xanh lá): về nền sáng v18, icon KHÔNG hộp, 1 thẻ + gạch chìm ngắn. */
 body.ns18-shell #hub-submenu-overlay{background:var(--bg, #F7F5F1)!important;color:var(--ink)!important}
