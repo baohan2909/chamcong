@@ -170,6 +170,12 @@
     if (!bn) { bn = document.createElement('nav'); bn.id = BNAV_ID; bn.className = 'ns18'; document.body.appendChild(bn); }
     var primary = [];
     items.forEach(function (it, i) { if (it.label !== undefined && it.page && primary.length < 4) primary.push(i); });
+    // [v18.234] Aroma: "Gửi ảnh cửa hàng" THAY CHỖ "Hướng dẫn & xử lý sự cố" trên thanh dưới (giữ đúng vị trí).
+    //   Hướng dẫn vẫn nằm trong menu "Thêm" + sidebar. Chỉ đổi khi người dùng có quyền gửi ảnh.
+    var _iHd = -1, _iGa = -1;
+    items.forEach(function (it, i) { if (it.page === 'huongdan') _iHd = i; if (it.page === 'hinhanh') _iGa = i; });
+    var _pHd = primary.indexOf(_iHd);
+    if (_pHd !== -1 && _iGa !== -1 && primary.indexOf(_iGa) === -1) primary[_pHd] = _iGa;
     var bh = '';
     primary.forEach(function (idx) {
       var it = items[idx];

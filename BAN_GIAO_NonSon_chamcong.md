@@ -766,3 +766,9 @@ v17.67 → **v17.68**, 5 chỗ: index.html `?v=` (37), login sub, tab Tài kho�
 - SQL `v18.233_HINH_ANH_CUA_HANG.sql` ĐÃ CHẠY trên Supabase (12/12). Kiểm cục bộ + 23/23 bước giao diện đạt.
 
 **Bản version: v18.233** (đủ 5 chỗ, DB đã cập nhật).
+
+## ⏩ NỐI TIẾP (v18.234 · 12/12/2026 — thanh dưới: Gửi ảnh thay Hướng dẫn)
+- `js/core/12-shell-v18.js` (bottom-nav điện thoại): nếu "Hướng dẫn & xử lý sự cố" (page `huongdan`) lọt vào 4 ô chính và người dùng thấy "Gửi ảnh cửa hàng" (page `hinhanh`) → THAY đúng ô đó bằng "Gửi ảnh". Hướng dẫn vẫn ở menu Thêm + sidebar.
+  Kiểm: CUA_HANG = Trang chủ · Gửi ảnh · Nhân sự · Giờ công CH · Thêm; NV/ADMIN = Trang chủ · Chấm công · Giờ công · Gửi ảnh · Thêm; QLNS (không có quyền gửi ảnh) giữ Hướng dẫn.
+
+**Bản version: v18.234** (đủ 5 chỗ).
