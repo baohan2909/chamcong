@@ -5,6 +5,7 @@
 //  trong máy phải gần cửa hàng → tải 3 tệp (gốc / bản in / ảnh nhỏ) → fn_cha_gui: máy chủ
 //  xác minh LẠI vị trí, GPS trong ảnh, ảnh ngang, tệp đã có trong kho.
 //  [v18.233] Cho đính kèm ảnh có sẵn (bỏ luật "vừa chụp"); cửa hàng trong cha.mien_vi_tri gửi từ xa được.
+//  [v18.235] TÀI KHOẢN CỬA HÀNG gửi không giới hạn khoảng cách (cha.ch_khong_gioi_han); tài khoản cá nhân vẫn 100 m.
 //  Mở rộng sau: thêm loại ảnh = đổi CHA.LOAI / truyền p_loai (bảng ch_anh có cột loai + meta).
 //  Màn quản lý + in: js/admin/13-hinhanh-ql.js
 // ════════════════════════════════════════════════════════════════════════
@@ -471,7 +472,7 @@ function _chaVe(){
          '<button type="button" class="btn btn-mini" onclick="chaXacDinh()">Thử lại</button></div>';
   } else {
     vt = '<div class="cha-vt ok"><span class="cha-vt-ic">' + ic.pin + '</span><div class="cha-vt-tt"><b>' + e(ch ? ch.ten_ch : '') + '</b>' +
-         '<small>Cách ' + e(ch ? ch.khoang_cach_m : '') + ' m · GPS ±' + e(_cha.g ? _cha.g.acc : '') + ' m' + (ch && ch.mien ? ' · đang mở gửi từ xa' : '') + '</small></div>' +
+         '<small>Cách ' + e(ch ? ch.khoang_cach_m : '') + ' m · GPS ±' + e(_cha.g ? _cha.g.acc : '') + ' m' + (ch && ch.xa ? ' · gửi từ xa' : '') + '</small></div>' +
          (st === 'san_sang' || st === 'xong' ? '<button type="button" class="cha-vt-lai" aria-label="Xác định lại" onclick="chaXacDinh()">' + ic.lai + '</button>' : '') + '</div>';
   }
 

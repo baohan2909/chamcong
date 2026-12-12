@@ -188,7 +188,7 @@ function _chqVeCt(){
   const dong = (k, v) => v ? '<div class="chq-ct-d"><span>' + k + '</span><b>' + v + '</b></div>' : '';
   const guiTre = a.gui_luc && a.chup_luc && (new Date(a.gui_luc) - new Date(a.chup_luc)) > 120000;
   const vt = (a.khoang_cach_m != null) ? 'Cách cửa hàng ' + e(a.khoang_cach_m) + ' m' + (a.gps_acc != null ? ' · GPS ±' + e(Math.round(a.gps_acc)) + ' m' : '') +
-             (a.mien_vi_tri ? ' <small>(mở gửi từ xa)</small>' : '') : '';
+             (a.mien_vi_tri ? ' <small>(gửi từ xa)</small>' : '') : '';
   const nguon = a.vua_chup === true ? 'Chụp trực tiếp' : a.vua_chup === false ? 'Ảnh có sẵn trong máy' : '';
   const goc = (a.rong && a.cao) ? e(a.rong) + ' × ' + e(a.cao) + (a.bytes_goc ? ' · ' + e(CHA.mb(a.bytes_goc)) : '') : '';
   _chqModal().innerHTML =

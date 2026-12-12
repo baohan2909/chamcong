@@ -776,3 +776,14 @@ v17.67 → **v17.68**, 5 chỗ: index.html `?v=` (37), login sub, tab Tài kho�
 ## ⏩ NỐI TIẾP (12/12/2026 16:10 — dọn dữ liệu thử CH04035)
 - Đã XÓA 2 ảnh thử của CH04035 (ĐNI Biên Hòa 8): 2 dòng `ch_anh` + 6 tệp trong kho `ch-hinh-anh` (xóa qua cổng kho bằng `net.http_delete` + quyền xóa tạm `cha_xoa_tam`, đã gỡ quyền ngay sau đó).
 - `cha.mien_vi_tri` = `[]` → MỌI cửa hàng theo luật chung 100 m (đã kiểm CH04035 gửi từ xa bị chặn NGOAI_VUNG). Cơ chế miễn vẫn còn trong `fn_cha_xac_dinh`, cần thì thêm mã CH vào mảng.
+
+## ⏩ NỐI TIẾP (v18.235 · 12/12/2026 16:50 — tài khoản CỬA HÀNG gửi ảnh không giới hạn khoảng cách)
+- Aroma: "Cửa hàng mới gửi thôi. Chứ nhân viên mà gửi là phải có giới hạn" → CHỈ tài khoản cửa hàng (vai_tro CUA_HANG) bỏ giới hạn 100 m; tài khoản nhân viên/quản lý GIỮ luật bán kính `cc.gps_radius_m` (100 m) + chặn 2 CH sát nhau. Chấm công KHÔNG đổi.
+- Máy chủ (ĐÃ CHẠY trên Supabase, migration `v18_235_cha_ch_khong_gioi_han`; bản lưu: `/mnt/project-files/chamcong-v18.235/v18.235_CH_KHONG_GIOI_HAN.sql`, không nằm trong repo):
+  - Công tắc mới `app_settings.cha.ch_khong_gioi_han` = `true` (nhóm hinhanh). Tắt lại: `update app_settings set value='false' where key='cha.ch_khong_gioi_han';` (khi đó quay về danh sách `cha.mien_vi_tri`).
+  - `fn_cha_xac_dinh`: CUA_HANG → `mien=true` (bỏ kiểm bán kính, GPS yếu, GPS trong ảnh). Vẫn cần GPS (ghi vị trí) + CH phải có tọa độ. Trả thêm `xa` = đang ngoài bán kính.
+  - `fn_cha_gui`: `meta.mien_vi_tri` chỉ ghi khi `xa=true` (thật sự gửi từ xa), không ghi cho mọi ảnh.
+  - Đã kiểm: CH01029 ở cách 4.356 m → ok, xa=true; NV cách CH gần nhất 374 m → NGOAI_VUNG như cũ.
+- Client: `15-hinhanh.js` thẻ vị trí hiện "· gửi từ xa" khi `xa`; `13-hinhanh-ql.js` nhãn "(gửi từ xa)".
+
+**Bản version: v18.235** (đủ 5 chỗ).
