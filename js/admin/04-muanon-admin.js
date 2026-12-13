@@ -2419,7 +2419,7 @@ async function mnaDownloadAll() {
 async function mnaBulkDelete() {
   const ids = [...MUANON_ADMIN.selectedAnh];
   if (ids.length === 0) return;
-  if (!confirm('Xóa ' + ids.length + ' ảnh đã chọn?\n\n⚠️ Ảnh sẽ bị xóa VĨNH VIỄN khỏi hệ thống (cả tài khoản NV gửi cũng không còn).\nKhông thể hoàn tác.')) return;
+  if (!confirm('Xóa ' + ids.length + ' ảnh đã chọn?\n\nẢnh sẽ bị xóa VĨNH VIỄN khỏi hệ thống (cả tài khoản NV gửi cũng không còn).\nKhông thể hoàn tác.')) return;
   try {
     const { data, error } = await supa.rpc('fn_muanon_admin_xoa_anh', {
       p_ma_admin: SESSION.ma, p_anh_ids: ids
@@ -2441,7 +2441,7 @@ async function mnaLightboxDelete() {
   if (idx < 0) return;
   const a = MUANON_ADMIN.galleryData[idx];
   if (!a || !a.anh_id) return;
-  if (!confirm('Xóa ảnh này?\n\n⚠️ Ảnh sẽ bị xóa VĨNH VIỄN khỏi hệ thống.')) return;
+  if (!confirm('Xóa ảnh này?\n\nẢnh sẽ bị xóa VĨNH VIỄN khỏi hệ thống.')) return;
   try {
     const { data, error } = await supa.rpc('fn_muanon_admin_xoa_anh', {
       p_ma_admin: SESSION.ma, p_anh_ids: [a.anh_id]

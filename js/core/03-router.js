@@ -138,7 +138,7 @@
       const hasNewSW = !!(_swReg.waiting || _swReg.installing || bannerShown);
       
       if (hasNewSW) {
-        _showCheckToast('🎉 Đã tìm thấy bản mới! Bấm "Cập nhật" trên banner', 'success');
+        _showCheckToast('Đã tìm thấy bản mới! Bấm "Cập nhật" trên banner', 'success');
         // Show banner nếu chưa
         if (banner && !bannerShown) banner.classList.add('show');
       } else {

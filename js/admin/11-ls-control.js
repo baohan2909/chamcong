@@ -147,7 +147,7 @@ async function lscReload() {
   if (_lscBusy) return;
   _lscBusy = true;
   var elK = document.getElementById('lsc-kpis');
-  if (elK) elK.innerHTML = '<div class="lsc-loading" style="grid-column:1/-1">⏳ Đang tải báo cáo…</div>';
+  if (elK) elK.innerHTML = '<div class="lsc-loading" style="grid-column:1/-1">Đang tải báo cáo…</div>';
   var args = { p_ma_admin: SESSION.ma, p_tu: _lscTu, p_den: _lscDen, p_ma_ch: _lscMaCh, p_kv: _lscKv };
   try {
     var r = await Promise.all([
@@ -396,7 +396,7 @@ function lscExportCsv() {
 async function lscOpenNV(maNV) {
   var ov = document.getElementById('lsc-modal-ov');
   if (!ov || !maNV) return;
-  ov.innerHTML = '<div class="lsc-modal"><div class="lsc-loading">⏳ Đang tải hồ sơ…</div></div>';
+  ov.innerHTML = '<div class="lsc-modal"><div class="lsc-loading">Đang tải hồ sơ…</div></div>';
   ov.classList.add('show');
   ov.onclick = function (e) { if (e.target === ov) lscCloseNV(); };
   try {

@@ -54,7 +54,7 @@ async function taiLichHD(){
   if(lhdSub==='lichsu') return taiLichHDLichSu();
   const maCH=SESSION&&SESSION.cuaHangMa;
   if(!maCH){ cont.innerHTML='<div class="ns-empty">Tài khoản này không gắn với cửa hàng nào.</div>'; return; }
-  cont.innerHTML='<div class="ns-empty">⏳ Đang tải...</div>';
+  cont.innerHTML='<div class="ns-empty">Đang tải...</div>';
   lhdTuan=lhdISOWeek(lhdSelMonday);
   try{
     const {data,error}=await supa.rpc('fn_get_lich_hd_ch',{p_ma_ch:maCH,p_tuan:lhdTuan});
@@ -167,7 +167,7 @@ async function taiLichHDLichSu(){
   const cont=document.getElementById('lhd-content'); if(!cont) return;
   const maCH=SESSION&&SESSION.cuaHangMa;
   if(!maCH){ cont.innerHTML='<div class="ns-empty">Tài khoản không gắn cửa hàng.</div>'; return; }
-  cont.innerHTML='<div class="ns-empty">⏳ Đang tải...</div>';
+  cont.innerHTML='<div class="ns-empty">Đang tải...</div>';
   try{
     const {data,error}=await supa.rpc('fn_lich_hd_ch_lichsu',{p_ma_ch:maCH,p_limit:30});
     if(error) throw error;
@@ -201,7 +201,7 @@ window.lhdqlSetKV=function(v){ lhdqlKV=v; renderLichHDQL(); };
 async function taiLichHDQL(){
   const cont=document.getElementById('lhdql-content'); if(!cont) return;
   lhdqlTuan=lhdISOWeek(lhdqlMonday);
-  cont.innerHTML=lhdqlFilterBar()+'<div class="ns-empty">⏳ Đang tải...</div>';
+  cont.innerHTML=lhdqlFilterBar()+'<div class="ns-empty">Đang tải...</div>';
   try{
     const {data,error}=await supa.rpc('fn_lich_hd_ch_all',{p_tuan:lhdqlTuan,p_khu_vuc:null});
     if(error) throw error;

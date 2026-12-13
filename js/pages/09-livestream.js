@@ -77,7 +77,7 @@ function lsInitPage() {
     //   → ĐỪNG vội kết luận "chưa được bật". Hiện Đang tải + chờ _settingsReady (resolve cả khi
     //   RPC lỗi) rồi chạy lại 1 lần; lúc đó vẫn off thật → mới báo "chưa được bật".
     if (!window._settingsLoaded && window._settingsReady) {
-      root.innerHTML = '<div class="ls-empty">⏳ Đang tải...</div>';
+      root.innerHTML = '<div class="ls-empty">Đang tải...</div>';
       if (!_lsChoSettings) {
         _lsChoSettings = true;
         window._settingsReady.then(function () {
@@ -90,7 +90,7 @@ function lsInitPage() {
     root.innerHTML = '<div class="ls-empty">Phân hệ Livestream chưa được bật.</div>';
     return;
   }
-  root.innerHTML = '<div class="ls-empty">⏳ Đang tải...</div>';
+  root.innerHTML = '<div class="ls-empty">Đang tải...</div>';
   _lsTeardownTimers();
   _lsInviteShown = false;
   taiLivestream(true);
@@ -189,14 +189,14 @@ function _lsRender() {
         (toi.khung ? (' · Khung trực: <b>' + escHtml(toi.khung.tu) + '–' + escHtml(toi.khung.den) + '</b>') : '') + '</div>' +
     '</div>' +
 
-    '<button class="ls-ph-btn" onclick="lsMoPhanHoi()">📝 Gửi phản hồi phiên live <span class="ls-ph-req">(bắt buộc ≥1 lần/ngày)</span></button>' +
+    '<button class="ls-ph-btn" onclick="lsMoPhanHoi()">Gửi phản hồi phiên live <span class="ls-ph-req">(bắt buộc ≥1 lần/ngày)</span></button>' +
 
     ((laQL || laCH) ? ('<div class="ls-dash card" id="ls-dash"><div class="ls-dash-head">' +
       '<b>' + (laCH ? 'Cửa hàng của bạn hôm nay' : 'Toàn hệ thống hôm nay') + '</b>' +
       '<span>' +
-      (laAdmin ? '<button class="ls-mini-btn" onclick="lsOpenAdminKenh()">⚙ Kênh</button>' : '') +
-      (laQL ? '<button class="ls-mini-btn" onclick="lsChiaKhung()">⚡ Chia khung</button>' : '') +
-      '<button class="ls-mini-btn" onclick="lsTaiPhanHoiList()">💬 Phản hồi</button>' +
+      (laAdmin ? '<button class="ls-mini-btn" onclick="lsOpenAdminKenh()">Kênh</button>' : '') +
+      (laQL ? '<button class="ls-mini-btn" onclick="lsChiaKhung()">Chia khung</button>' : '') +
+      '<button class="ls-mini-btn" onclick="lsTaiPhanHoiList()">Phản hồi</button>' +
       '<button class="ls-mini-btn" onclick="lsTaiDash()">↻</button></span>' +
       '</div><div id="ls-dash-body" class="ls-dash-body">⏳</div>' +
       '<div id="ls-ph-list" style="display:none"></div></div>') : '');
@@ -308,7 +308,7 @@ function _lsBatFLV(holder) {
     document.head.appendChild(s);
   }
   var bar = document.getElementById('ls-player-bar');
-  if (bar) bar.innerHTML = '<button class="ls-mini-btn" onclick="lsBatTieng()">🔊 Bật tiếng</button>';
+  if (bar) bar.innerHTML = '<button class="ls-mini-btn" onclick="lsBatTieng()">Bật tiếng</button>';
 }
 function lsBatTieng() {
   var vid = document.getElementById('ls-flv-video');
@@ -385,7 +385,7 @@ function _lsHienKetQua(d) {
       (canPh ? '<div class="ls-kq-ph">Hôm nay bạn chưa gửi phản hồi nào (bắt buộc ≥1 lần/ngày)</div>' : '') +
     '</div>',
     canPh
-      ? [{ txt: '📝 Gửi phản hồi ngay', cls: 'pri', fn: 'lsMoPhanHoi()' }, { txt: 'Để sau', cls: '', fn: '_lsDongModal()' }]
+      ? [{ txt: 'Gửi phản hồi ngay', cls: 'pri', fn: 'lsMoPhanHoi()' }, { txt: 'Để sau', cls: '', fn: '_lsDongModal()' }]
       : [{ txt: 'OK', cls: 'pri', fn: '_lsDongModal()' }]
   );
 }
@@ -447,11 +447,11 @@ function lsMoPhanHoi() {
   }).join('');
   _lsModal(
     '<div class="ls-ph-form">' +
-      '<div class="ls-ph-title">📝 Phản hồi phiên live</div>' +
+      '<div class="ls-ph-title">Phản hồi phiên live</div>' +
       '<div class="ls-chips" id="ls-ph-chips">' + chips + '</div>' +
       '<textarea id="ls-ph-text" rows="4" placeholder="Ví dụ: trưng sản phẩm quá ít, góc quay tối, nên giới thiệu thêm mẫu mới..."></textarea>' +
       '<div class="ls-ph-anh-row">' +
-        '<label class="ls-ph-anh-btn">📷 Đính kèm ảnh màn hình' +
+        '<label class="ls-ph-anh-btn">Đính kèm ảnh màn hình' +
           '<input type="file" accept="image/*" style="display:none" onchange="lsPhChonAnh(this)"></label>' +
         '<span id="ls-ph-anh-ten" class="ls-ph-anh-ten"></span>' +
       '</div>' +
@@ -626,7 +626,7 @@ async function lsTaiPhanHoiList() {
     if (res.error) throw res.error;
     var ds = (res.data || {}).ds || [];
     var LOAI = { UU_DIEM: ['Ưu điểm', 'ok'], KHUYET_DIEM: ['Khuyết điểm', 'err'], CAI_THIEN: ['Cải thiện', 'warn'], KHAC: ['Khác', ''] };
-    var html = '<div class="ls-ph-head">💬 Phản hồi hôm nay (' + ds.length + ') <button class="ls-mini-btn" onclick="lsTaiDash()">← Bảng số</button></div>';
+    var html = '<div class="ls-ph-head">Phản hồi hôm nay (' + ds.length + ') <button class="ls-mini-btn" onclick="lsTaiDash()">← Bảng số</button></div>';
     ds.forEach(function (p) {
       var lo = LOAI[p.loai] || LOAI.KHAC;
       html += '<div class="ls-ph-item">' +
@@ -658,7 +658,7 @@ async function lsChiaKhung() {
 
 /* ════════════════ ADMIN: QUẢN LÝ KÊNH + KPI (thêm kênh không cần sửa code) ════════════════ */
 async function lsOpenAdminKenh() {
-  _lsModal('<div class="ls-adm"><div class="ls-adm-title">⚙ Quản lý kênh Livestream</div><div id="ls-adm-body">⏳ Đang tải...</div></div>',
+  _lsModal('<div class="ls-adm"><div class="ls-adm-title">Quản lý kênh Livestream</div><div id="ls-adm-body">Đang tải...</div></div>',
     [{ txt: 'Đóng', cls: 'pri', fn: '_lsDongModal()' }]);
   _lsRenderAdminKenh();
 }
@@ -684,13 +684,13 @@ async function _lsRenderAdminKenh() {
     body.innerHTML =
       '<div class="ls-adm-list">' + (rows || '<div class="ls-empty-sm">Chưa có kênh nào.</div>') + '</div>' +
       '<div class="ls-adm-add">' +
-        '<div class="ls-adm-sub">➕ Thêm kênh mới</div>' +
+        '<div class="ls-adm-sub">Thêm kênh mới</div>' +
         '<input id="ls-adm-ten" placeholder="Tên hiển thị (VD: Nón vải thời trang)">' +
         '<input id="ls-adm-link" placeholder="Link hoặc @tài_khoản TikTok">' +
         '<button class="ls-modal-btn pri" style="margin-top:8px" onclick="lsKenhThem()">Thêm kênh</button>' +
       '</div>' +
       '<div class="ls-adm-cfg">' +
-        '<div class="ls-adm-sub">🎯 Quy định KPI</div>' +
+        '<div class="ls-adm-sub">Quy định KPI</div>' +
         '<div class="ls-adm-cfg-row">' +
           '<label>Số lượt/ngày<input id="ls-adm-solan" type="number" min="1" max="100" value="' + (cfg.so_lan_ngay || 10) + '"></label>' +
           '<label>Phút tối thiểu/lượt<input id="ls-adm-phut" type="number" min="1" max="120" value="' + (cfg.phut_toi_thieu || 5) + '"></label>' +

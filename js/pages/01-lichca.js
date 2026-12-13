@@ -77,13 +77,16 @@ function doiTuanLC(delta){
 
 function taiLichCa(){
   if(!SESSION)return;
+  // [v18.236] Mở thẳng màn Lịch ca (không qua initLichCa) → lcTuan rỗng → "Tuần undefined (NaN…)"
+  // + máy chủ báo lỗi 22P02. Chưa có tuần thì lấy tuần mặc định như initLichCa.
+  if(!lcTuan){ const now=new Date(), dow=now.getDay(); lcTuan=(dow===6||dow===0)?_tuanISO(new Date(now.getTime()+7*86400000)):_tuanISO(now); }
   _taiGoiYCH(); // [v10.85] Preload gợi ý CH
   document.getElementById('lc-tuan-lbl').textContent=_tuanLabel(lcTuan);
-  document.getElementById('lc-week').innerHTML='<div style="padding:40px;text-align:center;color:var(--text-m);font-size:13px">⏳ Đang tải...</div>';
+  document.getElementById('lc-week').innerHTML='<div style="padding:40px;text-align:center;color:var(--text-m);font-size:13px">Đang tải...</div>';
   // [v12-P3] Supabase RPC, adapt response sang format cũ
   supa.rpc('fn_get_lich_ca', { p_ma_nv: SESSION.ma, p_tuan: lcTuan })
   .then(({ data: res, error }) => {
-    if(error || !res){document.getElementById('lc-week').innerHTML='<div class="ns-empty">❌ Lỗi tải. Thử lại.</div>';return;}
+    if(error || !res){document.getElementById('lc-week').innerHTML='<div class="ns-empty">Lỗi tải. Thử lại.</div>';return;}
     // [v9.45] Backend mới: trả lich (mảng phẳng), conHan, trangThaiTuan, guiKhan, thuHai, chuNhat
     // Backward compat: nếu có res.lichCa cũ thì dùng, nếu không thì dùng res.lich
     const slots = res.lich || res.lichCa || [];
@@ -153,7 +156,7 @@ function taiLichCa(){
     });
     renderLichCa(lcData);
   })
-  .catch(()=>{document.getElementById('lc-week').innerHTML='<div class="ns-empty">❌ Lỗi tải. Thử lại.</div>';});
+  .catch(()=>{document.getElementById('lc-week').innerHTML='<div class="ns-empty">Lỗi tải. Thử lại.</div>';});
 }
 
 // ─── Render lịch NV [FIX v9 #4 + #5] ─────────────────────────
@@ -280,7 +283,7 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
     // Nghỉ phép: theo trạng thái duyệt
     const tts=e.trangThai||'Chờ duyệt';
     stCls=tts==='Đã duyệt'?'lcs-ok':tts==='Từ chối'?'lcs-deny':'lcs-wait';
-    stLabel=tts==='Đã duyệt'?'✓ Đã duyệt':tts==='Từ chối'?'⚠ Không duyệt':'Chờ duyệt';
+    stLabel=tts==='Đã duyệt'?'✓ Đã duyệt':tts==='Từ chối'?'Không duyệt':'Chờ duyệt';
   }
 
   // Editor
@@ -295,7 +298,7 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
         </div>
         <div class="lc-ed-row" style="position:relative">
           <input type="text" class="lc-ed-sel lc-ch-inp" id="lc-ch-inp-${ngay}-${idx}"
-            placeholder="🔍 Nhập tên cửa hàng..." autocomplete="off"
+            placeholder="Nhập tên cửa hàng..." autocomplete="off"
             value="${(s.tenCH||'').replace(/"/g,'&quot;')}"
             oninput="onLCCHInput('${ngay}',${idx})"
             onfocus="showLCCHSuggest('${ngay}',${idx})"
@@ -352,13 +355,13 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
         <span class="lc-nghi-anh-ico">${anhMoi?'✅':'📎'}</span>
         <span class="lc-nghi-anh-txt">${anhMoi?'Đã đính kèm ảnh mới':(linkAnhCu?'Đổi ảnh đơn':'Chụp / chọn ảnh đơn')}</span>
       </label>
-      ${(!anhMoi && linkAnhCu) ? `<div onclick="window.open('${linkAnhCu}','_blank')" style="margin-top:6px;font-size:11px;color:var(--blue);text-decoration:underline;cursor:pointer">📎 Xem ảnh đơn đã gửi trước đây</div>` : ''}
+      ${(!anhMoi && linkAnhCu) ? `<div onclick="window.open('${linkAnhCu}','_blank')" style="margin-top:6px;font-size:11px;color:var(--blue);text-decoration:underline;cursor:pointer">Xem ảnh đơn đã gửi trước đây</div>` : ''}
 
       ${!isLocked ? `
       <div class="lc-multi-row">
         <label class="lc-multi-cb">
           <input type="checkbox" id="lc-multi-${ngay}" onchange="toggleApplyMultiDays('${ngay}')">
-          <span>📅 Áp dụng đơn này cho nhiều ngày liên tiếp</span>
+          <span>Áp dụng đơn này cho nhiều ngày liên tiếp</span>
         </label>
         <div class="lc-multi-range" id="lc-multi-range-${ngay}" style="display:none">
           <!-- [v11.7 L2] 2 dòng: Từ ngày | Đến ngày, format DD/MM/YYYY -->
@@ -382,7 +385,7 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
           ? 'Đơn đã được duyệt. Chỉ đính kèm ảnh mới nếu muốn thay đổi đơn.'
           : 'Cả Lý do và Ảnh đều bắt buộc. Khi bấm "Gửi lịch tuần" đơn sẽ được gửi.'}
       </div>
-      ${e.ghiChuQLNS?`<div class="lc-qlns-note" style="margin-top:8px;font-size:12px;color:var(--green);font-style:italic;background:var(--green-lt);padding:6px 10px;border-radius:8px">💬 QLNS: ${e.ghiChuQLNS}</div>`:''}
+      ${e.ghiChuQLNS?`<div class="lc-qlns-note" style="margin-top:8px;font-size:12px;color:var(--green);font-style:italic;background:var(--green-lt);padding:6px 10px;border-radius:8px">QLNS: ${e.ghiChuQLNS}</div>`:''}
     </div>`;
   }
 
@@ -397,7 +400,7 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
         ${subTxt?`<div class="lc-day-sub">${subTxt}</div>`:''}
       </div>
       ${isLocked
-        ? `<span class="lc-day-status" style="background:#F1F5F9;color:#64748B">🔒 ${isToday?'Hôm nay':'Đã qua'}</span>`
+        ? `<span class="lc-day-status" style="background:#F1F5F9;color:#64748B">${isToday?'Hôm nay':'Đã qua'}</span>`
         : (stLabel?`<span class="lc-day-status ${stCls}">${stLabel}</span>`:'')}
     </div>
     <div class="lc-day-editor" id="lced-${ngay}">
@@ -576,7 +579,7 @@ function onLCCHInput(ngay,idx){
   }
   if(!matched.length){sug.style.display='none';return;}
   sug.innerHTML=matched.map(ch=>{
-    const badge = ch._goiY ? `<span style="font-size:10px;color:var(--green,#1D9E75);margin-left:auto;font-weight:600">⭐ ${ch.soLan}× tuần qua</span>` : '';
+    const badge = ch._goiY ? `<span style="font-size:10px;color:var(--green,#1D9E75);margin-left:auto;font-weight:600">${ch.soLan}× tuần qua</span>` : '';
     return `<div class="suggest-item" onmousedown="event.preventDefault();selectLCCH('${ngay}',${idx},'${esc(ch.ma)}','${esc(ch.ten)}')"><span class="s-ma">${ch.ma}</span><span class="s-ten">${ch.ten}</span>${badge}</div>`;
   }).join('');
   sug.style.display='block';
@@ -653,23 +656,23 @@ function applyMultiDays(ngay){
   const tuNgay = fromEl.value;
   const denNgay = toEl.value;
   if(!tuNgay || !denNgay){
-    showToast('⚠ Vui lòng chọn từ ngày và đến ngày', 'warn');
+    showToast('Vui lòng chọn từ ngày và đến ngày', 'warn');
     return;
   }
   if(tuNgay > denNgay){
-    showToast('⚠ Ngày kết thúc phải >= ngày bắt đầu', 'warn');
+    showToast('Ngày kết thúc phải >= ngày bắt đầu', 'warn');
     return;
   }
   // Lấy lý do + ảnh của ngày hiện tại
   const e = lcEdit[ngay];
   if(!e || e.type !== 'nghi'){
-    showToast('⚠ Ngày hiện tại chưa có đơn nghỉ', 'warn');
+    showToast('Ngày hiện tại chưa có đơn nghỉ', 'warn');
     return;
   }
   const lyDo = (e.lyDoMoi !== undefined) ? e.lyDoMoi : (e.ghiChuNV || '');
   const anhB64 = e.anhB64Moi;
   if(!lyDo || !lyDo.trim()){
-    showToast('⚠ Vui lòng điền lý do nghỉ phép trước', 'warn');
+    showToast('Vui lòng điền lý do nghỉ phép trước', 'warn');
     return;
   }
   // Apply cho từng ngày trong dải (chỉ ngày trong tuần hiện tại đang hiển thị)
@@ -696,10 +699,10 @@ function applyMultiDays(ngay){
     if (ds !== ngay && ngayTrongTuan.indexOf(ds) < 0) ngoaiTuan++;
   }
   if(applied === 0 && ngoaiTuan === 0){
-    showToast('⚠ Không có ngày nào trong dải hợp lệ trong tuần này', 'warn');
+    showToast('Không có ngày nào trong dải hợp lệ trong tuần này', 'warn');
   } else {
     let _msg = `✓ Đã áp dụng đơn cho ${applied} ngày (trong tuần này)`;
-    if (ngoaiTuan > 0) _msg += ` · ⚠ còn ${ngoaiTuan} ngày Ở TUẦN KHÁC — mở đúng tuần để xin nốt`;
+    if (ngoaiTuan > 0) _msg += ` · còn ${ngoaiTuan} ngày Ở TUẦN KHÁC — mở đúng tuần để xin nốt`;
     showToast(_msg, ngoaiTuan > 0 ? 'warn' : 'ok');
     // Đóng range picker
     const cb = document.getElementById('lc-multi-' + ngay);
@@ -1034,7 +1037,7 @@ function _renderXDLDayCard(item, dowLbl){
           </div>
           <div style="position:relative;margin-bottom:6px">
             <input type="text" id="xdl-ch-inp-${item.ngay}-${idx}"
-              placeholder="🔍 Nhập tên cửa hàng..." autocomplete="off"
+              placeholder="Nhập tên cửa hàng..." autocomplete="off"
               value="${(s.tenCH||'').replace(/"/g,'&quot;')}"
               oninput="xdlOnCHInput('${item.ngay}',${idx})"
               onfocus="xdlShowCHSuggest('${item.ngay}',${idx})"
@@ -1070,7 +1073,7 @@ function _renderXDLDayCard(item, dowLbl){
     } else if (type === 'nghi'){
       editor = `
         <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:10px">
-          <div style="font-size:12px;color:#991B1B;font-weight:600;margin-bottom:4px">📋 Nghỉ phép</div>
+          <div style="font-size:12px;color:#991B1B;font-weight:600;margin-bottom:4px">Nghỉ phép</div>
           <div style="font-size:11.5px;color:#64748B;line-height:1.5">Bạn đang đề nghị đổi ngày này thành nghỉ phép. Lý do nhập ở cuối form.</div>
         </div>`;
     }
@@ -1209,7 +1212,7 @@ function xdlShowCHSuggest(ngay, idx){
   }
   if (!matched.length){ sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
-    const badge = ch._goiY ? `<span style="font-size:10px;color:#1D9E75;margin-left:auto;font-weight:600">⭐ ${ch.soLan}× tuần qua</span>` : '';
+    const badge = ch._goiY ? `<span style="font-size:10px;color:#1D9E75;margin-left:auto;font-weight:600">${ch.soLan}× tuần qua</span>` : '';
     return `<div onmousedown="event.preventDefault();xdlPickCH('${ngay}',${idx},'${(ch.ma||'').replace(/'/g,"\\'")}','${(ch.ten||'').replace(/'/g,"\\'")}')"
        style="padding:8px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;gap:8px"
        onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">

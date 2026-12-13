@@ -320,11 +320,11 @@ function _tuRowsFromMatrix(rows2d){
 function tuParseCsv(text){ const lines=String(text).replace(/\r/g,'').split('\n').filter(l=>l.length); return _tuRowsFromMatrix(lines.slice(1).map(tuCsvLine)); }
 function tuCsvLine(line){ const r=[]; let cur='',q=false; for(let i=0;i<line.length;i++){const ch=line[i]; if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; } else { if(ch==='"')q=true; else if(ch===','){r.push(cur);cur='';} else cur+=ch; } } r.push(cur); return r; }
 async function tuAdminDoSync(ky,ten,rows,fname){
-  if(!rows||!rows.length){ if(typeof showToast==='function')showToast('⚠ Không nhận được dòng nào — ĐÃ HỦY để tránh mất dữ liệu.','err'); return; }
+  if(!rows||!rows.length){ if(typeof showToast==='function')showToast('Không nhận được dòng nào — ĐÃ HỦY để tránh mất dữ liệu.','err'); return; }
   // [v18.66] Chặn nạp bậy: rows phải có shape TU (muc_ung / ma_bh). GAS chưa hỗ trợ ?sheet=TU
   //   sẽ trả về data sheet TN (thiếu 2 key này) → báo rõ thay vì lưu sai.
   if(rows[0] && rows[0].muc_ung===undefined && rows[0].ma_bh===undefined){
-    if(typeof showToast==='function')showToast('⚠ Nguồn trả SAI sheet (không phải TU). GAS chưa nhận ?sheet=TU — hãy dùng "Tải CSV", hoặc deploy lại GAS (đảm bảo CHỈ 1 hàm doGet).','err');
+    if(typeof showToast==='function')showToast('Nguồn trả SAI sheet (không phải TU). GAS chưa nhận ?sheet=TU — hãy dùng "Tải CSV", hoặc deploy lại GAS (đảm bảo CHỈ 1 hàm doGet).','err');
     return;
   }
   const replace=!!(document.getElementById('tu-sync-replace')||{}).checked;
@@ -332,7 +332,7 @@ async function tuAdminDoSync(ky,ten,rows,fname){
   if(replace){
     const cur=(TU.adData && TU.adKy===ky && Array.isArray(TU.adData.danhSach))?TU.adData.danhSach.length:null;
     let msg='Sẽ XÓA toàn bộ phiếu tạm ứng kỳ '+ky+(cur!=null?(' ('+cur+' phiếu hiện có)'):'')+' rồi ghi '+rows.length+' phiếu mới.';
-    if(cur!=null && rows.length<cur*0.6) msg+='\n\n⚠ Số phiếu mới ('+rows.length+') GIẢM MẠNH so với hiện có ('+cur+'). Có thể do cấu hình cột sai — hãy kiểm tra lại "Cấu hình".';
+    if(cur!=null && rows.length<cur*0.6) msg+='\n\nSố phiếu mới ('+rows.length+') GIẢM MẠNH so với hiện có ('+cur+'). Có thể do cấu hình cột sai — hãy kiểm tra lại "Cấu hình".';
     const s0=rows[0]||{}; if(s0.ho_ten||s0.muc_ung) msg+='\n\nVD dòng đầu'+(fname?(' ('+fname+')'):'')+': '+(s0.ho_ten||'(trống)')+(s0.ma_bh?(' · '+s0.ma_bh):'')+(s0.muc_ung?(' · Ứng '+_tuMoney(s0.muc_ung)+'₫'):'');
     msg+='\n\nThao tác KHÔNG hoàn tác. Tiếp tục?';
     let ok=false;
@@ -354,11 +354,11 @@ async function tuAdminDoSync(ky,ten,rows,fname){
     supa.rpc('fn_tu_admin_clear',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky,p_mode:'all'}).then(({data,error})=>{
       if(error || !data || !data.success){
         const nf = error && /find the function|does not exist|schema cache/i.test(error.message||'');
-        if(typeof showToast==='function')showToast(nf ? '⚠ Chưa có hàm xóa (chạy SQL v18.65_tam_ung) — ĐÃ HỦY ghi để tránh trộn dữ liệu' : ('⚠ Xóa dữ liệu cũ THẤT BẠI — ĐÃ HỦY ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
+        if(typeof showToast==='function')showToast(nf ? 'Chưa có hàm xóa (chạy SQL v18.65_tam_ung) — ĐÃ HỦY ghi để tránh trộn dữ liệu' : ('Xóa dữ liệu cũ THẤT BẠI — ĐÃ HỦY ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
         return;
       }
       _write();
-    }).catch(()=>{ if(typeof showToast==='function')showToast('⚠ Lỗi kết nối khi xóa dữ liệu cũ — ĐÃ HỦY ghi mới (tránh trộn dữ liệu).','err'); });
+    }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối khi xóa dữ liệu cũ — ĐÃ HỦY ghi mới (tránh trộn dữ liệu).','err'); });
   } else _write();
 }
 function tuAdminLoad(ky){
@@ -392,9 +392,9 @@ function tuAdminRenderMain(){
      '<select id="tu-ad-ch" class="tn-sel sm" onchange="tuAdApplyFilter()"><option value="">Tất cả cửa hàng ('+chSet.length+')</option>'+
        chSet.map(ch=>'<option value="'+_tuEsc(ch)+'"'+(TU.adCH===ch?' selected':'')+'>'+_tuEsc(ch)+'</option>').join('')+'</select></div>';
   h+='<div class="tn-tbl-wrap"><div id="tu-ad-tbl"></div></div>';
-  h+='<div class="tn-card tn-danger"><div class="tn-danger-t">⚠ Vùng xóa dữ liệu · kỳ '+_tuEsc(TU.adKy||'')+'</div><div class="tn-danger-row">'+
+  h+='<div class="tn-card tn-danger"><div class="tn-danger-t">Vùng xóa dữ liệu · kỳ '+_tuEsc(TU.adKy||'')+'</div><div class="tn-danger-row">'+
      '<button class="tn-btn-danger" onclick="tuAdClearResponses()">↺ Xóa phản hồi NV<small>Reset "đã xem/xác nhận" + xóa ý kiến</small></button>'+
-     '<button class="tn-btn-danger solid" onclick="tuAdClearData()">🗑 Xóa toàn bộ dữ liệu kỳ<small>Xóa sạch phiếu để nạp lại</small></button>'+
+     '<button class="tn-btn-danger solid" onclick="tuAdClearData()">Xóa toàn bộ dữ liệu kỳ<small>Xóa sạch phiếu để nạp lại</small></button>'+
      '</div><div class="tn-danger-note">Thao tác không hoàn tác được.</div></div>';
   root.innerHTML=h;
   tuAdRenderTable();
@@ -419,9 +419,9 @@ function tuAdRenderTable(){
     h+='<tr><td><button class="tn-nv-open" onclick="tuAdminViewPhieu(\''+p.id+'\')" title="Xem phiếu tạm ứng"><b>'+_tuEsc(p.hoTen||p.maNV)+'</b><small>'+_tuEsc(p.maBH||p.maNV)+'</small></button></td>'+
        '<td>'+_tuEsc(p.cuaHang||p.maCH||'—')+'</td><td class="r">'+_tuMoney(p.mucUng)+'</td><td>'+tuPill(p)+'</td>'+
        '<td><button class="tn-tgl sm'+((p.hien||hienAllEff)?' on':'')+'" '+(hienAllEff?'disabled title="Đang mở tất cả"':'onclick="tuAdminToggleOne(\''+p.maNV+'\','+(!p.hien)+')"')+'></button></td></tr>';
-    if(p.coYkien){ h+='<tr class="tn-fb-row"><td colspan="5"><button class="tn-fb-open" onclick="tuAdminToggleThread(\''+p.id+'\',this)"><span class="tn-fb-caret">▸</span> 💬 Xem &amp; trả lời ý kiến của '+_tuEsc(p.hoTen||p.maNV)+(p.chuaTraLoi?' <span class="tn-new">mới</span>':'')+'</button><div class="tn-thread-inline" id="tu-thr-'+p.id+'" style="display:none"></div></td></tr>'; }
+    if(p.coYkien){ h+='<tr class="tn-fb-row"><td colspan="5"><button class="tn-fb-open" onclick="tuAdminToggleThread(\''+p.id+'\',this)"><span class="tn-fb-caret">▸</span> Xem &amp; trả lời ý kiến của '+_tuEsc(p.hoTen||p.maNV)+(p.chuaTraLoi?' <span class="tn-new">mới</span>':'')+'</button><div class="tn-thread-inline" id="tu-thr-'+p.id+'" style="display:none"></div></td></tr>'; }
   });
-  h+='</tbody></table>'+(list.length?'':'<div class="tn-empty" style="margin-top:8px">'+((TU.adData.danhSach||[]).length?'Không có phiếu khớp bộ lọc':'📭 Kỳ này chưa có phiếu. Đồng bộ / Tải CSV để nạp.')+'</div>');
+  h+='</tbody></table>'+(list.length?'':'<div class="tn-empty" style="margin-top:8px">'+((TU.adData.danhSach||[]).length?'Không có phiếu khớp bộ lọc':'Kỳ này chưa có phiếu. Đồng bộ / Tải CSV để nạp.')+'</div>');
   box.innerHTML=h;
 }
 function tuPill(p){

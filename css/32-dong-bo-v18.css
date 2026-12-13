@@ -1,0 +1,233 @@
+/* ============================================================
+   32-dong-bo-v18.css — ĐẠI TRÙNG TU GIAO DIỆN (v18.236, 13/12/2026)
+   Nạp CUỐI CÙNG. Gom MỘT CHUẨN cho mọi màn, điện thoại + máy tính:
+     A. Nền tảng (phông, nút gradient + glow, viền đen)
+     B. Khung trang (lề 2 bên, bề ngang máy tính, băng tiêu đề)
+     C. Thanh tab (1 kiểu duy nhất, 1 hàng, vuốt ngang)
+     D. Chip lọc (1 kiểu duy nhất, 1 hàng, vuốt ngang)
+     E. Ô nhập / ô chọn / ô ngày (cùng cỡ)
+     F. Thẻ số liệu (chữ số + nhãn không bị cắt)
+     G. Sửa lỗi riêng từng màn
+   `:not(#_)` = +1 cấp ID để thắng các luật cũ dạng `#page-x.ns18 .y{..!important}`.
+   ============================================================ */
+
+/* ───────── A. NỀN TẢNG ───────── */
+/* Nút/ô nhập trình duyệt mặc định dùng Arial/-apple-system → ép theo phông app */
+body.ns18-shell button, body.ns18-shell input, body.ns18-shell select,
+body.ns18-shell textarea, body.ns18-shell optgroup{font-family:inherit}
+body.ns18-shell{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+/* Viền/khung đen khi bấm (Chrome/Windows) */
+body.ns18-shell button:focus, body.ns18-shell [role=button]:focus, body.ns18-shell a:focus{outline:none}
+body.ns18-shell button:focus-visible, body.ns18-shell a:focus-visible,
+body.ns18-shell input:focus-visible, body.ns18-shell select:focus-visible{outline:2px solid #3FB6A8;outline-offset:2px}
+/* Số liệu: chữ số đều nhau, không nhảy cột */
+body.ns18-shell .mono, body.ns18-shell [class*="-val"], body.ns18-shell [class*="-num"]{font-variant-numeric:tabular-nums}
+
+/* Nút LỚN gradient: nghỉ glow nhẹ · rê sáng + nhấc · nhấn dịu (chuẩn 25/09) */
+body.ns18-shell .ns18 .btn-ai:not(#_), body.ns18-shell .btn-ai.btn:not(#_){
+  background:var(--grad)!important;color:#fff!important;border:none!important;
+  box-shadow:0 0 10px rgba(63,182,168,.28)!important;
+  transition:filter .16s ease,transform .16s ease,box-shadow .16s ease!important;cursor:pointer}
+body.ns18-shell .ns18 .btn-ai:not(#_):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 0 16px rgba(63,182,168,.45)!important}
+body.ns18-shell .ns18 .btn-ai:not(#_):active{transform:none;box-shadow:0 0 8px rgba(63,182,168,.25)!important}
+body.ns18-shell .ns18 .btn-ai:not(#_):disabled{filter:grayscale(.35) brightness(.98);opacity:.6;transform:none;box-shadow:none!important;cursor:not-allowed}
+
+/* ───────── B. KHUNG TRANG ───────── */
+/* Lề 2 bên: MỌI màn như nhau (trước chỉ 25/40 màn có lề → 8 màn băng tiêu đề dính sát mép) */
+@media (max-width:899px){
+  body.ns18-shell .page.ns18.active:not(#page-nvai):not(#page-home){padding-left:10px!important;padding-right:10px!important}
+}
+@media (min-width:900px){
+  body.ns18-shell .page.ns18.active:not(#page-nvai){padding:18px 26px 48px!important}
+}
+/* Băng tiêu đề trang: 1 khuôn — thẳng lề nội dung, bo 14, cao đều */
+body.ns18-shell .ns18 .cc-hero-page:not(#_){margin-left:0!important;margin-right:0!important;margin-top:0!important;margin-bottom:14px!important;border-radius:14px!important}
+body.ns18-shell .ns18 .cc-hero-page-label:not(#_){text-transform:uppercase;font-size:10.5px!important;font-weight:700!important;letter-spacing:1.2px!important;color:rgba(255,255,255,.82)!important}
+body.ns18-shell .ns18 .cc-hero-page-title:not(#_){font-size:20px!important;font-weight:800!important;line-height:1.25!important;color:#fff!important;letter-spacing:-.01em}
+body.ns18-shell .ns18 .cc-hero-page-sub:not(#_){font-size:12.5px!important;color:rgba(255,255,255,.82)!important;line-height:1.45!important}
+@media (min-width:900px){
+  body.ns18-shell .ns18 .cc-hero-page:not(#_){padding:18px 24px!important}
+  body.ns18-shell .ns18 .cc-hero-page-title:not(#_){font-size:22px!important}
+}
+/* Các băng tiêu đề "tự chế" → cùng nền, bo, lề với băng chuẩn */
+body.ns18-shell #page-huongdan .hd-hero:not(#_),
+body.ns18-shell .ns18 .lsc-hero:not(#_),
+body.ns18-shell .ns18 .ct-banner:not(#_){
+  background:radial-gradient(circle at 92% -10%,rgba(255,255,255,.10) 0 90px,transparent 91px),
+             radial-gradient(circle at 70% 120%,rgba(203,164,90,.16) 0 60px,transparent 61px),var(--grad)!important;
+  border-radius:14px!important;margin-left:0!important;margin-right:0!important;color:#fff!important;
+  box-shadow:var(--shadow)!important;padding:16px 18px!important}
+body.ns18-shell #page-huongdan .hd-hero h2,
+body.ns18-shell .ns18 .lsc-hero h1,
+body.ns18-shell .ns18 .ct-banner-title{font-size:20px!important;font-weight:800!important;line-height:1.25!important;letter-spacing:-.01em;margin:4px 0 2px!important}
+body.ns18-shell #page-huongdan .hd-hero p,
+body.ns18-shell .ns18 .lsc-hero p,
+body.ns18-shell .ns18 .ct-banner-sub{font-size:12.5px!important;color:rgba(255,255,255,.82)!important;line-height:1.45!important;margin:0!important}
+body.ns18-shell #page-huongdan .hd-hero .hd-eye,
+body.ns18-shell .ns18 .ct-banner-tag{font-size:10.5px!important;font-weight:700!important;letter-spacing:1.2px!important;text-transform:uppercase;color:rgba(255,255,255,.82)!important;opacity:1!important}
+@media (min-width:900px){
+  body.ns18-shell #page-huongdan .hd-hero h2, body.ns18-shell .ns18 .lsc-hero h1,
+  body.ns18-shell .ns18 .ct-banner-title{font-size:22px!important}
+}
+/* Nút trong băng tiêu đề (nền tối) = kính mờ trắng, chữ trắng */
+body.ns18-shell #page-huongdan .hd-hero .hd-edit-btn{background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.34)!important;color:#fff!important;border-radius:10px!important;height:34px;padding:0 14px!important;font-size:12.5px!important;font-weight:700!important;box-shadow:none!important}
+
+/* ───────── C. THANH TAB (chuyển màn con) — 1 KIỂU ─────────
+   Nền rãnh xám nhạt, tab cao 36 (máy tính 34), đang chọn = NỀN ĐẶC teal-deep, không gradient/bóng.
+   Luôn 1 hàng; thiếu chỗ thì vuốt ngang (trước: 4 màn bị rớt 2 hàng, chữ gãy dòng). */
+body.ns18-shell .ns18 :is(.chk-subtabs,.chkql-subtabs,.lcql-mode-tabs,.gcql-mode-tabs,.adm2-tabs,.dh-subnav,.dh-ql-tabs,.ns-subtabs,.lcnv-subtabs,.lsc-seg,.bh-ql-tabs):not(#_){
+  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+  gap:4px!important;padding:4px!important;background:var(--track)!important;border:none!important;
+  border-radius:12px!important;box-shadow:none!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  grid-template-columns:none!important;width:auto;max-width:100%}
+body.ns18-shell .ns18 :is(.chk-subtabs,.chkql-subtabs,.lcql-mode-tabs,.gcql-mode-tabs,.adm2-tabs,.dh-subnav,.dh-ql-tabs,.ns-subtabs,.lcnv-subtabs,.lsc-seg,.bh-ql-tabs)::-webkit-scrollbar{display:none}
+body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-tab,.adm2-tab,.dh-subnav-btn,.dh-ql-tab,.ns-subtab,.lcnv-subtab,.lsc-seg > button,.bh-ql-tab):not(#_){
+  -webkit-appearance:none;appearance:none;flex:1 0 auto!important;min-width:0;width:auto!important;
+  height:36px!important;min-height:36px!important;padding:0 14px!important;margin:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  border:none!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;
+  color:var(--ink-2)!important;font-size:13px!important;font-weight:700!important;line-height:1!important;
+  white-space:nowrap!important;letter-spacing:0!important;text-transform:none!important;position:relative;
+  cursor:pointer;transition:background .16s ease,color .16s ease!important;filter:none!important;transform:none!important}
+body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-tab,.adm2-tab,.dh-subnav-btn,.dh-ql-tab,.ns-subtab,.lcnv-subtab,.lsc-seg > button,.bh-ql-tab):not(#_):hover{color:var(--teal-deep)!important;background:rgba(63,182,168,.08)!important}
+body.ns18-shell .ns18 :is(.chk-subtab.active,.chkql-subtab.active,.lcql-mode-tab.active,.gcql-mode-tab.active,.adm2-tab.active,.dh-subnav-btn.active,.dh-ql-tab.active,.ns-subtab.active,.lcnv-subtab.active,.lsc-seg > button.on,.bh-ql-tab.active):not(#_){
+  background:var(--teal-deep)!important;color:#fff!important;box-shadow:none!important;border:none!important}
+body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-tab,.adm2-tab,.dh-subnav-btn,.dh-ql-tab,.ns-subtab,.lcnv-subtab,.bh-ql-tab):not(#_)::after{display:none!important}
+body.ns18-shell .ns18 :is(.adm2-tab,.lcql-mode-tab,.lcnv-subtab,.gcql-mode-tab,.bh-ql-tab) svg{width:15px!important;height:15px!important;flex:none}
+/* Số đếm trong tab: nằm GỌN trong tab (trước nhô lên mép trên → bị cắt khi tab vuốt ngang) */
+body.ns18-shell .ns18 :is(.ns-subtab-badge,.chk-subtab-count,.bh-ql-tab-count):not(#_){
+  position:static!important;transform:none!important;min-width:18px!important;height:18px!important;padding:0 5px!important;
+  border-radius:9px!important;background:var(--magenta)!important;color:#fff!important;font-size:10.5px!important;
+  font-weight:800!important;line-height:18px!important;text-align:center;box-shadow:none!important;border:none!important;margin:0!important}
+body.ns18-shell .ns18 .bh-ql-tab-count:not(#_){background:rgba(20,33,58,.10)!important;color:var(--ink-2)!important}
+body.ns18-shell .ns18 .bh-ql-tab.active .bh-ql-tab-count:not(#_){background:rgba(255,255,255,.22)!important;color:#fff!important}
+@media (min-width:900px){
+  body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-tab,.adm2-tab,.dh-subnav-btn,.dh-ql-tab,.ns-subtab,.lcnv-subtab,.lsc-seg > button,.bh-ql-tab):not(#_){height:34px!important;min-height:34px!important}
+}
+
+/* ───────── D. CHIP LỌC — 1 KIỂU ─────────
+   Viên thuốc cao 32: nghỉ = nền trắng + viền; đang chọn = nền đặc teal-deep.
+   1 hàng vuốt ngang (trước: rớt dòng để "Khoảng ngày" đứng lẻ 1 mình). */
+body.ns18-shell .ns18 :is(.ns-time-tabs,.dash-time-tabs,.bsk-chips,.chkql-chips,.lsc-fb-filter,.dh-ql-chips,.ns-tabs):not(#_){
+  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;background:transparent!important;border:none!important;box-shadow:none!important;
+  padding:2px 0!important;grid-template-columns:none!important;max-width:100%}
+body.ns18-shell .ns18 :is(.ns-time-tabs,.dash-time-tabs,.bsk-chips,.chkql-chips,.lsc-fb-filter,.dh-ql-chips,.ns-tabs)::-webkit-scrollbar{display:none}
+body.ns18-shell .ns18 :is(.ns-time-tab,.dash-time-tab,.bsk-chips > *,.chkql-chip,.lsc-fchip,.dh-ql-chip,.ns-tab):not(#_){
+  -webkit-appearance:none;appearance:none;flex:none!important;height:32px!important;min-height:32px!important;padding:0 14px!important;margin:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  border:1px solid var(--line)!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;
+  color:var(--ink-2)!important;font-size:12.5px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important;
+  letter-spacing:0!important;text-transform:none!important;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease!important;filter:none!important;transform:none!important}
+body.ns18-shell .ns18 :is(.ns-time-tab,.dash-time-tab,.bsk-chips > *,.chkql-chip,.lsc-fchip,.dh-ql-chip,.ns-tab):not(#_):hover{border-color:var(--teal)!important;color:var(--teal-deep)!important;background:rgba(63,182,168,.08)!important}
+body.ns18-shell .ns18 :is(.ns-time-tab.active,.dash-time-tab.active,.bsk-chips > .on,.chkql-chip.active,.lsc-fchip.on,.dh-ql-chip.active,.ns-tab.active):not(#_){
+  background:var(--teal-deep)!important;border-color:var(--teal-deep)!important;color:#fff!important;box-shadow:none!important}
+body.ns18-shell .ns18 :is(.ns-time-tab,.dash-time-tab,.bsk-chips > *,.chkql-chip,.lsc-fchip,.dh-ql-chip,.ns-tab) :is(b,.n,.cnt,span[class*="count"]){font-weight:800}
+
+/* ───────── E. Ô NHẬP / Ô CHỌN / Ô NGÀY — CÙNG CỠ ─────────
+   Điện thoại 42 · máy tính 38 · bo 10 · chữ 14/13.5 (trước: cao 42–44, chữ 12.5–14, bo 8–12).
+   Chỉ áp cho ô nhập CẤP TRANG (tìm, lọc, ngày, chọn) — không đụng ô nhỏ trong bảng/lưới. */
+body.ns18-shell .page.ns18 :is(.ns-search,.gcql-search,#lcql-search,.tn-inp,.dh-inp:not(textarea),.chkql-inp,.gcql-date-inp,
+  .bg-tl-dropdown,.dnp-filter-sel,select[id^="accdnp-f"],#bh-ql-q,#bh-ql-kv,#yc-filter-tt,#yc-filter-sort,#yc-filter-q,#bsk-thang,
+  #chq-q,#chq-kv,#chq-sx,#lsc-kv,.map-search-input,#input-ch-display,.ct-row-input,#gd-picker-hex):not(#_){
+  height:42px!important;min-height:42px!important;border-radius:10px!important;font-size:14px!important;box-sizing:border-box!important}
+@media (min-width:900px){
+  body.ns18-shell .page.ns18 :is(.ns-search,.gcql-search,#lcql-search,.tn-inp,.dh-inp:not(textarea),.chkql-inp,.gcql-date-inp,
+    .bg-tl-dropdown,.dnp-filter-sel,select[id^="accdnp-f"],#bh-ql-q,#bh-ql-kv,#yc-filter-tt,#yc-filter-sort,#yc-filter-q,#bsk-thang,
+    #chq-q,#chq-kv,#chq-sx,#lsc-kv,.map-search-input,#input-ch-display,.ct-row-input,#gd-picker-hex):not(#_){
+    height:38px!important;min-height:38px!important;font-size:13.5px!important}
+}
+body.ns18-shell .page.ns18 textarea.dh-inp:not(#_){border-radius:10px!important;font-size:14px!important}
+/* Ô chọn: chừa chỗ mũi tên, chữ dài thì "…" chứ không đè mũi tên */
+body.ns18-shell .page.ns18 select:not(#_){padding-right:30px!important;text-overflow:ellipsis;white-space:nowrap}
+
+/* ───────── F. THẺ SỐ LIỆU ───────── */
+body.ns18-shell .ns18 :is(.stat-val,.dash-kpi-val,.ns-stat-val,.bh-ql-stat .n,.chkql-stat-val,.the-g-n,.lsc-num,.ko-stat-num,.adm2-stat-value,.lcql-mstat-val):not(#_){
+  font-family:'Be Vietnam Pro',system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important;
+  font-variant-numeric:tabular-nums;line-height:1.1!important}
+/* Nhãn thẻ số: KHÔNG cắt "..." — cho xuống 2 dòng, các thẻ cùng hàng vẫn thẳng */
+body.ns18-shell .ns18 :is(.stat-lbl,.dash-kpi-lbl,.ns-stat-lbl,.bh-ql-stat .l,.chkql-stat-lbl,.lcql-mstat-lbl,.adm2-stat-label):not(#_){
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;
+  display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:anywhere}
+
+/* ───────── G. SỬA RIÊNG TỪNG MÀN ───────── */
+
+/* Bán hàng (máy tính): 3 khung Live / Lịch sử / Dashboard bị luật display:grid!important
+   ép HIỆN cùng lúc → chữ "Hiện không có phiên…" chồng lên nhau. Khung đang ẩn phải ẩn. */
+#page-banhang.ns18 #bh-view-qlbh > .bh-ql-content[style*="none"]:not(#_),
+body.ns18-shell #bh-ql-content-history[style*="none"]:not(#_),
+body.ns18-shell #bh-ql-content-live[style*="none"]:not(#_){display:none!important}
+body.ns18-shell .bh-ql-content > div:only-child:not(.bh-live-card):not(.bh-hist-card){grid-column:1/-1}
+
+/* Lịch ca quản lý (máy tính): tab + thẻ số + ô tìm chỉ chiếm nửa trái → giãn đủ ngang như băng tiêu đề */
+/* Máy tính: các khối bị giới hạn 420–820px (tab, lọc, thẻ số) trong khi băng tiêu đề tràn ngang
+   → giãn hết bề ngang vùng nội dung cho thẳng mép với băng tiêu đề */
+@media (min-width:900px){
+  body.ns18-shell :is(#page-lichca-ql .lcql-mode-tabs,#page-lichca-ql .lcql-mode-stats,#page-lichca-ql #lcql-search-wrap,
+    #page-giocong-ql .gcql-mode-tabs,#page-giocong-ql .gcql-daterange,#page-giocong-ql .gcql-filter,#page-giocong-ql .gcql-stats,
+    #page-lichca .lcnv-subtabs,#page-bandochidung .map-search-wrap,#page-bandochidung .map-result-card,#page-bandochidung .map-nearby,
+    #page-lichhd-ch #lhd-subtabs,#page-lichhd-ch #lhd-content):not(#_){max-width:none!important}
+  body.ns18-shell #page-lichca-ql .lcql-mode-stats:not(#_){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+}
+
+/* Tổng quan (điện thoại): 4 thẻ/hàng quá hẹp → nhãn bị cắt. Nhãn 2 dòng, cao đều */
+@media (max-width:899px){
+  body.ns18-shell #page-dashboard.ns18 .dash-kpi-lbl:not(#_){font-size:10px!important;letter-spacing:.2px!important;min-height:2.5em}
+  body.ns18-shell #page-dashboard.ns18 .dash-kpi:not(#_){padding:12px 6px!important}
+  body.ns18-shell #page-dashboard.ns18 .dash-kpi-val:not(#_){font-size:24px!important}
+}
+
+/* Tài khoản: nhãn nhóm menu đang 5 màu lệch tông (xanh dương, cam, vàng đất…) → 1 màu thương hiệu */
+body.ns18-shell #page-taikhoan .menu-section-label:not(#_){color:var(--teal-deep)!important}
+body.ns18-shell #page-taikhoan .menu-section-label:not(#_)::before{background:var(--teal)!important}
+
+/* Thanh cuộn ngang mảnh, đồng màu (máy tính) */
+@media (min-width:900px){
+  body.ns18-shell .ns18 ::-webkit-scrollbar{width:8px;height:8px}
+  body.ns18-shell .ns18 ::-webkit-scrollbar-thumb{background:rgba(20,33,58,.18);border-radius:8px}
+  body.ns18-shell .ns18 ::-webkit-scrollbar-track{background:transparent}
+}
+
+/* Bàn giao QL (điện thoại): 3 ô lọc/hàng quá hẹp → chữ bị cắt "Mức độ: T…", "Cửa hà…".
+   Xếp 2 cột, ô dài nhất chiếm trọn hàng → đọc đủ chữ. */
+@media (max-width:640px){
+  body.ns18-shell #page-bangiao-ql .bgql-flt-3:not(#_){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
+  body.ns18-shell #page-bangiao-ql .bgql-flt-3 > *:not(#_){min-width:0!important;width:100%!important}
+  body.ns18-shell #page-bangiao-ql .bgql-flt-3 > select[onchange*="muc_do"]:not(#_){grid-column:1/-1}
+  body.ns18-shell #page-bangiao-ql .bgql-flt-3 > .bgql-stats-search:not(#_){grid-column:1/-1;order:3}
+  body.ns18-shell #page-bangiao-ql .bgql-flt-3 .bgql-nhom-toggle:not(#_){height:42px!important;border-radius:10px!important}
+}
+
+/* Khung con tự đệm lề riêng → cộng dồn với lề trang thành lề đôi. Bỏ đệm ngang khung con. */
+body.ns18-shell #lsc-root:not(#_), body.ns18-shell #lsf-root:not(#_){max-width:none!important;margin:0!important;padding:0 0 84px!important}
+body.ns18-shell #page-huongdan .hd-wrap:not(#_){padding:0 0 26px!important}
+@media (max-width:899px){ body.ns18-shell #ls-root:not(#_){padding:0 0 10px!important} }
+/* Màn dạng CỘT ĐỌC (phiếu cá nhân, hướng dẫn, xem live) trên máy tính: băng tiêu đề + nội dung
+   cùng 1 cột 760 giữa màn (trước: băng tiêu đề tràn ngang, nội dung co 760 → lệch). */
+@media (min-width:900px){
+  body.ns18-shell :is(#page-tn,#page-tu) > .cc-hero-page:not(#_){max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
+  body.ns18-shell #page-huongdan .hd-wrap:not(#_){max-width:760px!important}
+  body.ns18-shell #ls-root:not(#_){padding:0 0 24px!important}
+}
+
+/* Hướng dẫn: dòng cảnh báo dùng biểu tượng nét thay cho emoji ⚠ */
+body.ns18-shell #page-huongdan .hd-warn:not(#_){color:var(--red)!important;font-weight:600}
+body.ns18-shell #page-huongdan .hd-warn::before{content:'';display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cline x1='12' y1='9' x2='12' y2='13'/%3E%3Cline x1='12' y1='17' x2='12.01' y2='17'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cline x1='12' y1='9' x2='12' y2='13'/%3E%3Cline x1='12' y1='17' x2='12.01' y2='17'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Giờ công: 3 thẻ (Ngày công · Tổng giờ · TB/ngày) — số không gãy dòng, đơn vị g/p nhỏ */
+body.ns18-shell #page-giocong.ns18 .gc-stats:not(#_){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+body.ns18-shell #page-giocong-ql.ns18 .gcql-stats:not(#_){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+@media (max-width:899px){
+  body.ns18-shell #page-giocong-ql.ns18 .gcql-stats:not(#_){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  body.ns18-shell #page-giocong.ns18 .gc-stats .stat-val:not(#_){font-size:21px!important;letter-spacing:-.03em!important}
+  body.ns18-shell #page-giocong.ns18 .gc-stats .stat-card:not(#_){padding-left:6px!important;padding-right:6px!important}
+  body.ns18-shell #page-giocong-ql.ns18 .gcql-stats .stat-val:not(#_){font-size:24px!important}
+}
+body.ns18-shell :is(#page-giocong,#page-giocong-ql).ns18 .stat-val:not(#_){white-space:nowrap!important}
+body.ns18-shell .ns18 .stat-val small.u{font-size:.6em;font-weight:700;margin-left:1px;opacity:.85}
+
+/* Ô tìm cửa hàng (Chấm công) + mọi ô tìm: kính lúp nét thay emoji 🔍 */
+body.ns18-shell :is(#input-ch-display,#input-sale-target-display,#lcql-search,#gcql-search,#ns-search,#dash-search,#dnp-f-search,#accdnp-f-search,.lc-ch-inp,input[id^="xdl-ch-inp"]):not(#_){padding-left:38px!important;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A93A5' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='20' y1='20' x2='16.6' y2='16.6'/%3E%3C/svg%3E") no-repeat 13px 50%/16px!important}

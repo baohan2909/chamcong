@@ -88,7 +88,7 @@ function lsfApplyCustom() {
 async function lsfReload() {
   if (_lsfBusy) return; _lsfBusy = true;
   var list = document.getElementById('lsf-list');
-  if (list) list.innerHTML = '<div class="lsc-loading">⏳ Đang tải phản hồi…</div>';
+  if (list) list.innerHTML = '<div class="lsc-loading">Đang tải phản hồi…</div>';
   try {
     var r = await supa.rpc('fn_ls_feedback', { p_ma_admin: SESSION.ma, p_tu: _lsfTu, p_den: _lsfDen, p_ma_ch: null, p_limit: 300 });
     if (r.error) throw r.error;

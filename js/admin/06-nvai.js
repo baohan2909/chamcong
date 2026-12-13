@@ -313,7 +313,7 @@ window.nvaiSendMessage = async function(){
     nvaiRemoveThinkingBubble();
     nvaiMessages.push({
       role: 'assistant',
-      content: '⚠ Lỗi: ' + e.message,
+      content: 'Lỗi: ' + e.message,
       created_at: new Date().toISOString()
     });
     nvaiRenderMessages();

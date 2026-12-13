@@ -407,7 +407,7 @@ function _paneDisp(){
     '<button class="scf-btn warn" onclick="SLIPCFG._gReset()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Về mặc định</button>'+
     '<div class="scf-spacer"></div><span class="scf-count">'+ST.groups.length+' nhóm</span></div>'+
     '<div class="scf-disp"><div class="scf-disp-edit" id="scf-disp-edit">'+_dispEditHtml()+'</div>'+
-    '<div class="scf-disp-prev"><div class="scf-prev-hd">👁 Xem trước phiếu</div><div class="scf-preview" id="scf-preview"></div></div></div>';
+    '<div class="scf-disp-prev"><div class="scf-prev-hd">Xem trước phiếu</div><div class="scf-preview" id="scf-preview"></div></div></div>';
 }
 function _dispEditHtml(){ return ST.groups.map((g,gi)=>_grpCard(g,gi,ST.groups.length)).join('') || '<div class="scf-empty" style="padding:24px">Chưa có nhóm nào. Bấm “Thêm nhóm”.</div>'; }
 // [v18.144] LOCK: dòng Họ tên + Mã NV trong nhóm header không cho xoá (phiếu luôn biết của ai).

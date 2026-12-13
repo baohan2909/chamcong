@@ -471,7 +471,7 @@ async function tnAdminDoSync(ky,ten,rows,fname){
   // [AN TOÀN — chống mất dữ liệu] Nếu Sheet/CSV trả 0 dòng → HỦY, KHÔNG xóa gì.
   // (Trước đây: "Thay dữ liệu cũ" xóa trước rồi ghi — gặp 0 dòng là mất sạch. Nay chặn.)
   if(!rows || !rows.length){
-    if(typeof showToast==='function')showToast('⚠ Không nhận được dòng nào từ Sheet/CSV — ĐÃ HỦY để tránh mất dữ liệu. Kiểm tra secret / tab "TN" / CSV rồi thử lại.','err');
+    if(typeof showToast==='function')showToast('Không nhận được dòng nào từ Sheet/CSV — ĐÃ HỦY để tránh mất dữ liệu. Kiểm tra secret / tab "TN" / CSV rồi thử lại.','err');
     return;
   }
   // [Request 2] "Thay dữ liệu cũ": xóa sạch phiếu kỳ này TRƯỚC khi nạp (chỉ khi CÓ dữ liệu mới)
@@ -482,7 +482,7 @@ async function tnAdminDoSync(ky,ten,rows,fname){
   if(replace){
     const cur=(TN.adData && TN.adKy===ky && Array.isArray(TN.adData.danhSach)) ? TN.adData.danhSach.length : null;
     let msg='Sẽ XÓA toàn bộ dữ liệu lương kỳ '+ky+(cur!=null?(' ('+cur+' phiếu hiện có)'):'')+' rồi ghi '+rows.length+' phiếu mới.';
-    if(cur!=null && rows.length < cur*0.6) msg+='\n\n⚠ Số phiếu mới ('+rows.length+') GIẢM MẠNH so với hiện có ('+cur+'). Có thể do cấu hình cột sai (Mã NV rơi vào cột trống) — hãy kiểm tra lại "Cấu hình" trước khi tiếp tục.';
+    if(cur!=null && rows.length < cur*0.6) msg+='\n\nSố phiếu mới ('+rows.length+') GIẢM MẠNH so với hiện có ('+cur+'). Có thể do cấu hình cột sai (Mã NV rơi vào cột trống) — hãy kiểm tra lại "Cấu hình" trước khi tiếp tục.';
     // [an toàn] Dòng mẫu để admin soi nhanh có bị lệch cột giá trị không (vd Thực lãnh sai bất thường).
     const s0=rows[0]||{}; if(s0.ho_ten||s0.tong_thuc_lanh) msg+='\n\nVD dòng đầu'+(fname?(' ('+fname+')'):'')+': '+(s0.ho_ten||'(tên trống)')+(s0.ma_nv?(' · '+s0.ma_nv):'')+(s0.tong_thuc_lanh?(' · Thực lãnh '+_tnMoney(s0.tong_thuc_lanh)+'₫'):'');
     msg+='\n\nThao tác KHÔNG hoàn tác. Tiếp tục?';
@@ -505,11 +505,11 @@ async function tnAdminDoSync(ky,ten,rows,fname){
     supa.rpc('fn_tn_admin_clear',{p_ma:TN.ma,p_password:TN.pw,p_ky:ky,p_mode:'all'}).then(({data,error})=>{
       if(error || !data || !data.success){
         const nf = error && /find the function|does not exist|schema cache/i.test(error.message||'');
-        if(typeof showToast==='function')showToast(nf ? '⚠ Chưa có hàm xóa (chạy SQL tn_v6_xoa) — ĐÃ HỦY ghi để tránh trộn dữ liệu' : ('⚠ Xóa dữ liệu cũ THẤT BẠI — ĐÃ HỦY ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
+        if(typeof showToast==='function')showToast(nf ? 'Chưa có hàm xóa (chạy SQL tn_v6_xoa) — ĐÃ HỦY ghi để tránh trộn dữ liệu' : ('Xóa dữ liệu cũ THẤT BẠI — ĐÃ HỦY ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
         return;
       }
       _write();
-    }).catch(()=>{ if(typeof showToast==='function')showToast('⚠ Lỗi kết nối khi xóa dữ liệu cũ — ĐÃ HỦY ghi mới (tránh trộn dữ liệu).','err'); });
+    }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối khi xóa dữ liệu cũ — ĐÃ HỦY ghi mới (tránh trộn dữ liệu).','err'); });
   } else _write();
 }
 function tnAdminLoad(ky, allowAuto){
@@ -565,10 +565,10 @@ function tnAdminRenderMain(){
   h+='<div class="tn-tbl-wrap"><div id="tn-ad-tbl"></div></div>';
   // [Request 1] Vùng xóa dữ liệu / phản hồi (kỳ hiện tại)
   h+='<div class="tn-card tn-danger">'+
-     '<div class="tn-danger-t">⚠ Vùng xóa dữ liệu · kỳ '+_tnEsc(TN.adKy||'')+'</div>'+
+     '<div class="tn-danger-t">Vùng xóa dữ liệu · kỳ '+_tnEsc(TN.adKy||'')+'</div>'+
      '<div class="tn-danger-row">'+
        '<button class="tn-btn-danger" onclick="tnAdClearResponses()">↺ Xóa phản hồi NV<small>Reset "đã xem/xác nhận" + xóa ý kiến</small></button>'+
-       '<button class="tn-btn-danger solid" onclick="tnAdClearData()">🗑 Xóa toàn bộ dữ liệu kỳ<small>Xóa sạch phiếu để nạp lại từ đầu</small></button>'+
+       '<button class="tn-btn-danger solid" onclick="tnAdClearData()">Xóa toàn bộ dữ liệu kỳ<small>Xóa sạch phiếu để nạp lại từ đầu</small></button>'+
      '</div><div class="tn-danger-note">Thao tác không hoàn tác được. Dùng khi cần làm sạch để đồng bộ dữ liệu mới.</div></div>';
   h+='<div id="tn-ad-thread"></div>';
   root.innerHTML=h;
@@ -608,13 +608,13 @@ function tnAdRenderTable(){
        '<td class="r">'+_tnMoney(p.thucLanh)+'</td><td>'+tnPill(p)+'</td>'+
        '<td><button class="tn-tgl sm'+((p.hien||hienAllEff)?' on':'')+'" '+(hienAllEff?'disabled title="Đang mở tất cả"':'onclick="tnAdminToggleOne(\''+p.maNV+'\','+(!p.hien)+')"')+'></button></td></tr>';
     if(p.coYkien){ h+='<tr class="tn-fb-row"><td colspan="5">'+
-       '<button class="tn-fb-open" onclick="tnAdminToggleThread(\''+p.id+'\',this)"><span class="tn-fb-caret">▸</span> 💬 Xem &amp; trả lời ý kiến của '+_tnEsc(p.hoTen||p.maNV)+(p.chuaTraLoi?' <span class="tn-new">mới</span>':'')+'</button>'+
+       '<button class="tn-fb-open" onclick="tnAdminToggleThread(\''+p.id+'\',this)"><span class="tn-fb-caret">▸</span> Xem &amp; trả lời ý kiến của '+_tnEsc(p.hoTen||p.maNV)+(p.chuaTraLoi?' <span class="tn-new">mới</span>':'')+'</button>'+
        '<div class="tn-thread-inline" id="tn-thr-'+p.id+'" style="display:none"></div>'+
        '</td></tr>'; }
   });
   h+='</tbody></table>'+(rows.length?'':'<div class="tn-empty" style="margin-top:8px">'+
      (list.length ? 'Không có phiếu khớp bộ lọc'
-      : '📭 Kỳ này (<b>'+_tnEsc(TN.adKy||'')+'</b>) chưa có phiếu. Nếu dữ liệu ở tháng khác → chọn lại kỳ ở ô "Xem kỳ đã có" (góc trên bên phải).')+'</div>');
+      : 'Kỳ này (<b>'+_tnEsc(TN.adKy||'')+'</b>) chưa có phiếu. Nếu dữ liệu ở tháng khác → chọn lại kỳ ở ô "Xem kỳ đã có" (góc trên bên phải).')+'</div>');
   box.innerHTML=h;
 }
 function tnAdApplyFilter(){

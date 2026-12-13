@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.235',
+  'sys.cache_version': 'v18.236',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -284,7 +284,7 @@ function _hienBannerReload(newVer){
   const el=document.createElement('div');
   el.id='_ver-banner';
   el.style.cssText='position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,#0F766E,#06b6d4);color:white;padding:12px 16px;z-index:10000;text-align:center;font-weight:700;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:slideDown .3s';
-  el.innerHTML=`🎉 Có phiên bản mới (${newVer}) — tự động tải lại sau <span id="_ver-sec">5</span>s. <button onclick="location.reload()" style="margin-left:8px;background:white;color:#0F766E;border:none;padding:4px 12px;border-radius:6px;font-weight:700;cursor:pointer">Tải ngay</button>`;
+  el.innerHTML=`Có phiên bản mới (${newVer}) — tự động tải lại sau <span id="_ver-sec">5</span>s. <button onclick="location.reload()" style="margin-left:8px;background:white;color:#0F766E;border:none;padding:4px 12px;border-radius:6px;font-weight:700;cursor:pointer">Tải ngay</button>`;
   document.body.appendChild(el);
   let s=5;
   const iv=setInterval(()=>{
@@ -390,7 +390,7 @@ const PAGE_TITLES={
   // [v11]
   'banhang':   'BÁN HÀNG',
   // [v12]
-  'admin':     '🛠️ ADMIN',
+  'admin':     'ADMIN',
   // [v10.85]
   'checklist': 'KIỂM TRA CỬA HÀNG',
   'checklist-ql': 'SỰ CỐ CỬA HÀNG',
@@ -567,6 +567,13 @@ function hubRenderHeader(){
   if(typeof SESSION==='undefined'||!SESSION) return;
   const nameEl=document.getElementById('hub-uname');
   if(nameEl) nameEl.textContent=SESSION.ten||SESSION.ma||'--';
+  // [v18.236] Dòng dưới tên: trước ghi cứng "Quản trị hệ thống" cho MỌI người → hiện đúng vai trò
+  const roleEl=document.getElementById('hub-urole');
+  if(roleEl){
+    const _vt={ADMIN:'Quản trị hệ thống',QLNS:'Quản lý nhân sự',QLBH:'Quản lý bán hàng',CUA_HANG:'Tài khoản cửa hàng',CTV:'Cộng tác viên',NV:'Nhân viên'}[SESSION.vaiTro]||'Nhân viên';
+    const _ch=(SESSION.vaiTro==='NV'||SESSION.vaiTro==='CTV'||SESSION.vaiTro==='CUA_HANG')?(SESSION.cuaHangTen||SESSION.tenCH||''):'';
+    roleEl.textContent=_vt+(_ch?' · '+_ch:'');
+  }
   const avEl=document.getElementById('hub-avatar');
   if(avEl){
     const t=(SESSION.ten||SESSION.ma||'?').trim();
@@ -974,7 +981,7 @@ function showLoginErr(msg){const el=document.getElementById('login-err');el.text
 async function forceReloadApp(){
   const ok = await appConfirm('Tải lại toàn bộ ứng dụng để lấy phiên bản mới nhất?\nBạn vẫn được đăng nhập sau khi tải lại.', { title:'Tải lại ứng dụng', okLabel:'Tải lại' });
   if (!ok) return;
-  try { if (typeof showToast === 'function') showToast('🔄 Đang tải lại...', 'info'); } catch(e){}
+  try { if (typeof showToast === 'function') showToast('Đang tải lại...', 'info'); } catch(e){}
   try {
     // Xóa toàn bộ cache của Service Worker
     if ('caches' in window) {
@@ -1668,7 +1675,7 @@ function layViTri(){
       const accVal = state.gpsAcc;
       const isWeak = accVal > Number(_getSetting("cc.gps_weak_threshold_m", 100));
       btn.className = isWeak ? 'gps-btn warn' : 'gps-btn success';
-      label.textContent = isWeak ? '⚠ GPS YẾU — vị trí có thể sai' : 'ĐÃ XÁC NHẬN VỊ TRÍ';
+      label.textContent = isWeak ? 'GPS YẾU — vị trí có thể sai' : 'ĐÃ XÁC NHẬN VỊ TRÍ';
       sub.textContent = '±' + accVal + 'm' + (isWeak ? ' · Hãy ra ngoài trời / bật wifi để chính xác hơn' : '');
       badge.textContent = isWeak ? '⚠ ' + accVal + 'm' : '✓ ĐÃ XÁC NHẬN';
       document.getElementById('gps-icon').textContent = isWeak ? '⚠️' : '✅';
@@ -1867,7 +1874,7 @@ async function _moCameraDialog(facingMode){
     dlg.style.cssText = 'position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;';
     dlg.innerHTML = `
       <video id="cameraVideo" autoplay playsinline style="max-width:100%;max-height:75vh;background:#000"></video>
-      <div style="position:absolute;top:16px;left:16px;color:#fff;font-size:14px" id="cameraStatus">⏳ Đang mở camera...</div>
+      <div style="position:absolute;top:16px;left:16px;color:#fff;font-size:14px" id="cameraStatus">Đang mở camera...</div>
       <div style="position:absolute;bottom:30px;left:0;right:0;display:flex;gap:16px;justify-content:center;align-items:center">
         <button onclick="dongCamera()" style="padding:14px 22px;background:#444;color:#fff;border:none;border-radius:50px;font-size:14px">Hủy</button>
         <button onclick="chupAnhCamera()" id="btn-chup-anh" style="width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid #ccc;font-size:32px">📷</button>
@@ -1888,12 +1895,12 @@ async function _moCameraDialog(facingMode){
       audio: false
     });
     _cameraVideo.srcObject = _cameraStream;
-    status.textContent = '📷 Bấm nút để chụp';
+    status.textContent = 'Bấm nút để chụp';
   } catch(e) {
-    status.textContent = '❌ Không truy cập được camera';
+    status.textContent = 'Không truy cập được camera';
     const btnChup = document.getElementById('btn-chup-anh');
     if(btnChup) btnChup.style.display = 'none';
-    status.innerHTML = '❌ Thiết bị không có camera hoặc chưa cấp quyền.<br><br>' +
+    status.innerHTML = 'Thiết bị không có camera hoặc chưa cấp quyền.<br><br>' +
       '<span style="font-size:13px;color:#ccc">Vui lòng:<br>' +
       '• Sử dụng điện thoại có camera<br>' +
       '• Cấp quyền truy cập camera cho trình duyệt</span>';
@@ -1979,8 +1986,8 @@ function xuLyAnhChup(input){
   const ageMs = Date.now() - (file.lastModified || 0);
   if(ageMs > 120000){ // 2 phút
     const errEl = document.getElementById('camera-err');
-    if(errEl){ errEl.textContent = '⚠ Ảnh không hợp lệ — vui lòng chụp ảnh mới bằng camera, không chọn từ thư viện.'; errEl.style.display = 'block'; }
-    showToast('⚠ Không được chọn ảnh cũ. Vui lòng chụp ảnh mới.', 'err');
+    if(errEl){ errEl.textContent = 'Ảnh không hợp lệ — vui lòng chụp ảnh mới bằng camera, không chọn từ thư viện.'; errEl.style.display = 'block'; }
+    showToast('Không được chọn ảnh cũ. Vui lòng chụp ảnh mới.', 'err');
     input.value = '';
     return;
   }
@@ -2106,7 +2113,7 @@ function _ccInvalidateStale(){
   }
   if (changed) {
     updateSubmitBtn();
-    if (typeof showToast === 'function') showToast('⚠ Dữ liệu chấm công đã hết hạn ' + (_ccFreshLimitMs()/1000) + 's, vui lòng lấy lại GPS / chụp ảnh', 'warn');
+    if (typeof showToast === 'function') showToast('Dữ liệu chấm công đã hết hạn ' + (_ccFreshLimitMs()/1000) + 's, vui lòng lấy lại GPS / chụp ảnh', 'warn');
   }
   _ccCountdownTick();
 }
@@ -2256,11 +2263,11 @@ function _doSubmitFinal(){
   } catch(e){}
 
   // [v16.7] KHÔNG báo thành công vội — CHỜ server xác nhận để tránh mất bản ghi khi mạng lỗi
-  setBtn('s-loading', '⏳ Đang chấm công...');
+  setBtn('s-loading', 'Đang chấm công...');
   const rb = document.getElementById('result-box');
   rb.style.display = 'block';
   rb.className = 'result-box r-ok';
-  rb.innerHTML = '⏳ Đang gửi lên hệ thống, vui lòng đợi...';
+  rb.innerHTML = 'Đang gửi lên hệ thống, vui lòng đợi...';
 
   // [v12-P2] Gửi server qua Supabase Storage + RPC
   // 1) Upload ảnh selfie lên Storage trước (nếu có) → lấy URL
@@ -2326,7 +2333,7 @@ function _doSubmitFinal(){
       } catch(ex){ lastErr = (ex && ex.message) || 'Lỗi mạng'; }
       // Chưa thành công → thử lại (trừ lần cuối), backoff tăng dần
       if (attempt < 3){
-        setBtn('s-loading', '⏳ Mạng chậm, thử lại (' + attempt + '/3)...');
+        setBtn('s-loading', 'Mạng chậm, thử lại (' + attempt + '/3)...');
         await new Promise(r => setTimeout(r, 1200 * attempt));
       }
     }
@@ -2538,7 +2545,7 @@ function renderLog(){
 
     let errRows='';
     if(logStatus === 'CHO'){
-      const loiLabels = cbCho.map(cb=>cb.loiType==='gps'?'📍 Sai vị trí':cb.loiType==='ca'?'🔄 Sai ca':cb.loiType==='thieu'?'⏰ Thiếu Ra ca':'⚠ '+cb.loaiCB);
+      const loiLabels = cbCho.map(cb=>cb.loiType==='gps'?'Sai vị trí':cb.loiType==='ca'?'Sai ca':cb.loiType==='thieu'?'Thiếu Ra ca':'⚠ '+cb.loaiCB);
       const tatCaDaGT = cbCho.every(cb => cb.daGiaiTrinh || !!cb.giaiTrinh);
       const giaiTrinhText = (cbCho.find(cb => cb.giaiTrinh) || {}).giaiTrinh || '';
       const loiDisplay = loiLabels.join(' · ');
@@ -2571,7 +2578,7 @@ function renderLog(){
         <span class="log-badge ${l.lbcls}">${l.loai}</span>
         <span class="log-time">${l.time}</span>
         ${l.tenCH?`<span class="log-ch">· ${_chLog}</span>`:''}
-        ${isLoi?`<span class="log-st ${stCls}">⚠ ${stTxt}</span>`:`<span class="log-st ls-ok">✓ Hợp lệ</span>`}
+        ${isLoi?`<span class="log-st ${stCls}">${stTxt}</span>`:`<span class="log-st ls-ok">✓ Hợp lệ</span>`}
       </div>
       ${errRows}
     </div>`;
@@ -2579,7 +2586,7 @@ function renderLog(){
 }
 
 function moGiaiTrinhTuLog(ngay){
-  openGiaiTrinh('⚠️ Giải trình chấm công', 'Vui lòng chọn lý do để QLNS xem xét.', ngay);
+  openGiaiTrinh('Giải trình chấm công', 'Vui lòng chọn lý do để QLNS xem xét.', ngay);
   document.getElementById('gt-timer').style.display='none';
 }
 
@@ -2594,7 +2601,7 @@ function moGiaiTrinhNhieuCB(cbIdsStr, ngay, ccId, loiType, cbId){
   _gtCcId = ccId || '';
   _gtCbId = cbId || '';
   _gtLoiType = loiType || '';
-  openGiaiTrinh('⚠️ Giải trình chấm công', 'Vui lòng chọn lý do để QLNS xem xét.', ngay);
+  openGiaiTrinh('Giải trình chấm công', 'Vui lòng chọn lý do để QLNS xem xét.', ngay);
   document.getElementById('gt-timer').style.display='none';
   // [v7.0] Hiện UI sửa CH / loại ca nếu là lỗi GPS/SAI CH/SAI CA
   _gtSetupSuaUI();
@@ -2614,8 +2621,8 @@ function taiGioCong(){
   gcData=[];
   const [y,m]=gcThang.split('-').map(Number);
   document.getElementById('thang-label').textContent=THANG_VI[m]+' '+y;
-  document.getElementById('gc-content').innerHTML='<div class="gc-empty">⏳ Đang tải dữ liệu...</div>';
-  ['gc-so-ngay','gc-tong-gio'].forEach(id=>document.getElementById(id).textContent='--');
+  document.getElementById('gc-content').innerHTML='<div class="gc-empty">Đang tải dữ liệu...</div>';
+  ['gc-so-ngay','gc-tong-gio','gc-tb-ngay'].forEach(id=>{const e=document.getElementById(id); if(e) e.textContent='--';});
 
   // [v10.85] Đồng thời load cham_cong raw để build doiMap (detect bản ghi tại Đội SALE)
   const lastDay = new Date(y, m, 0).getDate();
@@ -2662,7 +2669,12 @@ function taiGioCong(){
     const tongGioGiay = Math.round((Number(d.tongGio)||0) * 3600);
     const tgGio = Math.floor(tongGioGiay / 3600);
     const tgPhut = Math.floor((tongGioGiay % 3600) / 60);
-    document.getElementById('gc-tong-gio').textContent = tgGio + 'g ' + String(tgPhut).padStart(2,'0') + 'p';
+    // [v18.236] Đơn vị g/p nhỏ hơn số → thẻ không gãy dòng; thêm TB / ngày (tổng giờ ÷ ngày công)
+    const _gp = (giay) => { const g = Math.floor(giay / 3600), p = Math.floor((giay % 3600) / 60);
+      return g + '<small class="u">g</small> ' + String(p).padStart(2,'0') + '<small class="u">p</small>'; };
+    document.getElementById('gc-tong-gio').innerHTML = _gp(tongGioGiay);
+    const _tbEl = document.getElementById('gc-tb-ngay');
+    if (_tbEl) _tbEl.innerHTML = (Number(d.soNgay) > 0) ? _gp(Math.round(tongGioGiay / Number(d.soNgay))) : '--';
     _renderGioCongTable();
   })
   .catch(()=>{document.getElementById('gc-content').innerHTML='<div class="gc-empty" style="color:var(--red)">Lỗi tải dữ liệu.</div>';});
@@ -2702,7 +2714,7 @@ function _gcBadgeTrangThai(p) {
       const ly = p.cb_ly_do_tu_choi ? ` – ${escHtml(p.cb_ly_do_tu_choi)}` : '';
       return renderBadge(`✕ Bị từ chối${ly}`, 'fail', true);
     }
-    if (cb === 'DA_GIAI_TRINH') return renderBadge('⏳ Chờ duyệt', 'wait');
+    if (cb === 'DA_GIAI_TRINH') return renderBadge('Chờ duyệt', 'wait');
     if (cb === 'CHUA_GIAI_TRINH') return renderBadge('• Chưa giải trình', 'none');
   }
 
@@ -2720,7 +2732,7 @@ function _gcBadgeTrangThai(p) {
       const ly = p.bs_ly_do_tu_choi ? ` – ${escHtml(p.bs_ly_do_tu_choi)}` : '';
       return renderBadge(`✕ Bị từ chối${ly}`, 'fail', true);
     }
-    if (bs === 'CHO_DUYET' || bs === 'DA_GIAI_TRINH') return renderBadge('⏳ Chờ duyệt bổ sung', 'wait');
+    if (bs === 'CHO_DUYET' || bs === 'DA_GIAI_TRINH') return renderBadge('Chờ duyệt bổ sung', 'wait');
     return renderBadge('• Chưa xin bổ sung', 'none');
   }
 
@@ -2729,17 +2741,17 @@ function _gcBadgeTrangThai(p) {
 
 function _renderGioCongTable(){
   if(!gcData.length){
-    document.getElementById('gc-content').innerHTML='<div class="gc-empty">📭 Chưa có dữ liệu tháng này</div>';
+    document.getElementById('gc-content').innerHTML='<div class="gc-empty">Chưa có dữ liệu tháng này</div>';
     return;
   }
   const byNgay = {};
   gcData.forEach(p => { if(!byNgay[p.ngay]) byNgay[p.ngay]=[]; byNgay[p.ngay].push(p); });
 
   const LY_DO_MAP = {
-    'KHAC_CH':     '⚠ Khác CH',
-    'CO_CANH_BAO': '⚠ Có cảnh báo',
-    'THIEU_RA':    '⚠ Thiếu Ra',
-    'THIEU_VAO':   '⚠ Thiếu Vào'
+    'KHAC_CH':     'Khác CH',
+    'CO_CANH_BAO': 'Có cảnh báo',
+    'THIEU_RA':    'Thiếu Ra',
+    'THIEU_VAO':   'Thiếu Vào'
   };
 
   let rows='';
@@ -2838,7 +2850,7 @@ function renderGioCong(){
   if(!gcData.length){
     document.getElementById('gc-so-ngay').textContent='0';
     document.getElementById('gc-tong-gio').textContent='0g';
-    document.getElementById('gc-content').innerHTML='<div class="gc-empty">📭 Chưa có dữ liệu tháng này</div>';
+    document.getElementById('gc-content').innerHTML='<div class="gc-empty">Chưa có dữ liệu tháng này</div>';
     return;
   }
   // FIX v9: đếm ngày DUY NHẤT có trạng thái ĐỦ CA
@@ -2903,8 +2915,8 @@ function taiGioCongQLRange(){
   if(tu>den){document.getElementById('gcql-den').value=tu;return;}
   document.getElementById('gcql-nav-range').querySelector('.thang-label').textContent=
     fmtNgay(tu)+' → '+fmtNgay(den);
-  document.getElementById('gcql-content').innerHTML='<div class="gc-empty">⏳ Đang tải...</div>';
-  ['gcql-nv','gcql-ngay','gcql-gio'].forEach(id=>document.getElementById(id).textContent='--');
+  document.getElementById('gcql-content').innerHTML='<div class="gc-empty">Đang tải...</div>';
+  ['gcql-nv','gcql-ngay','gcql-gio','gcql-tb'].forEach(id=>{const e=document.getElementById(id); if(e) e.textContent='--';});
   // [v12-P2] Supabase RPC theo từng tháng rồi gộp lại
   const thangTu=tu.substring(0,7), thangDen=den.substring(0,7);
   const fetches=[];
@@ -2956,8 +2968,8 @@ function taiGioCongQL(){
   }
   const [y,m]=gcThangQL.split('-').map(Number);
   document.getElementById('thang-label-ql').textContent=THANG_VI[m]+' '+y;
-  document.getElementById('gcql-content').innerHTML='<div class="gc-empty">⏳ Đang tải...</div>';
-  ['gcql-nv','gcql-ngay','gcql-gio'].forEach(id=>document.getElementById(id).textContent='--');
+  document.getElementById('gcql-content').innerHTML='<div class="gc-empty">Đang tải...</div>';
+  ['gcql-nv','gcql-ngay','gcql-gio','gcql-tb'].forEach(id=>{const e=document.getElementById(id); if(e) e.textContent='--';});
   // [v12-P2] Supabase RPC
   // [v10.85 YC#1] Load song song: RPC + bảng cua_hang để enrich khu vực
   Promise.all([
@@ -3044,7 +3056,7 @@ function renderGioCongQL(){
     return _isValid(r.trangThai);
   });
   if(!filtered.length){
-    ['gcql-nv','gcql-ngay','gcql-gio'].forEach(id=>document.getElementById(id).textContent='0');
+    ['gcql-nv','gcql-ngay','gcql-gio','gcql-tb'].forEach(id=>{const e=document.getElementById(id); if(e) e.textContent='0';});
     document.getElementById('gcql-content').innerHTML='<div class="gc-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Không có nhân viên nào đã hoàn tất chấm công</div>';
     return;
   }
@@ -3070,6 +3082,9 @@ function renderGioCongQL(){
   document.getElementById('gcql-nv').textContent   = _fmtVN(nvSet.size);
   document.getElementById('gcql-ngay').textContent = _fmtVN(ngayDone.size);
   document.getElementById('gcql-gio').textContent  = _fmtPhutVN(tongPhut);
+  // [v18.236] TB giờ / ngày công = tổng phút ÷ số ngày công (1 số lẻ)
+  const _tbEl = document.getElementById('gcql-tb');
+  if (_tbEl) _tbEl.textContent = ngayDone.size ? (tongPhut / 60 / ngayDone.size).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0';
 
   // [v10.85 YC#2] Map KV đầy đủ về tên ngắn — bỏ prefix "Khu vực"
   const _kvShort = (kv) => {
@@ -3209,7 +3224,7 @@ function _openGioCongChiTiet(maNV, tenNV, ngayClick){
   if (!modal) return;
   document.getElementById('gcql-detail-title').textContent = tenNV + ' (' + maNV + ')';
   document.getElementById('gcql-detail-thang').textContent = thang;
-  document.getElementById('gcql-detail-content').innerHTML = '<div class="gc-empty">⏳ Đang tải...</div>';
+  document.getElementById('gcql-detail-content').innerHTML = '<div class="gc-empty">Đang tải...</div>';
   document.getElementById('gcql-detail-so-ngay').textContent = '--';
   document.getElementById('gcql-detail-tong-gio').textContent = '--';
   modal.style.display = 'flex';
@@ -3331,7 +3346,7 @@ function renderTaiKhoan(){
   const vt=SESSION.vaiTro;
   if(vt==='QLNS'||vt==='ADMIN'){
     const el=document.getElementById('acc-vaitro');
-    el.textContent=vt==='ADMIN'?'👑 Admin':'🛡️ Quản lý nhân sự';
+    el.textContent=vt==='ADMIN'?'Admin':'Quản lý nhân sự';
     el.style.display='inline-block';
   }
 
@@ -3980,7 +3995,7 @@ async function _gtSetupSuaUI() {
     const q = await supa.rpc('fn_nv_quota_status', { p_ma_nv: SESSION.ma }).then(r => r.data);
     if (q) {
       if (q.da_dong_bang) {
-        info.textContent = '⛔ Tài khoản đã bị đóng băng do vượt quota. Chỉ có thể giải trình bằng text, không sửa CH/loại ca.';
+        info.textContent = 'Tài khoản đã bị đóng băng do vượt quota. Chỉ có thể giải trình bằng text, không sửa CH/loại ca.';
         wrap.style.display = 'block';
         return;
       }
@@ -4078,7 +4093,7 @@ function guiGiaiTrinh(){
       closeGiaiTrinh();
       let msg = '✓ Đã gửi giải trình. QLNS sẽ xem xét sớm.';
       if (res.khoang_cach_moi != null) {
-        msg = `✓ Đã gửi. Khoảng cách mới: ${res.khoang_cach_moi}m. ${res.khoang_cach_moi > 100 ? '⚠ Vẫn xa CH, đã báo QLNS.' : '✓ Trong phạm vi.'}`;
+        msg = `✓ Đã gửi. Khoảng cách mới: ${res.khoang_cach_moi}m. ${res.khoang_cach_moi > 100 ? 'Vẫn xa CH, đã báo QLNS.' : '✓ Trong phạm vi.'}`;
       }
       showToast(msg,'ok');
       taiLichSu();
@@ -4519,7 +4534,7 @@ function taiNhanSu(forceRefresh){
   if(_chanXemNS()) return;   // [v18.28] ADMIN/QLNS + CỬA HÀNG (xem, lọc theo cuaHangMa); nút hành động vẫn gate _canQuanLyNS/isQL
   const list=document.getElementById('ns-list');
   if(!nsData.length||forceRefresh)
-    list.innerHTML='<div class="ns-empty">⏳ Đang tải nhân sự...</div>';
+    list.innerHTML='<div class="ns-empty">Đang tải nhân sự...</div>';
   const q=nsSearchQ?'&q='+encodeURIComponent(nsSearchQ):'';
   // [v10 Yc #3] Phạm vi thời gian cho "Nghỉ phép"
   const [nsTu,nsDen]=_getNSRange();
@@ -4536,7 +4551,7 @@ function taiNhanSu(forceRefresh){
     _loadMaChuyenSet(),   // [v18.105] nạp tập mã đã chuyển để lọc
     _loadMaPhanQuyenSet()   // [v18.140] nạp tập mã phân quyền để ẩn khỏi cửa hàng
   ]).then(([{ data: d, error }]) => {
-    if(error || !d){list.innerHTML='<div class="ns-empty">❌ Lỗi tải. Bấm ↻ để thử lại.</div>';return;}
+    if(error || !d){list.innerHTML='<div class="ns-empty">Lỗi tải. Bấm ↻ để thử lại.</div>';return;}
     nsData=_locPhanQuyenCH(_locMaChuyen(d.danhSach), x=>x.ma);   // [v18.105] ẩn mã đã chuyển + [v18.140] ẩn mã phân quyền khỏi cửa hàng
     nsCBList=d.canhBaoChuaXuLy||[];
     nsNghiMaSet=new Set((d.stats && d.stats.dsNghiMa) || []);
@@ -4557,7 +4572,7 @@ function taiNhanSu(forceRefresh){
     document.getElementById('ns-refresh-btn').style.display='flex';
     _silentCheckDonNghi();
   })
-  .catch(()=>{list.innerHTML='<div class="ns-empty">❌ Lỗi tải. Bấm ↻ để thử lại.</div>';});
+  .catch(()=>{list.innerHTML='<div class="ns-empty">Lỗi tải. Bấm ↻ để thử lại.</div>';});
 }
 
 // [v10.85 Yc #6] Chỉ cập nhật badge (banner ns-donnghi-banner đã bị xóa)
@@ -4657,10 +4672,10 @@ function renderNhanSu(){
       const noiDung = cb.noiDung ? `<div style="font-size:11px;color:var(--text-m);margin-top:3px;line-height:1.4">${escHtml(cb.noiDung)}</div>` : '';
       const giaiTrinh = daDaGT
         ? `<div style="background:#FFFBEB;border-left:3px solid #F59E0B;padding:6px 8px;margin-top:5px;border-radius:4px;font-size:11px;line-height:1.4">
-             <span style="color:#92400E;font-weight:600">📝 Giải trình:</span> ${escHtml(cb.giaiTrinh)}
+             <span style="color:#92400E;font-weight:600">Giải trình:</span> ${escHtml(cb.giaiTrinh)}
            </div>`
         : `<div style="background:#FEF2F2;border-left:3px solid #EF4444;padding:6px 8px;margin-top:5px;border-radius:4px;font-size:11px;color:#991B1B">
-             ⚠️ Chưa giải trình
+             Chưa giải trình
            </div>`;
       const btnDuyet=isQL?`<div class="ns-duyet-wrap" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
         ${isRequireFix ? `<button class="ns-btn-ok" style="background:#F59E0B" onclick="adm2OpenSuaLog('${cb.maNV}','${cb.ngay||''}','${cb.id||cb.cbRowIdx}')">✎ Sửa lịch</button>` : ''}
@@ -4714,7 +4729,7 @@ function renderNhanSu(){
     const isLoi=nv.xacNhan==='KHÔNG HỢP LỆ';
     const avClass=isLoi?'ns-av-loi':(nghiMode?'ns-av-chua':(avCls[nv.trangThai]||'ns-av-chua'));
     const badgeCls=isLoi?'nsb-loi':(nghiMode?'nsb-chua':(ttCls[nv.trangThai]||'nsb-chua'));
-    const badgeLbl=isLoi?'⚠ Cần duyệt':(nghiMode?'🌿 Nghỉ phép':(ttLbl[nv.trangThai]||nv.trangThai));
+    const badgeLbl=isLoi?'Cần duyệt':(nghiMode?'Nghỉ phép':(ttLbl[nv.trangThai]||nv.trangThai));
     const gio=nv.gio?' · '+nv.gio:'';
     const nvCB=nsCBList.filter(cb=>cb.maNV===nv.ma);
     const nvCBTxt=nvCB.length>0?`<span style="font-size:10px;color:var(--red);margin-left:4px">(${nvCB.length} CB)</span>`:'';

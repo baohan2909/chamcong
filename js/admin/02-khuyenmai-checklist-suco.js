@@ -200,12 +200,12 @@ function _ctRenderResult(r, validCount, totalRows){
   const _tbCardEl = document.getElementById('ct-tb-card');
   if (_tbCardEl && r.n !== 2) _tbCardEl.style.display = 'none';
   if (validCount === 0) {
-    box.innerHTML = `<div class="ct-empty-hint">💡 Nhập giá ít nhất 1 sản phẩm để xem gợi ý chương trình.</div>`;
+    box.innerHTML = `<div class="ct-empty-hint">Nhập giá ít nhất 1 sản phẩm để xem gợi ý chương trình.</div>`;
     return;
   }
   const best = r.best;
   if (!best.applicable) {
-    box.innerHTML = `<div class="ct-empty-hint">⚠ ${escHtml(best.ten)}. Khách thanh toán nguyên giá <b>${_ctFmtVN(r.total)} ₫</b>.</div>`;
+    box.innerHTML = `<div class="ct-empty-hint">${escHtml(best.ten)}. Khách thanh toán nguyên giá <b>${_ctFmtVN(r.total)} ₫</b>.</div>`;
     return;
   }
 
@@ -228,7 +228,7 @@ function _ctRenderResult(r, validCount, totalRows){
       : `<s>${nhanPrice}</s> <b>Tặng</b>`;
     const giftLine = `<div class="ct-order-item gift">
       <div class="ct-order-rank">${rankGlobal++}</div>
-      <span class="ct-order-tag gift">🎁 SP NHẬN</span>
+      <span class="ct-order-tag gift">SP NHẬN</span>
       <div class="ct-order-price">${nhanHtml}</div>
     </div>`;
     const hint = `TB(2 SP mua) = <b>${_ctFmtVN(g.tb)} ₫</b>` + (isBu
@@ -282,7 +282,7 @@ function _ctRenderResult(r, validCount, totalRows){
   const bIsBest = best.key === 'B';
   const compareHtml = (r.n >= 2) ? `
     <div class="ct-compare">
-      <div class="ct-compare-title">📊 SO SÁNH CÁC PHƯƠNG ÁN</div>
+      <div class="ct-compare-title">SO SÁNH CÁC PHƯƠNG ÁN</div>
       <div class="ct-compare-row ${aIsBest?'best':''}">
         <div class="ct-compare-dot"></div>
         <div class="ct-compare-name">Giảm 20% tổng bill</div>
@@ -331,7 +331,7 @@ function _ctRenderResult(r, validCount, totalRows){
           <div class="ct-best-stat-lbl" style="margin-top:2px">từ ${_ctFmtVN(r.total)} ₫</div>
         </div>
       </div>
-      <div class="ct-order-title">📋 Cách sắp xếp trên máy bán hàng</div>
+      <div class="ct-order-title">Cách sắp xếp trên máy bán hàng</div>
       ${arrangeHtml}
     </div>
     ${compareHtml}
@@ -724,10 +724,10 @@ async function chkRenderHandover(){
     } else {
       const vds = (d.van_de||[]).map(v=>`<div class="chk-handover-issue"><b>${escHtml(v.muc_ten)}</b>${v.da_xu_ly?' ✓ đã xử lý':''}: ${escHtml(v.mo_ta)}</div>`).join('');
       box.innerHTML = `<div class="chk-handover">
-        <div class="chk-handover-title">⚠ Bàn giao gần nhất — ${d.so_van_de} vấn đề${d.so_khan_cap?' ('+d.so_khan_cap+' khẩn cấp)':''}</div>
+        <div class="chk-handover-title">Bàn giao gần nhất — ${d.so_van_de} vấn đề${d.so_khan_cap?' ('+d.so_khan_cap+' khẩn cấp)':''}</div>
         <div class="chk-handover-meta">${escHtml(d.ten_nv_snapshot||'')} · ${tStr}</div>
         ${vds}
-        ${d.ghi_chu?`<div class="chk-handover-issue" style="margin-top:5px;font-style:italic">📝 ${escHtml(d.ghi_chu)}</div>`:''}
+        ${d.ghi_chu?`<div class="chk-handover-issue" style="margin-top:5px;font-style:italic">${escHtml(d.ghi_chu)}</div>`:''}
       </div>`;
     }
   } catch(e){ box.innerHTML=''; }
@@ -736,7 +736,7 @@ async function chkRenderHandover(){
 // Xem lại các lần kiểm hôm nay
 async function chkRenderToday(){
   const list = document.getElementById('chk-today-list');
-  list.innerHTML = '<div class="ns-empty">⏳ Đang tải...</div>';
+  list.innerHTML = '<div class="ns-empty">Đang tải...</div>';
   try {
     const now = new Date();
     const today = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
@@ -775,7 +775,7 @@ function chkRecHtml(c){
         <span class="chk-rec-badge ${c.co_van_de?'issue':'ok'}">${c.co_van_de?(c.so_van_de+' vấn đề'):'Tất cả bình thường'}</span>
       </div>
       <div class="chk-rec-by">${escHtml(c.ten_nv_snapshot||'')} · ${c.tong_muc} mục kiểm</div>
-      ${c.ghi_chu?`<div class="chk-rec-note">📝 ${escHtml(c.ghi_chu)}</div>`:''}
+      ${c.ghi_chu?`<div class="chk-rec-note">${escHtml(c.ghi_chu)}</div>`:''}
     </div>
     ${issues?`<div class="chk-rec-issues">${issues}</div>`:''}
   </div>`;
@@ -825,7 +825,7 @@ function chkqlSetMucDo(md, btn){
 
 async function chkqlLoadVanDe(){
   const list = document.getElementById('chkql-list');
-  list.innerHTML = '<div class="ns-empty">⏳ Đang tải...</div>';
+  list.innerHTML = '<div class="ns-empty">Đang tải...</div>';
   const tu = document.getElementById('chkql-tu').value || null;
   const den = document.getElementById('chkql-den').value || null;
   const params = { p_tu_ngay: tu, p_den_ngay: den };
@@ -867,8 +867,8 @@ function chkqlVdHtml(v){
       <div class="chkql-vd-mota">${escHtml(v.mo_ta)}</div>
       ${photos?`<div class="chkql-vd-photos">${photos}</div>`:''}
       <div class="chkql-vd-meta">
-        <span>👤 ${escHtml(v.ten_nv_snapshot||'')}</span>
-        <span>🕐 ${tStr}</span>
+        <span>${escHtml(v.ten_nv_snapshot||'')}</span>
+        <span>${tStr}</span>
         ${v.da_xu_ly?`<span style="color:#059669">✓ ${escHtml(v.nguoi_xu_ly||'')} đã xử lý</span>`:''}
       </div>
     </div>
@@ -895,7 +895,7 @@ async function chkqlXuLy(id){
 
 async function chkqlLoadThongKe(){
   const box = document.getElementById('chkql-thongke');
-  box.innerHTML = '<div class="ns-empty">⏳ Đang tải...</div>';
+  box.innerHTML = '<div class="ns-empty">Đang tải...</div>';
   const tu = document.getElementById('chkql-tu').value || null;
   const den = document.getElementById('chkql-den').value || null;
   try {
@@ -913,7 +913,7 @@ async function chkqlLoadThongKe(){
         <div class="chkql-stat pending"><div class="chkql-stat-val">${d.chua_xu_ly||0}</div><div class="chkql-stat-lbl">Chưa xử lý</div></div>
       </div>
       <div class="chkql-tk-card">
-        <div class="chkql-tk-title">🏪 Cửa hàng nhiều sự cố nhất</div>
+        <div class="chkql-tk-title">Cửa hàng nhiều sự cố nhất</div>
         ${(d.ch_nhieu_su_co||[]).length ? (d.ch_nhieu_su_co||[]).map((x,i)=>`
           <div class="chkql-tk-row">
             <div class="chkql-tk-rank">${i+1}</div>
@@ -923,7 +923,7 @@ async function chkqlLoadThongKe(){
           </div>`).join('') : '<div style="color:#94A3B8;font-size:13px">Không có dữ liệu</div>'}
       </div>
       <div class="chkql-tk-card">
-        <div class="chkql-tk-title">📂 Loại sự cố thường gặp (theo nhóm)</div>
+        <div class="chkql-tk-title">Loại sự cố thường gặp (theo nhóm)</div>
         ${(d.loai_su_co||[]).length ? (d.loai_su_co||[]).map((x,i)=>`
           <div class="chkql-tk-row">
             <div class="chkql-tk-rank">${i+1}</div>
@@ -933,7 +933,7 @@ async function chkqlLoadThongKe(){
           </div>`).join('') : '<div style="color:#94A3B8;font-size:13px">Không có dữ liệu</div>'}
       </div>
       <div class="chkql-tk-card">
-        <div class="chkql-tk-title">🔧 Hạng mục hay lỗi nhất</div>
+        <div class="chkql-tk-title">Hạng mục hay lỗi nhất</div>
         ${(d.muc_hay_loi||[]).length ? (d.muc_hay_loi||[]).map((x,i)=>`
           <div class="chkql-tk-row">
             <div class="chkql-tk-rank">${i+1}</div>

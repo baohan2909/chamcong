@@ -107,7 +107,7 @@ async function xkcExecute(){
 
   const coTaiKhoan = tables.some(t => XKC_DANGER.tables.includes(t));
   let msg = 'XÁC NHẬN CUỐI: Xóa sạch dữ liệu của ' + tables.length + ' bảng. KHÔNG THỂ hoàn tác.';
-  if (coTaiKhoan) msg += '\n\n⚠ Có bảng TÀI KHOẢN/CẤU HÌNH GỐC — xóa sẽ khiến KHÔNG ĐĂNG NHẬP ĐƯỢC. Chắc chắn?';
+  if (coTaiKhoan) msg += '\n\nCó bảng TÀI KHOẢN/CẤU HÌNH GỐC — xóa sẽ khiến KHÔNG ĐĂNG NHẬP ĐƯỢC. Chắc chắn?';
   if (!window.confirm(msg)) return;
 
   const btn = document.getElementById('xkc-del-btn');

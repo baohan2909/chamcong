@@ -18,11 +18,11 @@ function taiDonNghiCuaToi(){
   if(!SESSION)return;
   const listEl=document.getElementById('lcnv-nghi-list');
   if(!listEl)return;
-  listEl.innerHTML='<div class="dnp-empty">⏳ Đang tải đơn...</div>';
+  listEl.innerHTML='<div class="dnp-empty">Đang tải đơn...</div>';
   // [v12-P3] Supabase RPC
   supa.rpc('fn_get_don_nghi_cua_toi', { p_ma_nv: SESSION.ma })
   .then(({ data: arr, error }) => {
-    if(error || !Array.isArray(arr)){listEl.innerHTML='<div class="dnp-empty">❌ Lỗi tải.</div>';return;}
+    if(error || !Array.isArray(arr)){listEl.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
     
     // [v9.45 BUG-FIX] Group by ngày → tạo cấu trúc theoDon mà renderDonNghiCuaToi cần
     // Adapt sang format cũ: { ngay, loai, ghiChuNV (lyDo|anhUrl), trangThai, ghiChuQLNS, tenCH, maCH }
@@ -58,7 +58,7 @@ function taiDonNghiCuaToi(){
     renderDonNghiCuaToi();
   }).catch((e)=>{
     console.error('[Đơn nghỉ NV] Lỗi:', e);
-    listEl.innerHTML='<div class="dnp-empty">❌ Lỗi kết nối.</div>';
+    listEl.innerHTML='<div class="dnp-empty">Lỗi kết nối.</div>';
   });
 }
 
@@ -102,7 +102,7 @@ function renderDonNghiCuaToi(){
   const theoDonAll=_donCuaToi.theoDon||[];
   const theoDon=theoDonAll.filter(g=>g.ngay>=tu&&g.ngay<=den);
   if(!theoDon.length){
-    listEl.innerHTML='<div class="dnp-empty" style="margin-top:16px">📭 Không có đơn nào trong phạm vi.<br><span style="font-size:11px;margin-top:4px;display:inline-block;color:var(--text-m)">Chọn "Tất cả" để xem mọi đơn đã gửi.</span></div>';
+    listEl.innerHTML='<div class="dnp-empty" style="margin-top:16px">Không có đơn nào trong phạm vi.<br><span style="font-size:11px;margin-top:4px;display:inline-block;color:var(--text-m)">Chọn "Tất cả" để xem mọi đơn đã gửi.</span></div>';
     return;
   }
   const dow2=['CN','T2','T3','T4','T5','T6','T7'];
@@ -119,7 +119,7 @@ function renderDonNghiCuaToi(){
         lyDoTxt=ghiChu.substring(0,pipeIdx).trim();
         linkAnh=ghiChu.substring(pipeIdx+3).trim();
       }
-      const qlnsNote=don.ghiChuQLNS?`<div class="dnp-qlns-note">💬 QLNS: ${don.ghiChuQLNS}</div>`:'';
+      const qlnsNote=don.ghiChuQLNS?`<div class="dnp-qlns-note">QLNS: ${don.ghiChuQLNS}</div>`:'';
       return `<div class="dnp-item">
         <div class="dnp-item-top">
           <div class="dnp-info">
@@ -129,7 +129,7 @@ function renderDonNghiCuaToi(){
           <span class="dnp-badge ${badgeCls}">${don.trangThai}</span>
         </div>
         ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">📎 Xem ảnh đơn đã gửi</div>`:''}
+        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">Xem ảnh đơn đã gửi</div>`:''}
         ${qlnsNote}
       </div>`;
     }).join('');
@@ -312,7 +312,7 @@ function taiDashboard(){
   const _ch=(typeof _laCuaHang==='function'&&_laCuaHang())?(SESSION.cuaHangMa||null):null;
   ['dash-k-tong','dash-k-dilam','dash-k-nghi','dash-k-khong','dash-k-cb','dash-k-cbcho','dash-k-dncho']
     .forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='…';});
-  ['dash-alerts','dash-diem','dash-tc'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="dash-alert-empty">⏳ Đang tải...</div>';});
+  ['dash-alerts','dash-diem','dash-tc'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="dash-alert-empty">Đang tải...</div>';});
   const _den = den || _fmtNgayLocal(new Date());
   const thang = String(_den).slice(0,7);
   const today = _fmtNgayLocal(new Date());
@@ -514,7 +514,7 @@ function _renderRankCH(ch){
 
 function _renderDashAlerts(alerts){
   const el=document.getElementById('dash-alerts');
-  if(!alerts||!alerts.length){el.innerHTML='<div class="dash-alert-empty">✅ Không có cảnh báo nào</div>';return;}
+  if(!alerts||!alerts.length){el.innerHTML='<div class="dash-alert-empty">Không có cảnh báo nào</div>';return;}
   const iconMap={
     CO_LICH_KHONG_TT:{cls:'warn',ico:'⏰'},
     KHONG_HOAT_DONG: {cls:'err', ico:'⚠'},
@@ -628,7 +628,7 @@ function _bscCanBienBan(d){
 let _bscBBAnhs = [];   // [{blob, dataUrl}]
 async function bscBBChonAnh(inp){
   const files = Array.prototype.slice.call(inp.files||[]); if(!files.length) return;
-  const ten=document.getElementById('bsc-bb-ten'); if(ten)ten.textContent='⏳ Đang xử lý ảnh…';
+  const ten=document.getElementById('bsc-bb-ten'); if(ten)ten.textContent='Đang xử lý ảnh…';
   for(const f of files){
     try{ let out={blob:f,dataUrl:null}; if(typeof muanonCompressAnh==='function') out=await muanonCompressAnh(f); _bscBBAnhs.push({blob:out.blob||f,dataUrl:out.dataUrl}); }catch(e){}
   }
@@ -680,7 +680,7 @@ function _bscRenderTrangThai(d){
     '<div style="flex:1;text-align:center;padding:8px 6px;background:#F3F4F6;border-radius:8px"><div style="font-size:18px;font-weight:800;color:'+dColor+';line-height:1">'+diem+'<span style="font-size:11px;color:#9CA3AF">/10</span></div><div style="font-size:10px;color:#6B7280;margin-top:2px">điểm phong độ</div></div>'+
     '</div>';
   if(d.chan_bo_sung){
-    h+='<div style="margin-top:8px;padding:9px 11px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:8px;font-size:12px;color:#991B1B;line-height:1.5"><b>⛔ Hết lượt bổ sung tháng này (lần '+lan+').</b> Liên hệ QLNS để xử lý — không thể tự gửi thêm.</div>';
+    h+='<div style="margin-top:8px;padding:9px 11px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:8px;font-size:12px;color:#991B1B;line-height:1.5"><b>Hết lượt bổ sung tháng này (lần '+lan+').</b> Liên hệ QLNS để xử lý — không thể tự gửi thêm.</div>';
     if(ttWrap)ttWrap.style.display='none';
     if(btn){btn.disabled=true;btn.style.opacity='.5';btn.textContent='Đã hết lượt';}
     st.innerHTML=h; return;
@@ -688,7 +688,7 @@ function _bscRenderTrangThai(d){
   if(btn){btn.disabled=false;btn.style.opacity='';btn.textContent='Gửi yêu cầu';}
   if(_bscCanBienBan(d)){   // [v18.190] hiện ô tường trình theo luật OR (điểm ≤6 HOẶC lần ≥3), không chỉ lần
     const why=(lan>=(ng.lan_tt||3))?('bổ sung lần '+lan):('điểm còn '+d.diem);
-    h+='<div style="margin-top:8px;padding:8px 11px;background:#FEF3C7;border:1px solid #FBBF24;border-radius:8px;font-size:11.5px;color:#92400E"><b>⚠ Bắt buộc tường trình</b> — '+why+'.</div>';
+    h+='<div style="margin-top:8px;padding:8px 11px;background:#FEF3C7;border:1px solid #FBBF24;border-radius:8px;font-size:11.5px;color:#92400E"><b>Bắt buộc tường trình</b> — '+why+'.</div>';
     if(ttWrap)ttWrap.style.display='';
     const w=document.getElementById('bsc-tt-why'); if(w)w.textContent='· '+why;
   } else if(ttWrap){ ttWrap.style.display='none'; }
@@ -697,9 +697,9 @@ function _bscRenderTrangThai(d){
   if(_bscCanBienBan(d)){
     if(bbWrap)bbWrap.style.display='';
     const bw=document.getElementById('bsc-bb-why'); if(bw)bw.textContent='· bổ sung lần '+lan;
-    h+='<div style="margin-top:6px;padding:8px 11px;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;font-size:11.5px;color:#991B1B"><b>📄 Phải nộp BIÊN BẢN GIẤY (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</div>';
+    h+='<div style="margin-top:6px;padding:8px 11px;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;font-size:11.5px;color:#991B1B"><b>Phải nộp BIÊN BẢN GIẤY (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</div>';
   } else if(bbWrap){ bbWrap.style.display='none'; }
-  if(d.ky_luat) h+='<div style="margin-top:6px;font-size:11px;color:#B91C1C;font-weight:600">🚨 Điểm ≤'+(ng.diem_kl||5)+' — thuộc diện xử lý kỷ luật.</div>';
+  if(d.ky_luat) h+='<div style="margin-top:6px;font-size:11px;color:#B91C1C;font-weight:600">Điểm ≤'+(ng.diem_kl||5)+' — thuộc diện xử lý kỷ luật.</div>';
   st.innerHTML=h;
 }
 
@@ -965,7 +965,7 @@ function taiDonNghiACC(){
   const showListView = isQL || isQLBH || isCH;
   document.getElementById('accdnp-qlns-filter').style.display = showListView ? '' : 'none';
   const listEl=document.getElementById('accdnp-list');
-  listEl.innerHTML='<div class="dnp-empty">⏳ Đang tải đơn...</div>';
+  listEl.innerHTML='<div class="dnp-empty">Đang tải đơn...</div>';
   const [tu,den]=_getACCDNPRange();
   if(showListView){
     // [v12-P3] Supabase RPC
@@ -979,7 +979,7 @@ function taiDonNghiACC(){
       p_q: q || null,
       p_ma_ch: maCH
     }).then(({ data: res, error }) => {
-      if(error || !res){listEl.innerHTML='<div class="dnp-empty">❌ Lỗi tải.</div>';return;}
+      if(error || !res){listEl.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
       // Adapt: Apps Script trả {tongChoDuyet, theoDon: [{ngay, donList:[]}], theoNV: [...]}
       // RPC mới trả {tongChoDuyet, danhSach: [...]} → group theo ngày
       let ds = res.danhSach || [];
@@ -1022,7 +1022,7 @@ function taiDonNghiACC(){
     // [v12-P3] NV xem
     supa.rpc('fn_get_don_nghi_cua_toi', { p_ma_nv: SESSION.ma })
     .then(({ data: arr, error }) => {
-      if(error || !Array.isArray(arr)){listEl.innerHTML='<div class="dnp-empty">❌ Lỗi tải.</div>';return;}
+      if(error || !Array.isArray(arr)){listEl.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
       const theoDon = arr.map(d => ({
         ngay: d.ngayNghi,
         soDon: 1,
@@ -1048,7 +1048,7 @@ function _renderACCDnpNV(tu,den){
   const theoDonAll=_accDnpData.theoDon||[];
   const theoDon=theoDonAll.filter(g=>g.ngay>=tu&&g.ngay<=den);
   if(!theoDon.length){
-    listEl.innerHTML='<div class="dnp-empty" style="margin-top:16px">📭 Không có đơn nào trong phạm vi.<br><span style="font-size:11px;margin-top:4px;display:inline-block;color:var(--text-m)">Chọn "Tất cả" để xem mọi đơn.</span></div>';
+    listEl.innerHTML='<div class="dnp-empty" style="margin-top:16px">Không có đơn nào trong phạm vi.<br><span style="font-size:11px;margin-top:4px;display:inline-block;color:var(--text-m)">Chọn "Tất cả" để xem mọi đơn.</span></div>';
     return;
   }
   const dow2=['CN','T2','T3','T4','T5','T6','T7'];
@@ -1060,7 +1060,7 @@ function _renderACCDnpNV(tu,den){
       // [v8.8] Dùng lyDo + anhUrl trực tiếp từ RPC
       const lyDoTxt = don.lyDo || '';
       const linkAnh = don.anhUrl || '';
-      const qlnsNote=don.ghiChuQLNS?`<div class="dnp-qlns-note">💬 QLNS: ${don.ghiChuQLNS}</div>`:'';
+      const qlnsNote=don.ghiChuQLNS?`<div class="dnp-qlns-note">QLNS: ${don.ghiChuQLNS}</div>`:'';
       return `<div class="dnp-item">
         <div class="dnp-item-top">
           <div class="dnp-info">
@@ -1070,7 +1070,7 @@ function _renderACCDnpNV(tu,den){
           <span class="dnp-badge ${badgeCls}">${don.trangThai}</span>
         </div>
         ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">📎 Xem ảnh đính kèm</div>`:''}
+        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">Xem ảnh đính kèm</div>`:''}
         ${_dnpNgayGui(don.createdAt)}
         ${qlnsNote}
       </div>`;
@@ -1083,14 +1083,14 @@ function _renderACCDnpNV(tu,den){
 function _dnpNgayGui(createdAt){
   if(!createdAt) return '';
   try{ const _d=new Date(createdAt); if(isNaN(_d)) return '';
-    return '<div style="font-size:11px;color:var(--text-m);margin-top:4px">🕒 Gửi đơn: '+pad(_d.getDate())+'/'+pad(_d.getMonth()+1)+'/'+_d.getFullYear()+' '+pad(_d.getHours())+':'+pad(_d.getMinutes())+'</div>';
+    return '<div style="font-size:11px;color:var(--text-m);margin-top:4px">Gửi đơn: '+pad(_d.getDate())+'/'+pad(_d.getMonth()+1)+'/'+_d.getFullYear()+' '+pad(_d.getHours())+':'+pad(_d.getMinutes())+'</div>';
   }catch(e){ return ''; }
 }
 function _renderACCDnpQL(){
   // Dùng lại logic renderDonNghiPhep nhưng đổi container
   const listEl=document.getElementById('accdnp-list');
   const theoDon=_accDnpData.theoDon||[];
-  if(!theoDon.length){listEl.innerHTML='<div class="dnp-empty">📭 Không có đơn nào.</div>';return;}
+  if(!theoDon.length){listEl.innerHTML='<div class="dnp-empty">Không có đơn nào.</div>';return;}
   const dow2=['CN','T2','T3','T4','T5','T6','T7'];
   listEl.innerHTML=theoDon.map(group=>{
     const d=new Date(group.ngay+'T00:00:00');
@@ -1108,14 +1108,14 @@ function _renderACCDnpQL(){
            <button class="ns-btn-no" onclick="duyetDonNghiById('${don.id}','Từ chối')">✗ Từ chối</button>`
         : '';
       const _xoaB = _canQLx
-        ? `<button class="ns-btn-no" onclick="xoaDonNghi('${don.id}')" title="Xóa đơn (đơn sai hoặc NV không nghỉ nữa) — không hoàn tác" style="background:#fff;color:#B91C1C;border:1px solid #FCA5A5">🗑 Xóa</button>`
+        ? `<button class="ns-btn-no" onclick="xoaDonNghi('${don.id}')" title="Xóa đơn (đơn sai hoặc NV không nghỉ nữa) — không hoàn tác" style="background:#fff;color:#B91C1C;border:1px solid #FCA5A5">Xóa</button>`
         : '';
       const btns=(_duyetB||_xoaB)
         ? `<div class="ns-duyet-wrap" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${_duyetB}${_xoaB}</div>`
         : '';
-      const qlnsNote=don.ghiChuQLNS?`<div class="dnp-qlns-note">💬 QLNS: ${don.ghiChuQLNS}</div>`:'';
+      const qlnsNote=don.ghiChuQLNS?`<div class="dnp-qlns-note">QLNS: ${don.ghiChuQLNS}</div>`:'';
       const nguoiDuyetInfo = (don.trangThai!=='Chờ duyệt' && don.nguoiDuyet)
-        ? `<div style="font-size:11px;color:var(--text-m);margin-top:5px">👤 ${don.nguoiDuyet}</div>` : '';
+        ? `<div style="font-size:11px;color:var(--text-m);margin-top:5px">${don.nguoiDuyet}</div>` : '';
       return `<div class="dnp-item">
         <div class="dnp-item-top">
           ${_renderAvatar(don.maNV, don.tenNV, 32)}
@@ -1126,7 +1126,7 @@ function _renderACCDnpQL(){
           <span class="dnp-badge ${badgeCls}">${don.trangThai}</span>
         </div>
         ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">📎 Xem ảnh đính kèm</div>`:''}
+        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">Xem ảnh đính kèm</div>`:''}
         ${_dnpNgayGui(don.createdAt)}
         ${nguoiDuyetInfo}
         ${qlnsNote}${btns}
@@ -1177,7 +1177,7 @@ function duyetDonNghiById(dnId, qd){
   }).then(({data:res,error})=>{
     if(error||!res||!res.success) showToast('⚠ '+ ((res&&res.error)||(error&&error.message)||'Lỗi'),'warn');
     else _silentUpdateAccBadges();
-  }).catch(()=>showToast('⚠ Mất kết nối','warn'));
+  }).catch(()=>showToast('Mất kết nối','warn'));
 }
 
 // [v9.45] Duyệt đề nghị XIN ĐỔI LỊCH (cập nhật lich_ca, trigger trg_after_duyet_lich_ca tự xử lý ca cũ)
@@ -1235,13 +1235,13 @@ async function duyetDoiLichById(lcId, qd) {
     
     if (error) {
       console.error('[Duyệt XDL] Lỗi:', error);
-      showToast('⚠ Lỗi cập nhật: ' + error.message, 'warn');
+      showToast('Lỗi cập nhật: ' + error.message, 'warn');
       return;
     }
     _silentUpdateAccBadges();
   } catch (e) {
     console.error('[Duyệt XDL] Catch:', e);
-    showToast('⚠ Mất kết nối', 'warn');
+    showToast('Mất kết nối', 'warn');
   }
 }
 
@@ -1293,7 +1293,7 @@ function duyetDonNghi(maNV,ngay,tuan,qd,ghiChuQLNS,fromACC){
     const { data: dn, error: e1 } = await supa.from('don_nghi')
       .select('id').eq('ma_nv', maNV).eq('ngay_nghi', ngay)
       .limit(1).maybeSingle();
-    if (e1 || !dn) { showToast('⚠ Không tìm thấy đơn để duyệt', 'warn'); return; }
+    if (e1 || !dn) { showToast('Không tìm thấy đơn để duyệt', 'warn'); return; }
     const { data: res, error } = await supa.rpc('fn_duyet_don_nghi', {
       p_id: dn.id,
       p_quyet_dinh: qd,
@@ -1306,7 +1306,7 @@ function duyetDonNghi(maNV,ngay,tuan,qd,ghiChuQLNS,fromACC){
       _silentUpdateAccBadges();
     }
   })().catch(()=>{
-    showToast('⚠ Mất kết nối - đang đồng bộ', 'warn');
+    showToast('Mất kết nối - đang đồng bộ', 'warn');
   });
 }
 
@@ -1407,7 +1407,7 @@ async function _fetchYeuCauDoiLich(tu, den, ttFilter) {
 function taiDuyetYC(){
   if(typeof _chanXemNS==='function' && _chanXemNS()) return;   // [v18.29] ADMIN/QLNS + CH (xem, lọc p_ma_ch); nút duyệt vẫn gate _canQuanLyNS
   const content=document.getElementById('yc-content');
-  content.innerHTML='<div class="dnp-empty">⏳ Đang tải...</div>';
+  content.innerHTML='<div class="dnp-empty">Đang tải...</div>';
   const [tu,den]=_getYCRange();
   const ttFilter = (document.getElementById('yc-filter-tt')||{}).value || null;
   // [v12-FIX] Truyền filter trạng thái
@@ -1418,7 +1418,7 @@ function taiDuyetYC(){
   ])
   .then(([ycRes, doiLichArr]) => {
     const { data: res, error } = ycRes;
-    if(error || !res){content.innerHTML='<div class="dnp-empty">❌ Lỗi tải.</div>';return;}
+    if(error || !res){content.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
     
     // [v9.45] Convert lich_ca XIN ĐỔI LỊCH thành format giống donNghi để inject vào UI
     const doiLichItems = (doiLichArr || []).map(lc => {
@@ -1510,7 +1510,7 @@ function taiDuyetYC(){
       accBadge.style.display=tot>0?'flex':'none';
     }
     _renderYC();
-  }).catch(()=>{content.innerHTML='<div class="dnp-empty">❌ Lỗi kết nối.</div>';});
+  }).catch(()=>{content.innerHTML='<div class="dnp-empty">Lỗi kết nối.</div>';});
 }
 
 function _renderYC(filterQ){
@@ -1555,7 +1555,7 @@ function _renderYC(filterQ){
   };
 
   if(_ycTab==='donnghi'){
-    if(!ds.length){content.innerHTML='<div class="dnp-empty">✅ Không có đơn nghỉ chờ duyệt.</div>';return;}
+    if(!ds.length){content.innerHTML='<div class="dnp-empty">Không có đơn nghỉ chờ duyệt.</div>';return;}
     let html = '<div class="dnp-list">';
     ngayList.forEach(k => {
       html += `<div class="yc-day-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${fmtNgay(k)} <span class="yc-day-count">${grouped[k].length}</span></div>`;
@@ -1577,7 +1577,7 @@ function _renderYC(filterQ){
           </div>
           ${d._isXinDoiLich && d._caMoi ? `<div style="margin-top:8px;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #FED7AA;font-size:12px"><div style="color:#9A3412;font-weight:600;font-size:11px;margin-bottom:3px">Đổi thành:</div><div style="color:#7C2D12">${d._caMoi}</div></div>` : ''}
           ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-          ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">📎 Xem ảnh đơn đính kèm</div>`:''}
+          ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">Xem ảnh đơn đính kèm</div>`:''}
           ${(d.trangThai==='CHO_DUYET' && (typeof _canQuanLyNS==='function' && _canQuanLyNS()))?`<div class="ns-duyet-wrap" style="margin-top:8px">
             <button class="ns-btn-ok" onclick="${d._isXinDoiLich?`duyetDoiLichById('${d.id}','Đã duyệt')`:`duyetDonNghiById('${d.id}','Đã duyệt')`}">✓ Duyệt</button>
             <button class="ns-btn-no" onclick="${d._isXinDoiLich?`duyetDoiLichById('${d.id}','Từ chối')`:`duyetDonNghiById('${d.id}','Từ chối')`}">✗ Từ chối</button>
@@ -1589,7 +1589,7 @@ function _renderYC(filterQ){
     content.innerHTML = html;
   } else {
     // Giải trình cảnh báo
-    if(!ds.length){content.innerHTML='<div class="dnp-empty">✅ Không có giải trình chờ duyệt.</div>';return;}
+    if(!ds.length){content.innerHTML='<div class="dnp-empty">Không có giải trình chờ duyệt.</div>';return;}
     // [v11.6 Item 4] Sort phụ: đã giải trình lên TRÊN, chưa giải trình xuống DƯỚI
     ngayList.forEach(k => {
       grouped[k].sort((a, b) => {
@@ -1617,7 +1617,7 @@ function _renderYC(filterQ){
             <span class="dnp-badge ${d.trangThai==='DA_DUYET'?'dnpb-dd':d.trangThai==='TU_CHOI'?'dnpb-tc':badgeCls}">${d.trangThai==='DA_DUYET'?'Đã duyệt':d.trangThai==='TU_CHOI'?'Từ chối':badgeTxt}</span>
           </div>
           <div class="dnp-lydo"><div class="dnp-lydo-lbl">Nội dung CB</div>${d.noiDung.replace(/\n/g,'<br>')}</div>
-          ${d.giaiTrinh?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Giải trình của NV</div>${d.giaiTrinh}</div>`:'<div class="dnp-lydo" style="color:var(--red)"><div class="dnp-lydo-lbl">⚠ NV chưa giải trình</div>Khuyến nghị: chờ NV giải trình trước khi duyệt</div>'}
+          ${d.giaiTrinh?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Giải trình của NV</div>${d.giaiTrinh}</div>`:'<div class="dnp-lydo" style="color:var(--red)"><div class="dnp-lydo-lbl">NV chưa giải trình</div>Khuyến nghị: chờ NV giải trình trước khi duyệt</div>'}
           ${(d.trangThai==='DA_GIAI_TRINH'||d.trangThai==='CHUA_GIAI_TRINH') && (typeof _canQuanLyNS==='function' && _canQuanLyNS())?`<div class="ns-duyet-wrap" style="margin-top:8px">
             <button class="ns-btn-ok" onclick="duyetGiaiTrinhYC('${d.maNV}','${d.ngay}','Duyệt','${cbId}')">✓ Duyệt</button>
             <button class="ns-btn-no" onclick="duyetGiaiTrinhYC('${d.maNV}','${d.ngay}','Không duyệt','${cbId}')">✗ Không duyệt</button>
@@ -1811,6 +1811,6 @@ function duyetGiaiTrinhYC(maNV,ngay,quyetDinh,cbId){
       _silentUpdateAccBadges();
     }
   }).catch(()=>{
-    showToast('⚠ Mất kết nối', 'warn');
+    showToast('Mất kết nối', 'warn');
   });
 }

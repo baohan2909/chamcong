@@ -273,7 +273,7 @@ function renderNotifList() {
   const container = document.getElementById('notif-list');
   if (!container) return;
   if (!_notifList.length) {
-    container.innerHTML = '<div class="notif-empty">📭 Chưa có thông báo nào.</div>';
+    container.innerHTML = '<div class="notif-empty">Chưa có thông báo nào.</div>';
     return;
   }
   container.innerHTML = _notifList.map(n => {
@@ -491,7 +491,7 @@ function chonMauChinh(hex){
   if(!_isHexHopLe(hex)){ showToast('Mã màu không hợp lệ.','err'); return; }
   _apDungMauChinh(hex);
   _capNhatGDUI();
-  showToast(hex.toUpperCase()===MAU_MAC_DINH ? '✓ Đã khôi phục màu mặc định' : '🎨 Đã đổi màu chủ đạo','ok');
+  showToast(hex.toUpperCase()===MAU_MAC_DINH ? '✓ Đã khôi phục màu mặc định' : 'Đã đổi màu chủ đạo','ok');
 }
 
 function _guiMauChinhTuHex(v){

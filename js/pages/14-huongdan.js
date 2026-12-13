@@ -91,8 +91,8 @@ function hdFmtBlocks(text){
       function flush(){ if(ul.length){ buf.push('<ul>'+ul.join('')+'</ul>'); ul=[]; } }
       lines.forEach(function(x){
         var t=x.replace(/^\s+/,'');
-        if(/^-\s+/.test(t)){ var it=t.replace(/^-\s+/,''); ul.push('<li'+(/^⚠/.test(it)?' class="hd-warn"':'')+'>'+it+'</li>'); }
-        else { flush(); buf.push('<p'+(/^⚠/.test(t)?' class="hd-warn"':'')+'>'+t+'</p>'); }
+        if(/^-\s+/.test(t)){ var it=t.replace(/^-\s+/,''); var wl=/^⚠/.test(it); if(wl) it=it.replace(/^⚠\uFE0F?\s*/,''); ul.push('<li'+(wl?' class="hd-warn"':'')+'>'+it+'</li>'); }
+        else { flush(); var wp=/^⚠/.test(t); buf.push('<p'+(wp?' class="hd-warn"':'')+'>'+(wp?t.replace(/^⚠\uFE0F?\s*/,''):t)+'</p>'); }
       });
       flush();
       out += buf.join('');
@@ -220,7 +220,7 @@ async function hdAddAnh(i, inp){
     if(!url) throw new Error('Không lấy được link ảnh');
     hdEditData.muc[i].anh = hdEditData.muc[i].anh || []; hdEditData.muc[i].anh.push(url);
     hdRenderEditor();
-  }catch(e){ if(ld) ld.remove(); if(typeof showToast==='function') showToast('⚠ Lỗi tải ảnh: '+(e.message||e),'warn'); }
+  }catch(e){ if(ld) ld.remove(); if(typeof showToast==='function') showToast('Lỗi tải ảnh: '+(e.message||e),'warn'); }
 }
 async function hdSaveEditor(){
   var btn=document.getElementById('hd-ed-save'); if(btn){ btn.disabled=true; btn.textContent='Đang lưu...'; }

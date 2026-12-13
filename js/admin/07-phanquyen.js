@@ -747,7 +747,7 @@ async function pqSave(){
     showToast('Đã áp quyền: '+(data.so_chuc_danh||0)+' chức danh, '+(data.so_ca_nhan||0)+' cá nhân','ok');
     await pqInit();
   } catch(e){
-    showToast('⚠ Áp quyền lỗi: '+e.message,'warn');
+    showToast('Áp quyền lỗi: '+e.message,'warn');
     if (btn){ btn.disabled=false; btn.textContent='Áp quyền'; }
   }
 }

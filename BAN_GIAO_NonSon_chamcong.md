@@ -787,3 +787,27 @@ v17.67 → **v17.68**, 5 chỗ: index.html `?v=` (37), login sub, tab Tài kho�
 - Client: `15-hinhanh.js` thẻ vị trí hiện "· gửi từ xa" khi `xa`; `13-hinhanh-ql.js` nhãn "(gửi từ xa)".
 
 **Bản version: v18.235** (đủ 5 chỗ).
+
+## ⏩ NỐI TIẾP (v18.236 · 13/12/2026 — ĐẠI TRÙNG TU GIAO DIỆN: đồng bộ điện thoại + máy tính)
+Aroma: "tìm lỗi giao diện, đặc biệt tính đồng bộ, độ dài rộng… toàn quyền xử lý". Rà 40 màn × (điện thoại 390px, máy tính 1440px) + 16 màn tài khoản NV bằng Playwright, đo từng băng tiêu đề / tab / chip / thẻ số / ô nhập.
+- **File mới `css/32-dong-bo-v18.css`** (nạp CUỐI CÙNG, sau 31-hinhanh). Mọi luật có hậu tố `:not(#_)` = +1 cấp ID để thắng luật cũ `#page-x.ns18 .y{…!important}`. Chuẩn chốt:
+  - A. Nút/ô nhập dùng phông app (trước 180+ nút rơi về Arial/-apple-system). Nút `.btn-ai`: nghỉ glow `0 0 10px rgba(63,182,168,.28)`, rê sáng 1.08 + nhấc 1px + `0 0 16px .45`, nhấn `0 0 8px .25`. Bỏ viền đen khi bấm, vòng focus teal 2px.
+  - B. Lề trang: MỌI `.page.ns18.active` (trừ nvai) điện thoại 10px · máy tính `18px 26px 48px` (trước 15/40 màn thiếu lề → băng tiêu đề dính mép: tn, tu, checklist, bs-kiemsoat, tn-admin, tu-admin, hinhanh, hinhanh-ql…). Khung con tự đệm (`#lsc-root`, `#lsf-root`, `.hd-wrap`, `#ls-root`) bỏ đệm ngang. Băng tiêu đề `.cc-hero-page`: bo 14, cách dưới 14, nhãn IN HOA 10.5px, tiêu đề 20px (máy tính 22px), phụ đề 12.5px. Băng "tự chế" (`.hd-hero` xanh lá cũ, `.lsc-hero`, `.ct-banner`) → cùng nền `var(--grad)` + bong bóng nền.
+  - Máy tính: màn CỘT ĐỌC (tn, tu, huongdan) = băng tiêu đề + nội dung cùng cột 760 giữa. Bỏ giới hạn 420–820px của tab/lọc/thẻ số ở lichca-ql, giocong-ql, lichca, bandochidung, lichhd-ch → thẳng mép băng tiêu đề.
+  - C. THANH TAB (11 loại: chk-subtabs, chkql-subtabs, lcql-mode-tabs, gcql-mode-tabs, adm2-tabs, dh-subnav, dh-ql-tabs, ns-subtabs, lcnv-subtabs, lsc-seg, bh-ql-tabs) → 1 kiểu: rãnh `var(--track)` bo 12 đệm 4, tab cao 36 (máy tính 34) bo 9 chữ 13/700, chọn = NỀN ĐẶC `--teal-deep` không gradient/bóng. Luôn 1 hàng, thiếu chỗ vuốt ngang. Số đếm (`.ns-subtab-badge`, `.chk-subtab-count`, `.bh-ql-tab-count`) nằm gọn trong tab.
+  - D. CHIP LỌC (ns-time-tabs, dash-time-tabs, bsk-chips, chkql-chips, lsc-fb-filter, dh-ql-chips, ns-tabs) → viên thuốc cao 32 chữ 12.5/700, nghỉ nền trắng + viền `--line`, chọn nền đặc `--teal-deep`. 1 hàng vuốt ngang (trước rớt dòng, "Khoảng ngày" đứng lẻ).
+  - E. Ô nhập cấp trang (danh sách id/class trong file) cao 42 (máy tính 38), bo 10, chữ 14/13.5. Ô tìm từng có emoji 🔍 trong placeholder → kính lúp nét bằng nền SVG, `padding-left:38px`.
+  - F. Thẻ số: chữ số Be Vietnam Pro 800 tabular; nhãn KHÔNG cắt "…" (tối đa 2 dòng).
+- **Lỗi thật đã sửa**:
+  - Lịch ca: mở thẳng màn (goToPage('lichca'), hoặc sau nghỉ đột xuất) → `lcTuan=''` → "Tuần undefined (NaN…)" + máy chủ báo lỗi 22P02. `taiLichCa()` tự lấy tuần mặc định khi rỗng.
+  - Bán hàng (máy tính): luật `display:grid!important` ép HIỆN cả 3 khung Live/Lịch sử/Dashboard → chữ chồng nhau. Khung có `style*="none"` nay ẩn thật.
+  - Trang chủ: dòng dưới tên ghi cứng "Quản trị hệ thống" cho MỌI người → `#hub-urole` theo vai trò (+ tên CH với NV/CTV/CH).
+  - Tổng quan (điện thoại): nhãn thẻ bị cắt "NGHỈ PH…", "KHÔNG …" → 2 dòng. Bàn giao QL (điện thoại): ô lọc bị cắt "Mức độ: T…", "Cửa hà…" → lưới 2 cột (Mức độ + ô tìm chiếm trọn hàng).
+  - Giờ công NV: "101g 30p" gãy 2 dòng → đơn vị `<small class="u">` + thêm thẻ **TB / ngày** (`#gc-tb-ngay` = tổng giờ ÷ ngày công). Giờ công QL thêm **TB giờ / ngày công** (`#gcql-tb`, 1 số lẻ), lưới 4 (điện thoại 2×2).
+  - Giao diện: bỏ ô màu Chàm #4338CA (tím) → "Xanh Nón Sơn" #1E5F63; sửa nhãn #0F766E ghi nhầm "Tím".
+  - Tài khoản: nhãn nhóm menu 5 màu lệch tông → 1 màu `--teal-deep`.
+  - Nạp phông JetBrains Mono (đang được gọi ~30 chỗ nhưng chưa từng nạp).
+- **Emoji trong giao diện**: bỏ 312 emoji đứng ĐẦU câu chữ (⏳, ⚠, ❌, 🗑, 💬, 🔍, 📝, 📎, 📭…) ở toast/nhãn/placeholder (script quét: chỉ bỏ "emoji + khoảng trắng + chữ", không đụng dòng có logic so khớp). Còn ~160 emoji đứng một mình (nút biểu tượng 👁, 📍…) — thay SVG dần ở đợt sau. Hướng dẫn: nội dung vẫn dùng "⚠" đầu dòng làm DẤU cảnh báo, khi hiển thị bỏ ký tự → `.hd-warn` chữ đỏ + tam giác SVG.
+- Kiểm: Playwright 40 màn ADMIN (điện thoại + máy tính) + 16 màn NV, 0 lỗi JS; ảnh trước/sau từng màn.
+
+**Bản version: v18.236** (đủ 5 chỗ, DB đã cập nhật).

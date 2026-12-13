@@ -70,7 +70,7 @@ window.bgqlSwitchSub = bgqlSwitchSub;
 // ═════════════════════════════════════════════════════════════════════════
 async function bgqlLoadSuVu(){
   const list = document.getElementById('bgql-suvu-list');
-  list.innerHTML = '<div class="ns-empty">⏳ Đang tải...</div>';
+  list.innerHTML = '<div class="ns-empty">Đang tải...</div>';
   try {
     const { data, error } = await supa.rpc('fn_su_vu_list', {
       p_ma_ch: null, p_limit: 1000000, p_offset: 0
@@ -561,7 +561,7 @@ function bgqlSuVuProgress(s){
 
 function bgqlSuVuCardHtml(s){
   const mdLbl = { KHAN_CAP:'Khẩn cấp', QUAN_TRONG:'Quan trọng', CAN_THIET:'Cần thiết' }[s.muc_do]||s.muc_do;
-  // [v13.34] Bỏ icon ⚠️ 🔴 📋 — chỉ dùng màu nền + chữ
+  // [v13.34] Bỏ icon — chỉ dùng màu nền + chữ
   // Tag trạng thái: CHỈ hiển thị các status "kết thúc/cần action", bỏ DA_PHAN_HOI/DA_TIEP_NHAN/DANG_XU_LY
   const stLbl = { HOAN_TAT:'Hoàn tất', HUY:'Đã hủy' }[s.trang_thai] || '';
   const isOpen = !['HOAN_TAT','HUY'].includes(s.trang_thai);
@@ -877,7 +877,7 @@ window.bgqlSubmitPhanHoi = async function(id){
 // ═════════════════════════════════════════════════════════════════════════
 async function bgqlLoadTimeline(){
   const list = document.getElementById('bgql-timeline-list');
-  list.innerHTML = bgqlRenderTimelineHeader() + '<div class="ns-empty">⏳ Đang tải...</div>';
+  list.innerHTML = bgqlRenderTimelineHeader() + '<div class="ns-empty">Đang tải...</div>';
   try {
     const { from, to } = bgqlTimelineGetRange();
     const { data, error } = await supa.rpc('fn_ban_giao_timeline_ql', {
@@ -1175,7 +1175,7 @@ function bgqlStatsStripHuy(data){
 async function bgqlLoadStats(){
   const cont = document.getElementById('bgql-stats-content');
   if (!cont) return;
-  cont.innerHTML = bgqlRenderStatsTopBar() + '<div class="ns-empty">⏳ Đang tính...</div>';
+  cont.innerHTML = bgqlRenderStatsTopBar() + '<div class="ns-empty">Đang tính...</div>';
   try {
     const { from, to } = bgqlRangeToDates(bgqlStatsRange);
     const { data, error } = await supa.rpc('fn_bg_thong_ke_ch', {
@@ -1467,7 +1467,7 @@ let bgqlPrintFilterTT = 'all';    // [v13.70] 'all' | 'MOI_TAO' | 'DANG_XU_LY' |
 
 async function bgqlLoadPrint(){
   const cont = document.getElementById('bgql-print-content');
-  cont.innerHTML = bgqlRenderPrintHeader() + '<div class="ns-empty">⏳ Đang tải biên bản...</div>';
+  cont.innerHTML = bgqlRenderPrintHeader() + '<div class="ns-empty">Đang tải biên bản...</div>';
   
   try {
     // Tính range ngày
@@ -1870,7 +1870,7 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
   const old = document.getElementById('bgql-print-iframe');
   if (old) old.remove();
   
-  showToast('⏳ Đang chuẩn bị bản in...', 'info');
+  showToast('Đang chuẩn bị bản in...', 'info');
   
   // Tạo iframe ẩn — sandbox HOÀN TOÀN tách biệt với app
   const iframe = document.createElement('iframe');
@@ -1905,7 +1905,7 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
     iframe.contentWindow.print();
   } catch(e) {
     console.error('Print error:', e);
-    showToast('⚠ Lỗi mở dialog in: ' + e.message, 'warn');
+    showToast('Lỗi mở dialog in: ' + e.message, 'warn');
   }
   
   // Cleanup sau 3s (đủ cho user thấy dialog + cancel/in xong)
@@ -1922,7 +1922,7 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
 async function bgqlLoadTienChi(){
   const list = document.getElementById('bgql-tienchi-list');
   if (!list) return;
-  list.innerHTML = '<div class="ns-empty">⏳ Đang tải tiền chi...</div>';
+  list.innerHTML = '<div class="ns-empty">Đang tải tiền chi...</div>';
   try {
     // Derive range từ bgqlSuVuFilter.range
     const today = new Date();
@@ -2040,7 +2040,7 @@ window.bgqlOpenSuVuDetail = async function(sv_id){
   const body = document.getElementById('bgql-svd-body');
   if (!modal || !body) return;
   
-  body.innerHTML = '<div class="ns-empty">⏳ Đang tải chi tiết...</div>';
+  body.innerHTML = '<div class="ns-empty">Đang tải chi tiết...</div>';
   modal.style.display = '';
   document.body.style.overflow = 'hidden';
   
@@ -2428,7 +2428,7 @@ window.bgqlOpenHeatmap = async function(){
   const body = document.getElementById('bgql-svd-body');
   if (!modal || !body) return;
   document.getElementById('bgql-svd-title').textContent = 'CH hay có vấn đề · 30 ngày';
-  body.innerHTML = '<div class="ns-empty">⏳ Đang phân tích...</div>';
+  body.innerHTML = '<div class="ns-empty">Đang phân tích...</div>';
   modal.style.display = '';
   document.body.style.overflow = 'hidden';
   try {
@@ -2463,7 +2463,7 @@ window.bgqlOpenThietBi = async function(ma_ch, ten_ch){
   const body = document.getElementById('bgql-svd-body');
   if (!modal || !body) return;
   document.getElementById('bgql-svd-title').textContent = 'Lịch sử thiết bị · ' + (ten_ch||ma_ch);
-  body.innerHTML = '<div class="ns-empty">⏳ Đang tải...</div>';
+  body.innerHTML = '<div class="ns-empty">Đang tải...</div>';
   modal.style.display = '';
   document.body.style.overflow = 'hidden';
   try {
@@ -2635,7 +2635,7 @@ window.bgqlOpenDigestConfig = async function(){
   const body = document.getElementById('bgql-svd-body');
   if (!modal || !body) return;
   document.getElementById('bgql-svd-title').textContent = 'Cấu hình AI Tổng hợp sáng';
-  body.innerHTML = '<div class="ns-empty">⏳ Đang tải...</div>';
+  body.innerHTML = '<div class="ns-empty">Đang tải...</div>';
   modal.style.display = '';
   document.body.style.overflow = 'hidden';
   await bgqlRenderDigestConfig();
@@ -2819,7 +2819,7 @@ function bgqlRenderAibcUI(){
     <div class="aibc-hint">Mất khoảng 20-40 giây. AI dùng Claude Sonnet để phân tích chi tiết.</div>
 
     <div class="aibc-sec-ttl">Lịch sử báo cáo</div>
-    <div id="aibc-history-list"><div class="ns-empty">⏳ Đang tải...</div></div>
+    <div id="aibc-history-list"><div class="ns-empty">Đang tải...</div></div>
   `;
 }
 

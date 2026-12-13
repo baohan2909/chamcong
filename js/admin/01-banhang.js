@@ -927,8 +927,8 @@ async function bhLoadPhienDangBan(opts) {
     // [v11.8+] Thông báo nếu có phiên bị QLBH xóa
     if (deletedCount > 0) {
       const txt = deletedCount === 1
-        ? `🗑 Phiên #${deletedSessions[0].num} đã được QLBH xóa`
-        : `🗑 ${deletedCount} phiên đã được QLBH xóa`;
+        ? `Phiên #${deletedSessions[0].num} đã được QLBH xóa`
+        : `${deletedCount} phiên đã được QLBH xóa`;
       try { bhShowToast(txt, null); } catch(e){}
       console.log('[BH] QLBH đã xóa ' + deletedCount + ' phiên:', deletedSessions.map(s => '#' + s.num).join(', '));
     }
@@ -1088,7 +1088,7 @@ function bhScheduleLogoutAt0h() {
   const msUntil = tomorrow.getTime() - now.getTime();
   console.log('[BH] Schedule auto-logout lúc 0h:00:05 - sau ' + Math.round(msUntil/1000/60) + ' phút');
   _bhLogoutTimer = setTimeout(() => {
-    bhShowToast('🌙 Hết ngày làm việc - đăng xuất tự động', null);
+    bhShowToast('Hết ngày làm việc - đăng xuất tự động', null);
     setTimeout(() => {
       try {
         // [v10.85] CUA_HANG vẫn auto logout 0h — xóa cả localStorage
@@ -1522,7 +1522,7 @@ function bhRenderCardContent(card, s) {
       <div class="bh-card-title">
         <span class="bh-dot"></span>
         <div>
-          <div class="bh-session-num">Phiên #${s.num}${s.xinXoa ? ' <span class="bh-yc-badge">⏳ chờ xóa</span>' : ''}</div>
+          <div class="bh-session-num">Phiên #${s.num}${s.xinXoa ? ' <span class="bh-yc-badge">chờ xóa</span>' : ''}</div>
           <div class="bh-session-meta">bắt đầu ${timeLabel}</div>
         </div>
       </div>
@@ -1539,7 +1539,7 @@ function bhRenderCardContent(card, s) {
     </div>
     <div class="bh-card-sp-list">${spListHtml}${addBtnHtml}</div>
     ${locked
-      ? `<div style="background:#FFF7ED;border:1px dashed #FDBA74;border-radius:8px;padding:10px;text-align:center;font-size:12px;color:#9A3412;line-height:1.5;margin-top:4px">🔒 Phiên đang chờ xóa<br><span style="font-size:11px;color:#C2410C">Đã khóa thao tác. Hủy yêu cầu xóa để tiếp tục bán.</span></div>`
+      ? `<div style="background:#FFF7ED;border:1px dashed #FDBA74;border-radius:8px;padding:10px;text-align:center;font-size:12px;color:#9A3412;line-height:1.5;margin-top:4px">Phiên đang chờ xóa<br><span style="font-size:11px;color:#C2410C">Đã khóa thao tác. Hủy yêu cầu xóa để tiếp tục bán.</span></div>`
       : `<div class="bh-actions">
       <button class="bh-btn bh-btn-secondary" onclick="bhOpenNotBoughtModal('${s.idPhien}')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1553,7 +1553,7 @@ function bhRenderCardContent(card, s) {
     }
     <!-- [v18.158] CH xóa phiên TRỰC TIẾP (chỉ phiên đang dở dang) — thay "Yêu cầu xóa" -->
     <div class="bh-card-yc-row">
-      <a class="bh-yc-link" onclick="bhXoaPhienCH('${s.idPhien}')">🗑 Xóa phiên này</a>
+      <a class="bh-yc-link" onclick="bhXoaPhienCH('${s.idPhien}')">Xóa phiên này</a>
     </div>`;
 }
 
@@ -1593,7 +1593,7 @@ async function bhAutoClosePhien(s) {
     if (res && res.success) {
       s.status = 'finished';
       s.ketQua = 'TU_DONG';
-      bhShowToast('⏰ Phiên #' + s.num + ' đã tự đóng (quá 60 phút). Vui lòng điền kết quả.', null);
+      bhShowToast('Phiên #' + s.num + ' đã tự đóng (quá 60 phút). Vui lòng điền kết quả.', null);
       bhRenderSessions();
       bhUpdateStats();
       // Reload lịch sử để phiên hiện trong list "cần điền"
@@ -1647,7 +1647,7 @@ async function bhShowPhienCanDienModal(soPhien) {
   modal.innerHTML = `
     <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column">
       <div style="padding:16px 18px;border-bottom:1px solid #F3F4F6">
-        <div style="font-size:15px;font-weight:700;color:#9A3412">⏰ Còn ${phienCanDien.length || soPhien} phiên chưa điền kết quả</div>
+        <div style="font-size:15px;font-weight:700;color:#9A3412">Còn ${phienCanDien.length || soPhien} phiên chưa điền kết quả</div>
         <div style="font-size:12px;color:var(--text-m);margin-top:4px;line-height:1.5">Phải điền kết quả (Mua/Chưa mua) hoặc gửi yêu cầu xóa cho phiên cũ trước khi mở phiên mới.</div>
       </div>
       <div style="padding:14px 18px;overflow-y:auto">${listHtml}</div>
@@ -1680,7 +1680,7 @@ function bhMoModalDienKetQua(phienId) {
       <div style="padding:18px;display:flex;flex-direction:column;gap:10px">
         <button onclick="bhDienKetQuaPhien('${phienId}','MUA')" style="background:var(--green);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">✓ Khách đã mua</button>
         <button onclick="bhDienKetQuaPhien('${phienId}','CHUA_MUA')" style="background:#fff;color:var(--red);border:1.5px solid var(--red);border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">✗ Khách chưa mua</button>
-        <button onclick="bhYCXoaTuModal('${phienId}')" style="background:#FFF7ED;color:#9A3412;border:1px solid #FDBA74;border-radius:10px;padding:11px;font-size:12px;font-weight:600;cursor:pointer;margin-top:4px">🗑 Gửi yêu cầu xóa phiên này</button>
+        <button onclick="bhYCXoaTuModal('${phienId}')" style="background:#FFF7ED;color:#9A3412;border:1px solid #FDBA74;border-radius:10px;padding:11px;font-size:12px;font-weight:600;cursor:pointer;margin-top:4px">Gửi yêu cầu xóa phiên này</button>
         <button onclick="document.getElementById('bh-dien-kq-modal').remove()" style="background:transparent;color:var(--text-m);border:none;padding:8px;font-size:12px;cursor:pointer">Huỷ</button>
       </div>
     </div>`;
@@ -1919,7 +1919,7 @@ async function bhRenderSpListLocal(containerId, query, toggleFn, selectedList) {
 
   // Fallback nếu chưa có cache
   if (!BH.spList.length) {
-    list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text-m);font-size:13px">⏳ Đang tải SP...</div>';
+    list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text-m);font-size:13px">Đang tải SP...</div>';
     await bhLoadSpData();
     if (!BH.spList.length) {
       list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text-m);font-size:13px">Không tải được dữ liệu SP. Kiểm tra mạng?</div>';
@@ -2438,7 +2438,7 @@ async function bhSendKtPhienWithRetry(payload, s, kind, retries) {
       setTimeout(() => bhSendKtPhienWithRetry(payload, s, kind, retries + 1), delay);
     } else {
       bhQueueKtPhien(payload);
-      bhShowToast('⚠ Không gửi được lên server. Đã lưu, sẽ gửi lại khi có mạng.', null);
+      bhShowToast('Không gửi được lên server. Đã lưu, sẽ gửi lại khi có mạng.', null);
     }
   }
 }
@@ -2695,7 +2695,7 @@ function bhQlRenderLive() {
   const liveEl = document.getElementById('bh-ql-content-live');
   if (!liveEl) return;
   let live = (BH.qlLastLive || []).slice();
-  // [v11.8+] Filter chỉ phiên có YC xóa (khi user click thẻ "🗑 YC xóa")
+  // [v11.8+] Filter chỉ phiên có YC xóa (khi user click thẻ "YC xóa")
   // [v18.111] 'đang bán' KHÔNG hiện phiên đang YC xóa (tách riêng 2 nhóm)
   const sf = BH.qlStatusFilter || 'all';
   if (sf === 'yc') {
@@ -2732,7 +2732,7 @@ function bhQlRenderLive() {
     // [v11.8] Badge yêu cầu xóa
     const hasYC = p.yeuCauXoa && p.yeuCauXoa.co;
     const ycCls = hasYC ? ' has-yc' : '';
-    const ycBadge = hasYC ? '<span class="bh-yc-card-badge">🗑 YC XÓA</span>' : '';
+    const ycBadge = hasYC ? '<span class="bh-yc-card-badge">YC XÓA</span>' : '';
     return `
       <div class="bh-live-card${hot}${ycCls}" onclick="bhQlOpenDetail('${p.idPhien}')" data-start="${startMs}" data-live="1">
         <div class="bh-live-card-head">
@@ -2826,7 +2826,7 @@ async function bhQlXoaHangLoat() {
       bhQlReload();
     }
   } catch(e) {
-    bhShowToast('⚠ Mất kết nối', null);
+    bhShowToast('Mất kết nối', null);
   }
 }
 
@@ -3142,7 +3142,7 @@ function bhQlOpenDetail(idPhien) {
   BH.qlCurrentDetailId = idPhien;
   document.getElementById('bh-md-detail-title').textContent = 'Chi tiết phiên';
   document.getElementById('bh-md-detail-sub').textContent = String(idPhien).slice(0, 20);
-  document.getElementById('bh-md-detail-body').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-m);font-size:13px">⏳ Đang tải...</div>';
+  document.getElementById('bh-md-detail-body').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-m);font-size:13px">Đang tải...</div>';
   // [v11.7+ fix] Show nút xóa cho QLBH/ADMIN/QLBH theo KV
   const delBtn = document.getElementById('bh-md-detail-delete');
   const closeBtn = document.getElementById('bh-md-detail-close');
@@ -3238,13 +3238,13 @@ async function bhQlDongPhien() {
     if (!error && d && d.success) {
       bhShowToast('✓ ' + (d.message || 'Đã đóng phiên'), 'success');
     } else {
-      bhShowToast('⚠ Server: ' + ((d && d.error) || (error && error.message) || 'Lỗi đóng phiên'), null);
+      bhShowToast('Server: ' + ((d && d.error) || (error && error.message) || 'Lỗi đóng phiên'), null);
       console.error('[BH Đóng phiên] Server lỗi:', d || error);
     }
     // Reload lại danh sách
     try { if (typeof bhQlLoadPhien === 'function' && BH.qlTab) bhQlLoadPhien(); } catch(e){}
   }).catch(e => {
-    bhShowToast('⚠ Mất kết nối', null);
+    bhShowToast('Mất kết nối', null);
     console.error('[BH Đóng phiên] Network error:', e);
   });
 }
@@ -3307,18 +3307,18 @@ async function bhQlXoaPhien() {
     if (!error && d && d.success) {
       bhShowToast('✓ ' + (d.message || 'Đã xóa phiên'), 'success');
     } else {
-      bhShowToast('⚠ Server: ' + ((d && d.error) || (error && error.message) || 'Lỗi xóa'), null);
+      bhShowToast('Server: ' + ((d && d.error) || (error && error.message) || 'Lỗi xóa'), null);
       console.error('[BH Xóa phiên] Server lỗi:', d || error);
     }
   }).catch(e => {
-    bhShowToast('⚠ Mất kết nối - đang đồng bộ', null);
+    bhShowToast('Mất kết nối - đang đồng bộ', null);
     console.error('[BH Xóa phiên] Network error:', e);
   });
 }
 
 async function bhQlLoadDashboard() {
   const el = document.getElementById('bh-ql-content-dashboard');
-  el.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-m)">⏳ Đang tải dashboard...</div>';
+  el.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-m)">Đang tải dashboard...</div>';
   try {
     // [v12-P1] Query phiên trong khoảng → aggregate client-side
     const kvFilter = BH.qlFilterKV || '';

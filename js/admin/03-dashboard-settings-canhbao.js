@@ -422,7 +422,7 @@ function _craRenderBody(bodyEl){
 // [v10.85] SETTINGS PANEL — Admin cài đặt hệ thống
 // ════════════════════════════════════════════════════════════════════
 const SETTINGS_SCHEMA = [
-  { group: 'cham_cong', title: '⏱ Chấm công', items: [
+  { group: 'cham_cong', title: 'Chấm công', items: [
     { key:'cc.fresh_seconds',         label:'Thời gian hiệu lực GPS/ảnh (giây)', type:'number', min:15, max:300 },
     { key:'cc.gps_radius_m',          label:'Bán kính GPS hợp lệ (m)', type:'number', min:30, max:500 },
     { key:'cc.gps_weak_threshold_m',  label:'Ngưỡng cảnh báo GPS yếu (m)', type:'number', min:30, max:500 },
@@ -433,31 +433,31 @@ const SETTINGS_SCHEMA = [
     { key:'cc.nhac_chamcong_bat',     label:'Bật nhắc chấm công', type:'bool' },
     { key:'cc.nhac_chamcong_gio',     label:'Giờ nhắc chấm công (HH:MM)', type:'text' },
   ]},
-  { group: 'lich_ca', title: '📅 Lịch ca', items: [
+  { group: 'lich_ca', title: 'Lịch ca', items: [
     { key:'lc.cho_phep_tuan_hien_tai', label:'Cho phép NV gửi/sửa lịch tuần hiện tại', type:'bool',
       hint:'Bật: NV gửi trực tiếp tuần hiện tại, ẩn nút "Xin đổi lịch". Tắt: chỉ cho nghỉ phép đột xuất, hiện nút "Xin đổi lịch".' },
   ]},
-  { group: 'nghi_phep', title: '🏥 Nghỉ phép', items: [
+  { group: 'nghi_phep', title: 'Nghỉ phép', items: [
     { key:'np.bat_buoc_anh',          label:'Bắt buộc ảnh đính kèm', type:'bool' },
     { key:'np.toi_thieu_truoc_ngay',  label:'Xin nghỉ trước tối thiểu (ngày)', type:'number', min:0, max:30 },
   ]},
-  { group: 'duyet', title: '✅ Thông báo & Duyệt', items: [
+  { group: 'duyet', title: 'Thông báo & Duyệt', items: [
     { key:'duyet.auto_gps_yeu_m',     label:'Auto-duyệt GPS yếu ≤ N m (0=tắt)', type:'number', min:0, max:1000 },
     { key:'duyet.auto_bo_sung_cung_ch', label:'Auto-duyệt bổ sung ca cùng CH', type:'bool' },
     { key:'duyet.gui_tb_qlns_bo_sung',  label:'Gửi thông báo QLNS khi NV bổ sung ca', type:'bool' },
   ]},
-  { group: 'giao_dien', title: '🎨 Giao diện & Vận hành', items: [
+  { group: 'giao_dien', title: 'Giao diện & Vận hành', items: [
     { key:'lichhd.enabled',           label:'Bật tính năng Lịch hoạt động cửa hàng', type:'bool' },
     { key:'ui.nv_xem_bxh',            label:'Cho NV xem BXH bán hàng', type:'bool' },
     { key:'ui.bxh_top_n',             label:'Số NV trong BXH', type:'number', min:5, max:50 },
     { key:'ui.persistent_login',      label:'Persistent login (nhớ đăng nhập)', type:'bool' },
     { key:'ui.session_expire_days',   label:'Session hết hạn sau (ngày)', type:'number', min:1, max:90 },
   ]},
-  { group: 'he_thong', title: '🔧 Quản trị hệ thống', items: [
+  { group: 'he_thong', title: 'Quản trị hệ thống', items: [
     { key:'sys.maintenance_mode',     label:'Chế độ bảo trì (chặn chấm công)', type:'bool', warn:true },
     { key:'sys.maintenance_message',  label:'Thông điệp bảo trì', type:'text' },
   ]},
-  { group: 'checklist', title: '📋 Kiểm tra cửa hàng', items: [
+  { group: 'checklist', title: 'Kiểm tra cửa hàng', items: [
     { key:'chk.bat',                  label:'Bật tính năng Kiểm tra cửa hàng', type:'bool' },
     { key:'chk.nhac_bat',             label:'Bật nhắc cửa hàng chưa gửi checklist', type:'bool' },
     { key:'chk.gio_nhac',             label:'Giờ nhắc hoàn thành checklist (HH:MM)', type:'text' },
@@ -1210,7 +1210,7 @@ async function adm2DetailCanhBao(bodyEl) {
       <button class="adm2-cb-tab" data-cb-filter="TU_CHOI" onclick="adm2SetCBFilter('TU_CHOI')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Từ chối</button>
       <button class="adm2-cb-tab" data-cb-filter="ALL" onclick="adm2SetCBFilter('ALL')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Tất cả</button>
     </div>
-    <div id="adm2-cb-listbody"><div class="adm2-empty">⏳ Đang tải...</div></div>
+    <div id="adm2-cb-listbody"><div class="adm2-empty">Đang tải...</div></div>
   `;
   await adm2LoadCBList();
 }
@@ -1228,7 +1228,7 @@ function adm2SetCBFilter(filter){
 async function adm2LoadCBList(){
   const el = document.getElementById('adm2-cb-listbody');
   if(!el) return;
-  el.innerHTML = '<div class="adm2-empty">⏳ Đang tải...</div>';
+  el.innerHTML = '<div class="adm2-empty">Đang tải...</div>';
   try {
     // [v10.85] Đảm bảo NV list đã load để biết đội sale
     if (typeof _lsdNVList !== 'undefined' && !_lsdNVList && typeof _lsdLoadNVList === 'function') {
@@ -1253,7 +1253,7 @@ async function adm2LoadCBList(){
       let ttBadge = '';
       if (r.trang_thai === 'DA_DUYET') ttBadge = '<span style="background:#DCFCE7;color:#16A34A;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px">✓ ĐÃ DUYỆT</span>';
       else if (r.trang_thai === 'TU_CHOI') ttBadge = '<span style="background:#FEE2E2;color:#DC2626;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px">✗ TỪ CHỐI</span>';
-      else ttBadge = '<span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px">⏳ CHỜ DUYỆT</span>';
+      else ttBadge = '<span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px">CHỜ DUYỆT</span>';
       
       const isDuyetRoi = r.trang_thai === 'DA_DUYET' || r.trang_thai === 'TU_CHOI';
       // Admin có quyền sửa lại đơn đã xử lý
@@ -1265,8 +1265,8 @@ async function adm2LoadCBList(){
       `;
       
       const noiDung = r.noi_dung ? `<div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.4">${adm2Esc(r.noi_dung)}</div>` : '';
-      const giaiTrinh = r.giai_trinh ? `<div style="background:#FFFBEB;border-left:3px solid #F59E0B;padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong style="color:#92400E">📝 GT:</strong> ${adm2Esc(r.giai_trinh)}</div>` : '';
-      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border-left:3px solid #94A3B8;padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>💬 QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
+      const giaiTrinh = r.giai_trinh ? `<div style="background:#FFFBEB;border-left:3px solid #F59E0B;padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong style="color:#92400E">GT:</strong> ${adm2Esc(r.giai_trinh)}</div>` : '';
+      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border-left:3px solid #94A3B8;padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
       const nguoiDuyet = r.nguoi_duyet ? `<div style="font-size:10px;color:#9CA3AF;margin-top:4px">Người duyệt: <strong>${adm2Esc(r.nguoi_duyet)}</strong> · ${r.thoi_gian_duyet ? adm2FmtTime(r.thoi_gian_duyet) : ''}</div>` : '';
       
       return `
@@ -1411,7 +1411,7 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
           </div>
           <button class="adm2-btn adm2-btn-ghost" onclick="adm2CloseSuaLog()" style="padding:4px 8px">✕</button>
         </div>
-        <div id="adm2-sua-log-body"><div class="adm2-empty">⏳ Đang tải...</div></div>
+        <div id="adm2-sua-log-body"><div class="adm2-empty">Đang tải...</div></div>
       </div>`;
     document.body.appendChild(modal);
   }
@@ -1448,7 +1448,7 @@ function adm2CloseSuaLog() {
 
 async function adm2LoadSuaLogBody() {
   const body = document.getElementById('adm2-sua-log-body');
-  body.innerHTML = '<div class="adm2-empty">⏳ Đang tải...</div>';
+  body.innerHTML = '<div class="adm2-empty">Đang tải...</div>';
   window._suaChDirty = {};   // [v18.210] reset cờ "đã chọn lại ô cửa hàng" mỗi lần dựng lại danh sách
   try {
     const d = await adm2Rpc('fn_admin_get_logs_ngay', { p_ma_nv: _suaLogState.maNV, p_ngay: _suaLogState.ngay });
@@ -1572,7 +1572,7 @@ async function adm2LoadSuaLogBody() {
           <!-- [v10.85] Field CH thực khi đã chọn Đội SALE -->
           <div id="sua-chthuc-wrap-${l.id}" style="display:${initIsDoi?'':'none'};padding:10px 12px;background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:8px">
             <label style="display:block;font-size:11px;font-weight:700;color:#115E59;margin-bottom:4px">
-              🏬 Cửa hàng NV đang hỗ trợ <span style="color:#DC2626">*</span>
+              Cửa hàng NV đang hỗ trợ <span style="color:#DC2626">*</span>
             </label>
             <div style="position:relative">
               <input type="text" id="sua-chthuc-inp-${l.id}" placeholder="Gõ mã CH hoặc tên CH thực tế..." autocomplete="off"
@@ -1946,11 +1946,11 @@ async function adm2RenderPhienHomNay(bodyEl){
     bodyEl.innerHTML = data.map(p => {
       const ktBadge = p.ket_qua === 'MUA' ? '<span style="background:#DCFCE7;color:#16A34A;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">✓ ĐÃ MUA</span>'
         : p.ket_qua === 'CHUA_MUA' ? '<span style="background:#FEE2E2;color:#DC2626;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">✗ KHÔNG MUA</span>'
-        : p.ket_qua === 'TU_DONG' ? '<span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">⏱ TỰ ĐÓNG</span>'
+        : p.ket_qua === 'TU_DONG' ? '<span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">TỰ ĐÓNG</span>'
         : p.ket_qua === 'ADMIN_DONG' ? '<span style="background:#F3F4F6;color:#6B7280;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">⊘ ADMIN ĐÓNG</span>'
         : p.trang_thai === 'DANG_MO' ? '<span style="background:#DBEAFE;color:#1E40AF;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">⟳ ĐANG MỞ</span>'
         : '<span style="background:#F3F4F6;color:#6B7280;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">—</span>';
-      const ycXoa = p.yeu_cau_xoa ? '<span style="background:#FEE2E2;color:#991B1B;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:600;margin-left:4px">🗑 YC XÓA</span>' : '';
+      const ycXoa = p.yeu_cau_xoa ? '<span style="background:#FEE2E2;color:#991B1B;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:600;margin-left:4px">YC XÓA</span>' : '';
       const _soSP = p.sp_da_mua_text ? p.sp_da_mua_text.split(',').filter(x => x.trim()).length : 0;
       const tien = _soSP ? `<div style="font-size:12px;color:#0F172A;margin-top:2px">${_soSP} SP</div>` : '';
       const ghiChu = p.ghi_chu ? `<div style="font-size:11px;color:#6B7280;margin-top:4px;font-style:italic">"${adm2Esc(p.ghi_chu)}"</div>` : '';
@@ -1972,7 +1972,7 @@ async function adm2RenderPhienHomNay(bodyEl){
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
             <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2EditPhien('${p.id}')">✎ Sửa</button>
             ${p.trang_thai === 'DANG_MO' ? `<button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2DongPhien('${p.id}')">⊘ Đóng phiên</button>` : ''}
-            <button class="adm2-btn adm2-btn-sm" style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5" onclick="adm2XoaPhien('${p.id}')">🗑 Xóa</button>
+            <button class="adm2-btn adm2-btn-sm" style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5" onclick="adm2XoaPhien('${p.id}')">Xóa</button>
           </div>
         </div>
       `;
@@ -2041,7 +2041,7 @@ async function adm2EditPhien(id){
         </div>
         <div style="display:flex;gap:8px;justify-content:flex-end">
           <button onclick="document.getElementById('adm2-edit-phien-modal').remove()" class="adm2-btn adm2-btn-secondary">Hủy</button>
-          <button onclick="adm2SaveEditPhien('${id}')" class="adm2-btn adm2-btn-primary">💾 Lưu</button>
+          <button onclick="adm2SaveEditPhien('${id}')" class="adm2-btn adm2-btn-primary">Lưu</button>
         </div>
       </div>
     `;
@@ -2093,7 +2093,7 @@ async function adm2DetailDonNghi(bodyEl) {
       <button class="adm2-dn-tab" data-dn-filter="TU_CHOI" onclick="adm2SetDNFilter('TU_CHOI')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Từ chối</button>
       <button class="adm2-dn-tab" data-dn-filter="ALL" onclick="adm2SetDNFilter('ALL')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Tất cả</button>
     </div>
-    <div id="adm2-dn-listbody"><div class="adm2-empty">⏳ Đang tải...</div></div>
+    <div id="adm2-dn-listbody"><div class="adm2-empty">Đang tải...</div></div>
   `;
   await adm2LoadDNList();
 }
@@ -2111,7 +2111,7 @@ function adm2SetDNFilter(filter){
 async function adm2LoadDNList(){
   const el = document.getElementById('adm2-dn-listbody');
   if(!el) return;
-  el.innerHTML = '<div class="adm2-empty">⏳ Đang tải...</div>';
+  el.innerHTML = '<div class="adm2-empty">Đang tải...</div>';
   try {
     let q = supa.from('don_nghi').select('id, ma_nv, ma_ch, ngay_nghi, loai_nghi, ly_do, anh_url, trang_thai, nguoi_duyet, thoi_gian_duyet, ghi_chu_duyet, created_at');
     if (_adm2DnFilter !== 'ALL') q = q.eq('trang_thai', _adm2DnFilter);
@@ -2123,7 +2123,7 @@ async function adm2LoadDNList(){
       if (r.trang_thai === 'DA_DUYET') ttBadge = '<span style="background:#DCFCE7;color:#16A34A;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">✓ ĐÃ DUYỆT</span>';
       else if (r.trang_thai === 'TU_CHOI') ttBadge = '<span style="background:#FEE2E2;color:#DC2626;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">✗ TỪ CHỐI</span>';
       else if (r.trang_thai === 'DA_HUY') ttBadge = '<span style="background:#F3F4F6;color:#6B7280;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">⊘ ĐÃ HỦY</span>';
-      else ttBadge = '<span style="background:#FCE7F3;color:#9F1239;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">⏳ CHỜ DUYỆT</span>';
+      else ttBadge = '<span style="background:#FCE7F3;color:#9F1239;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">CHỜ DUYỆT</span>';
       
       const actions = `
         ${r.trang_thai !== 'DA_DUYET' ? `<button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2DuyetDN('${r.id}','Đã duyệt')">✓ Duyệt</button>` : ''}
@@ -2131,8 +2131,8 @@ async function adm2LoadDNList(){
         ${(r.trang_thai === 'DA_DUYET' || r.trang_thai === 'TU_CHOI') ? `<button class="adm2-btn adm2-btn-sm" style="background:#F3F4F6;color:#374151;border:1px solid #D1D5DB" onclick="adm2RevertDN('${r.id}')">↺ Đặt lại Chờ duyệt</button>` : ''}
       `;
       
-      const anh = r.anh_url ? `<a href="${adm2Esc(r.anh_url)}" target="_blank" style="display:inline-block;font-size:11px;color:#0EA5E9;margin-top:4px">📎 Xem ảnh đính kèm</a>` : '';
-      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border-left:3px solid #94A3B8;padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>💬 QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
+      const anh = r.anh_url ? `<a href="${adm2Esc(r.anh_url)}" target="_blank" style="display:inline-block;font-size:11px;color:#0EA5E9;margin-top:4px">Xem ảnh đính kèm</a>` : '';
+      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border-left:3px solid #94A3B8;padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
       const nguoiDuyet = r.nguoi_duyet ? `<div style="font-size:10px;color:#9CA3AF;margin-top:4px">Người duyệt: <strong>${adm2Esc(r.nguoi_duyet)}</strong> · ${r.thoi_gian_duyet ? adm2FmtTime(r.thoi_gian_duyet) : ''}</div>` : '';
       
       return `
@@ -2497,11 +2497,11 @@ async function cdmUpdatePreview(){
   if (!maCu || !maMoi){ pv.style.display='none'; return; }
   if (maCu === maMoi){
     pv.style.display='block';
-    pv.innerHTML = '<div style="color:#DC2626;font-weight:600">⚠ Mã cũ và mã mới giống nhau</div>';
+    pv.innerHTML = '<div style="color:#DC2626;font-weight:600">Mã cũ và mã mới giống nhau</div>';
     return;
   }
   pv.style.display='block';
-  pv.innerHTML = '<div style="color:#64748B;font-size:12px">⏳ Đang đếm bản ghi...</div>';
+  pv.innerHTML = '<div style="color:#64748B;font-size:12px">Đang đếm bản ghi...</div>';
   try {
     const [cc, cb, dn, lc, pbh, tht] = await Promise.all([
       supa.from('cham_cong').select('id', {count:'exact', head:true}).eq('ma_nv', maCu),
@@ -2559,7 +2559,7 @@ async function cdmConfirm(){
   if (!ok2) return;
 
   const btn = document.getElementById('cdm-btn-go');
-  if (btn){ btn.disabled = true; btn.textContent = '⏳ Đang chuyển...'; btn.style.opacity = '0.6'; }
+  if (btn){ btn.disabled = true; btn.textContent = 'Đang chuyển...'; btn.style.opacity = '0.6'; }
 
   try {
     const { data, error } = await supa.rpc('fn_chuyen_doi_ma_nv', {

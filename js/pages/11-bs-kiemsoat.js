@@ -54,7 +54,7 @@ function _bscShowGrace(d){
         '<div style="font-size:12.5px;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:10px 12px;margin:12px 0;line-height:1.55">'+
           'Lần này bạn được chấm công sau <b id="bsg-count">30</b> giây — <b>CHỈ 1 LẦN DUY NHẤT</b>.<br>'+
           'Nếu chưa nộp đủ biên bản, <b>lần chấm công sau sẽ bị CHẶN HOÀN TOÀN</b>.</div>'+
-        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B45309,#D97706);color:#fff;border:none;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer">📄 Nộp giải trình + biên bản (theo từng lỗi)</button>'+
+        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B45309,#D97706);color:#fff;border:none;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
         '<button id="bsg-proceed" disabled onclick="_bscQuaAnHan()" style="width:100%;padding:12px;background:#E5E7EB;color:#9CA3AF;border:none;border-radius:11px;font-weight:700;font-size:14px;cursor:not-allowed">Chờ 30 giây…</button>'+
       '</div></div>';
   let n = 30;
@@ -79,7 +79,7 @@ function _bscShowBlock(d){
         '<div style="width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#FEE2E2;display:grid;place-items:center;font-size:30px">⛔</div>'+
         '<div style="font-size:18px;font-weight:800;color:#991B1B">Không thể chấm công</div>'+
         '<div style="font-size:13px;color:#374151;line-height:1.6;margin:10px 0 14px">Bạn đã dùng lần ân hạn nhưng còn <b>'+owed+' lỗi</b> chưa nộp giải trình + biên bản (điểm '+diem+'/10). Vui lòng nộp cho từng lỗi ở mục Theo dõi phong độ để tiếp tục chấm công — nếu không sẽ bị <b>xử lý kỷ luật</b>.</div>'+
-        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B91C1C,#DC2626);color:#fff;border:none;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer">📄 Nộp giải trình + biên bản (theo từng lỗi)</button>'+
+        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B91C1C,#DC2626);color:#fff;border:none;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
         '<button onclick="_bscDongCong()" style="width:100%;padding:11px;background:#F3F4F6;color:#374151;border:none;border-radius:11px;font-weight:600;font-size:13.5px;cursor:pointer">Đóng</button>'+
       '</div></div>';
 }
@@ -115,7 +115,7 @@ function bscbbMo(loai, eventKey){
   _bscbbEventKey = eventKey || null;
   _bscbbLoai = (loai==='BIEN_BAN') ? 'BIEN_BAN' : 'TUONG_TRINH';
   const laBB = _bscbbLoai==='BIEN_BAN';
-  const tieu = laBB ? '📄 Nộp biên bản giấy' : '📝 Nộp tường trình';
+  const tieu = laBB ? 'Nộp biên bản giấy' : 'Nộp tường trình';
   const moTa = laBB
     ? 'QLNS yêu cầu bạn nộp <b>biên bản giấy</b>. <b>Bắt buộc</b> chụp ảnh biên bản (có thể chọn nhiều ảnh).'
     : 'Mỗi điểm trừ (lỗi) cần 1 tường trình. Giải trình lỗi + cam kết cải thiện; có thể đính kèm ảnh (nhiều ảnh).';
@@ -155,7 +155,7 @@ function _bscbbRenderAnhs(){
 function bscbbXoaAnh(i){ _bscbbAnhs.splice(i,1); _bscbbRenderAnhs(); }
 async function bscbbChonAnh(inp){
   const files = Array.prototype.slice.call(inp.files||[]); if (!files.length) return;
-  const ten = document.getElementById('bsbb-anh-ten'); if (ten) ten.textContent = '⏳ Đang xử lý ảnh…';
+  const ten = document.getElementById('bsbb-anh-ten'); if (ten) ten.textContent = 'Đang xử lý ảnh…';
   for (const f of files){
     try {
       let out = { blob: f, dataUrl: null };
@@ -233,7 +233,7 @@ function bskInitPage(){
 function bskDoiThang(v){ _bskThang=v||_bskThangDefault(); bskReload(); }
 async function bskReload(){
   if(_bskBusy) return; _bskBusy=true;
-  var list=document.getElementById('bsk-list'); if(list)list.innerHTML='<div class="bsk-card"><div class="bsk-empty">⏳ Đang tải…</div></div>';
+  var list=document.getElementById('bsk-list'); if(list)list.innerHTML='<div class="bsk-card"><div class="bsk-empty">Đang tải…</div></div>';
   try{
     var r=await supa.rpc('fn_bs_ks_list',{p_ma_admin:SESSION.ma,p_thang:_bskThang,p_trang_thai:null});
     var d=r.data||{};
@@ -307,7 +307,7 @@ function _bskModalRoot(){
 function _bskKeyEsc(e){ if(e.key==='Escape') bskCloseNV(); }
 async function bskOpenNV(maNV){
   var ov=_bskModalRoot();
-  ov.innerHTML='<div class="bsk-ov"><div class="bsk-modal"><div class="bsk-mbody"><div class="bsk-empty">⏳ Đang tải hồ sơ…</div></div></div></div>';
+  ov.innerHTML='<div class="bsk-ov"><div class="bsk-modal"><div class="bsk-mbody"><div class="bsk-empty">Đang tải hồ sơ…</div></div></div></div>';
   document.addEventListener('keydown',_bskKeyEsc);
   try{
     var r=await supa.rpc('fn_bs_ks_detail',{p_ma_admin:SESSION.ma,p_ma_nv:maNV,p_thang:_bskThang});

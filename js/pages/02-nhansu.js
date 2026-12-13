@@ -189,7 +189,7 @@ async function taiLichCaQL(){
   if(typeof _chanXemNS==='function' && _chanXemNS()) return;   // [v18.29] ADMIN/QLNS + CH (xem, lọc client theo cửa hàng); roster read-only không có nút
   if(!lcqlTuan)lcqlTuan=_tuanISO(new Date());
   document.getElementById('lcql-tuan-lbl').textContent=_tuanLabel(lcqlTuan);
-  document.getElementById('lcql-list').innerHTML='<div class="ns-empty">⏳ Đang tải...</div>';
+  document.getElementById('lcql-list').innerHTML='<div class="ns-empty">Đang tải...</div>';
   const tuanClean = lcqlTuan.replace('W','');
   const parts = tuanClean.split('-');
   const year = parseInt(parts[0]); const week = parseInt(parts[1]);
@@ -290,7 +290,7 @@ async function taiLichCaQL(){
     const nvs = new Set(_lcqlAllData.map(d=>d.maNV));
     _lcqlUpdateStats(kvs.size, chs.size, nvs.size);
   }).catch(()=>{
-    document.getElementById('lcql-list').innerHTML='<div class="ns-empty">❌ Lỗi kết nối.</div>';
+    document.getElementById('lcql-list').innerHTML='<div class="ns-empty">Lỗi kết nối.</div>';
   });
   const now=new Date();
   document.getElementById('lcql-updated').textContent='Cập nhật lúc '+pad(now.getHours())+':'+pad(now.getMinutes());
@@ -494,7 +494,7 @@ function xemLichCaNV(maNV, tenNV){
       infoHtml='<div class="lc-d-ch">Không đăng ký</div>';
     } else if(isNghi){
       const ly=slots[0].ghiChuNV?`<div class="lc-d-gio" style="color:#C2185B">${slots[0].ghiChuNV.substring(0,40)}</div>`:'';
-      const qlns=slots[0].ghiChuQLNS?`<div class="lc-d-gio" style="color:var(--green)">💬 ${slots[0].ghiChuQLNS}</div>`:'';
+      const qlns=slots[0].ghiChuQLNS?`<div class="lc-d-gio" style="color:var(--green)">${slots[0].ghiChuQLNS}</div>`:'';
       infoHtml=`<div class="lc-d-ch">Nghỉ phép</div>${ly}${qlns}`;
     } else {
       infoHtml=slots.map(s=>{
@@ -602,7 +602,7 @@ async function taiLichSuCC(){
   const el = document.getElementById('lscc-list');
   if (!el) return;
   const _mySeq = ++_lscReqSeq;   // [v18.106] đánh dấu lần tải này; lần tải sau sẽ tăng _lscReqSeq
-  el.innerHTML = '<div class="ns-empty">⏳ Đang tải...</div>';
+  el.innerHTML = '<div class="ns-empty">Đang tải...</div>';
 
   if (!_lsdNVList && typeof _lsdLoadNVList === 'function') {
     await _lsdLoadNVList().catch(()=>{});
@@ -672,7 +672,7 @@ async function taiLichSuCC(){
     }
     let warning = '';
     if (all.length >= MAX) {
-      warning = '<div style="background:#FEF3C7;color:#92400E;padding:10px 12px;border-radius:8px;margin-bottom:10px;font-size:12.5px;font-weight:600">⚠ Đạt ngưỡng ' + MAX.toLocaleString() + ' dòng. Thu hẹp khoảng ngày để xem đầy đủ.</div>';
+      warning = '<div style="background:#FEF3C7;color:#92400E;padding:10px 12px;border-radius:8px;margin-bottom:10px;font-size:12.5px;font-weight:600">Đạt ngưỡng ' + MAX.toLocaleString() + ' dòng. Thu hẹp khoảng ngày để xem đầy đủ.</div>';
     }
 
     const nvMap = {};
@@ -1961,7 +1961,7 @@ function taiDonNghiPhep(keepScroll){
   if(!listEl)return;
   // [fix request 3] giữ vị trí cuộn khi reload sau khi duyệt → KHÔNG nhảy lên đầu
   const _sy = keepScroll ? window.scrollY : null;
-  listEl.innerHTML='<div class="dnp-empty">⏳ Đang tải đơn...</div>';
+  listEl.innerHTML='<div class="dnp-empty">Đang tải đơn...</div>';
   const tt=document.getElementById('dnp-f-tt')?.value||'';
   const q=document.getElementById('dnp-f-search')?.value?.trim()||'';
   const [dnpTu,dnpDen]=_getDNPRange();
@@ -1974,7 +1974,7 @@ function taiDonNghiPhep(keepScroll){
     p_q: q || null,
     p_ma_ch: _maCHFilter
   }).then(({ data: res, error }) => {
-    if(error || !res){listEl.innerHTML='<div class="dnp-empty">❌ Lỗi tải.</div>';return;}
+    if(error || !res){listEl.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
     // Adapt RPC → Apps Script format
     let ds = res.danhSach || [];
     // [v18.139] Ẩn đơn của NV có phân quyền khỏi tài khoản cửa hàng
@@ -2011,7 +2011,7 @@ function taiDonNghiPhep(keepScroll){
     _capNhatBadgeNS(tongCanXuLy);
     renderDonNghiPhep();
     if(_sy!=null){ requestAnimationFrame(()=>{ try{window.scrollTo(0,_sy);}catch(e){} }); }
-  }).catch((e)=>{listEl.innerHTML='<div class="dnp-empty">❌ Lỗi: '+(e.message||e)+'</div>';});
+  }).catch((e)=>{listEl.innerHTML='<div class="dnp-empty">Lỗi: '+(e.message||e)+'</div>';});
 }
 
 // [req4a] Hướng sắp xếp danh sách đơn nghỉ theo NGÀY (mới/cũ). Đổi chỉ vẽ lại (không tải lại → không nhảy đầu).
@@ -2107,7 +2107,7 @@ function renderDonNghiPhep(){
       const _xoaBtn = _canQL_ ?
           `<button class="dnp-btn-xoa" onclick="xoaDonNghi('${ids.join(',')}')" title="Xóa đơn (đơn sai hoặc NV không nghỉ nữa) — không hoàn tác" style="background:#fff;color:#B91C1C;border:1px solid #FCA5A5;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Xóa</button>` : '';
       const actionsHtml = (_duyetBtns || _xoaBtn) ? `<div class="dnp-actions" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${_duyetBtns}${_xoaBtn}</div>` : '';
-      const qlnsNote = g.ghiChuQLNS ? `<div class="dnp-qlns-note">💬 ${g.ghiChuQLNS}</div>` : '';
+      const qlnsNote = g.ghiChuQLNS ? `<div class="dnp-qlns-note">${g.ghiChuQLNS}</div>` : '';
       const nguoiDuyetInfo = (g.trangThai!=='Chờ duyệt' && g.nguoiDuyet)
         ? `<div style="font-size:11px;color:var(--text-m);margin-top:5px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Người duyệt: ${g.nguoiDuyet}</div>` : '';
       return `<div class="dnp-item" style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:12px;margin-bottom:8px">
@@ -2400,7 +2400,7 @@ function duyetDonNP(maNV, ngay, tuan, quyetDinh){
     if(noteWrap) noteWrap.style.display='none';
     if(actions) actions.style.display='none';
     if(ghiChuQLNS){
-      const noteHtml = `<div class="dnp-qlns-note">💬 ${ghiChuQLNS.replace(/</g,'&lt;')}</div>`;
+      const noteHtml = `<div class="dnp-qlns-note">${ghiChuQLNS.replace(/</g,'&lt;')}</div>`;
       if(actions) actions.insertAdjacentHTML('beforebegin', noteHtml);
       else itemEl.insertAdjacentHTML('beforeend', noteHtml);
     }
@@ -2426,7 +2426,7 @@ function duyetDonNP(maNV, ngay, tuan, quyetDinh){
     const { data: dn, error: e1 } = await supa.from('don_nghi')
       .select('id').eq('ma_nv', maNV).eq('ngay_nghi', ngay)
       .limit(1).maybeSingle();
-    if (e1 || !dn) { showToast('⚠ Không tìm thấy đơn để duyệt', 'warn'); return; }
+    if (e1 || !dn) { showToast('Không tìm thấy đơn để duyệt', 'warn'); return; }
     const { data: res, error } = await supa.rpc('fn_duyet_don_nghi', {
       p_id: dn.id,
       p_quyet_dinh: quyetDinh,
@@ -2439,7 +2439,7 @@ function duyetDonNP(maNV, ngay, tuan, quyetDinh){
       _silentUpdateAccBadges();
     }
   })().catch(()=>{
-    showToast('⚠ Mất kết nối - đang đồng bộ', 'warn');
+    showToast('Mất kết nối - đang đồng bộ', 'warn');
   });
 }
 

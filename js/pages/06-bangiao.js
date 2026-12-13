@@ -1032,7 +1032,7 @@ window.bgSuVuSetView = function(mode){
 };
 async function bgRenderSuVu(){
   const list = document.getElementById('bg-suvu-list');
-  list.innerHTML = '<div class="ns-empty">⏳ Đang tải...</div>';
+  list.innerHTML = '<div class="ns-empty">Đang tải...</div>';
   const ma = (typeof SESSION!=='undefined' && SESSION) ? SESSION.ma : '';
   try {
     // [Lớp 1] Đội cơ động cùng nhóm (nạp 1 lần) — để hiện tên ở stepper + lộ trình
@@ -1411,7 +1411,7 @@ function bgSuVuCardHtml(s){
       <div style="font-weight:600;font-size:13.5px;color:#334155;margin-top:1px">${escHtml(s.tieu_de)}${s.ma_sv?` <span style="font-weight:500;color:#94A3B8;font-size:11px">#${escHtml(s.ma_sv)}</span>`:''}</div>
       <div class="chk-rec-by">Tạo: ${escHtml(s.nguoi_tao_ten||'?')}</div>
       ${xlChip}
-      ${s.so_lan_bao_lai > 1 ? `<div class="bg-sv-baolai">🔁 Cửa hàng đã báo lại <b>${s.so_lan_bao_lai} lần</b> · đây là cùng một sự vụ đang xử lý, không tạo mới</div>` : ''}
+      ${s.so_lan_bao_lai > 1 ? `<div class="bg-sv-baolai">Cửa hàng đã báo lại <b>${s.so_lan_bao_lai} lần</b> · đây là cùng một sự vụ đang xử lý, không tạo mới</div>` : ''}
       ${bgSuVuDeadlineHtml(s)}
       ${s.mo_ta?`<div class="chk-rec-note">${escHtml(s.mo_ta).slice(0,160)}</div>`:''}
       ${s.phan_hoi_xu_ly?`<div style="margin-top:6px;padding:8px 10px;background:#F0F7FB;border-left:3px solid #1B4965;border-radius:6px;font-size:12.5px;color:#0F2E45"><b style="color:#1B4965">Phản hồi:</b> ${escHtml(s.phan_hoi_xu_ly).slice(0,200)}</div>`:''}
@@ -1756,7 +1756,7 @@ let bgTimelineCache = null;
 async function bgRenderTimeline(){
   const list = document.getElementById('bg-timeline-list');
   if (!bgTimelineCache) {
-    list.innerHTML = '<div class="ns-empty">⏳ Đang tải...</div>';
+    list.innerHTML = '<div class="ns-empty">Đang tải...</div>';
     if (!bgCurrentCH){ list.innerHTML = '<div class="ns-empty">Chưa xác định cửa hàng.</div>'; return; }
     try {
       // [v13.26] fn_bg_timeline_list — JOIN ban_giao_anh để có anh_urls
@@ -1936,7 +1936,7 @@ window.bgOpenBanGiaoDetail = async function(id){
       <div class="bgql-modal-ttl">Chi tiết biên bản</div>
       <button class="bgql-modal-x" onclick="this.closest('.bgql-modal-bg').remove()">✕</button>
     </div>
-    <div class="bgql-modal-body" id="bgdetail-body"><div class="ns-empty">⏳ Đang tải...</div></div>
+    <div class="bgql-modal-body" id="bgdetail-body"><div class="ns-empty">Đang tải...</div></div>
   </div>`;
   document.body.appendChild(m);
   try {
@@ -2003,7 +2003,7 @@ function bgXoaBtnHtml(id, soSV){
   const isAdmin = (typeof SESSION !== 'undefined') && SESSION && String(SESSION.vaiTro||'').toUpperCase() === 'ADMIN';
   if (!isAdmin) return '';
   return '<div style="margin-top:18px;padding-top:16px;border-top:1px solid #F0EDE6">'
-    + '<button onclick="bgXoaBienBan(\''+id+'\','+(soSV||0)+',this)" style="width:100%;padding:12px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">🗑 Xóa biên bản này</button>'
+    + '<button onclick="bgXoaBienBan(\''+id+'\','+(soSV||0)+',this)" style="width:100%;padding:12px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">Xóa biên bản này</button>'
     + '<div style="margin-top:8px;font-size:11.5px;color:#9CA3AF;line-height:1.5;text-align:center">Chỉ ADMIN · Xóa sẽ gỡ toàn bộ: ảnh, mục tài sản, hàng hóa, xác nhận'
     + (soSV>0 ? (' và <b style="color:#B91C1C">'+soSV+' sự vụ kèm</b>') : '')
     + ' — KHÔNG khôi phục được.</div>'
@@ -2035,7 +2035,7 @@ window.bgXoaBienBan = async function(id, soSV, btn){
       }
     } catch(_){}
   } catch(e){
-    if (btn) { btn.disabled = false; btn.textContent = '🗑 Xóa biên bản này'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Xóa biên bản này'; }
     showToast('⚠ ' + (e.message || 'Lỗi xóa'), 'warn');
   }
 };
@@ -2244,7 +2244,7 @@ window.bgOpenConfirmSubmit = function(){
         </div>
         
         ${itemsChua.length > 0 ? `<div class="bg-cf-warn">
-          ⚠ Còn ${itemsChua.length} hạng mục chưa chọn trạng thái. Vẫn có thể gửi (mặc định "Không có").
+          Còn ${itemsChua.length} hạng mục chưa chọn trạng thái. Vẫn có thể gửi (mặc định "Không có").
         </div>` : ''}
         
         ${itemsVD.length > 0 ? `<div class="bg-cf-sec">

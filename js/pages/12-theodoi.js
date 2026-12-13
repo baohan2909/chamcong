@@ -48,14 +48,14 @@ function _tddGiaiTrinh(e){
         '</div>';
       }).join('')+
       // [v18.124] Đã nộp rồi VẪN cho gửi THÊM ảnh/biên bản vào đúng lỗi này (RPC insert thêm dòng, không ghi đè)
-      '<button type="button" onclick="bsBienBanMo(\''+_tddJs(e.event_key)+'\')" style="width:100%;margin-top:2px;padding:9px;background:#FFF7ED;color:#9A3412;border:1px dashed #FDBA74;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer">📎 Gửi thêm ảnh / biên bản</button>'+
+      '<button type="button" onclick="bsBienBanMo(\''+_tddJs(e.event_key)+'\')" style="width:100%;margin-top:2px;padding:9px;background:#FFF7ED;color:#9A3412;border:1px dashed #FDBA74;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer">Gửi thêm ảnh / biên bản</button>'+
     '</div>';
   }
   // chưa nộp: chỉ hiện nút với lỗi BẮT BUỘC (Chờ); lỗi Nhắc nhở chưa nộp → không hiện gì
   if(!e.can_giai_trinh) return '';
   return '<div style="margin-top:9px;border-top:1px dashed #E5E7EB;padding-top:9px">'+
     '<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:9px;padding:8px 10px;font-size:11px;color:#991B1B;line-height:1.45;margin-bottom:8px"><b>Cần nộp giải trình + biên bản giấy (có ảnh)</b> cho lỗi này.</div>'+
-    '<button type="button" onclick="bsBienBanMo(\''+_tddJs(e.event_key)+'\')" style="width:100%;padding:10px;background:linear-gradient(135deg,#B45309,#D97706);color:#fff;border:none;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer">📄 Nộp giải trình + biên bản</button>'+
+    '<button type="button" onclick="bsBienBanMo(\''+_tddJs(e.event_key)+'\')" style="width:100%;padding:10px;background:linear-gradient(135deg,#B45309,#D97706);color:#fff;border:none;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer">Nộp giải trình + biên bản</button>'+
   '</div>';
 }
 function tddInitPage(){
