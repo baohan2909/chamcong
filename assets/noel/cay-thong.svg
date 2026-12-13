@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="140" viewBox="0 0 120 140">
+<defs>
+ <linearGradient id="la" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E9A62"/><stop offset="1" stop-color="#0F4A31"/></linearGradient>
+ <linearGradient id="lb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34A86C"/><stop offset="1" stop-color="#115437"/></linearGradient>
+ <radialGradient id="sg"><stop offset="0" stop-color="#FFF6C9"/><stop offset=".4" stop-color="#FFD166" stop-opacity=".7"/><stop offset="1" stop-color="#FFD166" stop-opacity="0"/></radialGradient>
+ <radialGradient id="lg"><stop offset="0" stop-color="#FFF8DC"/><stop offset=".45" stop-color="#FFD166" stop-opacity=".6"/><stop offset="1" stop-color="#FFD166" stop-opacity="0"/></radialGradient>
+ <radialGradient id="rg"><stop offset="0" stop-color="#FFB3BC"/><stop offset=".45" stop-color="#FF4458" stop-opacity=".6"/><stop offset="1" stop-color="#FF4458" stop-opacity="0"/></radialGradient>
+ <linearGradient id="bo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B78"/><stop offset="1" stop-color="#A50F26"/></linearGradient>
+ <linearGradient id="bv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE7A6"/><stop offset="1" stop-color="#C08A2C"/></linearGradient>
+</defs>
+<ellipse cx="60" cy="133" rx="40" ry="5" fill="#000" opacity=".18"/>
+<rect x="53" y="114" width="14" height="18" rx="2" fill="#6B3F22"/><rect x="53" y="114" width="5" height="18" fill="#835030"/>
+<path d="M60,58 L98,116 Q60,124 22,116 Z" fill="url(#la)"/>
+<path d="M22,116 Q30,110 38,116 Q46,111 54,117 Q62,111 70,117 Q78,111 86,116 Q93,111 98,116 Q60,123 22,116 Z" fill="#fff" opacity=".92"/>
+<path d="M60,36 L90,86 Q60,93 30,86 Z" fill="url(#lb)"/>
+<path d="M30,86 Q37,80 44,86 Q51,81 58,87 Q65,81 72,87 Q79,81 85,86 Q88,83 90,86 Q60,92 30,86 Z" fill="#fff" opacity=".92"/>
+<path d="M60,16 L82,56 Q60,62 38,56 Z" fill="url(#la)"/>
+<path d="M38,56 Q44,51 50,56 Q56,52 62,57 Q68,52 74,56 Q79,52 82,56 Q60,61 38,56 Z" fill="#fff" opacity=".92"/>
+<path d="M44,70 Q60,78 78,68" fill="none" stroke="#E9C46A" stroke-width="1.6" opacity=".85"/>
+<path d="M36,100 Q60,110 88,98" fill="none" stroke="#E9C46A" stroke-width="1.6" opacity=".85"/>
+<circle cx="48" cy="45" r="3.6" fill="url(#bo)"/><circle cx="70" cy="74" r="4" fill="url(#bv)"/><circle cx="44" cy="78" r="3.4" fill="url(#bo)"/>
+<circle cx="76" cy="104" r="4.2" fill="url(#bo)"/><circle cx="50" cy="106" r="3.8" fill="url(#bv)"/><circle cx="64" cy="94" r="3" fill="url(#bo)"/>
+<g>
+ <circle cx="56" cy="52" r="5" fill="url(#lg)"><animate attributeName="opacity" values="1;.2;1" dur="1.9s" repeatCount="indefinite"/></circle>
+ <circle cx="68" cy="60" r="5" fill="url(#rg)"><animate attributeName="opacity" values=".2;1;.2" dur="2.3s" repeatCount="indefinite"/></circle>
+ <circle cx="56" cy="80" r="5" fill="url(#rg)"><animate attributeName="opacity" values="1;.3;1" dur="2.6s" repeatCount="indefinite"/></circle>
+ <circle cx="40" cy="96" r="5" fill="url(#lg)"><animate attributeName="opacity" values=".3;1;.3" dur="2.1s" repeatCount="indefinite"/></circle>
+ <circle cx="86" cy="108" r="5" fill="url(#lg)"><animate attributeName="opacity" values="1;.25;1" dur="1.7s" repeatCount="indefinite"/></circle>
+ <circle cx="62" cy="110" r="5" fill="url(#rg)"><animate attributeName="opacity" values=".25;1;.25" dur="2.9s" repeatCount="indefinite"/></circle>
+</g>
+<circle cx="60" cy="13" r="16" fill="url(#sg)"><animate attributeName="r" values="13;18;13" dur="2.4s" repeatCount="indefinite"/></circle>
+<path d="M60,2 L63.2,9.6 L71.4,10.3 L65.2,15.6 L67.1,23.6 L60,19.4 L52.9,23.6 L54.8,15.6 L48.6,10.3 L56.8,9.6 Z" fill="#FFD166" stroke="#FFF1C1" stroke-width="1"/>
+</svg>

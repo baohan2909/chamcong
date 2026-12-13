@@ -811,3 +811,16 @@ Aroma: "tìm lỗi giao diện, đặc biệt tính đồng bộ, độ dài r�
 - Kiểm: Playwright 40 màn ADMIN (điện thoại + máy tính) + 16 màn NV, 0 lỗi JS; ảnh trước/sau từng màn.
 
 **Bản version: v18.236** (đủ 5 chỗ, DB đã cập nhật).
+
+## ⏩ NỐI TIẾP (v18.237 · 13/12/2026 — BỘ GIAO DIỆN GIÁNG SINH, 5 KIỂU)
+Aroma: "giao diện Noel tuyệt đẹp, đồ họa cực cao, vẫn có tùy chọn về mặc định… nhiều kiểu lạ khác nhau để lựa chọn".
+- **6 lựa chọn** (màn Giao diện → thẻ "Chủ đề giao diện", có ô xem trước): `mac_dinh` · `noel` (Rừng thông: thông xanh + nút đỏ) · `noel_dem` (Đêm tuyết: xanh đêm + đèn trắng băng) · `noel_nhung` (Đỏ nhung: đỏ rượu + đèn vàng, nút xanh thông) · `noel_bacau` (Bắc Âu: hoa văn len đỏ trắng, nút xanh thông) · `noel_kim` (Vàng kim: thông đậm, tiêu đề chữ ánh kim chạy, nút vàng chữ tối).
+- **Cơ chế** `js/core/13-chu-de.js`: cá nhân chọn → `localStorage.ns_chu_de`; chưa chọn → theo HỆ THỐNG `app_settings.ui.chu_de` (ADMIN đổi bằng hàng chip "Chủ đề cho toàn hệ thống", lưu qua `fn_admin_set_setting`, có nhật ký). Mặc định hệ thống chưa đặt = `mac_dinh`. Lớp `<html class="cd-noel cd-k-{rung|dem|nhung|bacau|kim}">` gắn SỚM bằng script nhỏ trong `<head>` (đọc localStorage + bản lưu `_app_settings`) → không nháy giao diện cũ. `_settingsDone()` gọi `cdApDung()` khi cài đặt về.
+- **Đồ họa** (tự vẽ, không lấy repo ngoài — `assets/noel/*.svg`, đèn nhấp nháy bằng SMIL trong SVG): dây đèn (3 bộ màu: nhiều màu / vàng ấm / trắng băng, mỗi bộ 2 cỡ), cây thông có sao + đèn nháy, tuyết đọng mép dưới, hoa tuyết nền, lấp lánh, nhành nhựa ruồi góc thẻ trang chủ, hoa văn len Bắc Âu, nền hoa tuyết nhạt 4 tông.
+  - Băng tiêu đề mọi màn + băng chào trang chủ + thẻ Ca hôm nay: dây đèn mép trên, cây thông góc phải, tuyết đọng mép dưới, hoa tuyết + quầng sáng. Thanh trên điện thoại & thanh bên máy tính: dây đèn nhỏ. Thanh dưới: viền kẹo gậy. Nút lớn: màu theo kiểu + vệt sáng lướt 5.5s. Màn đăng nhập: nền theo kiểu + dây đèn + tuyết đọng + tuyết rơi.
+  - **Tuyết rơi**: canvas `#cd-tuyet` (z 45, lên 1001 khi màn đăng nhập mở), 3 lớp xa–gần, 55% hạt gần là tinh thể 6 cánh xoay, gió đổi hướng mỗi 6s, ~45 khung/giây, số hạt theo diện tích (28–120), dừng khi ẩn tab, tắt khi máy bật "giảm chuyển động". Công tắc "Tuyết rơi" riêng (`localStorage.ns_tuyet='0'`).
+  - Lời chào trang chủ: đến 26/12 "Giáng sinh an lành, …", 27/12–15/01 "Chúc mừng năm mới, …" (chỉ khi đang ở kiểu Noel).
+- **CSS `css/33-noel-v18.css` là FILE SINH TỰ ĐỘNG** từ `tools/noel_css.py` (bảng màu 5 kiểu ở đầu file Python). Sửa màu/kiểu → sửa Python rồi chạy `python3 tools/noel_css.py`, KHÔNG sửa tay file CSS. Không dùng url() trong biến CSS (Safari giải đường dẫn khác) → mỗi kiểu viết url tường minh.
+- Kiểm: Playwright 5 kiểu × (điện thoại, máy tính) + màn đăng nhập, 0 lỗi JS.
+
+**Bản version: v18.237** (đủ 5 chỗ, DB đã cập nhật).

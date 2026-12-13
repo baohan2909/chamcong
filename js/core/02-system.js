@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.236',
+  'sys.cache_version': 'v18.237',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -87,6 +87,7 @@ function _settingsDone(ok){
   window._settingsLoaded = true;
   try { if (_settingsReadyResolve) { _settingsReadyResolve(ok); _settingsReadyResolve = null; } } catch(e){}
   if (!ok) return;
+  try { if (typeof cdApDung === 'function') cdApDung(); } catch(e){}   // [v18.237] chủ đề hệ thống (ui.chu_de)
   try { if (currentPage === 'home' && typeof hubRenderHeader === 'function') hubRenderHeader(); } catch(e){}
   try { if (typeof ns18InitShell === 'function') ns18InitShell(); } catch(e){}
 }
@@ -584,7 +585,9 @@ function hubRenderHeader(){
   const greetEl=document.getElementById('hub-greeting');
   if(greetEl){
     const h=new Date().getHours();
-    const g = h<11 ? 'Chào buổi sáng' : h<14 ? 'Chào buổi trưa' : h<18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+    let g = h<11 ? 'Chào buổi sáng' : h<14 ? 'Chào buổi trưa' : h<18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+    // [v18.237] Chủ đề Giáng sinh: lời chào theo mùa (đến 26/12 "Giáng sinh an lành", sau đó "Chúc mừng năm mới")
+    if (typeof cdLoiChao === 'function') { const _lc = cdLoiChao(); if (_lc) g = _lc; }
     const ten=(SESSION.ten||'').trim().split(/\s+/).slice(-1)[0] || '';
     greetEl.textContent = ten ? (g + ', ' + ten) : g;
   }
