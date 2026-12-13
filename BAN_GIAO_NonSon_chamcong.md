@@ -824,3 +824,11 @@ Aroma: "giao diện Noel tuyệt đẹp, đồ họa cực cao, vẫn có tùy c
 - Kiểm: Playwright 5 kiểu × (điện thoại, máy tính) + màn đăng nhập, 0 lỗi JS.
 
 **Bản version: v18.237** (đủ 5 chỗ, DB đã cập nhật).
+
+## ⏩ NỐI TIẾP (v18.238 · 14/12/2026 — CHỦ ĐỀ "NGÀY – ĐÊM" LÀM MẶC ĐỊNH HỆ THỐNG)
+Aroma: "cho chạy luôn, ban ngày mặc định Đỏ nhung, tối Đêm tuyết; mình vẫn đổi được, hoặc ADMIN NS00490 đổi toàn hệ thống".
+- Thêm lựa chọn thứ 7 `noel_tu_dong` ("Ngày – đêm", ô thứ 2 trong thẻ chọn): giờ máy 06:00–17:59 → Đỏ nhung (`cd-k-nhung`), 18:00–05:59 → Đêm tuyết (`cd-k-dem`). Hằng số `GIO_NGAY=6`, `GIO_TOI=18` đầu `13-chu-de.js` (script sớm trong `<head>` cũng ghi 6/18 — đổi thì đổi CẢ HAI chỗ). App đang mở tự đổi kiểu khi qua mốc (kiểm mỗi phút + khi quay lại tab).
+- **DB: `app_settings.ui.chu_de = "noel_tu_dong"`** → mọi người chưa tự chọn chạy Ngày – đêm. Ai muốn khác: tự chọn ở Giao diện (lưu trên máy). ADMIN đổi toàn hệ thống: hàng chip "Chủ đề cho toàn hệ thống" (có "Mặc định" để tắt Noel cho mọi người).
+- Ô xem trước "Ngày – đêm": nửa đỏ nhung / nửa xanh đêm (sinh trong `tools/noel_css.py`).
+
+**Bản version: v18.238** (đủ 5 chỗ, DB đã cập nhật).

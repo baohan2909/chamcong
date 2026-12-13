@@ -212,6 +212,14 @@ out.append('''
 /* Thẻ Ca hôm nay: tuyết đọng nằm DƯỚI nội dung (không che thanh tiến độ) */
 html.cd-noel body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{z-index:0!important;height:16px!important}
 ''')
+out.append('''
+/* Ô xem trước "Ngày – đêm": nửa trái Đỏ nhung (ngày), nửa phải Đêm tuyết (tối) */
+.cd-o.k-tu_dong .cd-xem{background:linear-gradient(90deg,#FBF6EF 50%,#F3F6FA 50%)}
+.cd-o.k-tu_dong .cd-xem .h{background:url(../assets/noel/cay-thong.svg) right 4px bottom 1px/30px 35px no-repeat,url(../assets/noel/hoa-tuyet.svg) 0 0/90px 90px,linear-gradient(90deg,#5E0B17 0%,#B5142F 50%,#0B1E3D 50%,#1B4F86 100%)}
+.cd-o.k-tu_dong .cd-xem .h::before{background:url(../assets/noel/day-den-nho-am.svg) 0 0/150px 13px repeat-x}
+.cd-o.k-tu_dong .cd-xem .h::after{background:url(../assets/noel/tuyet-dong.svg) 0 100%/200px 8px repeat-x}
+.cd-o.k-tu_dong .cd-xem .b{background:linear-gradient(90deg,#14603F 0%,#2E9A62 50%,#1B4F86 50%,#3C86CF 100%);box-shadow:0 0 8px rgba(90,169,230,.30)}
+''')
 open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','css','33-noel-v18.css'),'w').write('\n'.join(out))
 import json
 print(json.dumps({k:{'ten':v['ten'],'meta':v['meta']} for k,v in V.items()},ensure_ascii=False))

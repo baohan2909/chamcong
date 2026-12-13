@@ -15,13 +15,23 @@
   // 6 lựa chọn: mặc định + 5 kiểu Giáng sinh (lớp html: cd-noel + cd-k-<kiểu>)
   var KIEU = [
     { id: 'mac_dinh',   k: '',      ten: 'Mặc định',   mo: 'Xanh Nón Sơn, gọn và sáng', meta: '' },
+    // [v18.238] Tự động theo giờ: ngày (06:00–17:59) Đỏ nhung · tối (18:00–05:59) Đêm tuyết. Mặc định hệ thống.
+    { id: 'noel_tu_dong', k: 'tu_dong', tuDong: true, ten: 'Ngày – đêm', mo: 'Ngày Đỏ nhung, tối Đêm tuyết', meta: '' },
     { id: 'noel',       k: 'rung',  ten: 'Rừng thông', mo: 'Thông xanh, đèn màu, nút đỏ', meta: '#0A2A1F' },
     { id: 'noel_dem',   k: 'dem',   ten: 'Đêm tuyết',  mo: 'Xanh đêm, đèn trắng băng',    meta: '#060F22' },
     { id: 'noel_nhung', k: 'nhung', ten: 'Đỏ nhung',   mo: 'Đỏ rượu, đèn vàng ấm',        meta: '#2E040C' },
     { id: 'noel_bacau', k: 'bacau', ten: 'Bắc Âu',     mo: 'Hoa văn len đỏ trắng',        meta: '#8E0E22' },
     { id: 'noel_kim',   k: 'kim',   ten: 'Vàng kim',   mo: 'Nền thông đậm, chữ ánh kim',  meta: '#050A07' }
   ];
+  var GIO_NGAY = 6, GIO_TOI = 18;
   function _kieu(id) { for (var i = 0; i < KIEU.length; i++) if (KIEU[i].id === id) return KIEU[i]; return null; }
+  // Lựa chọn → kiểu thực vẽ (Ngày – đêm đổi theo giờ máy)
+  function _giai(id) {
+    var x = _kieu(id) || KIEU[0];
+    if (!x.tuDong) return x;
+    var h = new Date().getHours();
+    return _kieu((h >= GIO_NGAY && h < GIO_TOI) ? 'noel_nhung' : 'noel_dem');
+  }
   function cdHeThong() {
     var v = null;
     try { if (window.APP_SETTINGS && window.APP_SETTINGS['ui.chu_de'] !== undefined) v = window.APP_SETTINGS['ui.chu_de']; } catch (e) {}
@@ -43,14 +53,20 @@
   };
 
   window.cdApDung = function () {
-    var kq = _kieu(cdHienTai()) || KIEU[0], noel = !!kq.k, cl = document.documentElement.classList;
+    var kq = _giai(cdHienTai()), noel = !!kq.k, cl = document.documentElement.classList;
+    _kDangVe = kq.k;
     cl.toggle('cd-noel', noel);
-    KIEU.forEach(function (x) { if (x.k) cl.toggle('cd-k-' + x.k, x.k === kq.k); });
+    KIEU.forEach(function (x) { if (x.k && !x.tuDong) cl.toggle('cd-k-' + x.k, x.k === kq.k); });
     if (noel && cdTuyetBat() && !_giamChuyenDong()) Tuyet.bat(); else Tuyet.tat();
     try { var mt = document.querySelector('meta[name="theme-color"]'); if (mt) { if (!mt.hasAttribute('data-goc')) mt.setAttribute('data-goc', mt.getAttribute('content') || ''); mt.setAttribute('content', noel ? kq.meta : mt.getAttribute('data-goc')); } } catch (e) {}
     try { if (typeof currentPage !== 'undefined' && currentPage === 'home' && typeof hubRenderHeader === 'function') hubRenderHeader(); } catch (e) {}
     cdVeThe();
   };
+
+  // Ngày – đêm: mỗi phút xem đã qua mốc 06:00 / 18:00 chưa → đổi kiểu ngay khi app đang mở
+  var _kDangVe = null;
+  setInterval(function () { try { if (_giai(cdHienTai()).k !== _kDangVe) cdApDung(); } catch (e) {} }, 60000);
+  document.addEventListener('visibilitychange', function () { try { if (!document.hidden && _giai(cdHienTai()).k !== _kDangVe) cdApDung(); } catch (e) {} });
 
   window.cdChon = function (v) {
     var kq = _kieu(v);
