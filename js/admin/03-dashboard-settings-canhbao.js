@@ -1403,7 +1403,7 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
     modal.id = 'adm2-sua-log-modal';
     modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px';
     modal.innerHTML = `
-      <div style="background:#fff;border-radius:14px;max-width:735px;width:100%;margin:20px auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.2)">
+      <div style="background:#fff;border-radius:14px;max-width:800px;width:100%;margin:20px auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.2)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #E5E7EB">
           <div>
             <div style="font-size:16px;font-weight:600;color:#111827" id="adm2-sua-log-title">Sửa lịch chấm công</div>
@@ -1548,16 +1548,16 @@ async function adm2LoadSuaLogBody() {
               <div style="font-size:11px;color:#6B7280">${chHtml} · ${l.xacNhan} · ${l.soCB} CB</div>
               ${cbBadges ? `<div style="margin-top:2px">${cbBadges}</div>` : ''}
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-              <input type="time" id="sua-gio-${l.id}" value="${l.gio}" style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px">
+            <div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center">
+              <input type="time" id="sua-gio-${l.id}" value="${l.gio}" style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;flex:0 0 auto">
               <select id="sua-loai-${l.id}" style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px">
                 ${LOAI_OPTIONS.map(o => `<option value="${o}" ${o===l.loai?'selected':''}>${LOAI_TEXT[o]}</option>`).join('')}
               </select>
-              <div style="position:relative">
+              <div style="position:relative;flex:1 1 auto;min-width:120px">
                 <input type="text" id="sua-ch-inp-${l.id}" value="${adm2Esc(initVal)}"
                   oninput="suaCHOnInput('${l.id}')" onfocus="suaCHShowSug('${l.id}')" onblur="suaCHHideSug('${l.id}')"
                   placeholder="Mã CH / Đội SALE" autocomplete="off"
-                  style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;width:200px">
+                  style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box">
                 <input type="hidden" id="sua-ch-${l.id}" value="${adm2Esc(l.maCH || '')}">
                 <div id="sua-ch-sug-${l.id}" style="display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.15);margin-top:4px;max-height:240px;overflow-y:auto;z-index:100;min-width:280px"></div>
               </div>
