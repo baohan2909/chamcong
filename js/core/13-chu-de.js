@@ -96,6 +96,7 @@
 
   // ── Thẻ chọn chủ đề trong màn Giao diện (#cd-root) ──
   var IC_TICK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  function CHA_ten() { try { var t = (SESSION.ten || '').trim().split(/\s+/).slice(-1)[0] || ''; return t.replace(/[<>&"']/g, ''); } catch (e) { return ''; } }
   function cdVeThe() {
     var root = document.getElementById('cd-root');
     if (!root) return;
@@ -117,6 +118,13 @@
       h += '<div class="cd-hang"><div><div class="t">Tuyết rơi</div><div class="s">Hiệu ứng tuyết rơi trên màn hình</div></div>'
         + '<button type="button" class="cd-sw' + (cdTuyetBat() ? ' on' : '') + '" aria-label="Tuyết rơi" onclick="cdDoiTuyet()"></button></div>';
     }
+    var laCH = (typeof SESSION !== 'undefined' && SESSION && SESSION.vaiTro === 'CUA_HANG');
+    if (!laCH && typeof SESSION !== 'undefined' && SESSION) {
+      var dx = dxLay();
+      h += '<div class="cd-hang"><div><div class="t">Xưng hô trong lời chào</div><div class="s">Ví dụ: "Chào buổi sáng, ' + (dx || 'Anh/Chị') + ' ' + CHA_ten() + '"</div></div>'
+        + '<div class="cd-seg" style="flex:none;width:150px"><button type="button" class="' + (dx === 'Anh' ? 'on' : '') + '" onclick="dxDat(\'Anh\')">Anh</button>'
+        + '<button type="button" class="' + (dx === 'Chị' ? 'on' : '') + '" onclick="dxDat(\'Chị\')">Chị</button></div></div>';
+    }
     if (laAdmin) {
       h += '<div class="cd-hang" style="display:block"><div class="t">Chủ đề cho toàn hệ thống</div>'
         + '<div class="s" style="margin-bottom:8px">Áp dụng cho mọi người chưa tự chọn chủ đề</div><div class="cd-chips">';
@@ -126,6 +134,52 @@
     root.innerHTML = h;
   }
   window.cdVeThe = cdVeThe;
+
+  // ── CÁCH XƯNG HÔ trong lời chào (v18.239): cột danh_xung ('Anh'|'Chị') ở nhan_vien / quan_ly ──
+  // dxLay(): 'Anh' | 'Chị' | '' (đang hỏi máy chủ) | null (máy chủ chưa có → hiện ô chọn).
+  var _dxDaHoi = false;
+  function _dxKhoa() { return (typeof SESSION !== 'undefined' && SESSION && SESSION.ma) ? 'ns_dx_' + SESSION.ma : null; }
+  window.dxLay = function () {
+    var k = _dxKhoa(); if (!k) return '';
+    var v = _ls(k);
+    if (v === 'Anh' || v === 'Chị') return v;
+    if (!_dxDaHoi && typeof supa !== 'undefined') {
+      _dxDaHoi = true;
+      supa.rpc('fn_danh_xung', { p_ma: SESSION.ma }).then(function (r) {
+        var d = r && r.data; if (!d || !d.success) return;
+        _lsSet(k, d.danh_xung || '?');
+        try { if (typeof hubRenderHeader === 'function') hubRenderHeader(); } catch (e) {}
+        cdVeThe();
+      });
+      return '';
+    }
+    return v === '?' ? null : '';
+  };
+  window.dxDat = async function (v) {
+    if (v !== 'Anh' && v !== 'Chị') return;
+    var k = _dxKhoa(); if (!k) return;
+    var cu = _ls(k); _lsSet(k, v);
+    try { if (typeof hubRenderHeader === 'function') hubRenderHeader(); } catch (e) {}
+    cdVeThe();
+    try {
+      var r = await supa.rpc('fn_danh_xung', { p_ma: SESSION.ma, p_dat: v });
+      if (r.error || !r.data || !r.data.success) throw new Error((r.data && r.data.error) || (r.error && r.error.message) || 'Lỗi');
+      if (typeof showToast === 'function') showToast('Lời chào sẽ gọi bạn là ' + v, 'ok');
+    } catch (e) {
+      _lsSet(k, cu);
+      try { if (typeof hubRenderHeader === 'function') hubRenderHeader(); } catch (e2) {}
+      cdVeThe();
+      if (typeof showToast === 'function') showToast('Không lưu được: ' + e.message, 'err');
+    }
+  };
+  window.dxVeChon = function (hien) {
+    var el = document.getElementById('hub-dx'); if (!el) return;
+    if (!hien) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.innerHTML = '<span class="t">Lời chào gọi bạn là</span>'
+      + '<button type="button" onclick="dxDat(\'Anh\')">Anh</button>'
+      + '<button type="button" onclick="dxDat(\'Chị\')">Chị</button>';
+    el.style.display = 'flex';
+  };
 
   // ── TUYẾT RƠI: canvas nhẹ, 3 lớp xa–gần, gió nhẹ, 45 khung/giây, dừng khi ẩn tab ──
   var Tuyet = (function () {

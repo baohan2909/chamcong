@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.238',
+  'sys.cache_version': 'v18.239',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -588,8 +588,13 @@ function hubRenderHeader(){
     let g = h<11 ? 'Chào buổi sáng' : h<14 ? 'Chào buổi trưa' : h<18 ? 'Chào buổi chiều' : 'Chào buổi tối';
     // [v18.237] Chủ đề Giáng sinh: lời chào theo mùa (đến 26/12 "Giáng sinh an lành", sau đó "Chúc mừng năm mới")
     if (typeof cdLoiChao === 'function') { const _lc = cdLoiChao(); if (_lc) g = _lc; }
-    const ten=(SESSION.ten||'').trim().split(/\s+/).slice(-1)[0] || '';
-    greetEl.textContent = ten ? (g + ', ' + ten) : g;
+    // [v18.239] Lời chào có xưng hô: "…, Anh Hân" / "…, Chị Ngân". Tài khoản cửa hàng: tên cửa hàng đầy đủ
+    // (trước lấy chữ cuối → "Chào buổi sáng, 2" với "ĐNI Biên Hòa 2").
+    const _laCH = SESSION.vaiTro === 'CUA_HANG';
+    const ten = _laCH ? (SESSION.cuaHangTen || SESSION.ten || '').trim() : ((SESSION.ten||'').trim().split(/\s+/).slice(-1)[0] || '');
+    const _dx = (!_laCH && typeof dxLay === 'function') ? dxLay() : '';
+    greetEl.textContent = ten ? (g + ', ' + (_dx ? _dx + ' ' : '') + ten) : g;
+    if (typeof dxVeChon === 'function') dxVeChon(!_laCH && _dx === null);
   }
   // [v13.51] Thẻ Đơn hàng Online: demo chỉ NS00490 thấy, admin khác ẩn
   const dhCard=document.getElementById('hub-card-donhang');

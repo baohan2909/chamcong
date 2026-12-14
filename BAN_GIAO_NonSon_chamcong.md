@@ -832,3 +832,12 @@ Aroma: "cho chạy luôn, ban ngày mặc định Đỏ nhung, tối Đêm tuy�
 - Ô xem trước "Ngày – đêm": nửa đỏ nhung / nửa xanh đêm (sinh trong `tools/noel_css.py`).
 
 **Bản version: v18.238** (đủ 5 chỗ, DB đã cập nhật).
+
+## ⏩ NỐI TIẾP (v18.239 · 14/12/2026 — LỜI CHÀO CÓ XƯNG HÔ ANH / CHỊ)
+Aroma: "Giáng sinh an lành, Hân — phải có Anh hoặc Chị vào chứ, cứ cụt cụt".
+- **DB**: cột mới `danh_xung text` ('Anh'|'Chị', CHECK) ở `nhan_vien` và `quan_ly`. Điền sẵn chắc chắn: tên lót "Thị" → Chị, "Văn" → Anh, NS00490 → Anh. Còn lại để trống (~257 NV + 13 QL) → mỗi người được hỏi 1 lần ngay trên băng chào trang chủ ("Lời chào gọi bạn là [Anh] [Chị]"). KHÔNG đoán theo tên riêng (vd "Hân" dễ đoán nhầm). Đồng bộ Sheet không đụng cột này (upsert chỉ ghi cột có trong Sheet).
+- **RPC `fn_danh_xung(p_ma, p_dat default null)`** (SECURITY DEFINER, anon được gọi — cùng kiểu tin `p_ma` từ máy khách như các hàm cũ): đọc / ghi xưng hô, tìm `quan_ly` trước rồi `nhan_vien`.
+- **Máy khách** (`13-chu-de.js`): `dxLay()` (bộ nhớ đệm `localStorage.ns_dx_<mã>`, '?' = máy chủ chưa có), `dxDat(v)`, `dxVeChon()`. Lời chào: "Chào buổi sáng, Anh Hân" / "Giáng sinh an lành, Chị Ngân". Màn Giao diện có dòng "Xưng hô trong lời chào" [Anh | Chị] để đổi lại.
+- Sửa kèm: tài khoản CỬA HÀNG trước lấy chữ cuối tên → "Chào buổi sáng, 2" (ĐNI Biên Hòa 2) → nay chào bằng tên cửa hàng đầy đủ, không xưng hô.
+
+**Bản version: v18.239** (đủ 5 chỗ, DB đã cập nhật).

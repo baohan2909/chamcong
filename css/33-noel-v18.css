@@ -370,6 +370,14 @@ html.cd-k-kim body.ns18-shell .ns18 .cc-hero-page-sub:not(#_){color:rgba(241,215
 .cd-chips::-webkit-scrollbar{display:none}
 .cd-chips button{flex:none;height:32px;padding:0 14px;border:1px solid var(--line,#E6E2D8);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2,#4A5670);cursor:pointer;white-space:nowrap}
 .cd-chips button.on{background:var(--teal-deep,#1E5F63);border-color:var(--teal-deep,#1E5F63);color:#fff}
+.cd-seg{display:flex;gap:4px;padding:4px;background:var(--track,#EAEEF0);border-radius:12px}
+.cd-seg button{flex:1;height:34px;border:none;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--ink-2,#4A5670);cursor:pointer;-webkit-appearance:none;appearance:none}
+.cd-seg button.on{background:var(--teal-deep,#1E5F63);color:#fff}
+/* Băng chào trang chủ: hỏi xưng hô 1 lần (nền tối → nút kính mờ chữ trắng) */
+#page-home .hub-dx{position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+#page-home .hub-dx .t{font-size:12.5px;color:rgba(255,255,255,.82);font-weight:600}
+#page-home .hub-dx button{height:32px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none;transition:background .16s ease,transform .16s ease}
+#page-home .hub-dx button:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)}
 .cd-link{border:none;background:none;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--teal-deep,#1E5F63);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 .cd-o.k-rung .cd-xem{background:#F7F3EC url(../assets/noel/nen-hoa-tuyet.svg) 0 0/130px 130px}
