@@ -1553,11 +1553,11 @@ async function adm2LoadSuaLogBody() {
               <select id="sua-loai-${l.id}" style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px">
                 ${LOAI_OPTIONS.map(o => `<option value="${o}" ${o===l.loai?'selected':''}>${LOAI_TEXT[o]}</option>`).join('')}
               </select>
-              <div style="position:relative;flex:1 1 auto;min-width:120px">
+              <div style="position:relative;flex:0 0 auto">
                 <input type="text" id="sua-ch-inp-${l.id}" value="${adm2Esc(initVal)}"
                   oninput="suaCHOnInput('${l.id}')" onfocus="suaCHShowSug('${l.id}')" onblur="suaCHHideSug('${l.id}')"
                   placeholder="Mã CH / Đội SALE" autocomplete="off"
-                  style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box">
+                  style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;width:240px;box-sizing:border-box">
                 <input type="hidden" id="sua-ch-${l.id}" value="${adm2Esc(l.maCH || '')}">
                 <div id="sua-ch-sug-${l.id}" style="display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.15);margin-top:4px;max-height:240px;overflow-y:auto;z-index:100;min-width:280px"></div>
               </div>
