@@ -64,21 +64,24 @@ html.cd-noel body.ns18-shell #page-huongdan .hd-hero:not(#_)::before,
 html.cd-noel body.ns18-shell #page-home.ns18 .hub-head:not(#_)::before,
 html.cd-noel body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::before{
   content:''!important;display:block!important;position:absolute!important;left:0!important;right:0!important;top:-3px!important;bottom:auto!important;
-  width:auto!important;height:40px!important;border-radius:0!important;opacity:1!important;transform:none!important;pointer-events:none;z-index:0!important}
+  width:auto!important;height:40px!important;border-radius:0!important;opacity:1!important;transform:none!important;pointer-events:none;z-index:-1!important}
 html.cd-noel body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::after,
 html.cd-noel body.ns18-shell #page-huongdan .hd-hero:not(#_)::after,
 html.cd-noel body.ns18-shell #page-home.ns18 .hub-head:not(#_)::after,
 html.cd-noel body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{
   content:''!important;display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:-1px!important;top:auto!important;
-  width:auto!important;height:20px!important;border-radius:0!important;opacity:1!important;transform:none!important;pointer-events:none;z-index:2!important;
+  width:auto!important;height:20px!important;border-radius:0!important;opacity:1!important;transform:none!important;pointer-events:none;z-index:-1!important;
   background:url(../assets/noel/tuyet-dong.svg) 0 100%/480px 20px repeat-x!important}
-html.cd-noel body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner,.hub-head) > *,
-html.cd-noel body.ns18-shell #page-huongdan .hd-hero > *,
-html.cd-noel body.ns18-shell #page-chamcong.ns18 .cc-hero > *{position:relative;z-index:1}
+/* Dây đèn + tuyết đọng nằm SAU nội dung nhờ z-index:-1 trong khung tự cô lập (isolation).
+   KHÔNG ép con cháu position:relative — thẻ "Ca hôm nay" có hình trang trí đặt tuyệt đối,
+   ép relative thì chúng rơi vào dòng chảy → thẻ phình cao gấp 3 (lỗi v18.237–v18.239). */
+html.cd-noel body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner,.hub-head):not(#_),
+html.cd-noel body.ns18-shell #page-huongdan .hd-hero:not(#_),
+html.cd-noel body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_){isolation:isolate}
 html.cd-noel body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_){padding-top:16px!important}
 html.cd-noel body.ns18-shell .ns18 :is(.cc-hero-page-title,.hub-head-title,.ct-banner-title):not(#_),
 html.cd-noel body.ns18-shell .ns18 .lsc-hero h1:not(#_),
-html.cd-noel body.ns18-shell #page-huongdan .hd-hero h2:not(#_){text-shadow:0 1px 12px rgba(0,0,0,.25)}
+html.cd-noel body.ns18-shell #page-huongdan .hd-hero h2:not(#_){text-shadow:0 1px 12px rgba(0,0,0,.25);text-wrap:balance}
 html.cd-noel body.ns18-shell .page.ns18{background:transparent!important}
 
 /* ───────── CHUNG: nút lớn có vệt sáng lướt qua ───────── */
@@ -218,7 +221,7 @@ for k,v in V.items():
       f".cd-o.k-{k} .cd-xem .b{{background:{v['btn']};box-shadow:0 0 8px rgba({v['glow']},.35)}}\n")
 out.append('''
 /* Thẻ Ca hôm nay: tuyết đọng nằm DƯỚI nội dung (không che thanh tiến độ) */
-html.cd-noel body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{z-index:0!important;height:16px!important}
+html.cd-noel body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{height:16px!important}
 ''')
 out.append('''
 /* Ô xem trước "Ngày – đêm": nửa trái Đỏ nhung (ngày), nửa phải Đêm tuyết (tối) */

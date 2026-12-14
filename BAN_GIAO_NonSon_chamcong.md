@@ -841,3 +841,11 @@ Aroma: "Giáng sinh an lành, Hân — phải có Anh hoặc Chị vào chứ, c
 - Sửa kèm: tài khoản CỬA HÀNG trước lấy chữ cuối tên → "Chào buổi sáng, 2" (ĐNI Biên Hòa 2) → nay chào bằng tên cửa hàng đầy đủ, không xưng hô.
 
 **Bản version: v18.239** (đủ 5 chỗ, DB đã cập nhật).
+
+## ⏩ NỐI TIẾP (v18.240 · 14/12/2026 — SỬA THẺ "CA HÔM NAY" PHÌNH TO KHI BẬT NOEL)
+Aroma: "tại sao banner đỏ phần chấm công lại lớn như vậy?"
+- Gốc lỗi (từ v18.237): bộ Noel ép MỌI con trực tiếp của `.cc-hero` (và các băng tiêu đề) thành `position:relative` để nổi trên dây đèn. Thẻ "Ca hôm nay" có hình tròn trang trí + nhãn trạng thái đặt TUYỆT ĐỐI → bị kéo vào dòng chảy → thẻ cao ~440px (thường 153px).
+- Sửa (trong `tools/noel_css.py`): bỏ luật ép `> *`; khung băng tiêu đề/thẻ đặt `isolation:isolate`, dây đèn (::before) + tuyết đọng (::after) `z-index:-1` → vẽ trên nền khung nhưng DƯỚI mọi nội dung, không đụng bố cục con. Đo lại: mặc định 153px, Đỏ nhung/Đêm tuyết 169px (+16px chừa chỗ dây đèn).
+- Tiêu đề băng (Noel) thêm `text-wrap:balance` → "Giáng sinh an lành, / Anh Hân" xuống dòng cân, không còn 1 chữ lẻ.
+
+**Bản version: v18.240** (đủ 5 chỗ, DB đã cập nhật).
