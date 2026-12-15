@@ -2,9 +2,9 @@
   "name": "Nón Sơn - Chấm công",
   "short_name": "Chấm công",
   "description": "Hệ thống chấm công, lịch ca và bán hàng Nón Sơn · v9.56",
-  "id": "/chamcong/",
-  "start_url": "/chamcong/?source=pwa",
-  "scope": "/chamcong/",
+  "id": "./",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
   "display_override": ["standalone"],
   "orientation": "portrait",
@@ -30,21 +30,21 @@
       "name": "Chấm công",
       "short_name": "Chấm công",
       "description": "Vào / Ra ca nhanh",
-      "url": "/chamcong/?tab=giocong&source=shortcut",
+      "url": "./?tab=giocong&source=shortcut",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Bán hàng",
       "short_name": "Bán hàng",
       "description": "Mở phiên bán hàng",
-      "url": "/chamcong/?tab=banhang&source=shortcut",
+      "url": "./?tab=banhang&source=shortcut",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Lịch ca",
       "short_name": "Lịch",
       "description": "Xem và gửi lịch ca",
-      "url": "/chamcong/?tab=lich&source=shortcut",
+      "url": "./?tab=lich&source=shortcut",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
   ],

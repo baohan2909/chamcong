@@ -17,17 +17,19 @@ const CACHE_NAME = `nonson-cache-${CACHE_VERSION}`;
 // [ỔN ĐỊNH v18.49] Cache RIÊNG cho model khuôn mặt (self-host ~7.8MB) — BỀN qua mọi lần deploy
 // (KHÔNG bị xoá khi đổi CACHE_VERSION). Chỉ đổi khi CHÍNH model đổi → khỏi tải lại 7.8MB mỗi deploy.
 const MODEL_CACHE = 'nonson-face-models-v1';
+// BH! 2026-12-15 (1): gốc app tính theo chỗ đặt sw.js → chạy cả /chamcong/ (github.io) lẫn / (chamcong.nonson.vn)
+const GOC = new URL('./', self.location).pathname;
 
 // Files cần precache cho offline (chỉ static assets quan trọng)
 // CSS/JS không cần precache vì đã có cache-busting qua query string ?v=X.X
 // và sẽ được cache runtime khi browser fetch lần đầu
 const PRECACHE_ASSETS = [
-  '/chamcong/',
-  '/chamcong/index.html',
-  '/chamcong/manifest.json',
-  '/chamcong/icons/icon-192.png',
-  '/chamcong/icons/icon-512.png',
-  '/chamcong/icons/apple-touch-icon.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
 ];
 
 // ─── INSTALL ──────────────────────────────────────────────────────────────
@@ -77,8 +79,8 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate' || 
       (req.destination === 'document') ||
       url.pathname.endsWith('.html') ||
-      url.pathname === '/chamcong/' ||
-      url.pathname === '/chamcong') {
+      url.pathname === GOC ||
+      url.pathname + '/' === GOC) {
     event.respondWith(networkFirst(req));
     return;
   }
@@ -117,7 +119,7 @@ async function networkFirst(req) {
     if (cached) return cached;
     // Fallback: trả index.html cached nếu navigate fail
     if (req.mode === 'navigate') {
-      const fallback = await caches.match('/chamcong/index.html');
+      const fallback = await caches.match(GOC + 'index.html');
       if (fallback) return fallback;
     }
     throw err;

@@ -37,6 +37,7 @@
 ## 2. MÔI TRƯỜNG & STACK
 
 - Repo: **`baohan2909/chamcong`** trên GitHub Pages. Supabase Pro **`yeyiduztwdcyguivomxq`** (AWS Sydney).
+- **Tên miền riêng (15/12/2026): chamcong.nonson.vn** (thay chuyển hướng Cloudflare). `sw.js` (hằng `GOC`) và `manifest.json` đã dùng đường dẫn TƯƠNG ĐỐI — **KHÔNG đặt lại `/chamcong/` cố định** (vỡ app trên tên miền riêng). Link cũ baohan2909.github.io/chamcong/ tự chuyển sang.
 - Kiến trúc file: trước đây 1 file `index.html` khổng lồ; **nay tách module** — `index.html` + `js/` (core, admin, pages, donhang, ai) + `css/`. Service worker `sw.js`.
 - Thư mục làm việc Claude (chỉ trong-phiên, KHÔNG bền): `/home/claude/...`. File reset giữa các phiên.
 
