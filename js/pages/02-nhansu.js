@@ -1186,8 +1186,11 @@ async function adm2DuyetNhom(maNV, ngay){
 async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
   listEl.style.opacity = '1';  // nhánh return sớm → tự khôi phục opacity (taiLichSuDuyet đã hạ 0.45 khi reload)
   try {
+    // Thiếu ra ca chỉ tính tới hôm qua (hôm nay ca chưa kết thúc)
+    const _hqua = new Date(Date.now() - 86400000).toISOString().substring(0,10);
+    const denCap = den > _hqua ? _hqua : den;
     const { data, error } = await supa.rpc('fn_get_thieu_ra_ca', {
-      p_tu_ngay: tu, p_den_ngay: den, p_ma_nv: maNV || null, p_ma_ch: maCH || null, p_limit: 5000
+      p_tu_ngay: tu, p_den_ngay: denCap, p_ma_nv: maNV || null, p_ma_ch: maCH || null, p_limit: 5000
     });
     if (error) throw error;
     const list = Array.isArray(data) ? data : [];
