@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.244',
+  'sys.cache_version': 'v18.245',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -2815,7 +2815,14 @@ function _renderGioCongTable(){
         const yToday = vnNow.getFullYear() + '-' + pad(vnNow.getMonth()+1) + '-' + pad(vnNow.getDate());
         const skipToday = (p.lyDo === 'THIEU_RA' && p.ngay === yToday);
         if (!skipToday) {
-          warnTxt = `<div style="font-size:9px;color:#DC2626;line-height:1.2;margin-top:2px">${LY_DO_MAP[p.lyDo]||p.lyDo}</div>`;
+          // [v18.245] CO_CANH_BAO: hiện tên lỗi cụ thể (Sai ca, Sai vị trí...) + màu theo trạng thái duyệt
+          let warnLabel = LY_DO_MAP[p.lyDo] || p.lyDo;
+          let warnColor = '#DC2626';
+          if (p.lyDo === 'CO_CANH_BAO') {
+            if (p.cbLoai) warnLabel = p.cbLoai;
+            if (p.hopLe || p.cb_trang_thai === 'DA_DUYET') warnColor = '#16A34A';
+          }
+          warnTxt = `<div style="font-size:9px;color:${warnColor};line-height:1.2;margin-top:2px">${escHtml(warnLabel)}</div>`;
         }
       }
       // [v8.2] Badge trạng thái xử lý (CB / bổ sung ca)
