@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.246',
+  'sys.cache_version': 'v18.247',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -2693,7 +2693,7 @@ function taiGioCong(){
 function _gcBadgeTrangThai(p) {
   // Cặp hợp lệ + không có lyDo → không cần badge (trừ CB đã duyệt)
   if (p.hopLe && !p.lyDo) {
-    if (p.cb_trang_thai === 'DA_DUYET' && p.cbLoai)
+    if (p.cbLoai)
       return `<div style="display:inline-block;padding:2px 7px;border-radius:8px;font-size:9px;font-weight:600;margin-top:3px;line-height:1.3;background:#DEF7EC;color:#03543F">✓ Đã duyệt</div>`;
     return '';
   }
@@ -2819,7 +2819,7 @@ function _renderGioCongTable(){
         const yToday = vnNow.getFullYear() + '-' + pad(vnNow.getMonth()+1) + '-' + pad(vnNow.getDate());
         const skipToday = (p.lyDo === 'THIEU_RA' && p.ngay === yToday);
         if (!skipToday) {
-          // [v18.246] CO_CANH_BAO: hiện tên lỗi cụ thể (Sai ca, Sai vị trí...) + màu theo trạng thái duyệt
+          // [v18.247] CO_CANH_BAO: hiện tên lỗi cụ thể (Sai ca, Sai vị trí...) + màu theo trạng thái duyệt
           let warnLabel = LY_DO_MAP[p.lyDo] || p.lyDo;
           let warnColor = '#DC2626';
           if (p.lyDo === 'CO_CANH_BAO') {
@@ -2828,8 +2828,8 @@ function _renderGioCongTable(){
           }
           warnTxt = `<div style="font-size:9px;color:${warnColor};line-height:1.2;margin-top:2px">${escHtml(warnLabel)}</div>`;
         }
-      } else if (p.cbLoai && p.cb_trang_thai === 'DA_DUYET') {
-        // [v18.246] Ngày đã duyệt (ly_do đã clear): vẫn hiện tên lỗi màu xanh
+      } else if (p.cbLoai) {
+        // [v18.247] Ngày đã duyệt (ly_do đã clear): vẫn hiện tên lỗi màu xanh
         warnTxt = `<div style="font-size:9px;color:#16A34A;line-height:1.2;margin-top:2px">${escHtml(p.cbLoai)}</div>`;
       }
       // [v8.2] Badge trạng thái xử lý (CB / bổ sung ca)
