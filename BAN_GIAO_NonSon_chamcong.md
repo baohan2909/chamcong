@@ -904,3 +904,14 @@ Nguồn: bản rà soát của nhân viên (Notion) + phản hồi của em (Cla
 - Ô ngày: khung bọc là thẻ riêng `<ns-ngay>`; flex-basis 0 + border-box → khung giữ sàn đệm+viền (trước bị gỡ ở Checklist QL). Quét lại sau mỗi `goToPage`.
 
 **Bản version: v18.250** (đủ 5 chỗ, DB cập nhật). Kiểm: audit ADMIN điện thoại/máy tính + NV = 0 lỗi JS; trang thật chamcong.nonson.vn tải đủ 4 file CSS mới.
+
+## ⏩ NỐI TIẾP (v18.251 · 21/12/2026 — 4 DÒNG BẢN RÀ SOÁT CÒN SÓT)
+Đối chiếu lại nguyên văn bản Notion: còn 4 dòng chưa có phản hồi → làm:
+- **"Ẩn các mục còn sót lại của admin mà nhân viên không có quyền"**: Trang chủ NV còn 6 thẻ không dùng được (Quản trị, Nhân viên AI, Chương trình KM, Bán hàng hệ thống, Bàn giao hệ thống, Mẫu nón sưu tầm). Luật ẩn thẻ trước chỉ áp cho chế độ quyền Riêng → nay áp MỌI tài khoản: thẻ nhóm ẩn khi 0 mục `_hubItemVisible`, thẻ `data-hcard-quyen` ẩn khi `!coQuyen`. Ngoại lệ: thẻ Livestream (ngoài chế độ Riêng) giữ luật `_lsOn`; Đơn hàng Online giữ luật demo/live. ADMIN vẫn thấy đủ.
+- **"1 số text bị cắt ở phần đầu"**: quét 40 màn (ADMIN điện thoại/máy tính + NV) vùng 360px đầu: chỉ còn mô tả thẻ Trang chủ bị "…" → cho 2 dòng (34 mục 10); bong bóng ::before trên tab đang chọn/nút (08-redesign) làm tràn → bỏ bong bóng trên MỌI nút và tab (34 mục 9), giữ ở băng tiêu đề + thẻ báo cáo lớn.
+- **"Khi mở popup thì chặn scroll ở nền"**: 14-thanh-phan.js mục 6 — `coLopPhu()` dò phần tử position:fixed phủ kín màn tại 3 điểm giữa màn → `html.ns-khoa-cuon` (overflow hidden html+body); xét lại sau click (60/450ms), touchstart, wheel, Esc, khi có phần tử mới; đang khóa thì 600ms kiểm 1 lần để mở. Kiểm: 0 màn khóa nhầm trên máy tính; điện thoại chỉ màn Nhân viên AI (màn chat cố định toàn màn — vô hại).
+- **"Tab TN → Thu Nhập"**: CHƯA đổi, chờ Aroma quyết (có thể cố ý viết tắt cho kín).
+- Lối tắt theo đề xuất menu: nút "Bổ sung ca" trong Lịch ca của tôi (`#lt-lichca`), nút "Đăng ký khuôn mặt" trong Chấm công (`#lt-chamcong`). `_veLoiTat()` hiện theo đúng luật mục menu cùng tên; gọi sau dựng Trang chủ + mỗi goToPage. Mục menu cũ giữ nguyên.
+- Tài liệu phản hồi theo nguyên văn bản rà soát: Claude Doc "Phản hồi theo từng mục bản rà soát App Chấm công".
+
+**Bản version: v18.251** (đủ 5 chỗ, DB cập nhật). Audit ADMIN điện thoại/máy tính + NV = 0 lỗi JS.

@@ -136,3 +136,24 @@ input.ns-ngay-o::-webkit-date-and-time-value{opacity:0}
   body.ns18-shell .ns18 .cc-hero-page-sub:not(#_){margin-top:2px!important}
   body.ns18-shell .ns18 .cc-hero-page-icon:not(#_){width:36px!important;height:36px!important}
 }
+
+/* ─── 9. [v18.251] Bản rà soát: "bỏ các icon bóng trên góc phải" — bỏ bong bóng trang trí trên NÚT và TAB
+   (giữ ở băng tiêu đề và thẻ báo cáo lớn như anh đã duyệt). Nguồn: css/08-redesign.css ::before. ─── */
+body :is(.ns-subtab.active,.lcnv-subtab.active,.lc-tab.active,.adm2-tab.active,
+        .lsd-btn-duyet,.dnp-btn-ok,.ns-btn-ok,.yc-bulk-ok,.lc-btn-send,.login-btn,
+        .lsd-btn-tuchoi,.dnp-btn-no,.ns-btn-no,.yc-bulk-no,.ns-refresh,
+        .adm2-btn,.lsd-action-btn,.bh-btn,.muanon-submit-btn,.mna-cg-fab,.type-btn,.submit-btn):not(#_)::before{display:none!important}
+
+/* ─── 10. [v18.251] Bản rà soát: "1 số text bị cắt ở phần đầu" — mô tả thẻ Trang chủ cho xuống 2 dòng thay vì "…" ─── */
+.hub-card .hub-ds:not(#_){white-space:normal!important;text-overflow:clip!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35!important}
+
+/* ─── 11. [v18.251] Chặn cuộn nền khi mở cửa sổ nổi (js/core/14-thanh-phan.js mục 6) ─── */
+html.ns-khoa-cuon,html.ns-khoa-cuon body{overflow:hidden!important;overscroll-behavior:none}
+.ns-sel-nen,.ns-xa,.ns-hop-loi-nen,.ns-hop-phu,.ns-hop{overscroll-behavior:contain}
+
+/* ─── 12. [v18.251] Lối tắt trong màn (Bổ sung ca · Đăng ký khuôn mặt) — kiểu nút nhỏ phụ: viền teal, không glow ─── */
+.ns-loi-tat-hang:not(#_){display:flex;flex-wrap:wrap;gap:8px;margin:10px 14px 0}
+.ns18 .ns-loi-tat-hang:not(#_){margin:10px 0 0}
+.ns-loi-tat:not(#_){-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(63,182,168,.38);background:#EEF6F5;color:#1E5F63;font:600 13px/1 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.ns-loi-tat:not(#_):hover{background:rgba(63,182,168,.16);border-color:#3FB6A8}
+.ns-loi-tat:not(#_):focus-visible{outline:2px solid #3FB6A8;outline-offset:2px}

@@ -259,6 +259,7 @@
   }
   function xuLyHangDoi() {
     henQuet = 0;
+    if (typeof henXetKhoa === 'function') henXetKhoa(40);
     var ds = Array.from(hangDoi); hangDoi.clear();
     ds.forEach(quetMot);
   }
@@ -290,7 +291,7 @@
   function bocGoToPage() {
     if (typeof window.goToPage !== 'function' || window.goToPage._nsBoc) return;
     var goc = window.goToPage;
-    var moi = function () { var r = goc.apply(this, arguments); [60, 450].forEach(function (ms) { setTimeout(function () { datQuet(document.body); }, ms); }); return r; };
+    var moi = function () { var r = goc.apply(this, arguments); try { if (window._veLoiTat) window._veLoiTat(); } catch (e) {} [60, 450].forEach(function (ms) { setTimeout(function () { datQuet(document.body); }, ms); }); return r; };
     moi._nsBoc = true;
     window.goToPage = moi;
   }
@@ -385,6 +386,40 @@
   });
   function batDauEmo() { emoQuet(document.body); moEmo.observe(document.body, { childList: true, subtree: true, characterData: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', batDauEmo); else batDauEmo();
+
+  /* ═════════════════ 6. CHẶN CUỘN NỀN KHI MỞ CỬA SỔ NỔI ═════════════════
+     Bản rà soát 21/12: "Khi mở popup thì chặn scroll ở nền". Nhận biết chung cho MỌI cửa sổ (kể cả cửa sổ dựng bằng mã):
+     phần tử position:fixed phủ kín màn hình nằm ở giữa màn → khóa cuộn trang nền; đóng cửa sổ → mở lại. */
+  function coLopPhu() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var diem = [[w / 2, h / 2], [w / 2, h * 0.2], [w / 2, h * 0.8]];
+    for (var k = 0; k < diem.length; k++) {
+      var el = document.elementFromPoint(diem[k][0], diem[k][1]);
+      while (el && el !== document.body && el !== document.documentElement) {
+        var cs = getComputedStyle(el);
+        if (cs.position === 'fixed') {
+          var r = el.getBoundingClientRect();
+          if (r.width >= w - 2 && r.height >= h - 2 && r.top <= 1 && r.left <= 1) return true;
+        }
+        el = el.parentElement;
+      }
+    }
+    return false;
+  }
+  var henKhoa = 0, nhipKhoa = 0;
+  function xetKhoa() {
+    henKhoa = 0;
+    var khoa = coLopPhu();
+    document.documentElement.classList.toggle('ns-khoa-cuon', khoa);
+    if (khoa && !nhipKhoa) nhipKhoa = setInterval(function () { if (!coLopPhu()) { document.documentElement.classList.remove('ns-khoa-cuon'); clearInterval(nhipKhoa); nhipKhoa = 0; } }, 600);
+    if (!khoa && nhipKhoa) { clearInterval(nhipKhoa); nhipKhoa = 0; }
+  }
+  function henXetKhoa(ms) { clearTimeout(henKhoa); henKhoa = setTimeout(xetKhoa, ms || 30); }
+  window.nsXetKhoaCuon = xetKhoa;
+  document.addEventListener('click', function () { henXetKhoa(60); setTimeout(xetKhoa, 450); }, true);
+  document.addEventListener('touchstart', function () { if (!document.documentElement.classList.contains('ns-khoa-cuon')) xetKhoa(); }, { passive: true, capture: true });
+  document.addEventListener('wheel', function () { if (!document.documentElement.classList.contains('ns-khoa-cuon')) xetKhoa(); }, { passive: true, capture: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') henXetKhoa(80); }, true);
 
   /* ═════════════════ 3. BỘ XEM ẢNH CHUNG ═════════════════ */
   // nsXemAnh(['url1','url2'] | [{src, goc, ten}], viTri)

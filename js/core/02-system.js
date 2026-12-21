@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.250',
+  'sys.cache_version': 'v18.251',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -615,8 +615,11 @@ function hubRenderHeader(){
     lsCard.style.display = (typeof _lsOn==='function' && _lsOn()) ? '' : 'none';
   }
   // [v18.155] Phân quyền RIÊNG (nguon_quyen='ca_nhan'): ẩn thẻ Trang chủ không nằm trong tập quyền cá nhân.
-  //   CHỈ áp cho người có Riêng → không đụng hiển thị của các vai trò khác (an toàn).
-  if(window.SESSION_CORIENG === true){
+  // [v18.251] Áp cho MỌI tài khoản (bản rà soát 21/12: "Ẩn các mục còn sót lại của admin mà nhân viên không có quyền"):
+  //   trước đây NV vẫn thấy Quản trị / Nhân viên AI / Chương trình KM / Bán hàng hệ thống / Bàn giao hệ thống / Mẫu nón
+  //   sưu tầm — bấm vào thì "Không có quyền" hoặc nhóm rỗng. Thẻ nhóm ẩn khi không còn mục nào dùng được; thẻ gắn quyền
+  //   ẩn khi không có quyền đó. Thẻ Livestream (ngoài chế độ Riêng) và Đơn hàng Online giữ luật riêng ở trên.
+  {
     try{
       document.querySelectorAll('.hub-card[data-hcard-group]').forEach(function(c){
         var gk=c.getAttribute('data-hcard-group'); var g=(typeof HUB_GROUPS==='object')?HUB_GROUPS[gk]:null;
@@ -626,12 +629,32 @@ function hubRenderHeader(){
       document.querySelectorAll('.hub-card[data-hcard-quyen]').forEach(function(c){
         var q=c.getAttribute('data-hcard-quyen');
         var ok = (typeof coQuyen==='function') ? coQuyen(q) : true;
-        if(c.id==='hub-card-livestream') ok = ok && (typeof _lsOn==='function' && _lsOn()); // livestream còn phụ thuộc _lsOn
+        if(c.id==='hub-card-livestream'){
+          if(window.SESSION_CORIENG !== true) return;   // ngoài chế độ Riêng: giữ luật _lsOn ở trên
+          ok = ok && (typeof _lsOn==='function' && _lsOn()); // livestream còn phụ thuộc _lsOn
+        }
         c.style.display = ok ? '' : 'none';
       });
     }catch(e){}
   }
+  _veLoiTat();
 }
+
+// [v18.251] Lối tắt trong màn (Bổ sung ca ở Lịch ca của tôi, Đăng ký khuôn mặt ở Chấm công): hiện theo ĐÚNG luật
+//   của mục menu cùng tên (vai trò + quyền) → ai không thấy mục menu thì cũng không thấy lối tắt.
+function _veLoiTat(){
+  try{
+    document.querySelectorAll('.ns-loi-tat[data-lt]').forEach(function(b){
+      var ten=b.getAttribute('data-lt'), it=null;
+      Object.keys(HUB_GROUPS||{}).some(function(k){ var g=HUB_GROUPS[k]; return (g.items||[]).some(function(x){ if(x.label===ten){ it=x; return true; } return false; }); });
+      var ok = !!(it && _hubItemVisible(it));
+      b.style.display = ok ? '' : 'none';
+      var hang=b.closest('.ns-loi-tat-hang');
+      if(hang) hang.style.display = [].some.call(hang.querySelectorAll('.ns-loi-tat'), function(x){ return x.style.display!=='none'; }) ? '' : 'none';
+    });
+  }catch(e){}
+}
+window._veLoiTat=_veLoiTat;
 
 // ═══ [v13.51] HUB SUBMENU — gom chức năng con theo phân hệ ═══════════════
 // Bấm thẻ Hub → mở submenu các chức năng con (không mất menu nào).
