@@ -1102,7 +1102,9 @@ window.addEventListener('load',()=>{
     }catch(e){}
   }
   // [v18.248] Phiên cũ chưa có mã phiên (đăng nhập trước bản nâng cấp bảo mật) → đăng nhập lại 1 lần
-  if(s){ try{ const _o=JSON.parse(s); if(_o && !_o.phien){
+  //   [v18.249] CHỈ khi đã bật bắt buộc (bao_mat.bat_buoc_phien) — chưa bật thì giữ phiên cũ, mã phiên có dần qua mỗi lần đăng nhập.
+  const _batBuocPhien = (()=>{ try{ return JSON.parse(localStorage.getItem('_app_settings')||'{}')['bao_mat.bat_buoc_phien'] === true; }catch(e){ return false; } })();
+  if(s && _batBuocPhien){ try{ const _o=JSON.parse(s); if(_o && !_o.phien){
     localStorage.removeItem('session_cc'); localStorage.removeItem('session_login_ts'); s=null;
     setTimeout(()=>{ try{ const el=document.getElementById('login-err'); if(el){ el.textContent='Hệ thống vừa nâng cấp bảo mật. Vui lòng đăng nhập lại một lần.'; el.style.display='block'; el.classList.add('login-info'); } }catch(e){} }, 0);
   } }catch(e){} }
