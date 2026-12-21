@@ -104,7 +104,7 @@ async function taiMuanonTuan() {
 
     muanonRender();
   } catch (err) {
-    if (containerEl) containerEl.innerHTML = '<div class="muanon-loading muanon-err">Lỗi tải: ' + (err.message || 'network') + '</div>';
+    if (containerEl) containerEl.innerHTML = nsLoiHtml('Lỗi tải: ' + ((err.message || 'network')));
   }
 }
 
@@ -157,7 +157,7 @@ function muanonRenderStatusCard() {
   const soAnh = tuanThisWeek.reduce((s, g) => s + (g.so_anh || 0), 0);
   const daGui = soBai > 0;
 
-  const iconCheck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const iconCheck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   const iconClock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 
   const title = daGui
@@ -234,19 +234,19 @@ function muanonRenderUploadTab() {
         <div class="muanon-slot filled" data-idx="${i}">
           <img src="${escHtml(a.url || a.dataUrl)}" alt="ảnh ${i+1}" class="muanon-slot-img"/>
           <button class="muanon-slot-del" onclick="muanonXoaAnh(${i})" title="Xóa ảnh">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
           <button class="muanon-slot-tag ${tagShort ? 'has-tag' : ''}" onclick="muanonChonTag(${i})">
             ${tagShort
               ? '<span class="tag-label">' + escHtml(tagShort) + '</span>'
-              : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Loại</span>'}
+              : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Loại</span>'}
           </button>
         </div>
       `;
     } else {
       html += `
         <button class="muanon-slot empty" onclick="muanonClickSlot(${i})" data-idx="${i}">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span class="muanon-slot-lbl">Thêm ảnh</span>
         </button>
       `;
@@ -258,7 +258,7 @@ function muanonRenderUploadTab() {
   // Mô tả
   html += `
     <div class="muanon-mota-section">
-      <div class="muanon-section-title">MÔ TẢ <span style="font-weight:500;color:#9ca3af;font-size:10px">(không bắt buộc)</span></div>
+      <div class="muanon-section-title">MÔ TẢ <span style="font-weight:400;color:#9ca3af;font-size:10px">(không bắt buộc)</span></div>
       <textarea id="muanon-mota" class="muanon-mota" rows="3"
         placeholder="Ghi chú thêm về xu hướng, lý do bạn thích các mẫu này..."
         oninput="_muanonMoTa = this.value">${escHtml(_muanonMoTa)}</textarea>
@@ -269,7 +269,7 @@ function muanonRenderUploadTab() {
   html += `
     <div class="muanon-submit-wrap">
       <button class="muanon-submit-btn" id="muanon-submit-btn" onclick="muanonSubmit()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg>
         Lưu bài gửi
       </button>
     </div>
@@ -290,7 +290,7 @@ function muanonRenderUploadTab() {
       } else if (h.trang_thai_tuan_thu === 'DUNG_HAN') {
         stateLabel = 'Đã gửi đúng hạn';
         stateClass = 'done';
-        stateIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        stateIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
       } else if (h.trang_thai_tuan_thu === 'TRE') {
         stateLabel = 'Gửi trễ hạn';
         stateClass = 'late';
@@ -324,7 +324,7 @@ function muanonRenderTimelineTab() {
   if (!_muanonTuanGroups || _muanonTuanGroups.length === 0) {
     return `
       <div class="muanon-tl-empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="56" height="56"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="56" height="56"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <div class="muanon-tl-empty-title">Chưa có bài gửi nào</div>
         <div class="muanon-tl-empty-sub">Bài đã gửi sẽ hiện ở đây theo từng tuần</div>
       </div>
@@ -337,8 +337,8 @@ function muanonRenderTimelineTab() {
     const badgeClass = isOpen ? 'open' : (g.dung_han ? 'ok' : 'late');
     const badgeText = isOpen ? 'Tuần này' : (g.dung_han ? 'Đúng hạn' : 'Trễ');
     const badgeIcon = g.dung_han || isOpen
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
     const dateGui = g.ngay_gui ? _muanonFmtDateTime(g.ngay_gui) : '';
     const dateRange = _muanonFmtDate(g.ngay_bat_dau) + ' – ' + _muanonFmtDate(g.ngay_ket_thuc);
 
@@ -391,7 +391,7 @@ function muanonRenderGalleryTab() {
   if (!_muanonAllAnh || _muanonAllAnh.length === 0) {
     return `
       <div class="muanon-tl-empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="56" height="56"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="56" height="56"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         <div class="muanon-tl-empty-title">Bộ sưu tập trống</div>
         <div class="muanon-tl-empty-sub">Tất cả ảnh đã gửi sẽ hiện tại đây</div>
       </div>
@@ -477,6 +477,16 @@ function muanonLightboxNav(dir) {
 }
 
 function muanonRenderLightbox(noAnimate) {
+  // [v18.249] Dùng bộ xem ảnh chung (vuốt qua lại, chụm phóng to, tải ảnh gốc)
+  if (_muanonLightbox && typeof nsXemAnh === 'function') {
+    const L = _muanonLightbox;
+    nsXemAnh(L.items.map(it => ({
+      src: it.url_full || it.url,
+      ten: [it.tag ? muanonTagLabel(it.tag) : '', it.tuan_code || L.tuan_code || '', it.ngay_gui ? _muanonFmtDateTime(it.ngay_gui) : ''].filter(Boolean).join(' · ')
+    })), L.idx);
+    _muanonLightbox = null;
+    return;
+  }
   // Cleanup nếu đã đóng
   if (!_muanonLightbox) {
     const old = document.getElementById('muanon-lightbox');
@@ -515,10 +525,10 @@ function muanonRenderLightbox(noAnimate) {
     </div>
     ${total > 1 ? `
       <button class="muanon-lb-nav prev" onclick="muanonLightboxNav(-1)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="15 18 9 12 15 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
       <button class="muanon-lb-nav next" onclick="muanonLightboxNav(1)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="9 18 15 12 9 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     ` : ''}
   `;
@@ -675,7 +685,7 @@ function muanonChonTag(idx) {
       <button class="muanon-tag-chip ${active ? 'active' : ''}" onclick="muanonGanTag(${idx}, '${t.code}')">
         <div class="muanon-tag-chip-icon">${t.icon}</div>
         <div class="muanon-tag-chip-label">${escHtml(t.label)}</div>
-        ${active ? '<div class="muanon-tag-chip-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>' : ''}
+        ${active ? '<div class="muanon-tag-chip-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>' : ''}
       </button>
     `;
   }

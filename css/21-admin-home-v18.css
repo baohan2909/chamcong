@@ -161,7 +161,7 @@
 #page-admin.ns18 .adm2-tab{
   flex:1 1 auto!important;display:flex!important;align-items:center;justify-content:center;gap:7px;
   background:transparent!important;border:none!important;border-radius:10px!important;
-  color:var(--ink-2)!important;font-size:13px!important;font-weight:700!important;
+  color:var(--ink-2)!important;font-size:13px!important;font-weight:600!important;
   box-shadow:none!important;padding:10px 12px!important;min-height:40px;white-space:nowrap;
 }
 #page-admin.ns18 .adm2-tab span{white-space:nowrap!important;word-break:keep-all}
@@ -302,4 +302,4 @@
 }
 /* Số KPI Admin bằng cỡ chuẩn KPI v18 (.mk .v=34px); nhãn 700 uppercase */
 #page-admin.ns18 .adm2-stat-value{font-size:34px!important}
-#page-admin.ns18 .adm2-stat-label{font-weight:700!important;font-size:10.5px!important;letter-spacing:.05em!important;text-transform:uppercase!important}
+#page-admin.ns18 .adm2-stat-label{font-weight:600!important;font-size:10.5px!important;letter-spacing:.05em!important;text-transform:uppercase!important}

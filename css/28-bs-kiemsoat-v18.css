@@ -13,7 +13,7 @@
   border:1.5px solid var(--line);border-radius:10px;height:40px;padding:0 12px}
 .ns18 .bsk-bar input[type="month"]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,182,168,.18)}
 .ns18 .bsk-refresh{font-family:inherit;height:40px;padding:0 16px;background:#fff;border:1.5px solid rgba(63,182,168,.5);
-  border-radius:10px;font-size:13px;font-weight:700;color:var(--teal-deep);cursor:pointer;transition:.15s}
+  border-radius:10px;font-size:13px;font-weight:600;color:var(--teal-deep);cursor:pointer;transition:.15s}
 .ns18 .bsk-refresh:hover{background:var(--teal-tint);border-color:var(--teal)}
 
 /* ===== THẺ TỔNG QUAN ===== */
@@ -28,7 +28,7 @@
 /* ===== CHIP LỌC ===== */
 .ns18 .bsk-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .ns18 .bsk-chips button{font-family:inherit;padding:7px 15px;border-radius:100px;border:1.5px solid var(--line);
-  background:#fff;color:var(--ink-2);font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s}
+  background:#fff;color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer;transition:.15s}
 .ns18 .bsk-chips button:hover{border-color:var(--teal)}
 .ns18 .bsk-chips button.on{background:var(--teal-deep);border-color:transparent;color:#fff;box-shadow:var(--glow)}
 
@@ -41,8 +41,8 @@
 .ns18 .bsk-table tbody tr:hover{background:var(--teal-tint)}
 .ns18 .bsk-table tbody tr:last-child td{border-bottom:none}
 .ns18 .bsk-table td.l,.ns18 .bsk-table th.l{text-align:left}
-.ns18 .bsk-nv{font-weight:700;color:var(--ink);font-size:13.5px}
-.ns18 .bsk-nv small{display:block;font-weight:500;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+.ns18 .bsk-nv{font-weight:600;color:var(--ink);font-size:13.5px}
+.ns18 .bsk-nv small{display:block;font-weight:400;color:var(--ink-3);font-size:11.5px;margin-top:2px}
 .ns18 .bsk-diem{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px}
 .ns18 .bsk-go{color:var(--ink-3);font-size:17px;padding-left:0;padding-right:12px}
 .ns18 .bsk-empty{padding:34px 20px;text-align:center;color:var(--ink-3);font-size:13.5px}
@@ -53,7 +53,7 @@
 .ns18 .bsk-tag.tt{background:#FCF6E9;color:var(--amber)}
 .ns18 .bsk-tag.bb{background:var(--teal-tint);color:var(--teal-deep)}
 .ns18 .bsk-tag.kl{background:#FBEAEA;color:var(--red)}
-.ns18 .bsk-st{display:inline-block;font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:100px;white-space:nowrap}
+.ns18 .bsk-st{display:inline-block;font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:100px;white-space:nowrap}
 .ns18 .bsk-st.cho{background:#FCF6E9;color:var(--amber)}
 .ns18 .bsk-st.kl{background:#FBEAEA;color:var(--red)}
 .ns18 .bsk-st.ok{background:var(--green-lt);color:var(--green-m)}
@@ -83,7 +83,7 @@
 .ns18 .bsk-mstat{display:flex;gap:24px;margin-top:14px}
 .ns18 .bsk-mstat b{display:block;font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .ns18 .bsk-mstat b i{font-style:normal;font-size:13px;font-weight:600;opacity:.75}
-.ns18 .bsk-mstat span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+.ns18 .bsk-mstat span{display:block;font-size:10.5px;font-weight:600;letter-spacing:.05em;
   text-transform:uppercase;opacity:.85;margin-top:4px}
 
 /* Thân modal — vùng cuộn duy nhất */
@@ -100,9 +100,9 @@
 .ns18 .bsk-sk{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--surface);
   border:1px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:13px}
 .ns18 .bsk-sk:last-child{margin-bottom:0}
-.ns18 .bsk-sk b{flex:none;min-width:104px;font-weight:700;color:var(--ink)}
+.ns18 .bsk-sk b{flex:none;min-width:104px;font-weight:600;color:var(--ink)}
 .ns18 .bsk-sk span{flex:1;color:var(--ink-2);line-height:1.45}
-.ns18 .bsk-sk em{flex:none;font-style:normal;font-size:10.5px;font-weight:700;color:var(--green-m);
+.ns18 .bsk-sk em{flex:none;font-style:normal;font-size:10.5px;font-weight:600;color:var(--green-m);
   background:var(--green-lt);padding:3px 8px;border-radius:6px;white-space:nowrap}
 
 /* Thẻ tường trình / biên bản */
@@ -114,11 +114,11 @@
 .ns18 .bsk-bb-anh{display:block;max-width:150px;max-height:150px;border-radius:10px;margin-top:10px;
   border:1px solid var(--line);object-fit:cover}
 .ns18 .bsk-bb-ql{font-size:12px;color:var(--ink-2);margin-top:10px;padding:9px 12px;background:var(--surface-2);
-  border-left:3px solid var(--teal);border-radius:0 8px 8px 0;line-height:1.5}
+  border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent));border-radius:0 8px 8px 0;line-height:1.5}
 .ns18 .bsk-bb-ql b{color:var(--teal-deep)}
 .ns18 .bsk-act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .ns18 .bsk-act button{flex:1;min-width:92px;font-family:inherit;padding:10px;border-radius:9px;
-  font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid;transition:.15s}
+  font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid;transition:.15s}
 .ns18 .bsk-act .ok{background:var(--green-lt);color:var(--green-m);border-color:var(--green-bd)}
 .ns18 .bsk-act .kl{background:#FBEAEA;color:var(--red);border-color:rgba(198,55,60,.35)}
 .ns18 .bsk-act .mien{background:var(--surface-2);color:var(--ink-2);border-color:var(--line)}
@@ -138,14 +138,14 @@
 .ns18 .bsk-ev-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
 .ns18 .bsk-ev-top b{font-size:13.5px;font-weight:800;color:var(--ink)}
 .ns18 .bsk-ev-ngay{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.ns18 .bsk-ev-top em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:700;color:var(--green-m);
+.ns18 .bsk-ev-top em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:600;color:var(--green-m);
   background:var(--green-lt);padding:3px 8px;border-radius:6px}
 .ns18 .bsk-ev-mota{font-size:12.5px;color:var(--ink-2);line-height:1.5;margin-bottom:10px}
 
 /* pill 3 hình thức */
 .ns18 .bsk-hf{display:flex;gap:7px;flex-wrap:wrap}
 .ns18 .bsk-hf-pill{font-family:inherit;padding:7px 12px;border-radius:100px;border:1.5px solid var(--line);
-  background:#fff;color:var(--ink-2);font-size:12px;font-weight:700;cursor:pointer;transition:.14s}
+  background:#fff;color:var(--ink-2);font-size:12px;font-weight:600;cursor:pointer;transition:.14s}
 .ns18 .bsk-hf-pill:hover{border-color:var(--teal)}
 .ns18 .bsk-hf-pill.on.nn{background:var(--teal-deep);border-color:transparent;color:#fff}
 .ns18 .bsk-hf-pill.on.bb{background:var(--amber);border-color:transparent;color:#fff}
@@ -165,7 +165,7 @@
   color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:var(--glow)}
 .ns18 .bsk-chot:hover{filter:brightness(1.03)}
 .ns18 .bsk-bochot{font-family:inherit;padding:11px 16px;border:1.5px solid var(--line);border-radius:10px;
-  background:#fff;color:var(--ink-2);font-size:13px;font-weight:700;cursor:pointer}
+  background:#fff;color:var(--ink-2);font-size:13px;font-weight:600;cursor:pointer}
 .ns18 .bsk-chot-info{margin-top:10px;font-size:11.5px;color:var(--ink-2);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 
 /* nhiều ảnh biên bản */

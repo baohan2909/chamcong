@@ -192,7 +192,7 @@ out.append('''
 .cd-o .cd-tick{position:absolute;top:14px;left:14px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--teal-deep,#1E5F63);display:none;align-items:center;justify-content:center;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .cd-o.on .cd-tick{display:flex}
 .cd-hang{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid var(--line,#E6E2D8);margin-top:10px}
-.cd-hang .t{font-size:13.5px;font-weight:700;color:var(--ink,#14213A)}
+.cd-hang .t{font-size:13.5px;font-weight:600;color:var(--ink,#14213A)}
 .cd-hang .s{font-size:11.5px;color:var(--ink-3,#8A93A5);margin-top:2px}
 .cd-sw{position:relative;width:44px;height:26px;flex:none;border-radius:13px;background:#D5DBE0;border:none;cursor:pointer;transition:background .16s ease;-webkit-appearance:none;appearance:none}
 .cd-sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .16s ease}
@@ -200,17 +200,17 @@ out.append('''
 .cd-sw.on::after{left:21px}
 .cd-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .cd-chips::-webkit-scrollbar{display:none}
-.cd-chips button{flex:none;height:32px;padding:0 14px;border:1px solid var(--line,#E6E2D8);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2,#4A5670);cursor:pointer;white-space:nowrap}
+.cd-chips button{flex:none;height:32px;padding:0 14px;border:1px solid var(--line,#E6E2D8);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2,#4A5670);cursor:pointer;white-space:nowrap}
 .cd-chips button.on{background:var(--teal-deep,#1E5F63);border-color:var(--teal-deep,#1E5F63);color:#fff}
 .cd-seg{display:flex;gap:4px;padding:4px;background:var(--track,#EAEEF0);border-radius:12px}
-.cd-seg button{flex:1;height:34px;border:none;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--ink-2,#4A5670);cursor:pointer;-webkit-appearance:none;appearance:none}
+.cd-seg button{flex:1;height:34px;border:none;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--ink-2,#4A5670);cursor:pointer;-webkit-appearance:none;appearance:none}
 .cd-seg button.on{background:var(--teal-deep,#1E5F63);color:#fff}
 /* Băng chào trang chủ: hỏi xưng hô 1 lần (nền tối → nút kính mờ chữ trắng) */
 #page-home .hub-dx{position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
 #page-home .hub-dx .t{font-size:12.5px;color:rgba(255,255,255,.82);font-weight:600}
-#page-home .hub-dx button{height:32px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none;transition:background .16s ease,transform .16s ease}
+#page-home .hub-dx button{height:32px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-appearance:none;appearance:none;transition:background .16s ease,transform .16s ease}
 #page-home .hub-dx button:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)}
-.cd-link{border:none;background:none;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--teal-deep,#1E5F63);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.cd-link{border:none;background:none;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--teal-deep,#1E5F63);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 ''')
 for k,v in V.items():
     pat,patsz=v['pat']

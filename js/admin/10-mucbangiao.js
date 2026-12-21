@@ -17,7 +17,7 @@ async function mucBGOpen() {
         <div style="position:absolute;right:-20px;top:-20px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12)"></div>
         <div style="position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
           <div style="min-width:0">
-            <div style="font-size:10px;font-weight:700;letter-spacing:.6px;opacity:.9">BÀN GIAO</div>
+            <div style="font-size:10px;font-weight:600;letter-spacing:.6px;opacity:.9">BÀN GIAO</div>
             <div style="font-size:20px;font-weight:800;margin-top:1px">Cấu hình mục kiểm tra</div>
             <div style="font-size:11.5px;opacity:.9;margin-top:2px">Thêm mục / tạo nhóm — cửa hàng sẽ thấy y như biên bản bàn giao</div>
           </div>
@@ -56,10 +56,10 @@ function mucBGRender() {
       return `<div class="mucbg-item" data-stt="${m.stt}" data-kv="${nh.khu_vuc}" style="display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid #F1F5F9">
         <span class="mucbg-handle" title="Kéo để di chuyển" style="flex:none;cursor:grab;touch-action:none;color:#94A3B8;font-size:15px;line-height:1;padding:3px;user-select:none;-webkit-user-select:none">⠿</span>
         <div style="flex:none;width:6px;height:6px;border-radius:50%;background:${custom ? '#0F6E56' : '#CBD5E1'}"></div>
-        <div style="flex:1;min-width:0;font-size:13px;color:#0F2E45">${escHtml(m.ten)}${m.don_vi ? ' <span style="color:#94A3B8;font-size:11px">('+escHtml(m.don_vi)+')</span>' : ''}${!custom ? ' <span style="font-size:9px;color:#CBD5E1;font-weight:700">gốc</span>' : ''}</div>
+        <div style="flex:1;min-width:0;font-size:13px;color:#0F2E45">${escHtml(m.ten)}${m.don_vi ? ' <span style="color:#94A3B8;font-size:11px">('+escHtml(m.don_vi)+')</span>' : ''}${!custom ? ' <span style="font-size:9px;color:#CBD5E1;font-weight:600">gốc</span>' : ''}</div>
         <button onclick="mucBGToggleSL(${m.stt}, ${m.can_so_luong ? 'false' : 'true'})" title="Bật/tắt ô nhập số lượng ở biên bản" style="flex:none;border:1px solid ${m.can_so_luong ? '#0F6E56' : '#CBD5E1'};background:${m.can_so_luong ? '#0F6E56' : '#F8FAFC'};color:${m.can_so_luong ? '#fff' : '#94A3B8'};font-size:10.5px;font-weight:800;padding:4px 7px;border-radius:8px;cursor:pointer">SL</button>
-        <button onclick="mucBGSuaMuc(${m.stt})" style="flex:none;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;cursor:pointer">Sửa</button>
-        <button onclick="mucBGXoaMuc(${m.stt})" style="flex:none;border:1px solid #FCA5A5;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;cursor:pointer">Xóa</button>
+        <button onclick="mucBGSuaMuc(${m.stt})" style="flex:none;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;cursor:pointer">Sửa</button>
+        <button onclick="mucBGXoaMuc(${m.stt})" style="flex:none;border:1px solid #FCA5A5;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;cursor:pointer">Xóa</button>
       </div>`;
     }).join('') : '<div style="font-size:12px;color:#94A3B8;padding:8px 2px;border-top:1px solid #F1F5F9">Chưa có mục nào trong nhóm này</div>';
 
@@ -72,9 +72,9 @@ function mucBGRender() {
             style="width:26px;height:18px;border:1px solid #CBD5E1;background:${gi === nhom.length - 1 ? '#F1F5F9' : '#fff'};color:${gi === nhom.length - 1 ? '#CBD5E1' : '#475569'};border-radius:6px;font-size:10px;line-height:1;padding:0;cursor:${gi === nhom.length - 1 ? 'default' : 'pointer'}">▼</button>
         </div>
         <div style="flex:1;min-width:0;font-size:14px;font-weight:800;color:#0F2E45;line-height:1.25">${escHtml(nh.ten)}
-          ${laGoc ? '<span style="font-size:9px;color:#94A3B8;font-weight:700;margin-left:5px;vertical-align:middle">NHÓM GỐC</span>' : ''}</div>
-        <button onclick="mucBGSuaNhom(${nh.khu_vuc})" style="flex:none;border:1px solid #CBD5E1;background:#fff;color:#475569;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer">Đổi tên</button>
-        ${!laGoc ? `<button onclick="mucBGXoaNhom(${nh.khu_vuc})" style="flex:none;border:1px solid #FCA5A5;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer">Xóa</button>` : ''}
+          ${laGoc ? '<span style="font-size:9px;color:#94A3B8;font-weight:600;margin-left:5px;vertical-align:middle">NHÓM GỐC</span>' : ''}</div>
+        <button onclick="mucBGSuaNhom(${nh.khu_vuc})" style="flex:none;border:1px solid #CBD5E1;background:#fff;color:#475569;font-size:11px;font-weight:600;padding:5px 9px;border-radius:8px;cursor:pointer">Đổi tên</button>
+        ${!laGoc ? `<button onclick="mucBGXoaNhom(${nh.khu_vuc})" style="flex:none;border:1px solid #FCA5A5;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:600;padding:5px 9px;border-radius:8px;cursor:pointer">Xóa</button>` : ''}
       </div>
       <div style="padding:4px 14px 10px">
         <div class="mucbg-list" data-kv="${nh.khu_vuc}" style="min-height:10px">${rows}</div>
@@ -260,7 +260,7 @@ function _mucBGPrompt(title, value) {
             style="width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #CBD5E1;border-radius:11px;font-size:14px;outline:none;color:#0F2E45">
         </div>
         <div style="display:flex;gap:8px;padding:0 18px 18px">
-          <button id="_mucbg-prompt-cancel" style="flex:1;padding:11px;border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;font-weight:700;border-radius:11px;font-size:14px;cursor:pointer">Hủy</button>
+          <button id="_mucbg-prompt-cancel" style="flex:1;padding:11px;border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;font-weight:600;border-radius:11px;font-size:14px;cursor:pointer">Hủy</button>
           <button id="_mucbg-prompt-ok" style="flex:1;padding:11px;border:none;background:#0F6E56;color:#fff;font-weight:800;border-radius:11px;font-size:14px;cursor:pointer">Lưu</button>
         </div>
       </div>`;

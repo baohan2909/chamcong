@@ -609,7 +609,7 @@ async function lsTaiDash() {
     }
     body.innerHTML = html;
   } catch (e) {
-    body.innerHTML = '<div class="ls-empty-sm">Lỗi tải: ' + escHtml((e && e.message) || '') + '</div>';
+    body.innerHTML = nsLoiHtml('Lỗi tải: ' + ((e && e.message) || ''));
   }
 }
 
@@ -640,7 +640,7 @@ async function lsTaiPhanHoiList() {
     if (!ds.length) html += '<div class="ls-empty-sm">Chưa có phản hồi nào hôm nay.</div>';
     ph.innerHTML = html;
   } catch (e) {
-    ph.innerHTML = '<div class="ls-empty-sm">Lỗi tải phản hồi: ' + escHtml((e && e.message) || '') + '</div>';
+    ph.innerHTML = nsLoiHtml('Lỗi tải phản hồi: ' + ((e && e.message) || ''));
   }
 }
 

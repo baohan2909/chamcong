@@ -312,7 +312,7 @@ function _ctRenderResult(r, validCount, totalRows){
     <div class="ct-best">
       <div class="ct-best-head">
         <div class="ct-best-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </div>
         <div class="ct-best-title-wrap">
           <div class="ct-best-eyebrow">PHƯƠNG ÁN TỐI ƯU</div>
@@ -379,7 +379,7 @@ async function chkInitPage(){
   if (!chkDanhMuc.length) {
     try {
       const { data, error } = await supa.rpc('fn_checklist_danh_muc');
-      if (error || !data) { document.getElementById('chk-groups').innerHTML = '<div class="ns-empty" style="color:#DC2626">Lỗi tải danh mục.</div>'; return; }
+      if (error || !data) { document.getElementById('chk-groups').innerHTML = nsLoiHtml('Lỗi tải danh mục.'); return; }
       chkDanhMuc = data;
     } catch(e) { document.getElementById('chk-groups').innerHTML = '<div class="ns-empty" style="color:#DC2626">Lỗi: '+e.message+'</div>'; return; }
   }
@@ -448,12 +448,12 @@ function chkRenderForm(){
         <div class="chk-group-num" id="chk-gnum-${g.key}">${gi+1}</div>
         <div class="chk-group-title">${escHtml(g.ten)}</div>
         <div class="chk-group-status" id="chk-gstatus-${g.key}">${g.items.length} mục</div>
-        <svg class="chk-group-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <svg class="chk-group-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
       <div class="chk-group-body">
         <div class="chk-group-quick">
           <button class="chk-quick-ok" id="chk-quick-${g.key}" onclick="chkQuickOK('${g.key}')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             Tất cả bình thường
           </button>
         </div>
@@ -900,7 +900,7 @@ async function chkqlLoadThongKe(){
   const den = document.getElementById('chkql-den').value || null;
   try {
     const { data, error } = await supa.rpc('fn_checklist_thong_ke', { p_tu_ngay: tu, p_den_ngay: den });
-    if (error || !data) { box.innerHTML = '<div class="ns-empty" style="color:#DC2626">Lỗi tải thống kê.</div>'; return; }
+    if (error || !data) { box.innerHTML = nsLoiHtml('Lỗi tải thống kê.'); return; }
     const d = data;
     const maxCH = Math.max(1, ...(d.ch_nhieu_su_co||[]).map(x=>x.so_van_de));
     const maxLoai = Math.max(1, ...(d.loai_su_co||[]).map(x=>x.so_lan));

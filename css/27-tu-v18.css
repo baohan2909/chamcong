@@ -26,16 +26,16 @@
 .tu-note .hd{font-weight:800;color:var(--tn-ink);margin-bottom:7px}
 .tu-note ul{margin:0;padding-left:17px}
 .tu-note li{margin:3px 0}
-.tu-note b{color:var(--tn-ink);font-weight:700}
+.tu-note b{color:var(--tn-ink);font-weight:600}
 .tu-note .zalo{color:var(--tn-teal);font-weight:800}
-.tu-note .hl{background:#FEF3C7;padding:1px 5px;border-radius:4px;font-weight:700;color:#7A5A00}
-.tu-note .thanks{margin-top:9px;font-weight:700;color:var(--tn-ink)}
+.tu-note .hl{background:#FEF3C7;padding:1px 5px;border-radius:4px;font-weight:600;color:#7A5A00}
+.tu-note .thanks{margin-top:9px;font-weight:600;color:var(--tn-ink)}
 
 /* ── Admin re-scope (copy TN, đổi #page-tn-admin → #page-tu-admin) ── */
 #page-tu-admin .tn-nv-open{display:block; width:100%; text-align:left; background:none; border:none;
   padding:3px 4px; margin:-3px -4px; font:inherit; cursor:pointer; border-radius:7px; transition:background .12s}
 #page-tu-admin .tn-nv-open:hover{background:#EEF6F5}
-#page-tu-admin .tn-nv-open b{display:block; color:var(--tn-teal2); font-size:13.5px; font-weight:700}
+#page-tu-admin .tn-nv-open b{display:block; color:var(--tn-teal2); font-size:13.5px; font-weight:600}
 #page-tu-admin .tn-nv-open small{display:block; color:var(--tn-ink3); font-size:11px; margin-top:1px}
 #page-tu-admin .tn-nv-open:hover b{text-decoration:underline}
 #page-tu-admin .tn-ad-tools{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 10px}
@@ -50,8 +50,8 @@
 #page-tu-admin .tn-danger-row{display:flex; gap:10px; flex-wrap:wrap}
 #page-tu-admin .tn-btn-danger{flex:1; min-width:210px; display:flex; flex-direction:column; align-items:flex-start; gap:2px;
   padding:11px 14px; border-radius:11px; border:1.5px solid #D9534F; background:#fff; color:#C6373C;
-  font:inherit; font-weight:700; font-size:13px; cursor:pointer; text-align:left; transition:background .12s,transform .12s}
-#page-tu-admin .tn-btn-danger small{font-weight:500; font-size:11px; color:#9A5B5B}
+  font:inherit; font-weight:600; font-size:13px; cursor:pointer; text-align:left; transition:background .12s,transform .12s}
+#page-tu-admin .tn-btn-danger small{font-weight:400; font-size:11px; color:#9A5B5B}
 #page-tu-admin .tn-btn-danger:hover{background:#FBEDED}
 #page-tu-admin .tn-btn-danger:active{transform:translateY(1px)}
 #page-tu-admin .tn-btn-danger.solid{background:#C6373C; color:#fff; border-color:#C6373C}

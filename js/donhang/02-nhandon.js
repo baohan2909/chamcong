@@ -124,7 +124,7 @@ window.dhNhanNvInput = function(q){
   if (!dd) return;
   const k = (q||'').trim().toLowerCase();
   if (!k || !dhNhanNVList) { dd.classList.remove('on'); dd.innerHTML=''; return; }
-  const hits = dhNhanNVList.filter(n => (n.ten||'').toLowerCase().includes(k) || (n.ma||'').toLowerCase().includes(k)).slice(0,6);
+  const hits = dhNhanNVList.filter(n => (n.ten||'').nsCo(k) || (n.ma||'').nsCo(k)).slice(0,6);
   if (!hits.length) { dd.classList.remove('on'); dd.innerHTML=''; return; }
   dd.innerHTML = hits.map(n => `<div class="dh-pop-nv-item" data-ma="${escHtml(n.ma)}" data-ten="${escHtml(n.ten)}" onclick="dhNhanNvPickEl(this)">${escHtml(n.ten)} · ${escHtml(n.ma)}</div>`).join('');
   dd.classList.add('on');

@@ -314,27 +314,27 @@ function setLCQLMode(mode){
 function renderLCQL(){
   const data = _lcqlAllData;
   const list = document.getElementById('lcql-list');
-  if(!data.length){ list.innerHTML='<div class="ns-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Chưa có lịch ca / đơn nghỉ.</div>'; return; }
+  if(!data.length){ list.innerHTML='<div class="ns-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Chưa có lịch ca / đơn nghỉ.</div>'; return; }
   const q = ((document.getElementById('lcql-search')||{}).value||'').toLowerCase();
-  const filtered = q ? data.filter(d => (d.tenNV||'').toLowerCase().includes(q)||(d.maNV||'').toLowerCase().includes(q)||(d.tenCH||'').toLowerCase().includes(q)||(d.maCH||'').toLowerCase().includes(q)||(d.khuVuc||'').toLowerCase().includes(q)) : data;
+  const filtered = q ? data.filter(d => (d.tenNV||'').nsCo(q)||(d.maNV||'').nsCo(q)||(d.tenCH||'').nsCo(q)||(d.maCH||'').nsCo(q)||(d.khuVuc||'').nsCo(q)) : data;
   const dow=['CN','T2','T3','T4','T5','T6','T7'];
   const _dl=d=>{const dt=new Date(d.ngay);return dow[dt.getDay()]+' '+d.ngay.substring(8)+'/'+d.ngay.substring(5,7);};
   // SVG icons
-  const _icoCheck = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"/></svg>';
-  const _icoX     = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  const _icoWait  = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  const _icoCheck = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"/></svg>';
+  const _icoX     = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  const _icoWait  = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
   const _tt=d=>{
     const t=d.trangThai;
     if (t==='DA_DUYET') return `<span style="color:#0F6E56;font-weight:600;font-size:11px">${_icoCheck} Đã duyệt</span>`;
     if (t==='TU_CHOI')  return `<span style="color:#DC2626;font-weight:600;font-size:11px">${_icoX} Từ chối</span>`;
     if (t==='CHO_DUYET')return `<span style="color:#F59E0B;font-weight:600;font-size:11px">${_icoWait} Chờ duyệt</span>`;
-    if (t==='DA_GUI')   return `<span style="color:#64748B;font-weight:500;font-size:11px">Đã gửi</span>`;
+    if (t==='DA_GUI')   return `<span style="color:#64748B;font-weight:400;font-size:11px">Đã gửi</span>`;
     return `<span style="color:#94A3B8;font-size:11px">—</span>`;
   };
   const _dr=d=>{
     const tenCH = (d.loai === 'Nghỉ phép') ? '' : (d.tenCH || d.maCH || '');
     const gio = (d.loai === 'Nghỉ phép') ? '' : d.gio;
-    return `<div style="display:grid;grid-template-columns:130px 1fr 95px 100px;gap:8px;padding:6px 10px;font-size:11.5px;border-bottom:1px solid #F1F5F9;align-items:center"><span style="color:#0F172A;font-weight:500">${_dl(d)} · <span style="color:#64748B;font-weight:400">${d.loai}</span></span><span style="color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${tenCH}</span><span style="color:#64748B;text-align:right;font-variant-numeric:tabular-nums">${gio}</span><span style="text-align:right">${_tt(d)}</span></div>`;
+    return `<div style="display:grid;grid-template-columns:130px 1fr 95px 100px;gap:8px;padding:6px 10px;font-size:11.5px;border-bottom:1px solid #F1F5F9;align-items:center"><span style="color:#0F172A;font-weight:400">${_dl(d)} · <span style="color:#64748B;font-weight:400">${d.loai}</span></span><span style="color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${tenCH}</span><span style="color:#64748B;text-align:right;font-variant-numeric:tabular-nums">${gio}</span><span style="text-align:right">${_tt(d)}</span></div>`;
   };
   const _tog=`onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'"`;
   const _togP=`onclick="this.parentElement.classList.toggle('open')"`;
@@ -379,14 +379,14 @@ function renderLCQL(){
       const totalNV = new Set();
       cks.forEach(ck => Object.keys(g[kv][ck].nvs).forEach(nk => totalNV.add(nk)));
       const c = _kvc(kv);
-      html+=`<div class="lcql-kv-group" style="border:none"><div ${_togP} style="cursor:pointer;padding:13px 14px;background:${c.tint};color:${c.accent};border-left:4px solid ${c.accent};display:flex;align-items:center;gap:10px;font-weight:700;font-size:13.5px;transition:filter .15s" onmouseover="this.style.filter='brightness(.97)'" onmouseout="this.style.filter=''"><span style="display:inline-flex;width:14px;height:14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span style="flex:1">${escHtml(kv)}</span><span style="font-size:11.5px;font-weight:600;opacity:.75">${cks.length} CH · ${totalNV.size} NV</span></div><div class="lcql-kv-body" style="display:none;padding:8px">`;
+      html+=`<div class="lcql-kv-group" style="border:none"><div ${_togP} style="cursor:pointer;padding:13px 14px;background:${c.tint};color:${c.accent};border:1px solid color-mix(in srgb,${c.accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${c.accent} 7%,transparent),color-mix(in srgb,${c.accent} 7%,transparent));display:flex;align-items:center;gap:10px;font-weight:600;font-size:13.5px;transition:filter .15s" onmouseover="this.style.filter='brightness(.97)'" onmouseout="this.style.filter=''"><span style="display:inline-flex;width:14px;height:14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span style="flex:1">${escHtml(kv)}</span><span style="font-size:11.5px;font-weight:600;opacity:.75">${cks.length} CH · ${totalNV.size} NV</span></div><div class="lcql-kv-body" style="display:none;padding:8px">`;
       cks.forEach(ck=>{
         const ci=g[kv][ck];
         const nks=Object.keys(ci.nvs).sort();
         html+=`<div style="background:#fff;border:none;border-radius:10px;margin-bottom:6px;overflow:hidden"><div ${_tog} style="cursor:pointer;padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#0F172A;background:${c.tint}">${_icoCH}<span style="flex:1">${escHtml(ci.ten)} <span style="font-weight:400;color:#94A3B8;font-size:11px">${escHtml(ck)}</span></span><span style="font-size:11px;font-weight:600;color:${c.accent}">${nks.length} NV</span></div><div style="display:none;padding:6px 8px 8px 8px;background:#fff">`;
         nks.forEach(nk=>{
           const ni=ci.nvs[nk];
-          html+=`<div style="margin-bottom:5px"><div ${_tog} style="cursor:pointer;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #E5E7EB;display:flex;align-items:center;gap:8px;font-size:12px">${_renderAvatar(nk, ni.ten, 32)}<span style="flex:1;color:#0F172A;font-weight:500">${escHtml(ni.ten)} <span style="color:#94A3B8;font-weight:400;font-size:11px">${escHtml(nk)}</span></span><span style="color:#64748B;font-size:11px;font-weight:600">${ni.days.length} ngày</span></div><div style="display:none;padding:4px 0 4px 4px">${ni.days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('')}</div></div>`;
+          html+=`<div style="margin-bottom:5px"><div ${_tog} style="cursor:pointer;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #E5E7EB;display:flex;align-items:center;gap:8px;font-size:12px">${_renderAvatar(nk, ni.ten, 32)}<span style="flex:1;color:#0F172A;font-weight:400">${escHtml(ni.ten)} <span style="color:#94A3B8;font-weight:400;font-size:11px">${escHtml(nk)}</span></span><span style="color:#64748B;font-size:11px;font-weight:600">${ni.days.length} ngày</span></div><div style="display:none;padding:4px 0 4px 4px">${ni.days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('')}</div></div>`;
         });
         html+=`</div></div>`;
       });
@@ -399,7 +399,7 @@ function renderLCQL(){
       const chBodyId = 'ch-body-' + ck.replace(/[^A-Za-z0-9]/g,'');
       let nvHtml = '';
       nks.forEach(nk=>{const ni=ci.nvs[nk];const _soNgay = new Set(ni.days.map(x=>x.ngay)).size;
-        nvHtml += `<div style="margin-bottom:5px"><div ${_tog} style="cursor:pointer;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid ${c.bd};display:flex;align-items:center;gap:8px;font-size:12px">${_renderAvatar(nk, ni.ten, 32)}<span style="flex:1;color:#0F172A;font-weight:500">${escHtml(ni.ten)} <span style="color:#94A3B8;font-weight:400;font-size:11px">${escHtml(nk)}</span></span><span style="color:#64748B;font-size:11px;font-weight:600">${_soNgay} ngày</span></div><div style="display:none;padding:4px 0 4px 4px">${ni.days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('')}</div></div>`;
+        nvHtml += `<div style="margin-bottom:5px"><div ${_tog} style="cursor:pointer;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid ${c.bd};display:flex;align-items:center;gap:8px;font-size:12px">${_renderAvatar(nk, ni.ten, 32)}<span style="flex:1;color:#0F172A;font-weight:400">${escHtml(ni.ten)} <span style="color:#94A3B8;font-weight:400;font-size:11px">${escHtml(nk)}</span></span><span style="color:#64748B;font-size:11px;font-weight:600">${_soNgay} ngày</span></div><div style="display:none;padding:4px 0 4px 4px">${ni.days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('')}</div></div>`;
       });
       const ngayMap = {};
       ci.allDays.forEach(d=>{ if(!ngayMap[d.ngay]) ngayMap[d.ngay]=[]; ngayMap[d.ngay].push(d); });
@@ -412,10 +412,10 @@ function renderLCQL(){
         dayHtml += `<div style="margin-bottom:5px"><div ${_tog} style="cursor:pointer;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid ${c.bd};display:flex;align-items:center;gap:8px;font-size:12px">${_icoCal}<span style="flex:1;color:#0F172A"><strong>${dowLbl} ${ng.substring(8)}/${ng.substring(5,7)}</strong></span><span style="color:#64748B;font-size:11px;font-weight:600">${uniqueNV} NV · ${items.length} slot</span></div><div style="display:none;padding:4px 0 4px 4px">${items.sort((a,b)=>(a.tenNV||'').localeCompare(b.tenNV||'','vi')).map(d=>{
           const tenCH = (d.loai === 'Nghỉ phép') ? '' : (d.tenCH || d.maCH || '');
           const gio = (d.loai === 'Nghỉ phép') ? '' : d.gio;
-          return `<div style="display:grid;grid-template-columns:auto 160px 1fr 95px 100px;gap:8px;padding:6px 10px;font-size:11.5px;border-bottom:1px solid #F1F5F9;align-items:center">${_renderAvatar(d.maNV, d.tenNV, 28)}<span style="color:#0F172A;font-weight:500">${escHtml(d.tenNV)} <span style="color:#94A3B8;font-weight:400;font-size:10.5px">${escHtml(d.maNV)}</span></span><span style="color:#64748B">${d.loai}</span><span style="color:#64748B;text-align:right;font-variant-numeric:tabular-nums">${gio}</span><span style="text-align:right">${_tt(d)}</span></div>`;
+          return `<div style="display:grid;grid-template-columns:auto 160px 1fr 95px 100px;gap:8px;padding:6px 10px;font-size:11.5px;border-bottom:1px solid #F1F5F9;align-items:center">${_renderAvatar(d.maNV, d.tenNV, 28)}<span style="color:#0F172A;font-weight:400">${escHtml(d.tenNV)} <span style="color:#94A3B8;font-weight:400;font-size:10.5px">${escHtml(d.maNV)}</span></span><span style="color:#64748B">${d.loai}</span><span style="color:#64748B;text-align:right;font-variant-numeric:tabular-nums">${gio}</span><span style="text-align:right">${_tt(d)}</span></div>`;
         }).join('')}</div></div>`;
       });
-      html+=`<div class="lcql-kv-group" style="border:none"><div ${_togP} style="cursor:pointer;padding:12px 14px;background:${c.tint};color:${c.accent};border-left:4px solid ${c.accent};display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;transition:filter .15s" onmouseover="this.style.filter='brightness(.97)'" onmouseout="this.style.filter=''"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span style="flex:1">${escHtml(ci.ten)} <span style="font-weight:400;opacity:.7;font-size:11.5px">${escHtml(ck)}</span></span><span style="font-size:11px;font-weight:600;opacity:.75">${escHtml(ci.kv||'')} · ${nks.length} NV</span></div><div class="lcql-kv-body" style="display:none;padding:8px">
+      html+=`<div class="lcql-kv-group" style="border:none"><div ${_togP} style="cursor:pointer;padding:12px 14px;background:${c.tint};color:${c.accent};border:1px solid color-mix(in srgb,${c.accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${c.accent} 7%,transparent),color-mix(in srgb,${c.accent} 7%,transparent));display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;transition:filter .15s" onmouseover="this.style.filter='brightness(.97)'" onmouseout="this.style.filter=''"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span style="flex:1">${escHtml(ci.ten)} <span style="font-weight:400;opacity:.7;font-size:11.5px">${escHtml(ck)}</span></span><span style="font-size:11px;font-weight:600;opacity:.75">${escHtml(ci.kv||'')} · ${nks.length} NV</span></div><div class="lcql-kv-body" style="display:none;padding:8px">
         <div style="display:flex;gap:5px;margin-bottom:10px;font-size:11.5px">
           <button onclick="lcqlCHViewSwitch('${chBodyId}','nv',this)" class="lcql-ch-view active" style="padding:6px 12px;border-radius:7px;border:1.5px solid ${c.accent};background:${c.accent};color:#fff;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:5px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Theo NV</button>
           <button onclick="lcqlCHViewSwitch('${chBodyId}','day',this)" class="lcql-ch-view" style="padding:6px 12px;border-radius:7px;border:1.5px solid #E5E7EB;background:#fff;color:#374151;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:5px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Theo ngày</button>
@@ -429,7 +429,7 @@ function renderLCQL(){
     const g={};filtered.forEach(d=>{if(!g[d.maNV])g[d.maNV]={ten:d.tenNV,ch:d.tenCH,maCH:d.maCH,kv:d.khuVuc,days:[]};g[d.maNV].days.push(d);});
     Object.keys(g).sort((a,b)=>(g[a].ten||'').localeCompare(g[b].ten||'','vi')).forEach(nk=>{
       const ni=g[nk];const _soNgay = new Set(ni.days.map(x=>x.ngay)).size;
-      html+=`<div class="lcql-kv-group"><div ${_togP} style="cursor:pointer;padding:12px 14px;background:#fff;display:flex;align-items:center;gap:12px;font-size:13px">${_renderAvatar(nk, ni.ten, 40)}<span style="flex:1"><strong style="color:#0F172A">${escHtml(ni.ten)}</strong> <span style="color:#94A3B8;font-size:11.5px;font-weight:400">${escHtml(nk)}</span><div style="font-size:11px;color:#64748B;margin-top:2px">${escHtml(ni.ch||'')}</div></span><span style="font-size:11px;color:#0F6E56;font-weight:700;background:#DCFCE7;padding:3px 10px;border-radius:99px">${_soNgay} ngày</span></div><div class="lcql-kv-body" style="display:none;padding:4px 8px 8px 8px;background:#F0FDF4">${ni.days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('')}</div></div>`;
+      html+=`<div class="lcql-kv-group"><div ${_togP} style="cursor:pointer;padding:12px 14px;background:#fff;display:flex;align-items:center;gap:12px;font-size:13px">${_renderAvatar(nk, ni.ten, 40)}<span style="flex:1"><strong style="color:#0F172A">${escHtml(ni.ten)}</strong> <span style="color:#94A3B8;font-size:11.5px;font-weight:400">${escHtml(nk)}</span><div style="font-size:11px;color:#64748B;margin-top:2px">${escHtml(ni.ch||'')}</div></span><span style="font-size:11px;color:#0F6E56;font-weight:600;background:#DCFCE7;padding:3px 10px;border-radius:99px">${_soNgay} ngày</span></div><div class="lcql-kv-body" style="display:none;padding:4px 8px 8px 8px;background:#F0FDF4">${ni.days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('')}</div></div>`;
     });
   }
   list.innerHTML = html || '<div class="ns-empty">Không tìm thấy.</div>';
@@ -690,19 +690,19 @@ async function taiLichSuCC(){
       const gio = r.thoi_gian ? new Date(r.thoi_gian).toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}) : '--:--';
       let xnBadge;
       if (_ccIsHopLe(r.xac_nhan)) {
-        xnBadge = '<span style="background:#DCFCE7;color:#15803D;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700">HỢP LỆ</span>';
+        xnBadge = '<span style="background:#DCFCE7;color:#15803D;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600">HỢP LỆ</span>';
       } else {
         const u = r.xac_nhan ? r.xac_nhan.toString().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
         const isStandard = /KHONG_?HOP_?LE/.test(u);
-        const extra = isStandard ? '' : ` <span style="background:#FECACA;color:#7F1D1D;padding:1px 5px;border-radius:3px;font-size:9px;font-weight:700;margin-left:3px" title="Giá trị xac_nhan thật">${escHtml(r.xac_nhan || 'NULL')}</span>`;
-        xnBadge = `<span style="background:#FEE2E2;color:#B91C1C;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700">KHÔNG HỢP LỆ</span>${extra}`;
+        const extra = isStandard ? '' : ` <span style="background:#FECACA;color:#7F1D1D;padding:1px 5px;border-radius:3px;font-size:9px;font-weight:600;margin-left:3px" title="Giá trị xac_nhan thật">${escHtml(r.xac_nhan || 'NULL')}</span>`;
+        xnBadge = `<span style="background:#FEE2E2;color:#B91C1C;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600">KHÔNG HỢP LỆ</span>${extra}`;
       }
       const ttoBadge = !allowLive ? ''
         : (r.trang_thai_o === 'DANG_LAM_VIEC'
-          ? '<span style="background:#DBEAFE;color:#1E40AF;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;margin-left:4px">ĐANG LV</span>'
-          : (r.trang_thai_o === 'RA_GIUA_CA' ? '<span style="background:#FEF3C7;color:#92400E;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;margin-left:4px">RA GIỮA</span>' : ''));
+          ? '<span style="background:#DBEAFE;color:#1E40AF;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;margin-left:4px">ĐANG LV</span>'
+          : (r.trang_thai_o === 'RA_GIUA_CA' ? '<span style="background:#FEF3C7;color:#92400E;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;margin-left:4px">RA GIỮA</span>' : ''));
       const autoTag = _ccIsAuto(r)
-        ? ' <span style="background:#F0FDFA;color:#0F766E;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:700">AUTO</span>' : '';
+        ? ' <span style="background:#F0FDFA;color:#0F766E;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:600">AUTO</span>' : '';
       // [#5] Nhãn đội/cơ động theo CHÍNH log này — log thường tại CH chỉ hiện tên CH
       const _teamName = _logSaleTeamName(r);
       let tenCH;
@@ -770,7 +770,7 @@ async function taiLichSuCC(){
           </div>
           <div class="lsd-group-right">
             ${gBadge}
-            <svg class="lsd-group-caret" id="${gid}_caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <svg class="lsd-group-caret" id="${gid}_caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
         </div>
         ${gAction}
@@ -918,8 +918,8 @@ function atlShowNVSug() {
   let matched;
   if (!q) matched = list.slice(0, 12);
   else matched = list.filter(n =>
-    (n.ma_nv || '').toLowerCase().includes(q) ||
-    (n.ho_ten || '').toLowerCase().includes(q)
+    (n.ma_nv || '').nsCo(q) ||
+    (n.ho_ten || '').nsCo(q)
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(n =>
@@ -953,14 +953,14 @@ function atlShowCHSug() {
   let matched;
   if (!q) matched = list.slice(0, 12);
   else matched = list.filter(ch =>
-    (ch.ma_ch || '').toLowerCase().includes(q) ||
-    (ch.ten_ch || '').toLowerCase().includes(q) ||
-    (ch.khu_vuc || '').toLowerCase().includes(q)
+    (ch.ma_ch || '').nsCo(q) ||
+    (ch.ten_ch || '').nsCo(q) ||
+    (ch.khu_vuc || '').nsCo(q)
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
     const isDoi = (typeof _laViTriDiDong === 'function') ? _laViTriDiDong(ch.ten_ch || '', ch.ma_ch || '') : /đội\s*sale/i.test(ch.ten_ch || '');  // [v18.14] nhận cả Cơ Động (CODONG)
-    const tagHtml = isDoi ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>` : '';
+    const tagHtml = isDoi ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>` : '';
     return `<div onmousedown="event.preventDefault();atlPickCH('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
          style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
          onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
@@ -1002,9 +1002,9 @@ function atlShowCHThucSug() {
   let matched;
   if (!q) matched = list.slice(0, 12);
   else matched = list.filter(ch =>
-    (ch.ma_ch || '').toLowerCase().includes(q) ||
-    (ch.ten_ch || '').toLowerCase().includes(q) ||
-    (ch.khu_vuc || '').toLowerCase().includes(q)
+    (ch.ma_ch || '').nsCo(q) ||
+    (ch.ten_ch || '').nsCo(q) ||
+    (ch.khu_vuc || '').nsCo(q)
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch =>
@@ -1200,7 +1200,7 @@ async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
     const badge = document.getElementById('lsd-badge'); if (badge) badge.style.display='none';
 
     if (!list.length) {
-      listEl.innerHTML = '<div class="ns-empty" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;color:#94A3B8;font-size:13px"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Không có ca nào quên ra trong khoảng này</span></div>';
+      listEl.innerHTML = '<div class="ns-empty" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;color:#94A3B8;font-size:13px"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Không có ca nào quên ra trong khoảng này</span></div>';
       return;
     }
     const isAdmin = SESSION && (SESSION.vaiTro==='QLNS' || SESSION.vaiTro==='ADMIN');
@@ -1217,7 +1217,7 @@ async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
             <div class="lsd-card-meta"><strong style="color:#C2410C">Quên ra ca</strong> · ${ngayFmt}${r.gio_vao?` · vào ${escHtml(r.gio_vao)}`:''} · ${escHtml(r.ten_ch||r.ma_ch||'')}</div>
             <div class="lsd-card-noidung">Nhân viên chưa bấm ra ca — hệ thống chưa ghi nhận giờ ra.</div>
           </div>
-          <span class="lsd-badge lsd-badge-no"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>THIẾU RA</span>
+          <span class="lsd-badge lsd-badge-no"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>THIẾU RA</span>
         </div>
         ${suaBtn}
       </div>`;
@@ -1289,7 +1289,7 @@ async function taiLichSuDuyet(){
         let _hit = _lsdNVList.find(n => (n.ma_nv || '').toLowerCase() === _low);
         if (!_hit) {
           const _cands = _lsdNVList.filter(n =>
-            (n.ma_nv || '').toLowerCase().includes(_low) || (n.ten_nv || '').toLowerCase().includes(_low));
+            (n.ma_nv || '').nsCo(_low) || (n.ten_nv || '').nsCo(_low));
           if (_cands.length === 1) _hit = _cands[0];
         }
         if (_hit) maNV = _hit.ma_nv;
@@ -1302,7 +1302,7 @@ async function taiLichSuDuyet(){
       p_q: q || null, p_limit: 1000, p_ma_ch: maCH
     });
     if (error || !data) {
-      listEl.innerHTML = '<div class="ns-empty" style="color:#DC2626">Lỗi tải: ' + (error?.message || 'không có dữ liệu') + '</div>';
+      listEl.innerHTML = nsLoiHtml('Lỗi tải: ' + ((error?.message || 'không có dữ liệu')));
       return;
     }
 
@@ -1330,12 +1330,12 @@ async function taiLichSuDuyet(){
     if (q){
       const qLower = q.toLowerCase();
       list = list.filter(r => {
-        return (r.giaiTrinh || r.giai_trinh || '').toLowerCase().includes(qLower)
-            || (r.noiDung || r.noi_dung || '').toLowerCase().includes(qLower)
-            || (r.tenNV || r.ten_nv || r.tenNv || '').toLowerCase().includes(qLower)
-            || (r.maNV || r.ma_nv || r.maNv || '').toLowerCase().includes(qLower)
-            || (r.ghiChuDuyet || r.ghi_chu_duyet || '').toLowerCase().includes(qLower)
-            || (r.tenCH || r.tenCh || r.ten_ch || '').toLowerCase().includes(qLower);
+        return (r.giaiTrinh || r.giai_trinh || '').nsCo(qLower)
+            || (r.noiDung || r.noi_dung || '').nsCo(qLower)
+            || (r.tenNV || r.ten_nv || r.tenNv || '').nsCo(qLower)
+            || (r.maNV || r.ma_nv || r.maNv || '').nsCo(qLower)
+            || (r.ghiChuDuyet || r.ghi_chu_duyet || '').nsCo(qLower)
+            || (r.tenCH || r.tenCh || r.ten_ch || '').nsCo(qLower);
       });
     }
     // [v18.226] Lọc theo CHỨC VỤ (NV/TC/CĐ/CTV) — nguồn nhan_vien.chuc_vu (cột G sheet)
@@ -1401,7 +1401,7 @@ async function taiLichSuDuyet(){
     _lsdUpdateActiveStat(tt);
 
     if (!list.length) {
-      listEl.innerHTML = '<div class="ns-empty" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;color:#94A3B8;font-size:13px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Không có lịch sử duyệt phù hợp</span></div>';
+      listEl.innerHTML = '<div class="ns-empty" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;color:#94A3B8;font-size:13px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Không có lịch sử duyệt phù hợp</span></div>';
       return;
     }
 
@@ -1454,11 +1454,11 @@ async function taiLichSuDuyet(){
 
       let ttBadge;
       if (r.trangThai === 'DA_DUYET') {
-        ttBadge = '<span class="lsd-badge lsd-badge-ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>DUYỆT</span>';
+        ttBadge = '<span class="lsd-badge lsd-badge-ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>DUYỆT</span>';
       } else if (r.trangThai === 'TU_CHOI') {
-        ttBadge = '<span class="lsd-badge lsd-badge-no"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>TỪ CHỐI</span>';
+        ttBadge = '<span class="lsd-badge lsd-badge-no"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>TỪ CHỐI</span>';
       } else {
-        ttBadge = '<span class="lsd-badge lsd-badge-wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>CHỜ DUYỆT</span>';
+        ttBadge = '<span class="lsd-badge lsd-badge-wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>CHỜ DUYỆT</span>';
       }
       const isRequireFix = (r.loaiCB === 'SAI CA' || r.loaiCB === 'THIẾU CA');
       const badgeFix = isRequireFix ? '<span class="lsd-badge-fix">CẦN SỬA GIỜ</span>' : '';
@@ -1474,8 +1474,8 @@ async function taiLichSuDuyet(){
       const actionBtn = isAdmin
         ? `<div class="lsd-card-actions">
              ${suaLichBtn}
-             ${isPending ? `<button class="lsd-btn-mini lsd-btn-duyet" onclick="adm2DuyetCanhBao('${r.id}','${r.loaiCB||''}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Duyệt</button>
-             <button class="lsd-btn-mini lsd-btn-tuchoi" onclick="adm2TuChoiCanhBao('${r.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Từ chối</button>` : ''}
+             ${isPending ? `<button class="lsd-btn-mini lsd-btn-duyet" onclick="adm2DuyetCanhBao('${r.id}','${r.loaiCB||''}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Duyệt</button>
+             <button class="lsd-btn-mini lsd-btn-tuchoi" onclick="adm2TuChoiCanhBao('${r.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Từ chối</button>` : ''}
              ${datLaiBtn}
            </div>`
         : '';
@@ -1546,7 +1546,7 @@ async function taiLichSuDuyet(){
       const gActions = (_isAdminG && nPend > 0) ? `
         <div class="lsd-group-actions">
           <button class="lsd-btn-mini lsd-btn-sua" onclick="event.stopPropagation();adm2OpenSuaLog('${maNV}','${ngay}','${r0.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Sửa lịch</button>
-          <button class="lsd-btn-mini lsd-btn-duyet" onclick="event.stopPropagation();adm2DuyetNhom('${maNV}','${ngay}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Duyệt nhóm</button>
+          <button class="lsd-btn-mini lsd-btn-duyet" onclick="event.stopPropagation();adm2DuyetNhom('${maNV}','${ngay}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Duyệt nhóm</button>
         </div>` : '';
       return `
       <div class="lsd-group" id="${gid}_wrap">
@@ -1558,7 +1558,7 @@ async function taiLichSuDuyet(){
           </div>
           <div class="lsd-group-right">
             ${gBadge}
-            <svg class="lsd-group-caret" id="${gid}_caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <svg class="lsd-group-caret" id="${gid}_caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
         </div>
         ${gActions}
@@ -1799,7 +1799,7 @@ async function lsdShowNVSuggest(){
     matched = list.slice(0, 8);
   } else {
     matched = list.filter(nv =>
-      (nv.ma_nv || '').toLowerCase().includes(q) || (nv.ten_nv || '').toLowerCase().includes(q)
+      (nv.ma_nv || '').nsCo(q) || (nv.ten_nv || '').nsCo(q)
     ).slice(0, 10);
   }
   if (!matched.length){ sug.style.display = 'none'; return; }
@@ -1839,7 +1839,7 @@ function lsdShowCHSuggest(){
   let matched;
   if (!q) matched = list.slice(0, 8);
   else matched = list.filter(ch =>
-    (ch.ma || '').toLowerCase().includes(q) || (ch.ten || '').toLowerCase().includes(q)
+    (ch.ma || '').nsCo(q) || (ch.ten || '').nsCo(q)
   ).slice(0, 10);
   if (!matched.length){ sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch =>
@@ -1879,7 +1879,7 @@ async function lsdShowNDSuggest(){
   let matched;
   if (!q) matched = list.slice(0, 8);
   else matched = list.filter(ql =>
-    (ql.ma_ql || '').toLowerCase().includes(q) || (ql.ho_ten || '').toLowerCase().includes(q)
+    (ql.ma_ql || '').nsCo(q) || (ql.ho_ten || '').nsCo(q)
   ).slice(0, 10);
   if (!matched.length){ sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ql =>
@@ -1975,7 +1975,7 @@ function taiDonNghiPhep(keepScroll){
     p_q: q || null,
     p_ma_ch: _maCHFilter
   }).then(({ data: res, error }) => {
-    if(error || !res){listEl.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
+    if(error || !res){listEl.innerHTML=nsLoiHtml('Lỗi tải.');return;}
     // Adapt RPC → Apps Script format
     let ds = res.danhSach || [];
     // [v18.139] Ẩn đơn của NV có phân quyền khỏi tài khoản cửa hàng
@@ -2023,7 +2023,7 @@ function renderDonNghiPhep(){
   if(!_dnpData||!listEl)return;
   // [v10.85 YC#5] Gộp đơn nghỉ liên tục của cùng NV
   const dsDon = _dnpData.dsDon || [];
-  if(!dsDon.length){listEl.innerHTML='<div class="dnp-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Không có đơn nào.</div>';return;}
+  if(!dsDon.length){listEl.innerHTML='<div class="dnp-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Không có đơn nào.</div>';return;}
   // Sort theo maNV + ngayNghi
   const sorted = [...dsDon].sort((a,b)=>{
     if(a.maNV !== b.maNV) return a.maNV.localeCompare(b.maNV);
@@ -2097,16 +2097,16 @@ function renderDonNghiPhep(){
       const ngayTaoInfo = g.createdAt ? (function(){ try{ const _d=new Date(g.createdAt); if(isNaN(_d)) return ''; return '<div style="font-size:11px;color:var(--text-m);margin-top:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Gửi đơn: '+pad(_d.getDate())+'/'+pad(_d.getMonth()+1)+'/'+_d.getFullYear()+' '+pad(_d.getHours())+':'+pad(_d.getMinutes())+'</div>'; }catch(e){ return ''; } })() : '';
       const timeLabel = g.soNgay === 1
         ? fmtNgay2(g.ngayBatDau)
-        : `<span style="color:#0F6E56;font-weight:700">${fmtNgay2(g.ngayBatDau)} → ${fmtNgay2(g.ngayKetThuc)}</span> <span style="background:#E0F2F1;color:#0F6E56;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;margin-left:4px">${g.soNgay} ngày</span>`;
+        : `<span style="color:#0F6E56;font-weight:600">${fmtNgay2(g.ngayBatDau)} → ${fmtNgay2(g.ngayKetThuc)}</span> <span style="background:#E0F2F1;color:#0F6E56;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-left:4px">${g.soNgay} ngày</span>`;
       const ids = g.danhSach.map(x => x.id).filter(Boolean);
       // [v18.213] Nút XÓA đơn (đơn sai / NV không nghỉ nữa) — ADMIN/QLNS, mọi trạng thái; cửa hàng không thấy.
       const _laCH_ = (typeof _laCuaHang==='function'&&_laCuaHang());
       const _canQL_ = !_laCH_ && (typeof _canQuanLyNS!=='function' || _canQuanLyNS());
       const _duyetBtns = (g.trangThai === 'Chờ duyệt' && !_laCH_) ?
-          `<button class="dnp-btn-ok" onclick="duyetGopDonNghi('${ids.join(',')}','Đã duyệt')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><polyline points="20 6 9 17 4 12"/></svg>Duyệt${g.soNgay>1?' cả '+g.soNgay+' ngày':''}</button>
-          <button class="dnp-btn-no" onclick="duyetGopDonNghi('${ids.join(',')}','Từ chối')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Từ chối</button>` : '';
+          `<button class="dnp-btn-ok" onclick="duyetGopDonNghi('${ids.join(',')}','Đã duyệt')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><polyline points="20 6 9 17 4 12"/></svg>Duyệt${g.soNgay>1?' cả '+g.soNgay+' ngày':''}</button>
+          <button class="dnp-btn-no" onclick="duyetGopDonNghi('${ids.join(',')}','Từ chối')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Từ chối</button>` : '';
       const _xoaBtn = _canQL_ ?
-          `<button class="dnp-btn-xoa" onclick="xoaDonNghi('${ids.join(',')}')" title="Xóa đơn (đơn sai hoặc NV không nghỉ nữa) — không hoàn tác" style="background:#fff;color:#B91C1C;border:1px solid #FCA5A5;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Xóa</button>` : '';
+          `<button class="dnp-btn-xoa" onclick="xoaDonNghi('${ids.join(',')}')" title="Xóa đơn (đơn sai hoặc NV không nghỉ nữa) — không hoàn tác" style="background:#fff;color:#B91C1C;border:1px solid #FCA5A5;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Xóa</button>` : '';
       const actionsHtml = (_duyetBtns || _xoaBtn) ? `<div class="dnp-actions" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${_duyetBtns}${_xoaBtn}</div>` : '';
       const qlnsNote = g.ghiChuQLNS ? `<div class="dnp-qlns-note">${g.ghiChuQLNS}</div>` : '';
       const nguoiDuyetInfo = (g.trangThai!=='Chờ duyệt' && g.nguoiDuyet)
@@ -2123,14 +2123,14 @@ function renderDonNghiPhep(){
         </div>
         ${lyDoTxt?`<div class="dnp-lydo" style="margin-top:8px"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
         ${ngayTaoInfo}
-        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Xem ảnh</div>`:''}
+        ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Xem ảnh</div>`:''}
         ${nguoiDuyetInfo}
         ${qlnsNote}
         ${actionsHtml}
       </div>`;
     }).join('');
     return `<div class="dnp-day-group">
-      <div class="dnp-day-head" style="display:flex;align-items:center;gap:8px;padding:8px 4px 8px 4px;font-size:13px;font-weight:700;color:#0F172A">
+      <div class="dnp-day-head" style="display:flex;align-items:center;gap:8px;padding:8px 4px 8px 4px;font-size:13px;font-weight:600;color:#0F172A">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span style="flex:1">${ngayHeader}</span>
         <span style="font-size:11.5px;font-weight:600;color:#64748B">${soDon} đơn${soCho>0?' · <span style="color:#F59E0B">'+soCho+' chờ</span>':''}</span>
@@ -2160,11 +2160,11 @@ async function duyetTatCaCBNS(action){
     }
     if(q){
       const nv = nsData.find(n=>n.ma===cb.maNV) || {cuaHang:'',khuVuc:''};
-      if(nsSuggestType==='kv') { if(!nv.khuVuc.toLowerCase().includes(q)) return false; }
-      else if(nsSuggestType==='ch') { if(!nv.cuaHang.toLowerCase().includes(q)) return false; }
+      if(nsSuggestType==='kv') { if(!nv.khuVuc.nsCo(q)) return false; }
+      else if(nsSuggestType==='ch') { if(!nv.cuaHang.nsCo(q)) return false; }
       else {
-        if(!cb.maNV.toLowerCase().includes(q) && !cb.tenNV.toLowerCase().includes(q) &&
-           !nv.cuaHang.toLowerCase().includes(q) && !nv.khuVuc.toLowerCase().includes(q)) return false;
+        if(!cb.maNV.nsCo(q) && !cb.tenNV.nsCo(q) &&
+           !nv.cuaHang.nsCo(q) && !nv.khuVuc.nsCo(q)) return false;
       }
     }
     return true;

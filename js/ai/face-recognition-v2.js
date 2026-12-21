@@ -587,17 +587,29 @@ function _haptic(p) { try { if (navigator.vibrate) navigator.vibrate(p || 30); }
 
 /* ════════════════ UI DÙNG CHUNG (giữ nguyên vỏ v1 — NV không phải học lại) ════════════════ */
 
+// [v18.249] LẬT GƯƠNG khung camera (như soi gương) — CHỈ phần hiển thị, ảnh lưu + nhận diện không đổi.
+//   Lật trên KHUNG .ns-face-cam (không đặt transform lên <video> — bài học v18.208 iOS PWA đen).
+//   iPhone đã cài app (standalone): chỉ NS00490 thấy để thử; bật cho mọi người bằng app_settings 'face.guong_ios' = true.
+function _nsGuongOk() {
+  try {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var sa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (!(ios && sa)) return true;
+    if (window.SESSION && SESSION.ma === 'NS00490') return true;
+    return !!(window.APP_SETTINGS && window.APP_SETTINGS['face.guong_ios'] === true);
+  } catch (e) { return false; }
+}
 function _buildStage(containerEl, prefix) {
   containerEl.innerHTML =
     '<div class="ns-face-stage" id="' + prefix + '-stage">' +
       // [FIX iOS PWA] class nsface2 → CSS hiện <video> trực tiếp (canvas ẩn không render được trong PWA standalone)
-      '<div class="ns-face-cam nsface2">' +
+      '<div class="ns-face-cam nsface2' + (_nsGuongOk() ? ' nsface-guong' : '') + '">' +
         '<video id="' + prefix + '-video" autoplay muted playsinline webkit-playsinline></video>' +
         '<canvas id="' + prefix + '-preview" class="ns-face-preview" width="320" height="320"></canvas>' +
       '</div>' +
       '<div class="ns-face-cam-overlay">' +
         '<div class="ns-face-cam-check" id="' + prefix + '-check">' +
-          '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+          '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
         '</div>' +
       '</div>' +
       '<svg class="ns-face-ring" viewBox="0 0 200 200">' +
@@ -739,14 +751,14 @@ function v2OpenEnrollment() {
   modal.innerHTML =
     '<div class="ns-face-header">' +
       '<button class="ns-face-close" onclick="nsFaceCloseEnrollment()">' +
-        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
       '</button>' +
       '<div class="ns-face-title">Đăng ký khuôn mặt</div>' +
     '</div>' +
     '<div class="ns-face-body" id="ns-face-modal-body">' +
       '<div class="ns-face-step active">' +
         '<div class="ns-face-icon-big">' +
-          '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2BC084" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>' +
+          '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2BC084" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>' +
         '</div>' +
         '<h3>Quét khuôn mặt</h3>' +
         '<p>Hệ thống sẽ lưu 3 góc nhìn: chính diện, nghiêng trái và nghiêng phải. Mỗi lần quét chỉ mất vài giây.</p>' +
@@ -876,7 +888,7 @@ function _showEnrollDone() {
     '<div class="ns-face-step active">' +
       '<div class="ns-face-success-stage">' +
         '<div class="ns-face-icon-big success">' +
-          '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+          '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
         '</div>' +
         '<h3>Đăng ký thành công</h3>' +
         '<p>Khuôn mặt của bạn đã được lưu. Từ giờ bạn có thể chấm công bằng cách quét gương mặt.</p>' +
@@ -925,7 +937,7 @@ async function v2StartChamCong(onSuccess, onFail) {
   modal.innerHTML =
     '<div class="ns-face-header">' +
       '<button class="ns-face-close" onclick="nsFaceCloseVerify()">' +
-        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
       '</button>' +
       '<div class="ns-face-title">Xác minh khuôn mặt</div>' +
     '</div>' +
@@ -1059,7 +1071,7 @@ function _showVerifySuccess(matchPct) {
     '<div class="ns-face-step active">' +
       '<div class="ns-face-success-stage">' +
         '<div class="ns-face-icon-big success">' +
-          '<svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+          '<svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
         '</div>' +
         '<h3>Xác thực thành công</h3>' +
         '<p style="font-size:15px;margin-top:4px">Độ tương đồng <b style="color:#2BC084;font-size:18px">' + matchPct + '%</b></p>' +

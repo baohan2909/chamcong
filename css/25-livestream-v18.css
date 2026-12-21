@@ -106,7 +106,7 @@
 .ls-tiktok-btn {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   width: 100%; margin-top: 12px; padding: 13px 16px; border: none; border-radius: 12px;
-  background: #0F1214; color: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer;
+  background: #0F1214; color: #fff; font-weight: 600; font-size: 13.5px; cursor: pointer;
   box-shadow: 0 4px 14px rgba(15,18,20,0.35);
 }
 .ls-tiktok-btn:active { transform: scale(.985); }
@@ -117,7 +117,7 @@
 .ls-dash-head b { font-size: 13.5px; color: var(--ink, #14213A); }
 .ls-mini-btn {
   border: 1px solid rgba(63,182,168,0.5); background: #fff; color: var(--teal-deep, #1E5F63);
-  border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 6px;
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 6px;
 }
 .ls-dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
 .ls-dash-kpis > div { background: #F8FAF9; border: 1px solid var(--line, #E6E2D8); border-radius: 10px; padding: 8px 6px; text-align: center; }
@@ -140,7 +140,7 @@
 .ls-tab {
   flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   padding: 11px 10px; border-radius: 12px; border: 1.5px solid var(--line, #E6E2D8);
-  background: #fff; color: var(--ink-2, #4A5670); font-weight: 700; font-size: 13px; cursor: pointer;
+  background: #fff; color: var(--ink-2, #4A5670); font-weight: 600; font-size: 13px; cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .ls-tab.on {
@@ -165,16 +165,16 @@
 .ls-tt-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
 .ls-tt-txt b { font-size: 15px; letter-spacing: .04em; }
 .ls-tt-txt small { font-size: 11.5px; color: rgba(255,255,255,0.75); font-weight: 600; }
-.ls-me-of { font-size: 14px; color: #94A3B8; font-weight: 700; }
+.ls-me-of { font-size: 14px; color: #94A3B8; font-weight: 600; }
 .ls-sub-line { margin-top: 9px; font-size: 11.5px; color: #64748B; text-align: center; }
 
 /* Nút gửi phản hồi */
 .ls-ph-btn {
   display: block; width: 100%; margin-top: 10px; padding: 12px 14px;
   border: 1.5px dashed rgba(63,182,168,0.6); border-radius: 12px; background: #F4FBFA;
-  color: var(--teal-deep, #1E5F63); font-weight: 700; font-size: 13px; cursor: pointer;
+  color: var(--teal-deep, #1E5F63); font-weight: 600; font-size: 13px; cursor: pointer;
 }
-.ls-ph-req { font-weight: 500; font-size: 11px; color: #94A3B8; }
+.ls-ph-req { font-weight: 400; font-size: 11px; color: #94A3B8; }
 
 /* Modal chung */
 .ls-modal-ov {
@@ -188,7 +188,7 @@
 .ls-modal-btns { display: flex; gap: 8px; margin-top: 14px; }
 .ls-modal-btn {
   flex: 1; padding: 12px 10px; border: none; border-radius: 11px; cursor: pointer;
-  font-weight: 700; font-size: 13.5px; background: #EEF1F0; color: var(--ink-2, #4A5670);
+  font-weight: 600; font-size: 13.5px; background: #EEF1F0; color: var(--ink-2, #4A5670);
 }
 .ls-modal-btn.pri {
   background: var(--grad, linear-gradient(135deg, #182D3D, #1E5F63, #3FB6A8)); color: #fff;
@@ -209,7 +209,7 @@
   color: var(--magenta, #D6006C); letter-spacing: -1px;
 }
 .ls-kq-num small { font-size: 16px; color: #64748B; font-weight: 600; }
-.ls-kq-cap { font-weight: 700; font-size: 14px; margin-top: 4px; }
+.ls-kq-cap { font-weight: 600; font-size: 14px; margin-top: 4px; }
 .ls-kq-cap.ok { color: #148A5C; } .ls-kq-cap.warn { color: #B45309; } .ls-kq-cap.err { color: #C6373C; }
 .ls-kq-luot { margin-top: 10px; font-size: 13.5px; color: var(--ink-2, #4A5670); }
 .ls-kq-ph {
@@ -222,7 +222,7 @@
 .ls-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .ls-chip {
   padding: 7px 12px; border-radius: 18px; border: 1.5px solid var(--line, #E6E2D8);
-  background: #fff; color: var(--ink-2, #4A5670); font-size: 12px; font-weight: 700; cursor: pointer;
+  background: #fff; color: var(--ink-2, #4A5670); font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .ls-chip.on { background: var(--teal-deep, #1E5F63); color: #fff; border-color: transparent; }
 .ls-ph-form textarea {
@@ -234,7 +234,7 @@
 .ls-ph-anh-btn {
   display: inline-block; padding: 8px 12px; border-radius: 10px; cursor: pointer;
   border: 1px solid rgba(63,182,168,0.5); background: #fff; color: var(--teal-deep, #1E5F63);
-  font-size: 12px; font-weight: 700;
+  font-size: 12px; font-weight: 600;
 }
 .ls-ph-anh-ten { font-size: 11.5px; color: #148A5C; font-weight: 600; }
 .ls-ph-thumb {

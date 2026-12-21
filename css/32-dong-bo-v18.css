@@ -42,7 +42,7 @@ body.ns18-shell .ns18 .btn-ai:not(#_):disabled{filter:grayscale(.35) brightness(
 }
 /* Băng tiêu đề trang: 1 khuôn — thẳng lề nội dung, bo 14, cao đều */
 body.ns18-shell .ns18 .cc-hero-page:not(#_){margin-left:0!important;margin-right:0!important;margin-top:0!important;margin-bottom:14px!important;border-radius:14px!important}
-body.ns18-shell .ns18 .cc-hero-page-label:not(#_){text-transform:uppercase;font-size:10.5px!important;font-weight:700!important;letter-spacing:1.2px!important;color:rgba(255,255,255,.82)!important}
+body.ns18-shell .ns18 .cc-hero-page-label:not(#_){text-transform:uppercase;font-size:10.5px!important;font-weight:600!important;letter-spacing:1.2px!important;color:rgba(255,255,255,.82)!important}
 body.ns18-shell .ns18 .cc-hero-page-title:not(#_){font-size:20px!important;font-weight:800!important;line-height:1.25!important;color:#fff!important;letter-spacing:-.01em}
 body.ns18-shell .ns18 .cc-hero-page-sub:not(#_){font-size:12.5px!important;color:rgba(255,255,255,.82)!important;line-height:1.45!important}
 @media (min-width:900px){
@@ -64,13 +64,13 @@ body.ns18-shell #page-huongdan .hd-hero p,
 body.ns18-shell .ns18 .lsc-hero p,
 body.ns18-shell .ns18 .ct-banner-sub{font-size:12.5px!important;color:rgba(255,255,255,.82)!important;line-height:1.45!important;margin:0!important}
 body.ns18-shell #page-huongdan .hd-hero .hd-eye,
-body.ns18-shell .ns18 .ct-banner-tag{font-size:10.5px!important;font-weight:700!important;letter-spacing:1.2px!important;text-transform:uppercase;color:rgba(255,255,255,.82)!important;opacity:1!important}
+body.ns18-shell .ns18 .ct-banner-tag{font-size:10.5px!important;font-weight:600!important;letter-spacing:1.2px!important;text-transform:uppercase;color:rgba(255,255,255,.82)!important;opacity:1!important}
 @media (min-width:900px){
   body.ns18-shell #page-huongdan .hd-hero h2, body.ns18-shell .ns18 .lsc-hero h1,
   body.ns18-shell .ns18 .ct-banner-title{font-size:22px!important}
 }
 /* Nút trong băng tiêu đề (nền tối) = kính mờ trắng, chữ trắng */
-body.ns18-shell #page-huongdan .hd-hero .hd-edit-btn{background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.34)!important;color:#fff!important;border-radius:10px!important;height:34px;padding:0 14px!important;font-size:12.5px!important;font-weight:700!important;box-shadow:none!important}
+body.ns18-shell #page-huongdan .hd-hero .hd-edit-btn{background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.34)!important;color:#fff!important;border-radius:10px!important;height:34px;padding:0 14px!important;font-size:12.5px!important;font-weight:600!important;box-shadow:none!important}
 
 /* ───────── C. THANH TAB (chuyển màn con) — 1 KIỂU ─────────
    Nền rãnh xám nhạt, tab cao 36 (máy tính 34), đang chọn = NỀN ĐẶC teal-deep, không gradient/bóng.
@@ -86,7 +86,7 @@ body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-ta
   height:36px!important;min-height:36px!important;padding:0 14px!important;margin:0!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
   border:none!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;
-  color:var(--ink-2)!important;font-size:13px!important;font-weight:700!important;line-height:1!important;
+  color:var(--ink-2)!important;font-size:13px!important;font-weight:600!important;line-height:1!important;
   white-space:nowrap!important;letter-spacing:0!important;text-transform:none!important;position:relative;
   cursor:pointer;transition:background .16s ease,color .16s ease!important;filter:none!important;transform:none!important}
 body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-tab,.adm2-tab,.dh-subnav-btn,.dh-ql-tab,.ns-subtab,.lcnv-subtab,.lsc-seg > button,.bh-ql-tab):not(#_):hover{color:var(--teal-deep)!important;background:rgba(63,182,168,.08)!important}
@@ -117,7 +117,7 @@ body.ns18-shell .ns18 :is(.ns-time-tab,.dash-time-tab,.bsk-chips > *,.chkql-chip
   -webkit-appearance:none;appearance:none;flex:none!important;height:32px!important;min-height:32px!important;padding:0 14px!important;margin:0!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
   border:1px solid var(--line)!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;
-  color:var(--ink-2)!important;font-size:12.5px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important;
+  color:var(--ink-2)!important;font-size:12.5px!important;font-weight:600!important;line-height:1!important;white-space:nowrap!important;
   letter-spacing:0!important;text-transform:none!important;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease!important;filter:none!important;transform:none!important}
 body.ns18-shell .ns18 :is(.ns-time-tab,.dash-time-tab,.bsk-chips > *,.chkql-chip,.lsc-fchip,.dh-ql-chip,.ns-tab):not(#_):hover{border-color:var(--teal)!important;color:var(--teal-deep)!important;background:rgba(63,182,168,.08)!important}
 body.ns18-shell .ns18 :is(.ns-time-tab.active,.dash-time-tab.active,.bsk-chips > .on,.chkql-chip.active,.lsc-fchip.on,.dh-ql-chip.active,.ns-tab.active):not(#_){
@@ -226,7 +226,7 @@ body.ns18-shell #page-giocong-ql.ns18 .gcql-stats:not(#_){display:grid!important
   body.ns18-shell #page-giocong-ql.ns18 .gcql-stats .stat-val:not(#_){font-size:24px!important}
 }
 body.ns18-shell :is(#page-giocong,#page-giocong-ql).ns18 .stat-val:not(#_){white-space:nowrap!important}
-body.ns18-shell .ns18 .stat-val small.u{font-size:.6em;font-weight:700;margin-left:1px;opacity:.85}
+body.ns18-shell .ns18 .stat-val small.u{font-size:.6em;font-weight:600;margin-left:1px;opacity:.85}
 
 /* Ô tìm cửa hàng (Chấm công) + mọi ô tìm: kính lúp nét thay emoji 🔍 */
 body.ns18-shell :is(#input-ch-display,#input-sale-target-display,#lcql-search,#gcql-search,#ns-search,#dash-search,#dnp-f-search,#accdnp-f-search,.lc-ch-inp,input[id^="xdl-ch-inp"]):not(#_){padding-left:38px!important;
@@ -234,3 +234,24 @@ body.ns18-shell :is(#input-ch-display,#input-sale-target-display,#lcql-search,#g
 
 /* [v18.248] Thông báo nâng cấp bảo mật ở màn đăng nhập: dạng THÔNG TIN (xanh), không phải lỗi (đỏ) */
 #login-err.login-info{background:#EEF6F5!important;color:#1E5F63!important;border:1px solid rgba(63,182,168,.35)!important}
+
+/* [v18.249] Gợi ý nhanh cửa hàng chấm công: Gần nhất (GPS) + Lần trước */
+.ch-goi-y:not(#_){display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
+.cc-redesign-active #page-chamcong .ch-goi-y:not(#_){padding:0 0 10px}
+.ch-goi-y:empty:not(#_){display:none}
+.ch-chip:not(#_){-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(63,182,168,.38);background:#EEF6F5;color:#1E5F63;font:600 12.5px/1.2 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease;text-align:left}
+.ch-chip:not(#_) svg{flex:0 0 auto}
+.ch-chip:not(#_):hover{background:rgba(63,182,168,.16);border-color:#3FB6A8}
+.ch-chip:not(#_):focus-visible{outline:2px solid #3FB6A8;outline-offset:2px}
+.ch-chip:not(#_):disabled{opacity:.7;cursor:default}
+.ch-chip.on:not(#_){background:#1E5F63;border-color:#1E5F63;color:#fff}
+.ch-chip-nhan{font-weight:600;white-space:nowrap}
+.ch-chip-ten{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-chip-phu{font-weight:400;opacity:.75;white-space:nowrap}
+
+/* [v18.249] Thẻ điểm phong độ bấm được → Theo dõi phong độ */
+.cc-diem.cc-diem-bam:not(#_){cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.cc-diem.cc-diem-bam:not(#_):hover{transform:translateY(-1px)}
+.cc-diem.cc-diem-bam:not(#_):active{transform:translateY(0)}
+.cc-diem.cc-diem-bam:not(#_):focus-visible{outline:2px solid #3FB6A8;outline-offset:2px}
+.cc-diem-xem{display:inline-flex;align-items:center;gap:2px;margin-top:6px;font-size:12.5px;font-weight:600;color:#1E5F63}

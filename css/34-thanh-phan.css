@@ -1,0 +1,137 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   34-thanh-phan.css — [v18.249] THÀNH PHẦN DÙNG CHUNG + CỬA SỔ NỔI MỘT KHUÔN
+   Đi kèm js/core/14-thanh-phan.js. Nạp SAU CÙNG.
+   Quy tắc: icon nét 2px · chữ 400/600/800 · nút chính dải navy→xanh ngọc + quầng sáng nhẹ
+            · nút nhỏ đang chọn nền đặc #1E5F63 · không tím.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root{
+  --tp-navy:#14213A; --tp-teal:#3FB6A8; --tp-teal-deep:#1E5F63; --tp-tint:#EEF6F5;
+  --tp-line:#E6E2D8; --tp-ink:#14213A; --tp-ink-2:#4A5670; --tp-ink-3:#8A93A5;
+  --tp-grad:linear-gradient(135deg,#1E3A5F 0%,#1E5F63 55%,#3FB6A8 100%);
+  --tp-glow:0 0 10px rgba(63,182,168,.28);
+  --tp-nen-phu:rgba(15,23,42,.48);
+}
+
+/* ─── 1. Ô chọn có tìm ─── */
+select.ns-sel-tim{pointer-events:none}
+@media (pointer:coarse){.ns-sel-cha{cursor:pointer}}  /* iPhone chỉ phát sự kiện bấm cho phần tử có con trỏ bấm */
+.ns-sel-nen{position:fixed;inset:0;z-index:2147483000;background:var(--tp-nen-phu);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .16s ease}
+.ns-sel-nen.pc{background:transparent;display:block}
+.ns-sel-nen.mo{opacity:1}
+.ns-sel-hop{background:#fff;width:100%;max-width:560px;max-height:82vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(20,33,58,.22);padding-bottom:env(safe-area-inset-bottom);transform:translateY(16px);transition:transform .2s ease;font-family:'Be Vietnam Pro',system-ui,sans-serif}
+.ns-sel-nen.mo .ns-sel-hop{transform:none}
+.ns-sel-nen.pc .ns-sel-hop{position:fixed;max-width:none;border-radius:12px;border:1px solid var(--tp-line);box-shadow:0 16px 40px rgba(20,33,58,.18);transform:none;padding-bottom:0}
+.ns-sel-dau{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px;font-size:15px;font-weight:800;color:var(--tp-ink)}
+.ns-sel-x{-webkit-appearance:none;appearance:none;border:none;background:#F2F4F5;color:var(--tp-ink-2);width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ns-sel-o-tim{display:flex;align-items:center;gap:8px;margin:8px 12px;padding:0 12px;height:40px;border:1px solid var(--tp-line);border-radius:10px;background:#FAFAF8;color:var(--tp-ink-3)}
+.ns-sel-o-tim:focus-within{border-color:var(--tp-teal);background:#fff;box-shadow:0 0 0 3px rgba(63,182,168,.14)}
+.ns-sel-o-tim input:not(#_){flex:1;min-width:0;border:none!important;outline:none!important;box-shadow:none!important;background:transparent!important;padding:0!important;font:400 15px/1 'Be Vietnam Pro',system-ui,sans-serif;color:var(--tp-ink);height:100%}
+.ns-sel-nen.pc .ns-sel-o-tim{height:36px;margin:8px}
+.ns-sel-nen.pc .ns-sel-o-tim input:not(#_){font-size:13px}
+.ns-sel-ds{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 8px 10px;flex:1}
+.ns-sel-mot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;font-size:14px;font-weight:400;color:var(--tp-ink);cursor:pointer}
+.ns-sel-nen.pc .ns-sel-mot{min-height:34px;font-size:13px}
+.ns-sel-mot:hover{background:rgba(63,182,168,.08)}
+.ns-sel-mot.on{background:#E9F5F2;color:var(--tp-teal-deep);font-weight:600}
+.ns-sel-mot.on svg{flex:0 0 auto;color:var(--tp-teal-deep)}
+.ns-sel-mot.tat{opacity:.45;cursor:default}
+.ns-sel-nhom{padding:10px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tp-ink-3)}
+.ns-sel-trong{padding:22px 12px;text-align:center;font-size:13px;color:var(--tp-ink-3)}
+
+/* ─── 2. Ô ngày tiếng Việt ─── */
+.ns-ngay{position:relative;max-width:100%;vertical-align:middle}
+input.ns-ngay-o{color:transparent!important;-webkit-text-fill-color:transparent!important}
+input.ns-ngay-o::-webkit-datetime-edit{opacity:0}
+input.ns-ngay-o::-webkit-date-and-time-value{opacity:0}
+.ns-ngay-hien{position:absolute;left:0;right:34px;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.ns-ngay-hien.trong{opacity:.45}
+.ns-ngay-hien.tat{opacity:.5}
+
+/* ─── 3. Bộ xem ảnh chung ─── */
+.ns-xa{position:fixed;inset:0;z-index:2147483100;background:rgba(8,12,20,.96);display:flex;flex-direction:column;opacity:0;transition:opacity .18s ease;touch-action:none;-webkit-user-select:none;user-select:none}
+.ns-xa.mo{opacity:1}
+.ns-xa-dau{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 16px;color:#fff;font:600 14px/1.2 'Be Vietnam Pro',system-ui,sans-serif}
+.ns-xa-dem{font-variant-numeric:tabular-nums;opacity:.85}
+.ns-xa-ten{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85;font-weight:400}
+.ns-xa-nut{-webkit-appearance:none;appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;transition:background .16s ease}
+.ns-xa-nut:hover{background:rgba(255,255,255,.18)}
+.ns-xa-khung{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+.ns-xa-anh{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform}
+.ns-xa-hong{display:none;flex-direction:column;align-items:center;gap:14px;color:#fff;font:400 14px/1.4 'Be Vietnam Pro',system-ui,sans-serif;text-align:center;padding:20px}
+.ns-xa-hong a{display:inline-flex;align-items:center;text-decoration:none}
+.ns-xa.hong .ns-xa-anh{display:none}.ns-xa.hong .ns-xa-hong{display:flex}
+.ns-xa-chuyen{-webkit-appearance:none;appearance:none;position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.10);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer}
+.ns-xa-chuyen.trai{left:16px}.ns-xa-chuyen.phai{right:16px}
+@media (min-width:900px) and (pointer:fine){.ns-xa-chuyen{display:inline-flex}}
+@media (max-width:899px), (pointer:coarse){.ns-xa-chuyen{display:none!important}}
+
+/* ─── 4. Báo lỗi tại chỗ + hộp lỗi ─── */
+.ns-loi-tc{display:flex;align-items:center;gap:12px;margin:12px auto;max-width:520px;padding:14px 16px;border-radius:14px;background:#FFF5F5;border:1px solid #F7D4D4;color:#B42318;text-align:left}
+.ns-loi-tc>svg{flex:0 0 auto}
+.ns-loi-tc-chu{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ns-loi-tc-chu b{font-size:14px;font-weight:600;color:#B42318}
+.ns-loi-tc-chu span{font-size:12.5px;font-weight:400;color:#7A3B36;word-break:break-word}
+.ns-loi-tc-nut{-webkit-appearance:none;appearance:none;flex:0 0 auto;height:36px;padding:0 16px;border:none;border-radius:10px;background:var(--tp-grad);color:#fff;font:600 13px/1 'Be Vietnam Pro',system-ui,sans-serif;box-shadow:var(--tp-glow);cursor:pointer;transition:filter .16s ease,transform .16s ease,box-shadow .16s ease}
+.ns-loi-tc-nut:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 0 16px rgba(63,182,168,.45)}
+
+.ns-hop-loi-nen{position:fixed;inset:0;z-index:2147483050;background:var(--tp-nen-phu);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s ease}
+.ns-hop-loi-nen.mo{opacity:1}
+.ns-hop-loi{width:100%;max-width:560px;background:#fff;border-radius:20px 20px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));text-align:center;font-family:'Be Vietnam Pro',system-ui,sans-serif;transform:translateY(16px);transition:transform .2s ease}
+.ns-hop-loi-nen.mo .ns-hop-loi{transform:none}
+.ns-hop-loi-ic{width:48px;height:48px;margin:0 auto 10px;border-radius:50%;background:#FDECEC;color:#B42318;display:flex;align-items:center;justify-content:center}
+.ns-hop-loi-tieu{font-size:17px;font-weight:800;color:var(--tp-ink)}
+.ns-hop-loi-noi{margin-top:6px;font-size:14px;font-weight:400;line-height:1.55;color:var(--tp-ink-2);white-space:pre-line}
+.ns-hop-loi-nut{display:flex;gap:10px;margin-top:18px}
+.ns-hop-loi-nut button{flex:1}
+@media (min-width:900px){
+  .ns-hop-loi-nen{align-items:center}
+  .ns-hop-loi{max-width:420px;border-radius:16px;padding:24px 24px 20px}
+  .ns-hop-loi-nut{justify-content:flex-end}
+  .ns-hop-loi-nut button{flex:0 0 auto;min-width:120px}
+}
+/* Nút chung trong thành phần (chính = dải chuyển màu + quầng sáng; phụ = viền) */
+.ns-nut-chinh,.ns-nut-phu{-webkit-appearance:none;appearance:none;height:44px;padding:0 18px;border-radius:12px;font:600 14px/1 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:filter .16s ease,transform .16s ease,box-shadow .16s ease,background .16s ease}
+.ns-nut-chinh{border:none;background:var(--tp-grad);color:#fff;box-shadow:var(--tp-glow)}
+.ns-nut-chinh:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 0 16px rgba(63,182,168,.45)}
+.ns-nut-chinh:active{transform:none;box-shadow:0 0 8px rgba(63,182,168,.25)}
+.ns-nut-phu{border:1.5px solid var(--tp-line);background:#fff;color:var(--tp-ink)}
+.ns-nut-phu:hover{border-color:var(--tp-teal);color:var(--tp-teal-deep);background:rgba(63,182,168,.06)}
+.ns-nut-chinh:focus-visible,.ns-nut-phu:focus-visible,.ns-loi-tc-nut:focus-visible{outline:2px solid var(--tp-teal);outline-offset:2px}
+
+/* ─── 5. CỬA SỔ NỔI MỘT KHUÔN ───
+   Điện thoại (<900px): trượt từ dưới lên, rộng hết màn, bo 20px hai góc trên.
+   Máy tính (≥900px): hiện giữa màn hình, rộng tối đa 560px, bo 16px, ẩn thanh kéo.
+   Trước 21/12: điện thoại có 2 kiểu (6 cửa sổ trượt dưới + 2 cửa sổ giữa), máy tính cũng 2 kiểu
+   (6 cửa sổ dính đáy màn + 2 cửa sổ giữa). */
+@keyframes nsTpLen{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes nsTpVao{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:899px){
+  .gps-modal:not(#_),.app-confirm:not(#_){left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-width:none;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:nsTpLen .22s ease}
+  .bh-modal:not(#_){border-radius:20px 20px 0 0}
+  .adm2-modal-bg:not(#_){align-items:flex-end;padding:0}
+  .adm2-modal:not(#_){max-width:none;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:nsTpLen .22s ease}
+}
+@media (min-width:900px){
+  #pw-modal:not(#_),#don-nghi-modal:not(#_),#gt-modal:not(#_),#lc-detail-modal:not(#_),#ns-detail-modal:not(#_){align-items:center;padding:24px}
+  .pw-box:not(#_),.don-nghi-box:not(#_),.gt-box:not(#_),.lc-detail-box:not(#_),.ns-detail-box:not(#_){max-width:560px;border-radius:16px;max-height:calc(100vh - 48px);overflow:auto;animation:nsTpVao .2s ease}
+  .pw-handle:not(#_),.don-nghi-handle:not(#_),.gt-handle:not(#_),.lc-d-handle:not(#_),.ns-d-handle:not(#_),.bh-md-handle:not(#_){display:none}
+  /* Bán hàng: trước trượt dính đáy → giữa màn; ẩn/hiện bằng độ mờ (KHÔNG dùng transform — bài học v11.7 ô nhập bị giật) */
+  .bh-modal:not(#_){top:0!important;bottom:0!important;margin:auto!important;height:fit-content;max-height:calc(100vh - 48px)!important;max-width:560px!important;border-radius:16px!important;transform:none!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s!important}
+  .bh-modal.show:not(#_){opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease!important}
+}
+
+/* ─── 6. ĐỘ ĐẬM CHỮ: 3 mức 400 / 600 / 800 (v18.249 đã đổi toàn bộ 300·500 → 400, 700 → 600 hoặc 800 theo cỡ chữ, 900 → 800) ─── */
+:where(b,strong){font-weight:600}
+
+/* ─── 7. Emoji → icon nét (js/core/14-thanh-phan.js mục 5) ─── */
+.ns-emo{display:inline-flex;width:1.05em;height:1.05em;vertical-align:-0.16em;flex:0 0 auto}
+.ns-emo svg{width:100%;height:100%;display:block}
+
+/* ─── 8. Băng tiêu đề trên MÁY TÍNH thu gọn (thanh bên đã ghi tên màn) — điện thoại giữ nguyên ─── */
+@media (min-width:900px){
+  body.ns18-shell .ns18 .cc-hero-page:not(#_){padding:12px 22px!important;min-height:0!important}
+  body.ns18-shell .ns18 .cc-hero-page-title:not(#_){font-size:19px!important}
+  body.ns18-shell .ns18 .cc-hero-page-label:not(#_){margin-bottom:2px!important}
+  body.ns18-shell .ns18 .cc-hero-page-sub:not(#_){margin-top:2px!important}
+  body.ns18-shell .ns18 .cc-hero-page-icon:not(#_){width:36px!important;height:36px!important}
+}

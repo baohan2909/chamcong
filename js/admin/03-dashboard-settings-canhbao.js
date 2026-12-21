@@ -354,11 +354,11 @@ function _craRenderBody(bodyEl){
   if (_craFilter === 'chua') shown = shown.filter(r => !boSungMap[r.ma_nv + '_' + r.ngay]);
 
   const cardDa = `<div onclick="_craSetFilter('da')" style="flex:1;cursor:pointer;background:${_craFilter==='da'?'#059669':'#ECFDF5'};border:1.5px solid ${_craFilter==='da'?'#059669':'#A7F3D0'};border-radius:10px;padding:10px;text-align:center;transition:.15s">
-      <div style="font-size:20px;font-weight:700;color:${_craFilter==='da'?'#fff':'#059669'}">${soDaBS}</div>
+      <div style="font-size:20px;font-weight:600;color:${_craFilter==='da'?'#fff':'#059669'}">${soDaBS}</div>
       <div style="font-size:11px;color:${_craFilter==='da'?'#fff':'#047857'};font-weight:600">Đã bổ sung lại</div>
     </div>`;
   const cardChua = `<div onclick="_craSetFilter('chua')" style="flex:1;cursor:pointer;background:${_craFilter==='chua'?'#D97706':'#FEF3C7'};border:1.5px solid ${_craFilter==='chua'?'#D97706':'#FDE68A'};border-radius:10px;padding:10px;text-align:center;transition:.15s">
-      <div style="font-size:20px;font-weight:700;color:${_craFilter==='chua'?'#fff':'#D97706'}">${soChuaBS}</div>
+      <div style="font-size:20px;font-weight:600;color:${_craFilter==='chua'?'#fff':'#D97706'}">${soChuaBS}</div>
       <div style="font-size:11px;color:${_craFilter==='chua'?'#fff':'#B45309'};font-weight:600">Chưa bổ sung</div>
     </div>`;
 
@@ -394,8 +394,8 @@ function _craRenderBody(bodyEl){
       const daBS = !!bsThoiGian;
       const gioRa = daBS ? new Date(bsThoiGian).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Ho_Chi_Minh' }) : '';
       const badge = daBS
-        ? `<span style="font-size:10.5px;font-weight:700;color:#047857;background:#D1FAE5;padding:3px 9px;border-radius:99px;white-space:nowrap">✓ Đã bổ sung ${gioRa}</span>`
-        : `<span style="font-size:10.5px;font-weight:700;color:#B45309;background:#FEF3C7;padding:3px 9px;border-radius:99px;white-space:nowrap">Chưa bổ sung</span>`;
+        ? `<span style="font-size:10.5px;font-weight:600;color:#047857;background:#D1FAE5;padding:3px 9px;border-radius:99px;white-space:nowrap">✓ Đã bổ sung ${gioRa}</span>`
+        : `<span style="font-size:10.5px;font-weight:600;color:#B45309;background:#FEF3C7;padding:3px 9px;border-radius:99px;white-space:nowrap">Chưa bổ sung</span>`;
       return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #F1F5F9">
         ${_renderAvatar(r.ma_nv, r.ten_nv_snapshot || r.ma_nv, 32)}
         <div style="flex:1;min-width:0">
@@ -406,7 +406,7 @@ function _craRenderBody(bodyEl){
       </div>`;
     }).join('');
     return `<div style="margin-bottom:12px">
-      <div style="display:flex;align-items:center;gap:7px;padding:8px 4px;font-size:12.5px;font-weight:700;color:#0F172A">
+      <div style="display:flex;align-items:center;gap:7px;padding:8px 4px;font-size:12.5px;font-weight:600;color:#0F172A">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span style="flex:1">${header}</span>
         <span style="font-size:11px;font-weight:600;color:#64748B">${byDay[ng].length} ca</span>
@@ -568,7 +568,7 @@ function _settingsRenderPage(){
         <div class="set-header-bg"></div>
         <div class="set-header-content">
           <button class="set-close-btn" onclick="_settingsClosePage()" aria-label="Đóng">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
           </button>
           <div class="set-header-title-wrap">
             <h1 class="set-header-title">Cài đặt hệ thống</h1>
@@ -622,14 +622,14 @@ function _settingsRenderSearch(q){
   const matches = [];
   SETTINGS_SCHEMA.forEach(g => {
     g.items.forEach(item => {
-      if (item.label.toLowerCase().includes(q) || item.key.toLowerCase().includes(q) || (item.hint||'').toLowerCase().includes(q)) {
+      if (item.label.nsCo(q) || item.key.nsCo(q) || (item.hint||'').nsCo(q)) {
         matches.push({ group: g.group, groupTitle: g.title, item });
       }
     });
   });
   if (!matches.length) {
     return `<div class="set-empty">
-      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <div>Không tìm thấy cài đặt nào khớp "${escHtml(q)}"</div>
     </div>`;
   }
@@ -839,7 +839,7 @@ function _setActionBusy(btn, busy, busyText){
     btn.disabled = true;
     btn.style.opacity = '0.7';
     btn.style.pointerEvents = 'none';
-    btn.innerHTML = `<div class="set-action-icon"><svg class="set-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg></div>
+    btn.innerHTML = `<div class="set-action-icon"><svg class="set-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg></div>
       <div class="set-action-text"><div class="set-action-title">${busyText || 'Đang xử lý...'}</div><div class="set-action-desc">Vui lòng đợi</div></div>`;
   } else {
     if (btn._origHtml) btn.innerHTML = btn._origHtml;
@@ -1265,8 +1265,8 @@ async function adm2LoadCBList(){
       `;
       
       const noiDung = r.noi_dung ? `<div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.4">${adm2Esc(r.noi_dung)}</div>` : '';
-      const giaiTrinh = r.giai_trinh ? `<div style="background:#FFFBEB;border-left:3px solid #F59E0B;padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong style="color:#92400E">GT:</strong> ${adm2Esc(r.giai_trinh)}</div>` : '';
-      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border-left:3px solid #94A3B8;padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
+      const giaiTrinh = r.giai_trinh ? `<div style="background:#FFFBEB;border:1px solid color-mix(in srgb,#F59E0B 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#F59E0B 7%,transparent),color-mix(in srgb,#F59E0B 7%,transparent));padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong style="color:#92400E">GT:</strong> ${adm2Esc(r.giai_trinh)}</div>` : '';
+      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border:1px solid color-mix(in srgb,#94A3B8 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#94A3B8 7%,transparent),color-mix(in srgb,#94A3B8 7%,transparent));padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
       const nguoiDuyet = r.nguoi_duyet ? `<div style="font-size:10px;color:#9CA3AF;margin-top:4px">Người duyệt: <strong>${adm2Esc(r.nguoi_duyet)}</strong> · ${r.thoi_gian_duyet ? adm2FmtTime(r.thoi_gian_duyet) : ''}</div>` : '';
       
       return `
@@ -1532,7 +1532,7 @@ async function adm2LoadSuaLogBody() {
           const c  = tt==='DA_DUYET' ? '#15803D' : tt==='TU_CHOI' ? '#B91C1C' : '#B45309';
           const bg = tt==='DA_DUYET' ? '#DCFCE7' : tt==='TU_CHOI' ? '#FEE2E2' : '#FEF3C7';
           const _lan = (cb.loai_canh_bao === 'BỔ SUNG CA' && bsLanById[cb.id]) ? (' · Lần ' + bsLanById[cb.id]) : '';
-          return `<span style="display:inline-block;padding:2px 8px;border-radius:5px;background:${bg};color:${c};font-size:10.5px;font-weight:700;margin:3px 4px 0 0">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
+          return `<span style="display:inline-block;padding:2px 8px;border-radius:5px;background:${bg};color:${c};font-size:10.5px;font-weight:600;margin:3px 4px 0 0">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
         }).join('');
         return `
         <div class="adm2-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px;background:#F9FAFB;margin-bottom:8px;border-radius:8px;border:1px solid #E5E7EB">
@@ -1555,7 +1555,7 @@ async function adm2LoadSuaLogBody() {
                 <input type="hidden" id="sua-ch-${l.id}" value="${adm2Esc(l.maCH || '')}">
                 <div id="sua-ch-sug-${l.id}" style="display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.15);margin-top:4px;max-height:240px;overflow-y:auto;z-index:100;min-width:280px"></div>
               </div>
-              <label title="Đánh dấu trưởng ca" style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#0F766E;cursor:pointer;user-select:none;white-space:nowrap"><input type="checkbox" id="sua-tc-${l.id}" ${_tcMap[l.id]?'checked':''} style="width:15px;height:15px;accent-color:#0F766E;cursor:pointer">TC</label>
+              <label title="Đánh dấu trưởng ca" style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#0F766E;cursor:pointer;user-select:none;white-space:nowrap"><input type="checkbox" id="sua-tc-${l.id}" ${_tcMap[l.id]?'checked':''} style="width:15px;height:15px;accent-color:#0F766E;cursor:pointer">TC</label>
               <div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center">
                 <button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2SuaLog('${l.id}','${_suaLogState.ngay}')">Lưu</button>
                 <button class="adm2-btn adm2-btn-danger adm2-btn-sm" onclick="adm2XoaLog('${l.id}')">Xóa</button>
@@ -1565,7 +1565,7 @@ async function adm2LoadSuaLogBody() {
           </div>
           <!-- [v10.85] Field CH thực khi đã chọn Đội SALE -->
           <div id="sua-chthuc-wrap-${l.id}" style="display:${initIsDoi?'':'none'};padding:10px 12px;background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:8px">
-            <label style="display:block;font-size:11px;font-weight:700;color:#115E59;margin-bottom:4px">
+            <label style="display:block;font-size:11px;font-weight:600;color:#115E59;margin-bottom:4px">
               Cửa hàng NV đang hỗ trợ <span style="color:#DC2626">*</span>
             </label>
             <div style="position:relative">
@@ -1681,14 +1681,14 @@ function suaCHShowSug(logId) {
   let matched;
   if (!q) matched = list.slice(0, 12);
   else matched = list.filter(ch =>
-    (ch.ma_ch||'').toLowerCase().includes(q) ||
-    (ch.ten_ch||'').toLowerCase().includes(q) ||
-    (ch.khu_vuc||'').toLowerCase().includes(q)
+    (ch.ma_ch||'').nsCo(q) ||
+    (ch.ten_ch||'').nsCo(q) ||
+    (ch.khu_vuc||'').nsCo(q)
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
     const isDoi = _slLaDiDong(ch.ten_ch || '', ch.ma_ch || '');
-    const tagHtml = isDoi ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>` : '';
+    const tagHtml = isDoi ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>` : '';
     return `<div onmousedown="event.preventDefault();suaCHPick('${logId}','${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
        style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
        onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
@@ -1733,9 +1733,9 @@ function suaCHThucShowSug(logId) {
   let matched;
   if (!q) matched = list.slice(0, 12);
   else matched = list.filter(ch =>
-    (ch.ma_ch||'').toLowerCase().includes(q) ||
-    (ch.ten_ch||'').toLowerCase().includes(q) ||
-    (ch.khu_vuc||'').toLowerCase().includes(q)
+    (ch.ma_ch||'').nsCo(q) ||
+    (ch.ten_ch||'').nsCo(q) ||
+    (ch.khu_vuc||'').nsCo(q)
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch =>
@@ -1989,7 +1989,7 @@ async function adm2EditPhien(id){
     modal.innerHTML = `
       <div style="background:white;border-radius:14px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:18px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #E5E7EB">
-          <div style="font-size:15px;font-weight:700;color:#0F172A">✎ Sửa phiên #${p.stt_trong_ngay || '?'}</div>
+          <div style="font-size:15px;font-weight:600;color:#0F172A">✎ Sửa phiên #${p.stt_trong_ngay || '?'}</div>
           <button onclick="document.getElementById('adm2-edit-phien-modal').remove()" style="background:none;border:none;font-size:20px;color:#9CA3AF;cursor:pointer">✕</button>
         </div>
         
@@ -2130,7 +2130,7 @@ async function adm2LoadDNList(){
       `;
       
       const anh = r.anh_url ? `<a href="${adm2Esc(r.anh_url)}" target="_blank" style="display:inline-block;font-size:11px;color:#0EA5E9;margin-top:4px">Xem ảnh đính kèm</a>` : '';
-      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border-left:3px solid #94A3B8;padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
+      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border:1px solid color-mix(in srgb,#94A3B8 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#94A3B8 7%,transparent),color-mix(in srgb,#94A3B8 7%,transparent));padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
       const nguoiDuyet = r.nguoi_duyet ? `<div style="font-size:10px;color:#9CA3AF;margin-top:4px">Người duyệt: <strong>${adm2Esc(r.nguoi_duyet)}</strong> · ${r.thoi_gian_duyet ? adm2FmtTime(r.thoi_gian_duyet) : ''}</div>` : '';
       
       return `
@@ -2416,7 +2416,7 @@ async function cdmShowCuSug(){
   let matched;
   if (!q) matched = list.slice(0, 10);
   else matched = list.filter(nv =>
-    (nv.ma_nv||'').toLowerCase().includes(q) || (nv.ten_nv||'').toLowerCase().includes(q)
+    (nv.ma_nv||'').nsCo(q) || (nv.ten_nv||'').nsCo(q)
   ).slice(0, 15);
   if (!matched.length){ sug.style.display='none'; return; }
   sug.innerHTML = matched.map(nv =>
@@ -2458,7 +2458,7 @@ async function cdmShowMoiSug(){
   if (!q) matched = list.filter(nv => nv.ma_nv !== maCu).slice(0, 10);
   else matched = list.filter(nv =>
     nv.ma_nv !== maCu &&
-    ((nv.ma_nv||'').toLowerCase().includes(q) || (nv.ten_nv||'').toLowerCase().includes(q))
+    ((nv.ma_nv||'').nsCo(q) || (nv.ten_nv||'').nsCo(q))
   ).slice(0, 15);
   if (!matched.length){ sug.style.display='none'; return; }
   sug.innerHTML = matched.map(nv =>
@@ -2505,7 +2505,7 @@ async function cdmUpdatePreview(){
     ]);
     const tong = (cc.count||0)+(cb.count||0)+(dn.count||0)+(lc.count||0)+(pbh.count||0)+(tht.count||0);
     pv.innerHTML = `
-      <div style="font-weight:700;color:#0F172A;margin-bottom:8px;font-size:12.5px">
+      <div style="font-weight:600;color:#0F172A;margin-bottom:8px;font-size:12.5px">
         Mã số sẽ chuyển từ <code style="background:#fff;padding:2px 6px;border-radius:4px;color:#DC2626">${escHtml(maCu)}</code>
         → <code style="background:#fff;padding:2px 6px;border-radius:4px;color:#16A34A">${escHtml(maMoi)}</code>:
       </div>
@@ -2569,7 +2569,7 @@ async function cdmConfirm(){
     rs.style.display = 'block';
     rs.innerHTML = `
       <div style="background:#F0FDF4;border:1.5px solid #16A34A;border-radius:10px;padding:14px">
-        <div style="font-weight:700;color:#15803D;font-size:14px;margin-bottom:8px">✓ Chuyển đổi thành công</div>
+        <div style="font-weight:600;color:#15803D;font-size:14px;margin-bottom:8px">✓ Chuyển đổi thành công</div>
         <div style="font-size:12.5px;color:#0F172A;margin-bottom:10px;line-height:1.6">
           <b>${escHtml(data.ten_cu||'')}</b> (<code>${escHtml(data.ma_cu||'')}</code>)
           → <b>${escHtml(data.ten_moi||'')}</b> (<code>${escHtml(data.ma_moi||'')}</code>)<br>

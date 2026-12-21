@@ -73,7 +73,7 @@
   text-align: center;
   color: #fff;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
   margin: 0 0 10px;
   letter-spacing: -0.3px;
 }
@@ -106,7 +106,7 @@
   color: #fff;
   border: none;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   letter-spacing: 0.3px;
@@ -392,7 +392,7 @@
 .ns-fa-toggle-info { flex: 1; }
 .ns-fa-toggle-label {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: #101828;
   margin-bottom: 3px;
   letter-spacing: -0.2px;
@@ -436,7 +436,7 @@
   text-transform: uppercase;
   letter-spacing: 1.4px;
   color: #98A2B3;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 14px;
 }
 
@@ -468,11 +468,11 @@
   font-size: 11px;
   color: #667085;
   margin-top: 4px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .ns-fa-stat-pct {
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   margin-top: 5px;
   color: #667085;
 }
@@ -497,7 +497,7 @@
 }
 .ns-fa-threshold-unit {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
   color: #1B4965;
   opacity: 0.65;
 }
@@ -549,7 +549,7 @@
   padding: 14px;
   border-radius: 16px;
   border: none;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
   cursor: pointer;
   font-family: inherit;
@@ -569,3 +569,6 @@
 }
 .ns-fa-btn-done:active { transform: scale(0.98); background: #E0E5EB; }
 .ns-fa-footer { margin-top: 4px; }
+
+/* [v18.249] Lật gương khung camera (hiển thị) — transform đặt trên KHUNG, không đặt trên <video> */
+.ns-face-cam.nsface2.nsface-guong { transform: scaleX(-1); }

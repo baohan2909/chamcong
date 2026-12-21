@@ -86,7 +86,7 @@ function taiLichCa(){
   // [v12-P3] Supabase RPC, adapt response sang format cũ
   supa.rpc('fn_get_lich_ca', { p_ma_nv: SESSION.ma, p_tuan: lcTuan })
   .then(({ data: res, error }) => {
-    if(error || !res){document.getElementById('lc-week').innerHTML='<div class="ns-empty">Lỗi tải. Thử lại.</div>';return;}
+    if(error || !res){document.getElementById('lc-week').innerHTML=nsLoiHtml('Lỗi tải.');return;}
     // [v9.45] Backend mới: trả lich (mảng phẳng), conHan, trangThaiTuan, guiKhan, thuHai, chuNhat
     // Backward compat: nếu có res.lichCa cũ thì dùng, nếu không thì dùng res.lich
     const slots = res.lich || res.lichCa || [];
@@ -156,7 +156,7 @@ function taiLichCa(){
     });
     renderLichCa(lcData);
   })
-  .catch(()=>{document.getElementById('lc-week').innerHTML='<div class="ns-empty">Lỗi tải. Thử lại.</div>';});
+  .catch(()=>{document.getElementById('lc-week').innerHTML=nsLoiHtml('Lỗi tải.');});
 }
 
 // ─── Render lịch NV [FIX v9 #4 + #5] ─────────────────────────
@@ -355,7 +355,7 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
         <span class="lc-nghi-anh-ico">${anhMoi?'✅':'📎'}</span>
         <span class="lc-nghi-anh-txt">${anhMoi?'Đã đính kèm ảnh mới':(linkAnhCu?'Đổi ảnh đơn':'Chụp / chọn ảnh đơn')}</span>
       </label>
-      ${(!anhMoi && linkAnhCu) ? `<div onclick="window.open('${linkAnhCu}','_blank')" style="margin-top:6px;font-size:11px;color:var(--blue);text-decoration:underline;cursor:pointer">Xem ảnh đơn đã gửi trước đây</div>` : ''}
+      ${(!anhMoi && linkAnhCu) ? `<div onclick="nsMoAnh('${linkAnhCu}')" style="margin-top:6px;font-size:11px;color:var(--blue);text-decoration:underline;cursor:pointer">Xem ảnh đơn đã gửi trước đây</div>` : ''}
 
       ${!isLocked ? `
       <div class="lc-multi-row">
@@ -575,7 +575,7 @@ function onLCCHInput(ngay,idx){
     if(!goiY.length){sug.style.display='none';return;}
     matched = goiY.slice(0, 5).map(g => ({ ma:g.maCH, ten:g.tenCH, _goiY:true, soLan:g.soLan }));
   } else {
-    matched = CH_LIST.filter(ch=>ch.ma.toLowerCase().includes(q)||ch.ten.toLowerCase().includes(q)).slice(0,3);
+    matched = CH_LIST.filter(ch=>ch.ma.nsCo(q)||ch.ten.nsCo(q)).slice(0,3);
   }
   if(!matched.length){sug.style.display='none';return;}
   sug.innerHTML=matched.map(ch=>{
@@ -1032,7 +1032,7 @@ function _renderXDLDayCard(item, dowLbl){
       editor = slots.map((s, idx) => `
         <div style="border:1px solid #E2E8F0;border-radius:8px;padding:10px;margin-bottom:8px;background:#FAFBFC" data-ngay="${item.ngay}" data-idx="${idx}">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <span style="font-size:11.5px;font-weight:700;color:#475569">Ca ${idx+1}</span>
+            <span style="font-size:11.5px;font-weight:600;color:#475569">Ca ${idx+1}</span>
             ${slots.length>1?`<button type="button" onclick="xdlXoaCa('${item.ngay}',${idx})" style="background:#FEE2E2;border:none;color:#DC2626;width:22px;height:22px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1">×</button>`:''}
           </div>
           <div style="position:relative;margin-bottom:6px">
@@ -1084,9 +1084,9 @@ function _renderXDLDayCard(item, dowLbl){
   if (enabled){
     if (type === 'work'){
       const cnt = (e.slots || []).filter(s => s.maCH || s.tenCH).length;
-      badgeHtml = `<span style="background:#FFEDD5;color:#9A3412;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:700">${cnt} ca</span>`;
+      badgeHtml = `<span style="background:#FFEDD5;color:#9A3412;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:600">${cnt} ca</span>`;
     } else {
-      badgeHtml = `<span style="background:#FEE2E2;color:#991B1B;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:700">Nghỉ phép</span>`;
+      badgeHtml = `<span style="background:#FEE2E2;color:#991B1B;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:600">Nghỉ phép</span>`;
     }
   }
   
@@ -1207,7 +1207,7 @@ function xdlShowCHSuggest(ngay, idx){
     }
   } else {
     matched = list.filter(ch =>
-      (ch.ma || '').toLowerCase().includes(q) || (ch.ten || '').toLowerCase().includes(q)
+      (ch.ma || '').nsCo(q) || (ch.ten || '').nsCo(q)
     ).slice(0, 6);
   }
   if (!matched.length){ sug.style.display = 'none'; return; }
@@ -1338,7 +1338,7 @@ async function submitXinDoiLich() {
       showToast((res && res.error) || (error && error.message) || 'Lỗi gửi.', 'err');
       btn.disabled = false;
       btn.style.opacity = '1';
-      btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Gửi yêu cầu';
+      btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Gửi yêu cầu';
       return;
     }
     
@@ -1352,7 +1352,7 @@ async function submitXinDoiLich() {
     showToast('Lỗi kết nối: ' + e.message, 'err');
     btn.disabled = false;
     btn.style.opacity = '1';
-    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Gửi yêu cầu';
+    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Gửi yêu cầu';
   }
 }
 

@@ -60,7 +60,7 @@ function tuInitPage(){
 function tuRenderGate(){
   const root=document.getElementById('tu-body'); if(!root) return;
   root.innerHTML='<div class="tn-gate">'+
-    '<div class="tn-gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>'+
+    '<div class="tn-gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>'+
     '<div class="tn-gate-t">Xác thực để xem</div>'+
     '<div class="tn-gate-s">Nhập lại mật khẩu đăng nhập để mở phiếu tạm ứng của bạn.</div>'+
     '<input id="tu-pw" class="tn-inp" type="password" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')tuVerify()">'+
@@ -139,7 +139,7 @@ function _tuSlipCore(p,d,groupsOverride){
     if(!rows.length) return;
     h+='<div class="tn-grp open" style="--ga:'+(g.accent||'#CBA45A')+'">'+
        '<button class="tn-grp-head" onclick="tuTg(this)"><span class="tn-grp-dot"></span><span class="tn-grp-name">'+_tuEsc(g.name)+'</span>'+
-       '<span class="tn-grp-meta'+(g.neg?' neg':'')+'">'+(g.total?((g.neg?'−':'')+_tuMoney(d[g.total])):'')+'<svg class="tn-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>'+
+       '<span class="tn-grp-meta'+(g.neg?' neg':'')+'">'+(g.total?((g.neg?'−':'')+_tuMoney(d[g.total])):'')+'<svg class="tn-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>'+
        '<div class="tn-grp-rows">';
     rows.forEach(r=>{ const key=r.key,lbl=r.label,fmt=r.fmt; const raw=d[key];
       let val = fmt==='money'?((g.neg?'−':'')+_tuMoney(raw)) : fmt==='gio'?_tuGio(raw) : fmt==='stk'?_tuMaskStk(raw) : fmt==='num0'?String(Math.round(_tuNum(raw))) : _tuEsc(raw);
@@ -239,12 +239,12 @@ function tuAdminSyncCardHtml(){
     '<div class="tn-ad-sub">Chọn <b>tháng</b> → kéo tất cả dòng sheet <b>TU</b> vào kỳ đó. Tải Excel/CSV chạy ngay; "Đồng bộ ngay" cần GAS hỗ trợ <code>?sheet=TU</code>.</div></div>'+
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+
       (kySel?'<select class="tn-sel" title="Xem kỳ đã có" onchange="tuAdminLoad(this.value)">'+kySel+'</select>':'')+
-      (window.SLIPCFG?'<button class="tn-cfg-gear" onclick="SLIPCFG.open(\'tu\')" title="Cấu hình cột dữ liệu & hiển thị phiếu tạm ứng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Cấu hình</button>':'')+
+      (window.SLIPCFG?'<button class="tn-cfg-gear" onclick="SLIPCFG.open(\'tu\')" title="Cấu hình cột dữ liệu & hiển thị phiếu tạm ứng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Cấu hình</button>':'')+
     '</div></div>'+
     '<div class="tn-sync-row">'+
       '<div class="tn-fld"><label>Tháng đồng bộ / hiển thị</label><input id="tu-sync-month" class="tn-inp sm" type="month" value="'+defM+'"></div>'+
       '<div class="tn-fld"><label>Secret <span class="tn-nolock">không lưu</span></label><input id="tu-secret" class="tn-inp sm" type="password" placeholder="Nhập secret" autocomplete="off"></div>'+
-      '<button class="tn-btn-ok tn-sync-btn" onclick="tuAdminSyncNow()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Đồng bộ ngay</button>'+
+      '<button class="tn-btn-ok tn-sync-btn" onclick="tuAdminSyncNow()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Đồng bộ ngay</button>'+
       '<label class="tn-btn-ghost tn-file">Tải Excel/CSV<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="tuAdminImportData(this)"></label>'+
     '</div>'+
     '<label class="tn-sync-replace"><input type="checkbox" id="tu-sync-replace" checked> <b>Thay dữ liệu cũ</b> — xóa sạch phiếu tháng này trước khi nạp</label>'+
@@ -412,7 +412,7 @@ function tuAdRenderTable(){
   const hienAllEff=!!TU.adData.hienAll && (!den||den.getTime()>Date.now());
   let list=TU.adData.danhSach||[];
   const q=(TU.adSearch||'').trim().toLowerCase();
-  if(q) list=list.filter(p=>String(p.hoTen||'').toLowerCase().indexOf(q)>=0 || String(p.maNV||'').toLowerCase().indexOf(q)>=0 || String(p.maBH||'').toLowerCase().indexOf(q)>=0);
+  if(q) list=list.filter(p=>String(p.hoTen||'').nsCo(q) || String(p.maNV||'').nsCo(q) || String(p.maBH||'').nsCo(q));
   if(TU.adCH) list=list.filter(p=>(p.cuaHang||p.maCH)===TU.adCH);
   let h='<table class="tn-tbl"><thead><tr><th>Nhân viên</th><th>Cửa hàng</th><th class="r">Mức ứng</th><th>Trạng thái</th><th>Hiện</th></tr></thead><tbody>';
   list.forEach(p=>{
@@ -521,7 +521,7 @@ function tuAdminToggleThread(id,btn){
   if(open){ box.style.display='none'; return; }
   if(btn)btn.classList.add('on'); box.style.display='block';
   supa.rpc('fn_tu_admin_thread',{p_ma:TU.ma,p_password:TU.pw,p_phieu_id:parseInt(id,10)}).then(({data})=>{
-    if(!data||!data.success){ box.innerHTML='<div class="tn-err">Lỗi tải</div>'; return; }
+    if(!data||!data.success){ box.innerHTML=nsLoiHtml('Lỗi tải'); return; }
     box.setAttribute('data-loaded','1');
     box.innerHTML=tuThreadHtml(data.phanHoi)+'<div class="tn-fb"><textarea class="tn-ta" id="tu-rep-'+id+'" placeholder="Trả lời nhân viên..."></textarea><button class="tn-btn-teal" onclick="tuAdReply(\''+id+'\')">Gửi trả lời</button></div>';
   });

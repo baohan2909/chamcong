@@ -1,6 +1,19 @@
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxe1-r_QzRscqIRixNuZe3Rgw3Fq2mDRJo0_5BIyAA5dzyTk50SR-BHCARr80DknqJp/exec';
 const GPS_RADIUS=100; // đồng bộ với Config.GPS_RADIUS_METER trong Script
 
+// [v18.249] TÌM KIẾM KHÔNG DẤU dùng chung toàn app: "bien hoa" tìm ra "Biên Hòa", "dong nai" ra "Đồng Nai".
+//   nsBoDau(s): chữ thường + bỏ dấu + đ→d.  "chuỗi".nsCo(q): chuỗi có chứa q (bỏ dấu cả hai bên).
+function nsBoDau(s) {
+  return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+}
+window.nsBoDau = nsBoDau;
+if (!String.prototype.nsCo) {
+  Object.defineProperty(String.prototype, 'nsCo', {
+    value: function (q) { return nsBoDau(this).includes(nsBoDau(q).trim()); },
+    writable: true, configurable: true, enumerable: false
+  });
+}
+
 // ════════════════════════════════════════════════════════════════
 // [v12-P1] SUPABASE CLIENT — Module BÁN HÀNG dùng Supabase trực tiếp
 // Các module khác (chấm công, lịch ca, đơn nghỉ) tạm giữ Apps Script

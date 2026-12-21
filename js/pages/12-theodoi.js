@@ -39,7 +39,7 @@ function _tddGiaiTrinh(e){
         const st=stMap[b.trang_thai]||[b.trang_thai||'',' #6B7280','#F3F4F6'];
         return '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;padding:8px 10px;margin-bottom:6px">'+
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
-            '<span style="font-size:9.5px;font-weight:700;color:'+st[1]+';background:'+st[2]+';padding:2px 8px;border-radius:12px">'+_tddEsc(st[0])+'</span>'+
+            '<span style="font-size:9.5px;font-weight:600;color:'+st[1]+';background:'+st[2]+';padding:2px 8px;border-radius:12px">'+_tddEsc(st[0])+'</span>'+
             '<span style="font-size:10px;color:#9CA3AF">'+_tddEsc(b.khi||'')+'</span>'+
           '</div>'+
           '<div style="font-size:11.5px;color:#374151;line-height:1.5;margin-top:5px">'+_tddEsc(b.noi_dung||'')+'</div>'+
@@ -48,14 +48,14 @@ function _tddGiaiTrinh(e){
         '</div>';
       }).join('')+
       // [v18.124] Đã nộp rồi VẪN cho gửi THÊM ảnh/biên bản vào đúng lỗi này (RPC insert thêm dòng, không ghi đè)
-      '<button type="button" onclick="bsBienBanMo(\''+_tddJs(e.event_key)+'\')" style="width:100%;margin-top:2px;padding:9px;background:#FFF7ED;color:#9A3412;border:1px dashed #FDBA74;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer">Gửi thêm ảnh / biên bản</button>'+
+      '<button type="button" onclick="bsBienBanMo(\''+_tddJs(e.event_key)+'\')" style="width:100%;margin-top:2px;padding:9px;background:#FFF7ED;color:#9A3412;border:1px dashed #FDBA74;border-radius:9px;font-weight:600;font-size:12px;cursor:pointer">Gửi thêm ảnh / biên bản</button>'+
     '</div>';
   }
   // chưa nộp: chỉ hiện nút với lỗi BẮT BUỘC (Chờ); lỗi Nhắc nhở chưa nộp → không hiện gì
   if(!e.can_giai_trinh) return '';
   return '<div style="margin-top:9px;border-top:1px dashed #E5E7EB;padding-top:9px">'+
     '<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:9px;padding:8px 10px;font-size:11px;color:#991B1B;line-height:1.45;margin-bottom:8px"><b>Cần nộp giải trình + biên bản giấy (có ảnh)</b> cho lỗi này.</div>'+
-    '<button type="button" onclick="bsBienBanMo(\''+_tddJs(e.event_key)+'\')" style="width:100%;padding:10px;background:linear-gradient(135deg,#B45309,#D97706);color:#fff;border:none;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer">Nộp giải trình + biên bản</button>'+
+    '<button type="button" onclick="bsBienBanMo(\''+_tddJs(e.event_key)+'\')" style="width:100%;padding:10px;background:linear-gradient(135deg,#B45309,#D97706);color:#fff;border:none;border-radius:9px;font-weight:600;font-size:12.5px;cursor:pointer">Nộp giải trình + biên bản</button>'+
   '</div>';
 }
 function tddInitPage(){
@@ -76,7 +76,7 @@ async function tddLoad(){
   root.innerHTML='<div style="padding:40px 20px;text-align:center;color:#9CA3AF;font-size:13px">Đang tải…</div>';
   try{
     const { data } = await supa.rpc('fn_diem_theo_doi_nv', { p_ma_nv: SESSION.ma, p_thang: _tddThang });
-    if(!data || !data.ok){ root.innerHTML='<div style="padding:40px 20px;text-align:center;color:#DC2626;font-size:13px">Không tải được dữ liệu.</div>'; return; }
+    if(!data || !data.ok){ root.innerHTML=nsLoiHtml('Không tải được dữ liệu.'); return; }
     _tddRender(data);
   }catch(e){ root.innerHTML='<div style="padding:40px 20px;text-align:center;color:#DC2626;font-size:13px">Lỗi: '+_tddEsc((e&&e.message)||'')+'</div>'; }
 }
@@ -92,11 +92,11 @@ function _tddRender(d){
   const navBtn=(dir,on,txt)=>'<button '+(on?'onclick="tddDoiThang('+dir+')"':'disabled')+' style="width:30px;height:30px;border-radius:9px;border:none;background:rgba(255,255,255,'+(on?'.22':'.08')+');color:#fff;font-size:16px;font-weight:800;cursor:'+(on?'pointer':'default')+';opacity:'+(on?'1':'.4')+'">'+txt+'</button>';
 
   let h='<div style="background:#0F6E56;color:#fff;padding:16px 16px 15px;border-radius:0 0 18px 18px">'+
-    '<div style="font-size:11px;letter-spacing:.1em;color:#9FE1CB;font-weight:700">THEO DÕI PHONG ĐỘ</div>'+
+    '<div style="font-size:11px;letter-spacing:.1em;color:#9FE1CB;font-weight:600">THEO DÕI PHONG ĐỘ</div>'+
     '<div style="font-size:18px;font-weight:800;margin-top:2px">'+_tddEsc(d.ten_nv||d.ma_nv)+'</div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px">'+
       '<div style="font-size:12px;color:#CDEBE0">'+_tddEsc(d.ma_nv||'')+'</div>'+
-      '<div style="display:flex;align-items:center;gap:8px">'+navBtn(-1,canPrev,'‹')+'<span style="font-size:12.5px;font-weight:700;min-width:96px;text-align:center">'+_tddThangLabel(_tddThang)+'</span>'+navBtn(1,canNext,'›')+'</div>'+
+      '<div style="display:flex;align-items:center;gap:8px">'+navBtn(-1,canPrev,'‹')+'<span style="font-size:12.5px;font-weight:600;min-width:96px;text-align:center">'+_tddThangLabel(_tddThang)+'</span>'+navBtn(1,canNext,'›')+'</div>'+
     '</div>'+
     '<div style="display:flex;gap:22px;margin-top:13px">'+
       '<div><div style="font-size:22px;font-weight:800;line-height:1;color:'+dColor+'">'+diem+'<span style="font-size:12px;color:#9FE1CB">/10</span></div><div style="font-size:10px;color:#9FE1CB;margin-top:3px">ĐIỂM</div></div>'+
@@ -125,8 +125,8 @@ function _tddRender(d){
         '<div style="font-size:12px;color:#6B7280;margin-top:2px">'+_tddEsc(e.mo_ta||'')+'</div>'+
         '<div style="margin-top:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
         (hf
-          ? '<span style="font-size:10.5px;font-weight:700;color:'+hf[1]+';background:'+hf[2]+';border:1px solid '+hf[3]+';padding:3px 10px;border-radius:20px">'+hf[0]+'</span><span style="font-size:10.5px;color:#9CA3AF">'+(e.mac_dinh?'Mặc định':'Quản lý đã xử lý')+'</span>'
-          : '<span style="font-size:10.5px;font-weight:700;color:#6B7280;background:#F3F4F6;border:1px solid #E5E7EB;padding:3px 10px;border-radius:20px">Chờ quản lý xử lý</span>')+
+          ? '<span style="font-size:10.5px;font-weight:600;color:'+hf[1]+';background:'+hf[2]+';border:1px solid '+hf[3]+';padding:3px 10px;border-radius:20px">'+hf[0]+'</span><span style="font-size:10.5px;color:#9CA3AF">'+(e.mac_dinh?'Mặc định':'Quản lý đã xử lý')+'</span>'
+          : '<span style="font-size:10.5px;font-weight:600;color:#6B7280;background:#F3F4F6;border:1px solid #E5E7EB;padding:3px 10px;border-radius:20px">Chờ quản lý xử lý</span>')+
         '</div>'+
         (e.phan_hoi
           ? '<div style="margin-top:7px;background:#F9FAFB;border:1px solid #EEF0F2;border-radius:8px;padding:7px 10px;font-size:11.5px;color:#374151;line-height:1.5"><b style="color:'+(hf?hf[1]:'#0F6E56')+'">Phản hồi:</b> '+_tddEsc(e.phan_hoi)+'</div>'
@@ -140,7 +140,7 @@ function _tddRender(d){
       const cf=_TDD_HF[c.hinh_thuc]||['—','#374151','#F3F4F6','#E5E7EB'];
       h+='<div style="margin-top:6px;background:#FFFFFF;border:1.5px solid '+cf[3]+';border-radius:12px;padding:12px 13px">'+
         '<div style="font-size:11.5px;font-weight:800;color:#64748B;letter-spacing:.02em;margin-bottom:7px">KẾT LUẬN CỦA QUẢN LÝ</div>'+
-        '<span style="font-size:11px;font-weight:700;color:'+cf[1]+';background:'+cf[2]+';border:1px solid '+cf[3]+';padding:4px 11px;border-radius:20px">'+cf[0]+'</span>'+
+        '<span style="font-size:11px;font-weight:600;color:'+cf[1]+';background:'+cf[2]+';border:1px solid '+cf[3]+';padding:4px 11px;border-radius:20px">'+cf[0]+'</span>'+
         (c.phan_hoi?'<div style="margin-top:8px;font-size:12px;color:#374151;line-height:1.5">'+_tddEsc(c.phan_hoi)+'</div>':'')+
         (c.khi?'<div style="margin-top:6px;font-size:10.5px;color:#9CA3AF">'+_tddEsc(c.khi)+'</div>':'')+
       '</div>';

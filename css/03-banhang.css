@@ -9,7 +9,7 @@
 .bh-ch-header-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; gap:10px; }
 .bh-ch-name { font-size:16px; font-weight:600; color:var(--text); line-height:1.2; }
 .bh-ch-sub { font-size:11px; color:var(--text-m); margin-top:2px; }
-.bh-ch-time { font-size:14px; font-weight:500; color:var(--text); font-variant-numeric:tabular-nums; }
+.bh-ch-time { font-size:14px; font-weight:400; color:var(--text); font-variant-numeric:tabular-nums; }
 .bh-ch-sound { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:6px; background:var(--gray-lt); font-size:11px; color:var(--text-m); cursor:pointer; border:none; margin-top:4px; }
 .bh-ch-sound svg { width:12px; height:12px; }
 
@@ -75,7 +75,7 @@
 }
 .bxh-mini-title {
   display:flex; align-items:center; gap:8px;
-  font-size:11px; font-weight:700; letter-spacing:1.2px;
+  font-size:11px; font-weight:600; letter-spacing:1.2px;
   color:var(--bxh-accent); text-transform:uppercase;
 }
 .bxh-mini-title-icon {
@@ -119,16 +119,16 @@
 .bxh-pod-card:hover { transform:translateY(-3px); }
 .bxh-pod-card.is-me { outline:2px solid var(--green-m); outline-offset:2px; }
 .bxh-pod-crown { position:absolute; top:-14px; left:50%; transform:translateX(-50%); filter:drop-shadow(0 3px 6px rgba(201,154,46,.5)); }
-.bxh-pod-rank { font-size:42px; font-weight:900; line-height:1; letter-spacing:-2px; margin-bottom:2px; font-variant-numeric:tabular-nums; text-shadow:0 2px 8px rgba(0,0,0,.06); }
+.bxh-pod-rank { font-size:42px; font-weight:800; line-height:1; letter-spacing:-2px; margin-bottom:2px; font-variant-numeric:tabular-nums; text-shadow:0 2px 8px rgba(0,0,0,.06); }
 .bxh-pod-card.r1 .bxh-pod-rank { font-size:52px; letter-spacing:-3px; }
 .bxh-pod-avatar { margin:3px 0 5px; }
 .bxh-pod-avatar .ns-avatar { width:64px !important; height:64px !important; box-shadow:0 4px 14px rgba(0,0,0,.18); border:3px solid #fff; }
 .bxh-pod-card.r1 .bxh-pod-avatar .ns-avatar { width:80px !important; height:80px !important; border-width:3.5px; }
-.bxh-pod-name { font-size:13px; font-weight:700; color:#1E293B; line-height:1.2; max-width:100%; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-word; }
+.bxh-pod-name { font-size:13px; font-weight:600; color:#1E293B; line-height:1.2; max-width:100%; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-word; }
 .bxh-pod-card.r1 .bxh-pod-name { font-size:15px; font-weight:800; }
 .bxh-pod-ch { font-size:10.5px; color:#94A3B8; line-height:1.2; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .bxh-pod-diem { font-size:22px; font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums; letter-spacing:-.5px; }
-.bxh-pod-card.r1 .bxh-pod-diem { font-size:28px; font-weight:900; }
+.bxh-pod-card.r1 .bxh-pod-diem { font-size:28px; font-weight:800; }
 .bxh-pod-change { margin-top:2px; }
 /* Mobile: thêm nhỏ lại */
 @media (max-width:480px){
@@ -247,7 +247,7 @@
 .bxh-mini-row.rank-2 .bxh-mini-rank,
 .bxh-mini-row.rank-3 .bxh-mini-rank {
   width:44px; height:44px; font-size:17px;
-  font-weight:700;
+  font-weight:600;
   letter-spacing:-0.3px;
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
@@ -317,7 +317,7 @@
 .bxh-mini-row.rank-3 .bxh-mini-ch { color:#9C5E33; }
 .bxh-mini-me-badge {
   display:inline-block; margin-left:5px; padding:1px 5px;
-  background:#0F6E56; color:#fff; font-size:8px; font-weight:700;
+  background:#0F6E56; color:#fff; font-size:8px; font-weight:600;
   border-radius:3px; letter-spacing:0.5px;
 }
 .bxh-mini-ch {
@@ -327,7 +327,7 @@
 }
 .bxh-mini-diem {
   font-family:var(--bxh-num-font);
-  font-size:14px; font-weight:700; color:var(--bxh-text-d);
+  font-size:14px; font-weight:600; color:var(--bxh-text-d);
   font-variant-numeric:tabular-nums;
   font-feature-settings:'tnum' 1, 'ss01' 1, 'cv11' 1;
   flex-shrink:0;
@@ -354,7 +354,7 @@
 .bxh-mini-row.is-me .bxh-mini-diem { color:#0F6E56 !important; }
 .bxh-mini-change {
   font-family:var(--bxh-num-font);
-  font-size:10.5px; font-weight:700; flex-shrink:0;
+  font-size:10.5px; font-weight:600; flex-shrink:0;
   display:flex; align-items:center; gap:2px;
   padding:2px 6px; border-radius:5px;
   font-variant-numeric:tabular-nums;
@@ -367,7 +367,7 @@
 /* [v9.45] NEW badge: hồng nhạt, chữ mảnh, không tia chớp */
 .bxh-mini-change.new { 
   background:#FDF2F8; color:#DB2777;
-  font-weight:500; letter-spacing:0.5px;
+  font-weight:400; letter-spacing:0.5px;
   border:1px solid rgba(219,39,119,0.15);
 }
 .bxh-mini-change.new svg { display:none; }
@@ -455,7 +455,7 @@
 .bxh-updated {
   font-size:10px; color:#64748B; margin-bottom:18px;
   display:flex; align-items:center; gap:6px;
-  font-weight:500; letter-spacing:0.5px;
+  font-weight:400; letter-spacing:0.5px;
 }
 .bxh-tabs {
   display:flex; gap:4px; padding:4px;
@@ -475,7 +475,7 @@
     linear-gradient(135deg, #D4AF37 0%, #C9A227 100%);
   color:#1A0F00;
   box-shadow:0 4px 14px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
-  font-weight:700;
+  font-weight:600;
 }
 
 /* PODIUM TOP 3 (full modal) — Dark Luxury */
@@ -557,7 +557,7 @@
 .bxh-podium-rank-num {
   position:absolute; top:10px; right:14px;
   font-family:var(--bxh-num-font);
-  font-size:36px; font-weight:900;
+  font-size:36px; font-weight:800;
   color:rgba(255,255,255,0.04); line-height:1;
   letter-spacing:-1.5px;
   font-variant-numeric:tabular-nums;
@@ -571,7 +571,7 @@
   margin-bottom:4px; padding:0 4px;
   letter-spacing:-0.05px;
 }
-.bxh-full-podium-item.rank-1 .bxh-name { font-size:14px; font-weight:700; color:#FFFEF7; }
+.bxh-full-podium-item.rank-1 .bxh-name { font-size:14px; font-weight:600; color:#FFFEF7; }
 .bxh-ch {
   font-size:10.5px; color:#94A3B8; margin-bottom:12px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -580,7 +580,7 @@
 }
 .bxh-diem-big {
   font-family:var(--bxh-num-font);
-  font-size:26px; font-weight:700;
+  font-size:26px; font-weight:800;
   font-variant-numeric:tabular-nums;
   font-feature-settings:'tnum' 1, 'ss01' 1, 'cv11' 1;
   letter-spacing:-0.5px;
@@ -653,7 +653,7 @@
     linear-gradient(135deg, rgba(212,175,55,0.18) 0%, rgba(212,175,55,0.05) 100%);
   color:#FCD34D;
   font-family:var(--bxh-num-font);
-  font-size:13.5px; font-weight:700;
+  font-size:13.5px; font-weight:600;
   display:flex; align-items:center; justify-content:center;
   font-variant-numeric:tabular-nums;
   font-feature-settings:'tnum' 1, 'ss01' 1;
@@ -692,7 +692,7 @@
 }
 .bxh-row-diem {
   font-family:var(--bxh-num-font);
-  font-size:18px; font-weight:700; 
+  font-size:18px; font-weight:800; 
   color:#FCD34D;
   font-variant-numeric:tabular-nums;
   font-feature-settings:'tnum' 1, 'ss01' 1, 'cv11' 1;
@@ -708,7 +708,7 @@
 }
 .bxh-rank-change {
   font-family:var(--bxh-num-font);
-  font-size:10.5px; font-weight:700;
+  font-size:10.5px; font-weight:600;
   padding:3px 7px; border-radius:6px;
   display:inline-flex; align-items:center; gap:2px;
   font-variant-numeric:tabular-nums;
@@ -719,7 +719,7 @@
 .bxh-rank-change.same { background:rgba(255,255,255,0.04); color:#64748B; }
 .bxh-rank-change.new { 
   background:rgba(244,114,182,0.15); color:#F472B6;
-  font-weight:500; letter-spacing:0.5px;
+  font-weight:400; letter-spacing:0.5px;
   border:1px solid rgba(244,114,182,0.25);
 }
 .bxh-rank-change.new svg { display:none; }
@@ -747,7 +747,7 @@
   display:inline-flex; align-items:center; gap:4px;
   padding:2px 7px; border-radius:10px;
   background:#FEF2F2; color:#DC2626;
-  font-size:9.5px; font-weight:700; letter-spacing:0.8px;
+  font-size:9.5px; font-weight:600; letter-spacing:0.8px;
   font-family:var(--bxh-num-font);
   margin-left:6px;
   transition:background .3s;
@@ -801,12 +801,12 @@
 
 /* Modal Đã mua mới */
 .bh-bought-item { padding:10px 12px; background:#F9FAFB; border:1px solid #E5E7EB; border-radius:10px; margin-bottom:6px; }
-.bh-bought-item-name { font-size:13px; color:var(--text-d); font-weight:500; margin-bottom:6px; }
+.bh-bought-item-name { font-size:13px; color:var(--text-d); font-weight:400; margin-bottom:6px; }
 .bh-bought-item-row { display:flex; align-items:center; gap:8px; margin-top:6px; }
 .bh-qty-btn { width:30px; height:30px; border-radius:8px; border:1px solid #D1D5DB; background:#fff; font-size:18px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
 .bh-qty-btn:hover, .bh-qty-btn:active { background:#F3F4F6; }
-.bh-qty-num { min-width:32px; text-align:center; font-weight:700; font-size:15px; }
-.bh-bought-item-price { margin-left:auto; font-size:13px; font-weight:700; color:var(--green); }
+.bh-qty-num { min-width:32px; text-align:center; font-weight:600; font-size:15px; }
+.bh-bought-item-price { margin-left:auto; font-size:13px; font-weight:600; color:var(--green); }
 .bh-bought-rm { width:24px; height:24px; border:none; background:transparent; color:var(--red); font-size:18px; cursor:pointer; }
 .bh-bought-total-row { display:flex; justify-content:space-between; align-items:center; padding:10px 4px; margin:8px 0; border-top:1px solid #E5E7EB; }
 /* [v11.7 BH-6] List SP đã chọn dạng dọc - mỗi SP 1 hàng đầy đủ */
@@ -816,7 +816,7 @@
 .bh-selected-item-main { flex:1; min-width:0; }
 .bh-selected-item-name { font-size:13px; color:var(--text-d); font-weight:600; line-height:1.35; margin-bottom:3px; word-wrap:break-word; }
 .bh-selected-item-meta { font-size:11px; color:var(--text-m); line-height:1.3; }
-.bh-selected-rm { width:26px; height:26px; border:1px solid #FCA5A5; background:#FEE2E2; color:var(--red); border-radius:6px; font-size:16px; font-weight:700; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+.bh-selected-rm { width:26px; height:26px; border:1px solid #FCA5A5; background:#FEE2E2; color:var(--red); border-radius:6px; font-size:16px; font-weight:600; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
 .bh-selected-rm:hover, .bh-selected-rm:active { background:var(--red); color:white; }
 /* NV autocomplete */
 .bh-nv-sug { position:absolute; top:calc(100% + 2px); left:0; right:0; background:#fff; border:1px solid #E5E7EB; border-radius:8px; max-height:240px; overflow:auto; z-index:20; box-shadow:0 4px 16px rgba(0,0,0,0.08); }
@@ -833,7 +833,7 @@
 .bh-stat.red .bh-stat-num { color:#1E40AF; }
 .bh-stat.green .bh-stat-num { color:var(--green); }
 .bh-stat.blue .bh-stat-num { color:#92400E; }
-.bh-stat-label { font-size:10px; margin-top:3px; color:var(--text-m); font-weight:500; }
+.bh-stat-label { font-size:10px; margin-top:3px; color:var(--text-m); font-weight:400; }
 
 /* Warn banner */
 .bh-warn { margin:10px 12px 0; background:#FEF3C7; color:#92400E; padding:8px 12px; border-radius:10px; font-size:12px; display:flex; align-items:center; gap:6px; border:0.5px solid #FCD34D; }
@@ -844,11 +844,11 @@
 
 /* Empty state */
 .bh-empty { text-align:center; padding:50px 20px; color:var(--text-m); }
-.bh-empty-title { font-size:15px; font-weight:500; color:var(--text); margin-bottom:4px; }
+.bh-empty-title { font-size:15px; font-weight:400; color:var(--text); margin-bottom:4px; }
 .bh-empty-sub { font-size:13px; color:var(--text-m); }
 
 /* Session card - [v11.7+ fix] navy + font mềm mại */
-.bh-card { background:#fff; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,0.06); padding:14px; margin-bottom:10px; border-left:3px solid #3B82F6; position:relative; overflow:hidden; animation:bhSlideIn 0.3s ease-out; }
+.bh-card { background:#fff; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,0.06); padding:14px; margin-bottom:10px; border:1px solid color-mix(in srgb,#3B82F6 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#3B82F6 7%,transparent),color-mix(in srgb,#3B82F6 7%,transparent)); position:relative; overflow:hidden; animation:bhSlideIn 0.3s ease-out; }
 .bh-card.finished { opacity:0.5; animation:bhSlideOut 0.5s ease-in forwards; pointer-events:none; }
 @keyframes bhSlideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
 @keyframes bhSlideOut { to { opacity:0; transform:scale(0.95); max-height:0; margin:0; padding:0; } }
@@ -858,7 +858,7 @@
 .bh-dot { width:10px; height:10px; border-radius:50%; background:#3B82F6; animation:bhBlink 1.2s ease-in-out infinite; flex-shrink:0; }
 @keyframes bhBlink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 /* [v11.7 BH-2] Tên phiên & timer to hơn cho dễ thấy */
-.bh-session-num { font-size:18px; font-weight:700; color:var(--text); letter-spacing:.2px; }
+.bh-session-num { font-size:18px; font-weight:800; color:var(--text); letter-spacing:.2px; }
 .bh-session-meta { font-size:11px; color:var(--text-m); margin-top:2px; }
 /* [v11.7+ fix] Timer font mềm mại + navy đậm */
 .bh-timer { font-family:'SF Mono','Menlo','Roboto Mono',ui-monospace,monospace; font-size:24px; font-weight:600; color:#1E3A8A; font-variant-numeric:tabular-nums; padding:5px 12px; background:#DBEAFE; border-radius:8px; letter-spacing:.4px; }
@@ -867,7 +867,7 @@
 @keyframes bhPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
 @keyframes bhSpin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
 
-.bh-chips-label { font-size:11px; color:var(--text-m); margin-bottom:6px; display:flex; align-items:center; gap:4px; font-weight:500; }
+.bh-chips-label { font-size:11px; color:var(--text-m); margin-bottom:6px; display:flex; align-items:center; gap:4px; font-weight:400; }
 .bh-chips-label svg { width:12px; height:12px; }
 /* [v11.7 BH-6] List SP trên card phiên - dạng dọc */
 .bh-card-sp-list { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
@@ -884,8 +884,8 @@
 .bh-card-nv-empty { font-size:12px; color:#92400E; flex:1; font-style:italic; }
 .bh-card-nv-edit { font-size:10px; color:var(--text-m); padding:2px 6px; background:#fff; border-radius:4px; border:1px solid #E5E7EB; }
 .bh-chips { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
-.bh-chip { display:inline-flex; align-items:center; gap:4px; font-size:12px; padding:4px 10px; border-radius:999px; background:var(--blue-lt); color:var(--blue); font-weight:500; }
-.bh-chip .rm { cursor:pointer; opacity:0.7; font-weight:700; padding:0 2px; }
+.bh-chip { display:inline-flex; align-items:center; gap:4px; font-size:12px; padding:4px 10px; border-radius:999px; background:var(--blue-lt); color:var(--blue); font-weight:400; }
+.bh-chip .rm { cursor:pointer; opacity:0.7; font-weight:600; padding:0 2px; }
 .bh-chip.cust { background:var(--teal-dark-lt); color:var(--teal-dark); }
 .bh-chip.add { background:var(--gray-lt); color:var(--text-m); cursor:pointer; border:1px dashed rgba(0,0,0,0.15); }
 .bh-chip.add:active { background:#E5E7EB; }
@@ -916,7 +916,7 @@
 .bh-ql-title { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:600; color:var(--text); margin-bottom:12px; }
 .bh-ql-title svg { color:var(--green); }
 .bh-ql-tabs { display:flex; gap:4px; }
-.bh-ql-tab { flex:1; padding:10px 8px; border:none; background:transparent; border-bottom:2px solid transparent; font-size:13px; font-weight:500; color:var(--text-m); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; }
+.bh-ql-tab { flex:1; padding:10px 8px; border:none; background:transparent; border-bottom:2px solid transparent; font-size:13px; font-weight:400; color:var(--text-m); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; }
 .bh-ql-tab.active { color:var(--green); border-bottom-color:var(--green); font-weight:600; }
 .bh-ql-tab-count { font-size:10px; background:var(--gray-lt); color:var(--text-m); padding:1px 6px; border-radius:8px; font-weight:600; }
 .bh-ql-tab.active .bh-ql-tab-count { background:var(--green-lt); color:var(--green); }
@@ -932,8 +932,8 @@
 .bh-ql-stat { background:var(--gray-lt); border-radius:10px; padding:8px 4px; text-align:center; cursor:pointer; transition:all .12s; -webkit-tap-highlight-color:transparent; border:2px solid transparent; }
 .bh-ql-stat:hover, .bh-ql-stat:active { transform:scale(0.97); }
 .bh-ql-stat.active { border-color:currentColor; box-shadow:0 0 0 3px rgba(0,0,0,0.04); }
-.bh-ql-stat .n { font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }
-.bh-ql-stat .l { font-size:10px; color:var(--text-m); margin-top:3px; font-weight:500; }
+.bh-ql-stat .n { font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
+.bh-ql-stat .l { font-size:10px; color:var(--text-m); margin-top:3px; font-weight:400; }
 /* [v11.7+ fix màu] red→xanh nhẹ (Đang bán), blue→vàng nhạt (Tỉ lệ) */
 .bh-ql-stat.red { background:#DBEAFE; } .bh-ql-stat.red .n { color:#1E40AF; }
 .bh-ql-stat.green { background:var(--green-lt); } .bh-ql-stat.green .n { color:var(--green); }
@@ -948,7 +948,7 @@
   50%     { background:#FED7AA; }
 }
 /* [v11.7+ fix màu] STT toàn cục badge - đổi từ hồng sang navy đậm */
-.bh-stt-tc { display:inline-block; padding:2px 6px; background:#1E3A8A; color:white; font-size:10px; font-weight:700; border-radius:4px; margin-right:6px; vertical-align:middle; }
+.bh-stt-tc { display:inline-block; padding:2px 6px; background:#1E3A8A; color:white; font-size:10px; font-weight:600; border-radius:4px; margin-right:6px; vertical-align:middle; }
 
 /* [v11.8] Card lịch sử (Đã mua / Chưa mua / Tự đóng) ở view CH */
 .bh-hist-card-ch { display:flex; align-items:center; gap:10px; padding:10px 12px; background:#fff; border-radius:10px; box-shadow:0 1px 2px rgba(0,0,0,0.04); margin-bottom:6px; border-left:3px solid #E5E7EB; }
@@ -961,7 +961,7 @@
 .bh-hist-card-ch:has(.bh-hist-auto) { border-left-color:#F59E0B; }
 .bh-hist-ch-info { flex:1; min-width:0; }
 .bh-hist-ch-title { font-size:13px; font-weight:600; color:var(--text); }
-.bh-hist-ch-stt { display:inline-block; padding:1px 5px; background:#E0E7FF; color:#1E3A8A; font-size:10px; font-weight:700; border-radius:3px; margin-right:5px; }
+.bh-hist-ch-stt { display:inline-block; padding:1px 5px; background:#E0E7FF; color:#1E3A8A; font-size:10px; font-weight:600; border-radius:3px; margin-right:5px; }
 .bh-hist-ch-meta { font-size:11px; color:var(--text-m); margin-top:2px; }
 
 /* [v11.8] Trạng thái yêu cầu xóa cho card phiên */
@@ -976,12 +976,12 @@
 /* QLBH side: badge yêu cầu trên live card */
 .bh-live-card.has-yc { border-left-color:#F97316 !important; background:#FFF7ED !important; }
 .bh-live-card.has-yc .bh-yc-card-badge { display:inline-flex; }
-.bh-yc-card-badge { display:none; align-items:center; gap:3px; padding:2px 7px; background:#F97316; color:white; font-size:10px; font-weight:700; border-radius:4px; margin-right:5px; }
+.bh-yc-card-badge { display:none; align-items:center; gap:3px; padding:2px 7px; background:#F97316; color:white; font-size:10px; font-weight:600; border-radius:4px; margin-right:5px; }
 
 /* Nút xóa hàng loạt cho QLBH */
 .bh-ql-bulk-bar { background:#FEF3C7; border:1px solid #F59E0B; border-radius:10px; padding:10px 12px; margin:8px 12px; display:none; align-items:center; gap:8px; }
 .bh-ql-bulk-bar.show { display:flex; }
-.bh-ql-bulk-text { flex:1; font-size:12.5px; color:#92400E; font-weight:500; }
+.bh-ql-bulk-text { flex:1; font-size:12.5px; color:#92400E; font-weight:400; }
 .bh-ql-bulk-text strong { color:#7C2D12; }
 .bh-ql-bulk-btn { padding:6px 12px; background:#DC2626; color:white; font-size:12px; font-weight:600; border:0; border-radius:6px; cursor:pointer; white-space:nowrap; }
 .bh-ql-bulk-btn:hover { background:#B91C1C; }
@@ -991,7 +991,7 @@
 
 /* Card live (QLBH xem) */
 /* [v11.7+ fix màu] Card live - nền xanh rất nhạt, sọc navy nhạt, timer navy đậm */
-.bh-live-card { background:#F0F9FF; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,0.06); padding:12px 14px; margin-bottom:8px; border-left:3px solid #3B82F6; cursor:pointer; }
+.bh-live-card { background:#F0F9FF; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,0.06); padding:12px 14px; margin-bottom:8px; border:1px solid color-mix(in srgb,#3B82F6 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#3B82F6 7%,transparent),color-mix(in srgb,#3B82F6 7%,transparent)); cursor:pointer; }
 .bh-live-card:active { background:#E0F2FE; }
 /* Hot (>15 phút) - sọc navy ĐẬM hơn để nổi bật cảnh báo, vẫn xanh nhạt nhưng tone khác */
 .bh-live-card.hot { border-left-color:#1E3A8A; border-left-width:4px; background:#FEF7E6; }
@@ -1011,7 +1011,7 @@
 .bh-hist-status.notbought { background:var(--gray); }
 .bh-hist-status.auto { background:var(--amber); }
 .bh-hist-info { flex:1; min-width:0; }
-.bh-hist-ch { font-size:13px; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bh-hist-ch { font-size:13px; font-weight:400; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .bh-hist-meta { font-size:11px; color:var(--text-m); margin-top:2px; }
 .bh-hist-time { font-size:11px; color:var(--text-m); text-align:right; flex-shrink:0; }
 
@@ -1020,7 +1020,7 @@
 .bh-dash-title { font-size:13px; font-weight:600; color:var(--text); margin-bottom:10px; display:flex; align-items:center; gap:6px; }
 .bh-dash-bar-item { display:flex; align-items:center; gap:8px; padding:6px 0; font-size:12px; }
 .bh-dash-bar-label { flex:1; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.bh-dash-bar-count { color:var(--text-m); font-weight:500; min-width:30px; text-align:right; }
+.bh-dash-bar-count { color:var(--text-m); font-weight:400; min-width:30px; text-align:right; }
 .bh-dash-bar-fill { height:4px; background:var(--green-lt); border-radius:2px; margin-top:3px; overflow:hidden; }
 .bh-dash-bar-fill > div { height:100%; background:var(--green); border-radius:2px; }
 
@@ -1051,10 +1051,10 @@
 .bh-sp-item:last-child { border-bottom:none; }
 .bh-sp-item:active { background:var(--gray-lt); }
 .bh-sp-item.selected { background:var(--blue-lt); }
-.bh-sp-name { font-size:14px; font-weight:500; color:var(--text); }
+.bh-sp-name { font-size:14px; font-weight:400; color:var(--text); }
 .bh-sp-meta { font-size:11px; color:var(--text-m); margin-top:2px; display:flex; gap:8px; }
 .bh-sp-meta .sku { font-family:monospace; }
-.bh-sp-meta .price { color:var(--green); font-weight:500; }
+.bh-sp-meta .price { color:var(--green); font-weight:400; }
 
 /* Customer count */
 .bh-cust-buttons { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
@@ -1075,11 +1075,11 @@
 .bh-textarea { width:100%; padding:12px; border:1px solid rgba(0,0,0,0.15); border-radius:10px; font-size:14px; resize:none; background:#fff; min-height:70px; font-family:inherit; }
 .bh-textarea:focus { outline:none; border-color:#F97316; }
 
-.bh-field-label { font-size:13px; color:var(--text); margin-bottom:6px; margin-top:14px; font-weight:500; }
+.bh-field-label { font-size:13px; color:var(--text); margin-bottom:6px; margin-top:14px; font-weight:400; }
 .bh-field-label:first-child { margin-top:0; }
 .bh-optional { font-size:11px; color:var(--text-lt); font-weight:400; }
 
-.bh-input-money { width:100%; padding:12px 14px; border:1px solid rgba(0,0,0,0.15); border-radius:10px; font-size:15px; font-weight:500; text-align:right; font-variant-numeric:tabular-nums; }
+.bh-input-money { width:100%; padding:12px 14px; border:1px solid rgba(0,0,0,0.15); border-radius:10px; font-size:15px; font-weight:400; text-align:right; font-variant-numeric:tabular-nums; }
 .bh-input-money:focus { outline:none; border-color:#F97316; }
 
 /* Toast */

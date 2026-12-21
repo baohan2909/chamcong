@@ -133,12 +133,12 @@ function lhdDayRow(dd){
     </div>
     <div style="flex:1;min-width:0;display:flex;align-items:flex-end;gap:7px">
       <div style="flex:1;min-width:0">
-        <div style="font-size:9.5px;color:#9AA7B2;font-weight:700;margin:0 0 4px 2px;letter-spacing:.04em">BẮT ĐẦU</div>
+        <div style="font-size:9.5px;color:#9AA7B2;font-weight:600;margin:0 0 4px 2px;letter-spacing:.04em">BẮT ĐẦU</div>
         <input type="time" value="${bd}" onchange="setLHDTime('${dd.ngay}','gio_bd',this.value)" style="${LHD_TIME_INP}">
       </div>
       <div style="flex:none;color:#CBD5E1;font-size:15px;padding-bottom:11px">→</div>
       <div style="flex:1;min-width:0">
-        <div style="font-size:9.5px;color:#9AA7B2;font-weight:700;margin:0 0 4px 2px;letter-spacing:.04em">KẾT THÚC</div>
+        <div style="font-size:9.5px;color:#9AA7B2;font-weight:600;margin:0 0 4px 2px;letter-spacing:.04em">KẾT THÚC</div>
         <input type="time" value="${kt}" onchange="setLHDTime('${dd.ngay}','gio_kt',this.value)" style="${LHD_TIME_INP}">
       </div>
     </div>
@@ -181,7 +181,7 @@ function lhdHistoryCard(w){
   const lich=Array.isArray(w.lich)?w.lich:[]; const nm=['T2','T3','T4','T5','T6','T7','CN'];
   return `<div style="background:#fff;border:1px solid #E6EBF0;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(6,56,47,.04)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
-      <div style="font-size:14px;font-weight:800;color:#06382f">${lhdTuanLabel(w.tuan)} <span style="font-size:11px;color:#9AA7B2;font-weight:500">(${escHtml(w.tuan||'')})</span></div>
+      <div style="font-size:14px;font-weight:800;color:#06382f">${lhdTuanLabel(w.tuan)} <span style="font-size:11px;color:#9AA7B2;font-weight:400">(${escHtml(w.tuan||'')})</span></div>
       <div style="font-size:11px;color:#9AA7B2">${w.submitted_at?lhdFmtDT(w.submitted_at):''}</div>
     </div>
     <div style="display:flex;gap:5px">${nm.map((n,i)=>{ const d=lich.find(x=>x.thu===i+2)||lich[i]; const bd=d&&d.gio_bd,kt=d&&d.gio_kt; const has=bd&&kt;
@@ -236,11 +236,11 @@ function renderLichHDQL(){
   const days=lhd7Days(lhdqlMonday); const nm=['T2','T3','T4','T5','T6','T7','CN']; const p=n=>String(n).padStart(2,'0');
   let rows=lhdqlData;
   if(lhdqlKV) rows=rows.filter(r=>r.khu_vuc===lhdqlKV);
-  if(lhdqlQ.trim()){ const q=lhdqlQ.trim().toLowerCase(); rows=rows.filter(r=>((r.ten_ch||'')+' '+(r.ma_ch||'')).toLowerCase().includes(q)); }
+  if(lhdqlQ.trim()){ const q=lhdqlQ.trim().toLowerCase(); rows=rows.filter(r=>((r.ten_ch||'')+' '+(r.ma_ch||'')).nsCo(q)); }
   const daGui=rows.filter(r=>r.submitted_at).length, chuaGui=rows.length-daGui;
   const head=`<div style="display:flex;position:sticky;top:0;background:linear-gradient(135deg,#1D9E75,#0F6E56);color:#fff;font-size:11px;font-weight:800;z-index:1">
     <div style="flex:none;width:128px;padding:9px 10px">Cửa hàng (${rows.length})</div>
-    ${days.map((dd,i)=>`<div style="flex:1;min-width:48px;text-align:center;padding:8px 2px;border-left:1px solid rgba(255,255,255,.14)">${nm[i]}<div style="font-size:9px;opacity:.85;font-weight:500">${p(dd.ngayNum)}/${p(dd.thang)}</div></div>`).join('')}
+    ${days.map((dd,i)=>`<div style="flex:1;min-width:48px;text-align:center;padding:8px 2px;border-left:1px solid rgba(255,255,255,.14)">${nm[i]}<div style="font-size:9px;opacity:.85;font-weight:400">${p(dd.ngayNum)}/${p(dd.thang)}</div></div>`).join('')}
   </div>`;
   const body=rows.length?rows.map(r=>lhdqlRow(r,days)).join(''):'<div class="ns-empty">Không có cửa hàng phù hợp.</div>';
   cont.innerHTML=lhdqlFilterBar()+`

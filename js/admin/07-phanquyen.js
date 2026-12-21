@@ -259,13 +259,13 @@ function pqRenderTree(){
   pqTree.nhom.forEach(n => { html += pqRenderNhom(n, kw); });
 
   // Chức danh chưa nhóm
-  const tudo = pqTree.chuc_danh_tu_do.filter(c => !kw || (c.chuc_danh||'').toLowerCase().includes(kw));
+  const tudo = pqTree.chuc_danh_tu_do.filter(c => !kw || (c.chuc_danh||'').nsCo(kw));
   if (tudo.length || !kw){
     const open = pqExpNhom['__tudo__'] !== false; // mặc định mở
     html += `<div class="pq-tnode pq-tnode-nhom">
         <div class="pq-tnode-head pq-nhom-head" onclick="pqToggleExpNhom('__tudo__')">
-          <span class="pq-caret${open?' open':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
-          <span class="pq-nhom-ic pq-nhom-ic-plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+          <span class="pq-caret${open?' open':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+          <span class="pq-nhom-ic pq-nhom-ic-plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
           <span class="pq-nhom-ten">Chức danh chưa nhóm</span>
           <span class="pq-nhom-meta">${tudo.length} mã</span>
         </div>
@@ -306,11 +306,11 @@ function pqRenderNhom(n, kw){
 
   return `<div class="pq-tnode pq-tnode-nhom">
       <div class="pq-tnode-head pq-nhom-head">
-        <span class="pq-caret${open?' open':''}" onclick="pqToggleExpNhom('${pqEsc(n.ten)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
-        <span class="pq-nhom-ic" onclick="pqToggleExpNhom('${pqEsc(n.ten)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 3h9v9H3z"/></svg></span>
+        <span class="pq-caret${open?' open':''}" onclick="pqToggleExpNhom('${pqEsc(n.ten)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+        <span class="pq-nhom-ic" onclick="pqToggleExpNhom('${pqEsc(n.ten)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 3h9v9H3z"/></svg></span>
         ${tenUI}
         <span class="pq-nhom-meta">${cds.length} chức danh · ${songuoi} người</span>
-        ${isRename ? '' : `<button class="pq-icobtn" title="Thêm thành viên" onclick="event.stopPropagation(); pqMoThemTV('${pqEsc(n.ten)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        ${isRename ? '' : `<button class="pq-icobtn" title="Thêm thành viên" onclick="event.stopPropagation(); pqMoThemTV('${pqEsc(n.ten)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="pq-icobtn" title="Đổi tên" onclick="event.stopPropagation(); pqMoDoiTen('${pqEsc(n.ten)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
         <button class="pq-icobtn pq-icobtn-del" title="Xóa nhóm" onclick="event.stopPropagation(); pqXoaNhom('${pqEsc(n.ten)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>`}
       </div>
@@ -368,8 +368,8 @@ function pqRenderCD(cd, nhom){
   }
   return `<div class="pq-tnode pq-tnode-cd">
       <div class="pq-row pq-cd-row${checked?' checked':''}">
-        <span class="pq-cb${checked?' on':''}" onclick="pqToggleGio('chuc_danh','${pqEsc(ma)}','${pqEsc((cd.ten_hien_thi||ma).replace(/'/g,'’'))}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-        <span class="pq-caret pq-cd-caret${open?' open':''}" onclick="pqToggleExpCD('${pqEsc(ma)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+        <span class="pq-cb${checked?' on':''}" onclick="pqToggleGio('chuc_danh','${pqEsc(ma)}','${pqEsc((cd.ten_hien_thi||ma).replace(/'/g,'’'))}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+        <span class="pq-caret pq-cd-caret${open?' open':''}" onclick="pqToggleExpCD('${pqEsc(ma)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
         <span class="pq-cd-main" onclick="pqToggleGio('chuc_danh','${pqEsc(ma)}','${pqEsc((cd.ten_hien_thi||ma).replace(/'/g,'’'))}')">
           <span class="pq-cd-ma-big">${pqEsc(ma)}</span>
           <span class="pq-cd-sub">${cd.so_nguoi||0} người ${badge}</span>
@@ -386,7 +386,7 @@ function pqRenderCaNhanTV(c, nhom){
   const checked = pqInGio('ca_nhan', ma);
   const rieng = c.co_rieng ? '<span class="pq-nv-tag pq-nv-tag-rieng">Riêng</span>' : '';
   return `<div class="pq-row pq-cn-row${checked?' checked':''}">
-      <span class="pq-cb${checked?' on':''}" onclick="pqToggleGio('ca_nhan','${pqEsc(ma)}','${pqEsc((c.ten_hien_thi||ma).replace(/'/g,'’'))}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+      <span class="pq-cb${checked?' on':''}" onclick="pqToggleGio('ca_nhan','${pqEsc(ma)}','${pqEsc((c.ten_hien_thi||ma).replace(/'/g,'’'))}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
       <span class="pq-nv-ava">${pqEsc((c.ten_hien_thi||'?').trim().charAt(0).toUpperCase())}</span>
       <span class="pq-cn-main" onclick="pqToggleGio('ca_nhan','${pqEsc(ma)}','${pqEsc((c.ten_hien_thi||ma).replace(/'/g,'’'))}')">
         <span class="pq-nv-ten">${pqEsc(c.ten_hien_thi||ma)}</span>
@@ -401,7 +401,7 @@ function pqRenderNV(nv){
   const checked = pqInGio('ca_nhan', nv.ma_nv);
   const rieng = nv.co_rieng ? '<span class="pq-nv-tag pq-nv-tag-rieng">Riêng</span>' : '<span class="pq-nv-tag pq-nv-tag-cd">Theo chức danh</span>';
   return `<div class="pq-row pq-nv-row${checked?' checked':''}">
-      <span class="pq-cb${checked?' on':''}" onclick="pqToggleGio('ca_nhan','${pqEsc(nv.ma_nv)}','${pqEsc((nv.ho_ten||'').replace(/'/g,'’'))}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+      <span class="pq-cb${checked?' on':''}" onclick="pqToggleGio('ca_nhan','${pqEsc(nv.ma_nv)}','${pqEsc((nv.ho_ten||'').replace(/'/g,'’'))}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
       <span class="pq-nv-ava">${pqEsc((nv.ho_ten||'?').trim().charAt(0).toUpperCase())}</span>
       <span class="pq-cn-main" onclick="pqToggleGio('ca_nhan','${pqEsc(nv.ma_nv)}','${pqEsc((nv.ho_ten||'').replace(/'/g,'’'))}')">
         <span class="pq-nv-ten">${pqEsc(nv.ho_ten||nv.ma_nv)}</span>
@@ -412,7 +412,7 @@ function pqRenderNV(nv){
 
 function pqRenderEmpty(){
   return `<div class="pq-pick">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
     <div><b>Tích chọn</b> các mục cần cấp quyền — có thể chọn nhiều chức danh, nhiều nhân viên cùng lúc — rồi bấm <b>“Phân quyền →”</b>.<br><br>Bấm <b>+ Tạo nhóm</b> để gom các mã phân quyền hoặc nhân sự lại cho dễ quản lý.</div>
   </div>`;
 }
@@ -459,7 +459,7 @@ function pqRenderPanel(){
       <div class="pq-scope-head">Phạm vi dữ liệu <span>— được thấy dữ liệu của ai</span></div>
       <div class="pq-scope-opts">
         ${PQ_SCOPES.map(s => `<button class="pq-scope-opt${pqScope===s.id?' on':''}" onclick="pqSetScope('${s.id}')">
-          <span class="pq-scope-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${s.ic}</svg></span>
+          <span class="pq-scope-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.ic}</svg></span>
           <span class="pq-scope-txt"><span class="pq-scope-ten">${s.ten}</span><span class="pq-scope-mt">${s.mo_ta}</span></span>
           <span class="pq-scope-radio"></span>
         </button>`).join('')}
@@ -470,7 +470,7 @@ function pqRenderPanel(){
       <div class="pq-kv-head">Khu vực phụ trách <span>— chọn 1 hoặc nhiều</span></div>
       <div class="pq-kv-opts">
         ${PQ_KHU_VUC.map(kv => `<button type="button" class="pq-kv-opt${pqKhuVuc.has(kv)?' on':''}" onclick="pqToggleKhuVuc('${pqEsc(kv)}')">
-          <span class="pq-kv-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span class="pq-kv-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
           <span class="pq-kv-ten">${kv}</span>
         </button>`).join('')}
       </div>
@@ -487,21 +487,21 @@ function pqRenderPanel(){
 function pqRenderGroup(g){
   const kw = pqSearch.trim().toLowerCase();
   let quyen = g.quyen;
-  const groupMatch = kw && g.ten.toLowerCase().includes(kw);
-  if (kw && !groupMatch){ quyen = g.quyen.filter(q => q.ten.toLowerCase().includes(kw) || q.id.includes(kw)); if (!quyen.length) return ''; }
+  const groupMatch = kw && g.ten.nsCo(kw);
+  if (kw && !groupMatch){ quyen = g.quyen.filter(q => q.ten.nsCo(kw) || q.id.includes(kw)); if (!quyen.length) return ''; }
   const tong = g.quyen.length, co = g.quyen.filter(q => pqTick.has(q.id)).length, all = co===tong;
   const open = pqGroupOpen[g.id] || !!kw;
   const rows = quyen.map(q => {
     const on = pqTick.has(q.id);
     const dep = q.can ? `<span class="pq-dep">cần: ${q.can.map(c=>PQ_MAP[c]?PQ_MAP[c].ten:c).join(', ')}</span>` : '';
     return `<label class="pq-q${on?' on':''}">
-        <span class="pq-check" onclick="event.preventDefault(); pqToggleQuyen('${q.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+        <span class="pq-check" onclick="event.preventDefault(); pqToggleQuyen('${q.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
         <span class="pq-q-ten" onclick="pqToggleQuyen('${q.id}')">${q.ten}${q.gd?'<span class="pq-gd">nền</span>':''}${dep}</span>
       </label>`;
   }).join('');
   return `<div class="pq-group${open?' open':''}">
       <div class="pq-group-head" onclick="pqToggleGroup('${g.id}')">
-        <span class="pq-group-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+        <span class="pq-group-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
         <span class="pq-group-ten">${g.ten}</span>
         <span class="pq-group-count${co?' has':''}">${co}/${tong}</span>
         <button class="pq-group-all${all?' on':''}" onclick="event.stopPropagation(); pqToggleNhomQuyen('${g.id}')">${all?'Bỏ nhóm':'Toàn quyền'}</button>

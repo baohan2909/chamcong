@@ -147,13 +147,13 @@ function bgqlRenderSuVuFilters(){
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
           <span>${(function(){ var sel=Array.isArray(bgqlSuVuFilter.trang_thai)?bgqlSuVuFilter.trang_thai:[]; if(!sel.length) return 'Tất cả ('+allMd.length+')'; var m={tre:'Quá hạn',dang_xu_ly:'Đang xử lý',cho_ch_xac_nhan:'Chờ CH xác nhận',hoan_tat:'Hoàn tất',huy:'Đã hủy'}; return sel.length===1?(m[sel[0]]||sel[0]):(sel.length+' trạng thái'); })()}</span>
           <span class="bgql-nhom-badge" id="bgql-st-badge"${(Array.isArray(bgqlSuVuFilter.trang_thai)&&bgqlSuVuFilter.trang_thai.length)?'':' style="display:none"'}>${(Array.isArray(bgqlSuVuFilter.trang_thai)&&bgqlSuVuFilter.trang_thai.length)?bgqlGetFilteredSuVu().length:''}</span>
-          <svg class="bgql-nhom-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg class="bgql-nhom-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <button class="bgql-nhom-toggle" id="bgql-nhom-toggle" onclick="bgqlToggleNhomPanel()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           <span>Hạng mục</span>
           <span class="bgql-nhom-badge" id="bgql-nhom-badge"${bgqlSuVuFilter.muc_con.length?'':' style="display:none"'}>${bgqlSuVuFilter.muc_con.length||''}</span>
-          <svg class="bgql-nhom-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg class="bgql-nhom-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
       </div>
       <div class="bgql-nhom-panel" id="bgql-st-panel" style="display:none">
@@ -276,11 +276,11 @@ window.bgqlSvSearchInput = function(kw){
   bgqlSvSearchTimer = setTimeout(() => {
     const all = bgqlSuVuCache || [];
     const low = kw.toLowerCase();
-    const kvs = [...new Set(all.map(s=>s.khu_vuc).filter(k=>k && k.toLowerCase().includes(low)))].slice(0,3);
+    const kvs = [...new Set(all.map(s=>s.khu_vuc).filter(k=>k && k.nsCo(low)))].slice(0,3);
     const chMap = new Map();
     all.forEach(s => { if (s.ma_ch && !chMap.has(s.ma_ch)) {
       const ten = s.ten_ch_snapshot||s.ma_ch;
-      if (ten.toLowerCase().includes(low) || s.ma_ch.toLowerCase().includes(low)) chMap.set(s.ma_ch, ten);
+      if (ten.nsCo(low) || s.ma_ch.nsCo(low)) chMap.set(s.ma_ch, ten);
     }});
     const chs = [...chMap.entries()].slice(0,6);
     let html = '';
@@ -593,7 +593,7 @@ function bgqlSuVuCardHtml(s){
     const past = dt < now && isOpen;
     const showCount = isOpen && !['DA_XU_LY_XONG'].includes(s.trang_thai);
     deadline = `<div class="bgql-deadline${past?' past':''}">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       Hạn: ${pad(dt.getDate())}/${pad(dt.getMonth()+1)} ${pad(dt.getHours())}:${pad(dt.getMinutes())}
       ${showCount ? `<span class="bgql-dl-count" data-deadline="${escHtml(s.deadline_xu_ly)}">—</span>`
                   : (past?'<span style="color:#DC2626;font-weight:800;margin-left:4px">QUÁ HẠN</span>':'')}
@@ -607,7 +607,7 @@ function bgqlSuVuCardHtml(s){
       ${bgqlSelectedIds.has(s.id)?'checked':''}
       onclick="event.stopPropagation(); bgqlToggleSelect('${s.id}')">` : '';
 
-  return `<div class="bgql-card ${bgqlSelectedIds.has(s.id)?'bgql-card-selected':''}" style="border-left:4px solid ${accent}" onclick="if(!event.target.closest('.bgql-act,.bgql-card-actions,.bgql-card-cbx,a,button,input,textarea,select')){ if(bgqlMultiSelectMode){bgqlToggleSelect('${s.id}')} else {bgqlOpenSuVuDetail('${s.id}')} }">
+  return `<div class="bgql-card ${bgqlSelectedIds.has(s.id)?'bgql-card-selected':''}" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent))" onclick="if(!event.target.closest('.bgql-act,.bgql-card-actions,.bgql-card-cbx,a,button,input,textarea,select')){ if(bgqlMultiSelectMode){bgqlToggleSelect('${s.id}')} else {bgqlOpenSuVuDetail('${s.id}')} }">
     ${checkbox}
     <div class="bgql-card-head">
       <span class="bgql-md-tag bgql-md-${s.muc_do||'CAN_THIET'}">${mdLbl}</span>
@@ -728,7 +728,7 @@ window.bgqlOpenPhanHoi = function(id, focusField){
       </div>
       <div class="bgql-modal-body">
         <div class="bgql-modal-sv">
-          <div style="font-weight:700;color:#0F172A;margin-bottom:4px">${escHtml(sv.tieu_de)}</div>
+          <div style="font-weight:600;color:#0F172A;margin-bottom:4px">${escHtml(sv.tieu_de)}</div>
           <div style="font-size:12px;color:#64748B">${escHtml(sv.ten_ch_snapshot||sv.ma_ch||'')} · ${escHtml(sv.nguoi_tao_ten||'')}${sv.ma_sv?` · <b style="color:#0F2E45">${escHtml(sv.ma_sv)}</b>`:''}</div>
         </div>
 
@@ -1011,11 +1011,11 @@ window.bgqlTlSearchInput = function(kw){
   bgqlTlSearchTimer = setTimeout(() => {
     const all = bgqlTimelineCache || [];
     const low = kw.toLowerCase();
-    const kvs = [...new Set(all.map(b=>b.khu_vuc).filter(k=>k && k.toLowerCase().includes(low)))].slice(0,3);
+    const kvs = [...new Set(all.map(b=>b.khu_vuc).filter(k=>k && k.nsCo(low)))].slice(0,3);
     const chMap = new Map();
     all.forEach(b => { if (b.ma_ch && !chMap.has(b.ma_ch)) {
       const ten = b.ten_ch_snapshot||b.ma_ch;
-      if (ten.toLowerCase().includes(low) || b.ma_ch.toLowerCase().includes(low)) chMap.set(b.ma_ch, ten);
+      if (ten.nsCo(low) || b.ma_ch.nsCo(low)) chMap.set(b.ma_ch, ten);
     }});
     const chs = [...chMap.entries()].slice(0,6);
     let html = '';
@@ -1088,7 +1088,7 @@ function bgqlTLCardHtml(b){
     </div>`;
   }
 
-  return `<div class="bg-tl-card" onclick="bgOpenBanGiaoDetail('${b.id}')" style="border-left:4px solid ${accent}">
+  return `<div class="bg-tl-card" onclick="bgOpenBanGiaoDetail('${b.id}')" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent))">
     <div class="bg-tl-head">
       <div class="bg-tl-time">${time}</div>
       <div class="bg-tl-by">${escHtml(b.ten_ch_snapshot||b.ma_ch)} · ${escHtml(b.nguoi_ban_giao_ten||'?')}</div>
@@ -1280,10 +1280,10 @@ window.bgqlStatsSearchInput = function(kw){
   if (!kw || kw.length < 1) { dd.style.display = 'none'; return; }
   bgqlStatsSearchTimer = setTimeout(() => {
     const ds = (bgqlStatsData && bgqlStatsData.ds_ch) || [];
-    const kvs = [...new Set(ds.map(c => c.khu_vuc).filter(k => k && k.toLowerCase().includes(kw.toLowerCase())))].slice(0,5);
+    const kvs = [...new Set(ds.map(c => c.khu_vuc).filter(k => k && k.nsCo(kw.toLowerCase())))].slice(0,5);
     const chs = ds.filter(c => 
-      (c.ten_ch||'').toLowerCase().includes(kw.toLowerCase()) ||
-      (c.ma_ch||'').toLowerCase().includes(kw.toLowerCase())
+      (c.ten_ch||'').nsCo(kw.toLowerCase()) ||
+      (c.ma_ch||'').nsCo(kw.toLowerCase())
     ).slice(0, 8);
     let html = '';
     if (kvs.length > 0) {
@@ -1405,7 +1405,7 @@ function bgqlChRowHtml(c, opened){
           <div class="bgql-ch-row-meta">${escHtml(c.ma_ch)}${c.khu_vuc?' · '+escHtml(c.khu_vuc):''}</div>
         </div>
         ${statusBadge}
-        ${hasSV ? `<svg class="bgql-ch-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>` : ''}
+        ${hasSV ? `<svg class="bgql-ch-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>` : ''}
       </div>
       ${opened && hasSV ? `<div class="bgql-ch-row-detail">
         ${(c.su_vu_ds||[]).map(sv => bgqlSvDetailHtml(sv)).join('')}
@@ -1648,7 +1648,7 @@ function bgqlRenderPrintList(){
           <div class="bgql-print-card${checked?' selected':''}" onclick="bgqlPrintToggleCH('${ch.ma_ch}')">
             <div class="bgql-print-card-check">
               <div class="bgql-print-checkbox${checked?' checked':''}">
-                ${checked ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                ${checked ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
               </div>
             </div>
             <div class="bgql-print-card-info">
@@ -1719,6 +1719,8 @@ window.bgqlPrintOpenGallery = function(ma_ch, startIdx){
   ch.bg_list.forEach(bg => (bg.anh_urls||[]).forEach(u => imgs.push(u)));
   if (imgs.length === 0) return;
   startIdx = Math.max(0, Math.min(startIdx||0, imgs.length-1));
+  // [v18.249] Bộ xem ảnh chung
+  if (typeof nsXemAnh === 'function') { nsXemAnh(imgs.map(u => ({ src: u, ten: ch.ten_ch || ch.ma_ch })), startIdx); return; }
 
   let ov = document.getElementById('bgql-gal-overlay');
   if (ov) ov.remove();
@@ -1729,17 +1731,17 @@ window.bgqlPrintOpenGallery = function(ma_ch, startIdx){
     <div class="bgql-gal-top">
       <div class="bgql-gal-title">${escHtml(ch.ten_ch||ch.ma_ch)}</div>
       <button class="bgql-gal-close" onclick="bgqlPrintCloseGallery()">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="bgql-gal-scroll" id="bgql-gal-scroll">
       ${imgs.map(u => `<div class="bgql-gal-slide"><img src="${u}"></div>`).join('')}
     </div>
     <button class="bgql-gal-nav bgql-gal-prev" onclick="bgqlPrintGalNav(-1)" aria-label="Trước">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
     <button class="bgql-gal-nav bgql-gal-next" onclick="bgqlPrintGalNav(1)" aria-label="Sau">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
     <div class="bgql-gal-counter"><span id="bgql-gal-cur">${startIdx+1}</span> / ${imgs.length}</div>
   `;
@@ -1829,8 +1831,8 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
 .print-cell { display: flex; flex-direction: column; background: #fff; border: 0.5pt solid #94A3B8; border-radius: 2pt; overflow: hidden; min-height: 0; page-break-inside: avoid; break-inside: avoid; }
 .print-cell-img { flex: 1 1 auto; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 3mm; min-height: 0; }
 .print-cell-img img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
-.print-cell-meta { padding: 2.5mm 4mm; font-size: 8.5pt; color: #1E293B; background: #F1F5F9; border-top: 0.5pt solid #CBD5E1; flex-shrink: 0; font-weight: 500; }
-.print-cell-meta b { color: #0F2E45; font-weight: 700; }
+.print-cell-meta { padding: 2.5mm 4mm; font-size: 8.5pt; color: #1E293B; background: #F1F5F9; border-top: 0.5pt solid #CBD5E1; flex-shrink: 0; font-weight: 400; }
+.print-cell-meta b { color: #0F2E45; font-weight: 600; }
 .print-footer { margin-top: 5mm; padding-top: 3mm; border-top: 0.5pt solid #CBD5E1; display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748B; flex-shrink: 0; }
 .print-footer b { color: #0F2E45; }
 `;
@@ -2185,7 +2187,7 @@ function bgqlRenderSuVuDetail(d){
           ${anhBg.length > 3 ? `<div class="bgql-svd-bg-thumb-more">+${anhBg.length-3}</div>` : ''}
         </div>` : ''}
         <div class="bgql-svd-bg-arrow">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
       </div>
     </div>` : ''}
@@ -3055,7 +3057,7 @@ function bgqlRenderHmTree(){
       <div class="bgql-hm-cha">
         <label class="bgql-hm-cha-lbl"><input type="checkbox" ${allChecked?'checked':''} onchange="bgqlToggleHmCha('${g.key}')"><span class="bgql-hm-cha-ten">${g.ten}${partial}</span></label>
         <button type="button" class="bgql-hm-exp${expanded?' open':''}" onclick="bgqlToggleHmExpand('${g.key}')" aria-label="Mở">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
       </div>
       <div class="bgql-hm-children" style="display:${expanded?'block':'none'}">${children}</div>

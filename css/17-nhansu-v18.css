@@ -67,7 +67,7 @@
 #page-nhansu.ns18 .ns-subtab,
 #page-duyetyc.ns18 .ns-subtab{
   flex:1 0 auto;background:transparent!important;border:none!important;box-shadow:none!important;
-  color:var(--ink-2)!important;font-family:inherit;font-weight:700!important;font-size:12.5px;
+  color:var(--ink-2)!important;font-family:inherit;font-weight:600!important;font-size:12.5px;
   padding:9px 14px!important;border-radius:9px!important;cursor:pointer;position:relative;
   white-space:nowrap;transition:.15s}
 #page-nhansu.ns18 .ns-subtab:hover,
@@ -90,7 +90,7 @@
 #page-donnghi-acc.ns18 .ns-time-tab,
 #page-duyetyc.ns18 .ns-time-tab{
   background:var(--surface)!important;border:1.5px solid var(--line)!important;color:var(--ink-2)!important;
-  border-radius:999px!important;font-weight:700!important;font-size:11.5px;padding:6px 13px!important;
+  border-radius:999px!important;font-weight:600!important;font-size:11.5px;padding:6px 13px!important;
   font-family:inherit;white-space:nowrap;transition:.15s}
 #page-nhansu.ns18 .ns-time-tab:hover,
 #page-donnghi-acc.ns18 .ns-time-tab:hover,
@@ -106,7 +106,7 @@
    ============================================================ */
 #page-nhansu.ns18 .ns-tab{
   background:var(--surface)!important;border:1.5px solid var(--line)!important;color:var(--ink-2)!important;
-  border-radius:999px!important;font-weight:700!important;font-size:12px;font-family:inherit;
+  border-radius:999px!important;font-weight:600!important;font-size:12px;font-family:inherit;
   white-space:nowrap;transition:.15s}
 #page-nhansu.ns18 .ns-tab:hover{border-color:var(--teal)!important;color:var(--teal-deep)!important}
 #page-nhansu.ns18 .ns-tab.active{background:var(--teal-deep)!important;border-color:transparent!important;color:#fff!important}
@@ -181,13 +181,13 @@
   background:var(--surface)!important;border:1px solid var(--line);border-radius:var(--r)!important;
   box-shadow:var(--shadow)!important;overflow:hidden}
 #page-nhansu.ns18 .ns-item{border-bottom:1px solid var(--line)!important}
-#page-nhansu.ns18 .ns-ten{color:var(--ink)!important;font-weight:700}
+#page-nhansu.ns18 .ns-ten{color:var(--ink)!important;font-weight:600}
 #page-nhansu.ns18 .ns-sub{color:var(--ink-2)!important}
 #page-nhansu.ns18 .ns-group-sep{
   background:var(--bg)!important;color:var(--ink-3)!important;border-bottom:1px solid var(--line)!important}
 #page-nhansu.ns18 .ns-group-dot{background:var(--teal)!important}
 /* pill trạng thái NV — v18 palette */
-#page-nhansu.ns18 .ns-badge{border-radius:999px;font-weight:700;white-space:nowrap}
+#page-nhansu.ns18 .ns-badge{border-radius:999px;font-weight:600;white-space:nowrap}
 #page-nhansu.ns18 .nsb-dang{background:rgba(46,139,87,.14)!important;color:var(--green)!important}
 #page-nhansu.ns18 .nsb-ra{background:rgba(203,164,90,.20)!important;color:#8a6a1f!important}
 #page-nhansu.ns18 .nsb-ket{background:#EEF1F4!important;color:var(--ink-2)!important}
@@ -236,7 +236,7 @@
    ============================================================ */
 #page-nhansu.ns18 .dnp-day-head,
 #page-donnghi-acc.ns18 .dnp-day-head,
-#page-duyetyc.ns18 .yc-day-header{color:var(--ink)!important;font-weight:700}
+#page-duyetyc.ns18 .yc-day-header{color:var(--ink)!important;font-weight:600}
 #page-nhansu.ns18 .dnp-day-cnt,
 #page-donnghi-acc.ns18 .dnp-day-cnt{background:var(--pink-card)!important;color:var(--magenta)!important}
 #page-duyetyc.ns18 .yc-day-count{background:var(--magenta)!important;color:#fff!important}
@@ -252,7 +252,7 @@
 #page-duyetyc.ns18 .dnp-item{border-bottom-color:var(--line)!important}
 #page-nhansu.ns18 .dnp-name,
 #page-donnghi-acc.ns18 .dnp-name,
-#page-duyetyc.ns18 .dnp-name{color:var(--ink)!important;font-weight:700}
+#page-duyetyc.ns18 .dnp-name{color:var(--ink)!important;font-weight:600}
 #page-nhansu.ns18 .dnp-sub,
 #page-donnghi-acc.ns18 .dnp-sub,
 #page-duyetyc.ns18 .dnp-sub{color:var(--ink-2)!important}
@@ -262,7 +262,7 @@
 /* pill trạng thái đơn */
 #page-nhansu.ns18 .dnp-badge,
 #page-donnghi-acc.ns18 .dnp-badge,
-#page-duyetyc.ns18 .dnp-badge{border-radius:999px;font-weight:700;white-space:nowrap}
+#page-duyetyc.ns18 .dnp-badge{border-radius:999px;font-weight:600;white-space:nowrap}
 #page-nhansu.ns18 .dnpb-cho,
 #page-donnghi-acc.ns18 .dnpb-cho,
 #page-duyetyc.ns18 .dnpb-cho{background:rgba(203,164,90,.20)!important;color:#8a6a1f!important}
@@ -302,7 +302,7 @@
 /* mục "xin đổi lịch" (viền cam inline) → teal (2 id để thắng rule thẻ #yc-content) */
 #page-duyetyc.ns18 #yc-content > .dnp-item.xdl-item,
 #page-duyetyc.ns18 .dnp-item.xdl-item{
-  border-left:3px solid var(--teal)!important;
+  border:1px solid color-mix(in srgb,var(--teal) 32%,transparent)!important;background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent))!important;
   background:linear-gradient(to right,var(--teal-tint) 0%,var(--surface) 55%)!important}
 /* yc-content: item không có card bọc → cho dáng thẻ v18 */
 #page-duyetyc.ns18 #yc-content > .dnp-item{
@@ -315,11 +315,11 @@
 #page-nhansu.ns18 .yc-bulk-ok,
 #page-duyetyc.ns18 .yc-bulk-ok{
   background:var(--grad)!important;color:#fff!important;border:none!important;
-  box-shadow:var(--glow)!important;border-radius:10px!important;font-family:inherit;font-weight:700}
+  box-shadow:var(--glow)!important;border-radius:10px!important;font-family:inherit;font-weight:600}
 #page-nhansu.ns18 .yc-bulk-no,
 #page-duyetyc.ns18 .yc-bulk-no{
   background:var(--surface)!important;color:var(--red)!important;border:1.5px solid rgba(198,55,60,.35)!important;
-  border-radius:10px!important;font-family:inherit;font-weight:700}
+  border-radius:10px!important;font-family:inherit;font-weight:600}
 #page-nhansu.ns18 .yc-bulk-ok::before,#page-nhansu.ns18 .yc-bulk-no::before,
 #page-duyetyc.ns18 .yc-bulk-ok::before,#page-duyetyc.ns18 .yc-bulk-no::before{display:none!important;content:none!important}
 
@@ -331,7 +331,7 @@
   background:var(--surface)!important;border:1.5px solid var(--line)!important;border-radius:10px!important;
   color:var(--ink)!important;font-family:inherit;padding:9px 11px!important}
 #page-nhansu.ns18 .lsd-inp:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
-#page-nhansu.ns18 .lsd-lbl{color:var(--ink-3)!important;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+#page-nhansu.ns18 .lsd-lbl{color:var(--ink-3)!important;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 #page-nhansu.ns18 .lsd-sug{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:var(--shadow-lg)!important}
 /* nút Reset / Xuất Excel */
 #page-nhansu.ns18 .lsd-action-primary{
@@ -366,7 +366,7 @@
   background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
 #page-nhansu.ns18 .lsd-card::before{display:none!important;content:none!important}
 #page-nhansu.ns18 .lsd-card:hover{border-color:var(--teal)!important}
-#page-nhansu.ns18 .lsd-card-name{color:var(--ink)!important;font-weight:700}
+#page-nhansu.ns18 .lsd-card-name{color:var(--ink)!important;font-weight:600}
 #page-nhansu.ns18 .lsd-card-meta{color:var(--ink-2)!important}
 #page-nhansu.ns18 .lsd-card-noidung{color:var(--ink-2)!important}
 #page-nhansu.ns18 .lsd-card-foot{color:var(--ink-3)!important}

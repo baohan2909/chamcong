@@ -30,7 +30,7 @@
 
 /* ns-empty (loading / trống) */
 #page-bangiao.ns18 .ns-empty,
-#page-bangiao-ql.ns18 .ns-empty{color:var(--ink-3);font-size:13px;text-align:center;padding:22px 12px;font-weight:500}
+#page-bangiao-ql.ns18 .ns-empty{color:var(--ink-3);font-size:13px;text-align:center;padding:22px 12px;font-weight:400}
 
 @media (min-width:900px){
   #page-bangiao.ns18.active,
@@ -55,7 +55,7 @@
 #page-bangiao.ns18 .chk-ch-name,
 #page-bangiao-ql.ns18 .chk-ch-name{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.01em;position:relative}
 #page-bangiao.ns18 .chk-ch-sub,
-#page-bangiao-ql.ns18 .chk-ch-sub{font-size:12.5px;font-weight:500;color:var(--ink-2);margin-top:3px;position:relative}
+#page-bangiao-ql.ns18 .chk-ch-sub{font-size:12.5px;font-weight:400;color:var(--ink-2);margin-top:3px;position:relative}
 
 /* ══════════════════════════════════════════════════════════
    3. SUBTABS (tab cấp trang) → track kem, active teal-deep đặc
@@ -63,7 +63,7 @@
 #page-bangiao.ns18 .chk-subtabs,
 #page-bangiao-ql.ns18 .chk-subtabs{background:var(--track);padding:4px;border-radius:12px;gap:4px}
 #page-bangiao.ns18 .chk-subtab,
-#page-bangiao-ql.ns18 .chk-subtab{color:var(--ink-2);font-weight:700;font-size:13px;border-radius:8px}
+#page-bangiao-ql.ns18 .chk-subtab{color:var(--ink-2);font-weight:600;font-size:13px;border-radius:8px}
 #page-bangiao.ns18 .chk-subtab.active,
 #page-bangiao-ql.ns18 .chk-subtab.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(30,95,99,.28)}
 #page-bangiao.ns18 .chk-subtab-count,
@@ -139,9 +139,9 @@
 #page-bangiao.ns18 .chk-group-num{background:var(--track);color:var(--ink-2);font-weight:800}
 #page-bangiao.ns18 .chk-group.done-ok .chk-group-num{background:var(--green);color:#fff;box-shadow:0 3px 10px rgba(46,139,87,.4)}
 #page-bangiao.ns18 .chk-group.done-issue .chk-group-num{background:var(--red);color:#fff;box-shadow:0 3px 10px rgba(198,55,60,.35)}
-#page-bangiao.ns18 .chk-group-title{color:var(--ink);font-weight:700}
-#page-bangiao.ns18 .chk-group.done-ok .chk-group-status{color:var(--green);font-weight:700}
-#page-bangiao.ns18 .chk-group.done-issue .chk-group-status{color:var(--red);font-weight:700}
+#page-bangiao.ns18 .chk-group-title{color:var(--ink);font-weight:600}
+#page-bangiao.ns18 .chk-group.done-ok .chk-group-status{color:var(--green);font-weight:600}
+#page-bangiao.ns18 .chk-group.done-issue .chk-group-status{color:var(--red);font-weight:600}
 #page-bangiao.ns18 .chk-group-arrow{color:var(--ink-3)}
 #page-bangiao.ns18 .chk-item-name{color:var(--ink)}
 #page-bangiao.ns18 .chk-item{border-bottom-color:var(--line)}
@@ -166,7 +166,7 @@
 /* ══════════════════════════════════════════════════════════
    11. MỨC ĐỘ vấn đề (chk-mucdo) — nhẹ=teal · vừa=gold · khẩn=đỏ
    ══════════════════════════════════════════════════════════ */
-#page-bangiao.ns18 .chk-mucdo{border:1.5px solid var(--line);color:var(--ink-2);font-weight:700}
+#page-bangiao.ns18 .chk-mucdo{border:1.5px solid var(--line);color:var(--ink-2);font-weight:600}
 #page-bangiao.ns18 .chk-mucdo.nhe.active{background:var(--teal-deep);color:#fff;border-color:transparent}
 #page-bangiao.ns18 .chk-mucdo.vua.active{background:var(--gold);color:#fff;border-color:transparent}
 #page-bangiao.ns18 .chk-mucdo.khan.active{background:var(--red);color:#fff;border-color:transparent}
@@ -184,13 +184,13 @@
 /* ══════════════════════════════════════════════════════════
    13. SỰ VỤ — thẻ NV (chk-rec / bg-sv-*) : viền mức độ theo tông v18
    ══════════════════════════════════════════════════════════ */
-#page-bangiao.ns18 .chk-rec{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border-left:4px solid var(--teal)}
+#page-bangiao.ns18 .chk-rec{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent))}
 #page-bangiao.ns18 .chk-rec.has-issue{border-left-color:var(--red)}
 #page-bangiao.ns18 .chk-rec-time{color:var(--teal-deep)}
 #page-bangiao.ns18 .chk-rec-badge.ok{background:var(--teal-tint);color:var(--teal-deep)}
 #page-bangiao.ns18 .chk-rec-badge.issue{background:rgba(198,55,60,.12);color:var(--red)}
 
-#page-bangiao.ns18 .bg-sv-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);border-left:4px solid var(--ink-3)}
+#page-bangiao.ns18 .bg-sv-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--ink-3) 32%,transparent);background-image:linear-gradient(color-mix(in srgb,var(--ink-3) 7%,transparent),color-mix(in srgb,var(--ink-3) 7%,transparent))}
 #page-bangiao.ns18 .bg-sv-card.khan{border-left-color:var(--red)}
 #page-bangiao.ns18 .bg-sv-card.quan{border-left-color:var(--gold)}
 #page-bangiao.ns18 .bg-sv-card.can{border-left-color:var(--teal)}
@@ -290,7 +290,7 @@
 #page-bangiao-ql.ns18 .bgql-tc-summary-l{color:var(--teal-deep)}
 #page-bangiao-ql.ns18 .bgql-tc-summary-v{color:var(--magenta)}
 #page-bangiao-ql.ns18 .bgql-tc-summary-s{color:var(--teal-deep)}
-#page-bangiao-ql.ns18 .bgql-tienchi-card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--r);box-shadow:var(--shadow)}
+#page-bangiao-ql.ns18 .bgql-tienchi-card{background:var(--surface);border:1px solid var(--line);border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent));border-radius:var(--r);box-shadow:var(--shadow)}
 #page-bangiao-ql.ns18 .bgql-tienchi-tag{background:var(--teal-tint);color:var(--teal-deep)}
 #page-bangiao-ql.ns18 .bgql-tienchi-amount{color:var(--magenta)}
 #page-bangiao-ql.ns18 .bgql-tc-ch{color:var(--ink)}
@@ -348,7 +348,7 @@
 #page-checklist.ns18{background:var(--bg)}
 #page-checklist.ns18 .chk-wrap{max-width:560px;margin:0 auto;padding:14px 14px 96px}
 #page-checklist.ns18 .chk-topbar{background:var(--bg)}
-#page-checklist.ns18 .ns-empty{color:var(--ink-3);font-size:13px;text-align:center;padding:22px 12px;font-weight:500}
+#page-checklist.ns18 .ns-empty{color:var(--ink-3);font-size:13px;text-align:center;padding:22px 12px;font-weight:400}
 @media (min-width:900px){
   #page-checklist.ns18.active{max-width:none!important;min-width:0!important;margin:0!important;width:auto!important;padding:20px 28px 60px!important;display:block}
   #page-checklist.ns18 .chk-wrap{max-width:none;margin:0;padding:0}
@@ -358,10 +358,10 @@
 #page-checklist.ns18 .chk-ch-info{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px;position:relative;overflow:hidden}
 #page-checklist.ns18 .chk-ch-info::after{content:"";position:absolute;right:-30px;top:-30px;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.16),rgba(63,182,168,.03) 70%);pointer-events:none}
 #page-checklist.ns18 .chk-ch-name{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.01em;position:relative}
-#page-checklist.ns18 .chk-ch-sub{font-size:12.5px;font-weight:500;color:var(--ink-2);margin-top:3px;position:relative}
+#page-checklist.ns18 .chk-ch-sub{font-size:12.5px;font-weight:400;color:var(--ink-2);margin-top:3px;position:relative}
 /* Subtabs */
 #page-checklist.ns18 .chk-subtabs{background:var(--track);padding:4px;border-radius:12px;gap:4px}
-#page-checklist.ns18 .chk-subtab{color:var(--ink-2);font-weight:700;font-size:13px;border-radius:8px}
+#page-checklist.ns18 .chk-subtab{color:var(--ink-2);font-weight:600;font-size:13px;border-radius:8px}
 #page-checklist.ns18 .chk-subtab.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(30,95,99,.28)}
 #page-checklist.ns18 .chk-subtab-count{background:var(--magenta);color:#fff;font-weight:800;border-radius:9px}
 #page-checklist.ns18 .chk-subtab.active .chk-subtab-count{background:rgba(255,255,255,.25);color:#fff}
@@ -382,9 +382,9 @@
 #page-checklist.ns18 .chk-group-num{background:var(--track);color:var(--ink-2);font-weight:800}
 #page-checklist.ns18 .chk-group.done-ok .chk-group-num{background:var(--green);color:#fff;box-shadow:0 3px 10px rgba(46,139,87,.4)}
 #page-checklist.ns18 .chk-group.done-issue .chk-group-num{background:var(--red);color:#fff;box-shadow:0 3px 10px rgba(198,55,60,.35)}
-#page-checklist.ns18 .chk-group-title{color:var(--ink);font-weight:700}
-#page-checklist.ns18 .chk-group.done-ok .chk-group-status{color:var(--green);font-weight:700}
-#page-checklist.ns18 .chk-group.done-issue .chk-group-status{color:var(--red);font-weight:700}
+#page-checklist.ns18 .chk-group-title{color:var(--ink);font-weight:600}
+#page-checklist.ns18 .chk-group.done-ok .chk-group-status{color:var(--green);font-weight:600}
+#page-checklist.ns18 .chk-group.done-issue .chk-group-status{color:var(--red);font-weight:600}
 #page-checklist.ns18 .chk-group-arrow{color:var(--ink-3)}
 #page-checklist.ns18 .chk-item-name{color:var(--ink)}
 #page-checklist.ns18 .chk-item{border-bottom-color:var(--line)}
@@ -403,7 +403,7 @@
 #page-checklist.ns18 .chk-vd-textarea:focus{border-color:var(--red)}
 #page-checklist.ns18 .chk-photo-add{border-color:rgba(198,55,60,.4);color:var(--red)}
 /* Mức độ vấn đề */
-#page-checklist.ns18 .chk-mucdo{border:1.5px solid var(--line);color:var(--ink-2);font-weight:700}
+#page-checklist.ns18 .chk-mucdo{border:1.5px solid var(--line);color:var(--ink-2);font-weight:600}
 #page-checklist.ns18 .chk-mucdo.nhe.active{background:var(--teal-deep);color:#fff;border-color:transparent}
 #page-checklist.ns18 .chk-mucdo.vua.active{background:var(--gold);color:#fff;border-color:transparent}
 #page-checklist.ns18 .chk-mucdo.khan.active{background:var(--red);color:#fff;border-color:transparent}
@@ -415,7 +415,7 @@
 #page-checklist.ns18 .chk-submit-btn{background:var(--grad);color:#fff;box-shadow:var(--glow);border-radius:12px}
 #page-checklist.ns18 .chk-submit-btn:disabled{background:var(--track);color:var(--ink-3);box-shadow:none}
 /* Thẻ sự vụ / bản ghi hôm nay */
-#page-checklist.ns18 .chk-rec{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border-left:4px solid var(--teal)}
+#page-checklist.ns18 .chk-rec{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent))}
 #page-checklist.ns18 .chk-rec.has-issue{border-left-color:var(--red)}
 #page-checklist.ns18 .chk-rec-time{color:var(--teal-deep)}
 #page-checklist.ns18 .chk-rec-badge.ok{background:var(--teal-tint);color:var(--teal-deep)}

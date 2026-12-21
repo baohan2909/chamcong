@@ -22,7 +22,7 @@ function taiDonNghiCuaToi(){
   // [v12-P3] Supabase RPC
   supa.rpc('fn_get_don_nghi_cua_toi', { p_ma_nv: SESSION.ma })
   .then(({ data: arr, error }) => {
-    if(error || !Array.isArray(arr)){listEl.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
+    if(error || !Array.isArray(arr)){listEl.innerHTML=nsLoiHtml('Lỗi tải.');return;}
     
     // [v9.45 BUG-FIX] Group by ngày → tạo cấu trúc theoDon mà renderDonNghiCuaToi cần
     // Adapt sang format cũ: { ngay, loai, ghiChuNV (lyDo|anhUrl), trangThai, ghiChuQLNS, tenCH, maCH }
@@ -129,7 +129,7 @@ function renderDonNghiCuaToi(){
           <span class="dnp-badge ${badgeCls}">${don.trangThai}</span>
         </div>
         ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">Xem ảnh đơn đã gửi</div>`:''}
+        ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn">Xem ảnh đơn đã gửi</div>`:''}
         ${qlnsNote}
       </div>`;
     }).join('');
@@ -360,7 +360,7 @@ function _renderCanhBaoLoai(loaiObj, topNV){
     html+='</div>';
   }
   if((topNV||[]).length){
-    html+='<div style="font-size:11.5px;font-weight:700;color:var(--text-m);margin:6px 0 4px">Nhân viên nhiều cảnh báo nhất</div>';
+    html+='<div style="font-size:11.5px;font-weight:600;color:var(--text-m);margin:6px 0 4px">Nhân viên nhiều cảnh báo nhất</div>';
     html+=topNV.slice(0,5).map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px solid #F1EFE8"><span style="font-size:13px">'+_dashEsc(x.tenNV)+' <span style="color:var(--text-m);font-size:11px">'+_dashEsc(x.maNV)+'</span></span><span style="font-weight:800;color:#DC2626">'+x.soCB+'</span></div>').join('');
   }
   box.innerHTML = html || '<div class="dash-alert-empty">Không có cảnh báo</div>';
@@ -375,7 +375,7 @@ function _renderDiemDash(list){
   const duoi=arr.filter(x=>(x.diem||0)<10);
   let html='<div style="display:flex;gap:10px;margin-bottom:10px"><div style="flex:1;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:9px 11px"><div style="font-size:20px;font-weight:800;color:#15803D">'+avg+'</div><div style="font-size:11px;color:#166534">Điểm trung bình</div></div><div style="flex:1;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:9px 11px"><div style="font-size:20px;font-weight:800;color:#DC2626">'+duoi.length+'</div><div style="font-size:11px;color:#991B1B">NV bị trừ điểm</div></div></div>';
   if(duoi.length){
-    html+='<div style="font-size:11.5px;font-weight:700;color:var(--text-m);margin:4px 0 4px">Điểm thấp nhất</div>';
+    html+='<div style="font-size:11.5px;font-weight:600;color:var(--text-m);margin:4px 0 4px">Điểm thấp nhất</div>';
     html+=duoi.slice(0,5).map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px solid #F1EFE8"><span style="font-size:13px">'+_dashEsc(x.ho_ten||x.ma_nv)+'</span><span style="font-weight:800;color:'+((x.diem||0)>=7?'#D97706':'#DC2626')+'">'+(x.diem||0)+'/10</span></div>').join('');
   } else html+='<div class="dash-alert-empty" style="padding:8px 0">Tất cả NV đạt điểm tối đa</div>';
   box.innerHTML=html;
@@ -389,7 +389,7 @@ function _renderTCDash(list){
   const thieu=list.filter(c=>(c.so_tc||0)===0);
   let html='<div style="display:flex;gap:10px;margin-bottom:10px"><div style="flex:1;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:9px 11px"><div style="font-size:20px;font-weight:800;color:#15803D">'+co+'/'+list.length+'</div><div style="font-size:11px;color:#166534">CH có trưởng ca</div></div><div style="flex:1;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:9px 11px"><div style="font-size:20px;font-weight:800;color:#DC2626">'+thieu.length+'</div><div style="font-size:11px;color:#991B1B">CH thiếu trưởng ca</div></div></div>';
   if(thieu.length){
-    html+='<div style="font-size:11.5px;font-weight:700;color:var(--text-m);margin:4px 0 4px">Cửa hàng thiếu trưởng ca</div>';
+    html+='<div style="font-size:11.5px;font-weight:600;color:var(--text-m);margin:4px 0 4px">Cửa hàng thiếu trưởng ca</div>';
     html+=thieu.slice(0,10).map(c=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px solid #F1EFE8"><span style="font-size:13px">'+_dashEsc(c.ten_ch||c.ma_ch)+'</span><span style="font-size:11px;color:var(--text-m)">'+(c.so_dang_ca||0)+' đang trong ca</span></div>').join('');
   }
   box.innerHTML=html;
@@ -721,15 +721,15 @@ function bscShowCHSug(){
   let matched;
   if (!q) matched = list.slice(0, 12);
   else matched = list.filter(ch =>
-    (ch.ma_ch || '').toLowerCase().includes(q) ||
-    (ch.ten_ch || '').toLowerCase().includes(q) ||
-    (ch.khu_vuc || '').toLowerCase().includes(q)
+    (ch.ma_ch || '').nsCo(q) ||
+    (ch.ten_ch || '').nsCo(q) ||
+    (ch.khu_vuc || '').nsCo(q)
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
     const isDoi = _bscLaDiDong(ch.ten_ch || '', ch.ma_ch || '');
     const tagHtml = isDoi
-      ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>`
+      ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>`
       : '';
     return `<div onmousedown="event.preventDefault();bscPickCH('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
          style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
@@ -775,9 +775,9 @@ function bscShowCHThucSug() {
   let matched;
   if (!q) matched = list.slice(0, 12);
   else matched = list.filter(ch =>
-    (ch.ma_ch || '').toLowerCase().includes(q) ||
-    (ch.ten_ch || '').toLowerCase().includes(q) ||
-    (ch.khu_vuc || '').toLowerCase().includes(q)
+    (ch.ma_ch || '').nsCo(q) ||
+    (ch.ten_ch || '').nsCo(q) ||
+    (ch.khu_vuc || '').nsCo(q)
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch =>
@@ -979,7 +979,7 @@ function taiDonNghiACC(){
       p_q: q || null,
       p_ma_ch: maCH
     }).then(({ data: res, error }) => {
-      if(error || !res){listEl.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
+      if(error || !res){listEl.innerHTML=nsLoiHtml('Lỗi tải.');return;}
       // Adapt: Apps Script trả {tongChoDuyet, theoDon: [{ngay, donList:[]}], theoNV: [...]}
       // RPC mới trả {tongChoDuyet, danhSach: [...]} → group theo ngày
       let ds = res.danhSach || [];
@@ -1022,7 +1022,7 @@ function taiDonNghiACC(){
     // [v12-P3] NV xem
     supa.rpc('fn_get_don_nghi_cua_toi', { p_ma_nv: SESSION.ma })
     .then(({ data: arr, error }) => {
-      if(error || !Array.isArray(arr)){listEl.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
+      if(error || !Array.isArray(arr)){listEl.innerHTML=nsLoiHtml('Lỗi tải.');return;}
       const theoDon = arr.map(d => ({
         ngay: d.ngayNghi,
         soDon: 1,
@@ -1070,7 +1070,7 @@ function _renderACCDnpNV(tu,den){
           <span class="dnp-badge ${badgeCls}">${don.trangThai}</span>
         </div>
         ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">Xem ảnh đính kèm</div>`:''}
+        ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn">Xem ảnh đính kèm</div>`:''}
         ${_dnpNgayGui(don.createdAt)}
         ${qlnsNote}
       </div>`;
@@ -1126,7 +1126,7 @@ function _renderACCDnpQL(){
           <span class="dnp-badge ${badgeCls}">${don.trangThai}</span>
         </div>
         ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">Xem ảnh đính kèm</div>`:''}
+        ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn">Xem ảnh đính kèm</div>`:''}
         ${_dnpNgayGui(don.createdAt)}
         ${nguoiDuyetInfo}
         ${qlnsNote}${btns}
@@ -1412,7 +1412,7 @@ function taiDuyetYC(){
   ])
   .then(([ycRes, doiLichArr]) => {
     const { data: res, error } = ycRes;
-    if(error || !res){content.innerHTML='<div class="dnp-empty">Lỗi tải.</div>';return;}
+    if(error || !res){content.innerHTML=nsLoiHtml('Lỗi tải.');return;}
     
     // [v9.45] Convert lich_ca XIN ĐỔI LỊCH thành format giống donNghi để inject vào UI
     const doiLichItems = (doiLichArr || []).map(lc => {
@@ -1515,7 +1515,7 @@ function _renderYC(filterQ){
   let ds = _ycTab==='donnghi' ? (_ycData.donNghi||[]) : (_ycData.giaiTrinh||[]);
   // [v12-FIX] Filter local theo tên/mã NV
   if(filterQ){
-    ds = ds.filter(d => (d.tenNV||'').toLowerCase().includes(filterQ) || (d.maNV||'').toLowerCase().includes(filterQ));
+    ds = ds.filter(d => (d.tenNV||'').nsCo(filterQ) || (d.maNV||'').nsCo(filterQ));
   }
   const ttFilter = (document.getElementById('yc-filter-tt')||{}).value || '';
   // Hiện/ẩn nút duyệt tất cả: chỉ khi filter = chờ duyệt
@@ -1559,8 +1559,8 @@ function _renderYC(filterQ){
         let lyDoTxt=lyDo, linkAnh='';
         const pipeIdx=lyDo.indexOf(' | ');
         if(pipeIdx>=0){lyDoTxt=lyDo.substring(0,pipeIdx).trim();linkAnh=lyDo.substring(pipeIdx+3).trim();}
-        return `<div class="dnp-item ${d._isXinDoiLich?'xdl-item':''}" data-dnitem="${d.id||d.maNV+'_'+d.ngay}"${d._isXinDoiLich?' style="border-left:3px solid #EA580C;background:linear-gradient(to right,#FFF7ED 0%,#FFFFFF 50%)"':''}>
-          ${d._isXinDoiLich ? `<div style="display:inline-flex;align-items:center;gap:5px;background:#EA580C;color:#fff;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;margin-bottom:6px;letter-spacing:0.2px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>YÊU CẦU ĐỔI LỊCH</div>` : ''}
+        return `<div class="dnp-item ${d._isXinDoiLich?'xdl-item':''}" data-dnitem="${d.id||d.maNV+'_'+d.ngay}"${d._isXinDoiLich?' style="border:1px solid color-mix(in srgb,#EA580C 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#EA580C 7%,transparent),color-mix(in srgb,#EA580C 7%,transparent));background:linear-gradient(to right,#FFF7ED 0%,#FFFFFF 50%)"':''}>
+          ${d._isXinDoiLich ? `<div style="display:inline-flex;align-items:center;gap:5px;background:#EA580C;color:#fff;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:99px;margin-bottom:6px;letter-spacing:0.2px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>YÊU CẦU ĐỔI LỊCH</div>` : ''}
           <div class="dnp-item-top">
             ${_renderAvatar(d.maNV, d.tenNV, 32)}
             <div class="dnp-info" style="flex:1;margin-left:10px">
@@ -1571,7 +1571,7 @@ function _renderYC(filterQ){
           </div>
           ${d._isXinDoiLich && d._caMoi ? `<div style="margin-top:8px;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #FED7AA;font-size:12px"><div style="color:#9A3412;font-weight:600;font-size:11px;margin-bottom:3px">Đổi thành:</div><div style="color:#7C2D12">${d._caMoi}</div></div>` : ''}
           ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-          ${linkAnh?`<div onclick="window.open('${linkAnh}','_blank')" class="dnp-anh-btn">Xem ảnh đơn đính kèm</div>`:''}
+          ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn">Xem ảnh đơn đính kèm</div>`:''}
           ${(d.trangThai==='CHO_DUYET' && (typeof _canQuanLyNS==='function' && _canQuanLyNS()))?`<div class="ns-duyet-wrap" style="margin-top:8px">
             <button class="ns-btn-ok" onclick="${d._isXinDoiLich?`duyetDoiLichById('${d.id}','Đã duyệt')`:`duyetDonNghiById('${d.id}','Đã duyệt')`}">✓ Duyệt</button>
             <button class="ns-btn-no" onclick="${d._isXinDoiLich?`duyetDoiLichById('${d.id}','Từ chối')`:`duyetDonNghiById('${d.id}','Từ chối')`}">✗ Từ chối</button>
@@ -1615,7 +1615,7 @@ function _renderYC(filterQ){
           ${(d.trangThai==='DA_GIAI_TRINH'||d.trangThai==='CHUA_GIAI_TRINH') && (typeof _canQuanLyNS==='function' && _canQuanLyNS())?`<div class="ns-duyet-wrap" style="margin-top:8px">
             <button class="ns-btn-ok" onclick="duyetGiaiTrinhYC('${d.maNV}','${d.ngay}','Duyệt','${cbId}')">✓ Duyệt</button>
             <button class="ns-btn-no" onclick="duyetGiaiTrinhYC('${d.maNV}','${d.ngay}','Không duyệt','${cbId}')">✗ Không duyệt</button>
-            ${(d.loaiCB==='BỔ SUNG CA')?`<button class="ns-btn-edit" onclick='moModalSuaCB(${JSON.stringify({cbId:d.cbId,maCh:d.maCh,cuaHang:d.cuaHang,gio:d.gio,ngay:d.ngay,noiDung:d.noiDung}).replace(/'/g,"&#39;")})'><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Sửa</button>`:''}
+            ${(d.loaiCB==='BỔ SUNG CA')?`<button class="ns-btn-edit" onclick='moModalSuaCB(${JSON.stringify({cbId:d.cbId,maCh:d.maCh,cuaHang:d.cuaHang,gio:d.gio,ngay:d.ngay,noiDung:d.noiDung}).replace(/'/g,"&#39;")})'><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Sửa</button>`:''}
           </div>`:(d.nguoiDuyet?`<div style="font-size:11px;color:var(--text-m);margin-top:6px">Duyệt bởi: ${d.nguoiDuyet}</div>`:'')}
         </div>`;
       }).join('');
@@ -1744,7 +1744,7 @@ function showToastVoiHoanTac(msg, token, expiresAt){
     t.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:12px;background:var(--green,#1D9E75);color:white;font-size:13px;font-weight:600;z-index:3001;max-width:340px;box-shadow:0 4px 16px rgba(0,0,0,.2);display:flex;align-items:center;gap:12px';
     document.body.appendChild(t);
   }
-  t.innerHTML=`<span style="flex:1">${msg}</span><button style="background:rgba(255,255,255,.25);color:white;border:none;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px" onclick="hoanTacDuyet('${token}')">↩ Hoàn tác</button>`;
+  t.innerHTML=`<span style="flex:1">${msg}</span><button style="background:rgba(255,255,255,.25);color:white;border:none;padding:6px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:12px" onclick="hoanTacDuyet('${token}')">↩ Hoàn tác</button>`;
   t.style.display='flex';
   clearTimeout(t._h);t._h=setTimeout(()=>{t.style.display='none';},15000); // hiện 15s
 }

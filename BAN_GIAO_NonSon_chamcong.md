@@ -864,3 +864,27 @@ Nguồn: bản rà soát của nhân viên (Notion) + phản hồi của em (Cla
 - Bật bắt buộc: sau khi đa số máy đã có mã phiên → `fn_admin_set_setting(... 'bao_mat.bat_buoc_phien', true)` hoặc SQL.
 
 **Bản version: v18.248** (đủ 5 chỗ, DB đã cập nhật).
+
+## ⏩ NỐI TIẾP (v18.249 · 21/12/2026 — RÀ SOÁT NHÂN VIÊN: ĐỢT 2 + 3 + 4)
+**Đợt 2 — 4 lỗi đã biết**
+- Camera chấm công lật như gương: class `nsface-guong` đặt transform trên KHUNG `.ns-face-cam` (KHÔNG trên `<video>` — bài học v18.208). iPhone đã cài app (standalone): mới bật cho NS00490 để thử; bật cho mọi người bằng `app_settings.face.guong_ios = true`. Ảnh lưu + nhận diện không đổi.
+- Tìm không dấu toàn app: `nsBoDau(s)` + `"chuỗi".nsCo(q)` (01-config.js). Thay 117 chỗ `.toLowerCase().includes(` + 3 chỗ indexOf.
+- Gợi ý cửa hàng chấm công `#ch-goi-y` (trên ô nhập): tối đa 2 cửa hàng trong bán kính `cc.gps_radius_m` (nới theo độ sai GPS; không có thì 1 cửa hàng gần nhất kèm khoảng cách) + "Lần trước" (`localStorage ns_ch_cuoi_<mã>`, lưu khi gửi chấm công). Đã cho phép định vị → tự tìm, không tự chọn.
+- Thẻ Điểm phong độ bấm được → Theo dõi phong độ (cùng điều kiện mục menu `_hubItemVisible`).
+
+**Đợt 3 — thành phần dùng chung** (`js/core/14-thanh-phan.js` + `css/34-thanh-phan.css`, nạp cuối)
+- Ô chọn ≥10 lựa chọn tự có ô tìm: ô gốc `pointer-events:none`, bấm vùng ô → bảng chọn (điện thoại trượt dưới, máy tính thả xuống). Chọn xong bắn `input`+`change` → onchange cũ chạy y nguyên. Bỏ qua 1 ô: `data-ns-thuong`.
+- Ô ngày hiện dd/mm/yyyy: bọc `.ns-ngay` + lớp chữ phủ; tự KIỂM lại vị trí/cỡ, lệch là gỡ ngay. Gắn khi ô đang hiện (quét lại 40ms/400ms sau mỗi lần bấm). `nsQuetThanhPhan()` để quét tay.
+- Bộ xem ảnh chung `nsXemAnh(ds, viTri)` / `nsMoAnh(url)`: vuốt, chụm phóng, chạm đúp, lăn chuột, tải ảnh gốc; link Google Drive tự đổi sang ảnh xem được; ảnh lỗi → nút "Mở ảnh gốc". Đã nối: ảnh đơn nghỉ/bổ sung (6 chỗ), Mua nón, Hướng dẫn, Bàn giao (bgViewImage, bgSuVuLightbox, thư viện in), Hình ảnh cửa hàng (QL), Livestream. GIỮ bộ xem Mẫu nón (admin) vì có nút yêu thích/xóa.
+- Báo lỗi 3 mức: nhẹ = showToast · tại chỗ = `nsLoiHtml(chiTiet, thuLaiJs)` (42 chỗ "Lỗi tải…" đã đổi, nút Thử lại mặc định `nsThuLaiTrang()` = vẽ lại màn) · chặn = `nsHopLoi(tieuDe, noiDung, {thuLai})` (đã dùng cho chấm công thất bại).
+- Cửa sổ nổi một khuôn: điện thoại trượt dưới (gps-modal, app-confirm, adm2 chuyển từ giữa xuống), máy tính giữa màn 560px bo 16 (pw, đơn nghỉ, giải trình, chi tiết lịch ca, chi tiết NS, 7 cửa sổ Bán hàng — Bán hàng ẩn/hiện bằng độ mờ, không transform).
+
+**Đợt 4 — đồng bộ chi tiết**
+- Độ đậm 3 mức: công cụ `tools/` (ngoài repo) đổi 855 chỗ: 300/500→400, 700→800 nếu cỡ ≥18px còn lại →600, 900→800. Google Fonts chỉ tải 400;600;800. `:where(b,strong){font-weight:600}`. noel_css.py đã sửa + sinh lại.
+- Icon nét 2px: 186 icon 24×24 đổi stroke-width về 2.
+- Bỏ 73 viền nhấn trái 3–4px → viền mảnh 1px + nền nhạt cùng màu (color-mix). Giữ viền trung tính/ẩn (transparent, #E5E7EB, đường nối 2px).
+- Emoji → icon nét: tự động lúc hiển thị (14-thanh-phan.js mục 5, bảng `EMO`), không sửa chữ gốc. Bỏ qua ô nhập/ô chọn/`data-ns-giu-emoji`.
+- Băng tiêu đề máy tính thu gọn (padding 12/22, tiêu đề 19px). Điện thoại giữ nguyên.
+- KHÔNG làm (anh đã chốt trước): bật lại nút AI nổi (24-overlays "BỎ nút AI (FAB)… Aroma chốt"); đổi tên "TN" (có thể anh cố ý viết tắt cho kín).
+
+**Bản version: v18.249** (đủ 5 chỗ; DB cập nhật cùng lần chạy SQL v18.248 phần 2).

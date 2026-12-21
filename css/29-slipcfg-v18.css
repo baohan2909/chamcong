@@ -42,7 +42,7 @@
 /* ── Tabs ── */
 .scf-tabs{display:flex;gap:2px;padding:0 14px;background:var(--scf-surf);
   border-bottom:1px solid var(--scf-line);flex:none}
-.scf-tab{border:none;background:transparent;font:inherit;font-weight:700;font-size:13px;
+.scf-tab{border:none;background:transparent;font:inherit;font-weight:600;font-size:13px;
   color:var(--scf-ink3);padding:13px 14px 11px;cursor:pointer;border-bottom:2.5px solid transparent;
   display:flex;align-items:center;gap:7px}
 .scf-tab .b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--scf-line);
@@ -58,7 +58,7 @@
 /* ── Toolbar ── */
 .scf-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .scf-btn{border:1.5px solid var(--scf-line);background:#fff;color:var(--scf-ink2);border-radius:10px;
-  font:inherit;font-weight:700;font-size:12.5px;padding:9px 13px;cursor:pointer;display:inline-flex;
+  font:inherit;font-weight:600;font-size:12.5px;padding:9px 13px;cursor:pointer;display:inline-flex;
   align-items:center;gap:7px;transition:transform .1s,border-color .12s,box-shadow .12s;white-space:nowrap}
 .scf-btn svg{width:15px;height:15px}
 .scf-btn:hover{border-color:var(--scf-teal2);color:var(--scf-teal)}
@@ -89,7 +89,7 @@
   font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
 .scf-col.custom .scf-pos{background:var(--scf-mag)}
 .scf-col-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.scf-lbl-inp{border:1px solid transparent;border-radius:8px;padding:5px 8px;font:inherit;font-weight:700;
+.scf-lbl-inp{border:1px solid transparent;border-radius:8px;padding:5px 8px;font:inherit;font-weight:600;
   font-size:13.5px;color:var(--scf-ink);background:transparent;width:100%}
 .scf-lbl-inp:hover{background:#F5F6F4}
 .scf-lbl-inp:focus{outline:none;border-color:var(--scf-teal2);background:#fff;box-shadow:0 0 0 3px rgba(63,182,168,.14)}
@@ -115,11 +115,11 @@
 /* ── Import preview ── */
 .scf-imp{background:#F0FBF8;border:1px solid #B9E7DC;border-radius:14px;padding:13px 14px;margin-bottom:13px}
 .scf-imp-hd{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:var(--scf-teal);margin-bottom:8px}
-.scf-imp-hd .cnt{margin-left:auto;font-size:11.5px;color:var(--scf-ink3);font-weight:700}
+.scf-imp-hd .cnt{margin-left:auto;font-size:11.5px;color:var(--scf-ink3);font-weight:600}
 .scf-imp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:190px;overflow:auto}
 .scf-imp-cell{background:#fff;border:1px solid #D7EDE7;border-radius:9px;padding:6px 9px;font-size:11.5px}
 .scf-imp-cell .p{font-weight:800;color:var(--scf-teal);font-size:10px;letter-spacing:.03em}
-.scf-imp-cell .h{font-weight:700;color:var(--scf-ink);margin:1px 0;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scf-imp-cell .h{font-weight:600;color:var(--scf-ink);margin:1px 0;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scf-imp-cell .k{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--scf-ink3)}
 .scf-imp-acts{display:flex;gap:8px;margin-top:11px}
 
@@ -144,7 +144,7 @@
   padding:11px 18px;display:flex;align-items:center;gap:12px}
 .scf-foot-info{font-size:11.5px;color:var(--scf-ink3);line-height:1.4;flex:1;min-width:0}
 .scf-foot-info b{color:var(--scf-ink2)}
-.scf-dirty{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--scf-mag)}
+.scf-dirty{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--scf-mag)}
 .scf-dirty::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--scf-mag);
   box-shadow:0 0 0 4px rgba(214,0,108,.14)}
 .scf-foot-acts{display:flex;gap:8px;flex:none}
@@ -154,13 +154,13 @@
 .scf-save:active{transform:translateY(1px) scale(.985)}
 .scf-save:disabled{opacity:.45;box-shadow:none;cursor:default}
 .scf-ghost{border:1.5px solid var(--scf-line);border-radius:11px;background:#fff;color:var(--scf-ink2);
-  font:inherit;font-weight:700;font-size:13px;padding:11px 16px;cursor:pointer}
+  font:inherit;font-weight:600;font-size:13px;padding:11px 16px;cursor:pointer}
 .scf-ghost:hover{border-color:var(--scf-teal2);color:var(--scf-teal)}
 
 /* ── Gear button trong thẻ đồng bộ (ở #page-tn-admin) ── */
 #page-tn-admin.ns18 .tn-cfg-gear,#page-tu-admin.ns18 .tn-cfg-gear{
   border:1.5px solid var(--tn-line);background:#fff;color:var(--tn-ink2);border-radius:10px;
-  font:inherit;font-weight:700;font-size:12.5px;padding:8px 12px;cursor:pointer;display:inline-flex;
+  font:inherit;font-weight:600;font-size:12.5px;padding:8px 12px;cursor:pointer;display:inline-flex;
   align-items:center;gap:7px;white-space:nowrap}
 #page-tn-admin.ns18 .tn-cfg-gear:hover,#page-tu-admin.ns18 .tn-cfg-gear:hover{border-color:var(--tn-teal2);color:var(--tn-teal)}
 #page-tn-admin.ns18 .tn-cfg-gear svg,#page-tu-admin.ns18 .tn-cfg-gear svg{width:15px;height:15px}
@@ -210,10 +210,10 @@
 .scf-sel2{border:1px solid var(--scf-line);border-radius:8px;padding:5px 7px;font:inherit;font-size:11.5px;color:var(--scf-ink2);background:#fff;max-width:190px}
 .scf-sel-key{flex:1 1 200px;min-width:150px;max-width:100%}
 .scf-sel2:focus{outline:none;border-color:var(--scf-teal2)}
-.scf-zero{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--scf-ink3);cursor:pointer}
+.scf-zero{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--scf-ink3);cursor:pointer}
 .scf-zero input{accent-color:var(--scf-teal)}
 .scf-drow-empty{font-size:11.5px;color:var(--scf-ink3);padding:6px 4px;font-style:italic}
-.scf-addrow{border:1.5px dashed var(--scf-line);background:#fff;color:var(--scf-ink2);border-radius:9px;font:inherit;font-weight:700;font-size:12px;padding:7px;cursor:pointer;width:100%}
+.scf-addrow{border:1.5px dashed var(--scf-line);background:#fff;color:var(--scf-ink2);border-radius:9px;font:inherit;font-weight:600;font-size:12px;padding:7px;cursor:pointer;width:100%}
 .scf-addrow:hover{border-color:var(--scf-teal2);color:var(--scf-teal)}
 .scf-mini{font-size:13px;font-weight:800;line-height:1}
 

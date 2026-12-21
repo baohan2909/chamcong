@@ -51,12 +51,12 @@ function diemHubOpen() {
         <div style="position:absolute;right:55px;top:55px;width:80px;height:80px;border-radius:50%;background:var(--cc-bubble-color-sm)"></div>
         <div style="position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
           <div style="min-width:0">
-            <div style="font-size:10px;font-weight:700;letter-spacing:.6px;opacity:.9">ĐIỂM PHONG ĐỘ</div>
-            <div style="font-size:20px;font-weight:700;margin-top:1px">Điểm hệ thống</div>
+            <div style="font-size:10px;font-weight:600;letter-spacing:.6px;opacity:.9">ĐIỂM PHONG ĐỘ</div>
+            <div style="font-size:20px;font-weight:600;margin-top:1px">Điểm hệ thống</div>
             <div style="font-size:11.5px;opacity:.85;margin-top:2px">Toàn bộ nhân viên · trừ điểm theo lỗi</div>
           </div>
           <div style="display:flex;gap:8px;flex:none">
-            <button onclick="diemHubLoad()" style="background:rgba(255,255,255,.22);border:none;color:#fff;height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">Tải lại</button>
+            <button onclick="diemHubLoad()" style="background:rgba(255,255,255,.22);border:none;color:#fff;height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Tải lại</button>
             <button onclick="document.getElementById('diem-hub-ov').remove()" style="background:rgba(255,255,255,.22);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer">✕</button>
           </div>
         </div>
@@ -81,7 +81,7 @@ function _diemHubControlsHtml() {
   const laChuHT = (typeof SESSION !== 'undefined' && SESSION && SESSION.ma === 'NS00490');
   const nutHangLoat = laChuHT ? `<button onclick="diemBulkOpen()" title="Xóa điểm trừ hàng loạt (cần dãy số bí mật)"
     style="flex:none;padding:0 12px;height:36px;border:1px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;font-size:12px;font-weight:800;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
     Xóa hàng loạt
   </button>` : '';
   return `
@@ -118,7 +118,7 @@ async function diemHubLoad() {
   try {
     const { data, error } = await supa.rpc('fn_diem_tat_ca', { p_thang: _diemHub.thang, p_ma_ch: (typeof _laCuaHang==='function'&&_laCuaHang())?(SESSION.cuaHangMa||null):null });  // [v18.29] CH lọc theo cửa hàng mình
     if (error || !data || !data.success) {
-      body.innerHTML = '<div style="text-align:center;color:#DC2626;padding:34px">Lỗi tải điểm: ' + escHtml((data && data.error) || (error && error.message) || '') + '</div>';
+      body.innerHTML = nsLoiHtml('Lỗi tải điểm: ' + ((data && data.error) || (error && error.message) || ''));
       return;
     }
     _diemHub.list = data.danh_sach || [];
@@ -168,7 +168,7 @@ function _diemHubAnalyticsHtml() {
     const on = _diemHub.loai === k;
     const pct = Math.max(6, Math.round(tk[k] / maxCnt * 100));
     return `<div onclick="diemHubLoai('${k}')" style="display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:9px;cursor:pointer;background:${on ? '#FFF7ED' : 'transparent'};border:1px solid ${on ? '#FED7AA' : 'transparent'}">
-      <div style="flex:none;width:88px;font-size:12px;font-weight:700;color:${L.c};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(L.t)}</div>
+      <div style="flex:none;width:88px;font-size:12px;font-weight:600;color:${L.c};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(L.t)}</div>
       <div style="flex:1;height:8px;background:#F1F5F9;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${L.c};border-radius:99px"></div></div>
       <div style="flex:none;font-size:12.5px;font-weight:800;color:#334155;min-width:26px;text-align:right">${tk[k]}</div>
     </div>`;
@@ -223,7 +223,7 @@ function _diemHubRender() {
       <div onclick="diemHubToggle('${escHtml(r.ma_nv)}')" style="display:flex;align-items:center;gap:11px;padding:11px 12px;cursor:pointer">
         ${avHtml}
         <div style="flex:1;min-width:0">
-          <div style="font-size:14px;font-weight:700;color:#0F2E45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(r.ho_ten || r.ma_nv)}</div>
+          <div style="font-size:14px;font-weight:600;color:#0F2E45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(r.ho_ten || r.ma_nv)}</div>
           <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
             <div style="flex:1;height:6px;background:#F1F5F9;border-radius:99px;overflow:hidden;max-width:120px"><div style="height:100%;width:${Math.max(0, (r.diem || 0)) * 10}%;background:${m.c};border-radius:99px"></div></div>
             <div style="font-size:10.5px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px">${escHtml(r.ten_ch || r.khu_vuc || '—')}${r.so_loi ? ' · ' + r.so_loi + ' lỗi' : ''}</div>
@@ -233,9 +233,9 @@ function _diemHubRender() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l2.5 2.5"/></svg>
         </button>
         <div style="flex:none;text-align:right">
-          <div style="font-size:22px;font-weight:900;color:${m.c};line-height:1">${r.diem == null ? '—' : r.diem}<span style="font-size:12px;color:#CBD5E1;font-weight:700">/10</span></div>
+          <div style="font-size:22px;font-weight:800;color:${m.c};line-height:1">${r.diem == null ? '—' : r.diem}<span style="font-size:12px;color:#CBD5E1;font-weight:600">/10</span></div>
         </div>
-        <svg viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2.4" style="width:16px;height:16px;flex:none;transform:rotate(${isOpen ? 90 : 0}deg);transition:transform .15s"><polyline points="9 18 15 12 9 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2" style="width:16px;height:16px;flex:none;transform:rotate(${isOpen ? 90 : 0}deg);transition:transform .15s"><polyline points="9 18 15 12 9 6"/></svg>
       </div>
       <div id="diem-ct-${escHtml(r.ma_nv)}" style="display:${isOpen ? 'block' : 'none'};border-top:1px solid #F1F5F9;padding:${isOpen ? '10px 12px' : '0'}">${isOpen ? '<div style="color:#94A3B8;font-size:12.5px;text-align:center;padding:8px">Đang tải...</div>' : ''}</div>
     </div>`;
@@ -253,7 +253,7 @@ async function _diemHubLoadCt(maNv) {
   const box = document.getElementById('diem-ct-' + maNv); if (!box) return;
   try {
     const { data, error } = await supa.rpc('fn_diem_chi_tiet', { p_ma_nv: maNv, p_thang: _diemHub.thang });
-    if (error || !data || !data.success) { box.innerHTML = '<div style="color:#DC2626;font-size:12.5px;padding:8px">Lỗi tải chi tiết</div>'; return; }
+    if (error || !data || !data.success) { box.innerHTML = nsLoiHtml('Lỗi tải chi tiết'); return; }
     const sk = data.su_kien || [];
     if (!sk.length) { box.innerHTML = '<div style="color:#16A34A;font-size:12.5px;text-align:center;padding:10px 8px">Không có lỗi nào trong tháng</div>'; return; }
     box.innerHTML = sk.map(e => {
@@ -262,11 +262,11 @@ async function _diemHubLoadCt(maNv) {
       return `<div style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #F5F7FA">
         <div style="flex:none;width:8px;height:8px;border-radius:50%;background:${off ? '#CBD5E1' : L.c}"></div>
         <div style="flex:1;min-width:0;${off ? 'opacity:.5' : ''}">
-          <div style="font-size:13px;font-weight:700;${off ? 'text-decoration:line-through' : ''}"><span style="color:${L.c}">${escHtml(L.t)}</span></div>
+          <div style="font-size:13px;font-weight:600;${off ? 'text-decoration:line-through' : ''}"><span style="color:${L.c}">${escHtml(L.t)}</span></div>
           <div style="font-size:11px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(_diemNgay(e.ngay))} · ${escHtml(e.mo_ta || '')}</div>
         </div>
         ${(typeof _laCuaHang==='function'&&_laCuaHang()) ? '' : `<button onclick="diemHubMien('${escHtml(maNv)}','${escHtml(e.loai)}','${escHtml((e.source_key || '').replace(/'/g, ''))}','${escHtml(e.ngay || '')}')"
-          style="flex:none;border:1px solid ${off ? '#CBD5E1' : '#FCA5A5'};background:${off ? '#F8FAFC' : '#FEF2F2'};color:${off ? '#64748B' : '#DC2626'};font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:9px;cursor:pointer;white-space:nowrap">${off ? 'Khôi phục' : 'Xóa điểm trừ'}</button>`}
+          style="flex:none;border:1px solid ${off ? '#CBD5E1' : '#FCA5A5'};background:${off ? '#F8FAFC' : '#FEF2F2'};color:${off ? '#64748B' : '#DC2626'};font-size:11.5px;font-weight:600;padding:6px 11px;border-radius:9px;cursor:pointer;white-space:nowrap">${off ? 'Khôi phục' : 'Xóa điểm trừ'}</button>`}
       </div>`;
     }).join('') + `<div style="font-size:11px;color:#94A3B8;text-align:center;padding:8px 0 2px">Điểm: <b style="color:#0F2E45">${data.diem}/10</b> · ${data.so_su_kien} lỗi · ${data.so_mien} đã xóa</div>`;
   } catch (e) { box.innerHTML = '<div style="color:#DC2626;font-size:12.5px;padding:8px">Lỗi kết nối</div>'; }
@@ -286,12 +286,12 @@ window.diemSearchInput = function (kw) {
   _diemSearchTimer = setTimeout(() => {
     const low = kw.toLowerCase();
     const list = _diemHub.list;
-    const kvs = [...new Set(list.map(r => r.khu_vuc).filter(k => k && k.toLowerCase().includes(low)))].slice(0, 3);
+    const kvs = [...new Set(list.map(r => r.khu_vuc).filter(k => k && k.nsCo(low)))].slice(0, 3);
     const chMap = new Map();
-    list.forEach(r => { if (r.ma_ch && !chMap.has(r.ma_ch)) { const t = r.ten_ch || r.ma_ch; if (t.toLowerCase().includes(low) || String(r.ma_ch).toLowerCase().includes(low)) chMap.set(r.ma_ch, t); } });
+    list.forEach(r => { if (r.ma_ch && !chMap.has(r.ma_ch)) { const t = r.ten_ch || r.ma_ch; if (t.nsCo(low) || String(r.ma_ch).nsCo(low)) chMap.set(r.ma_ch, t); } });
     const chs = [...chMap.entries()].slice(0, 5);
-    const nvs = list.filter(r => (r.ho_ten || '').toLowerCase().includes(low) || String(r.ma_nv).toLowerCase().includes(low)).slice(0, 6);
-    const lbl = t => `<div style="font-size:10.5px;font-weight:700;color:#94A3B8;padding:6px 8px 3px">${t}</div>`;
+    const nvs = list.filter(r => (r.ho_ten || '').nsCo(low) || String(r.ma_nv).nsCo(low)).slice(0, 6);
+    const lbl = t => `<div style="font-size:10.5px;font-weight:600;color:#94A3B8;padding:6px 8px 3px">${t}</div>`;
     const it = (act, html) => `<div onclick="${act}" style="padding:8px 9px;border-radius:8px;cursor:pointer;font-size:13px;color:#0F6E56" onmouseover="this.style.background='#E1F5EE'" onmouseout="this.style.background='transparent'">${html}</div>`;
     let html = '';
     if (kvs.length) html += lbl('Khu vực') + kvs.map(k => it(`diemPickKhu('${escHtml(k)}')`, escHtml(k))).join('');
@@ -367,7 +367,7 @@ function diemBulkOpen() {
   const thang = _diemHub.thang;
 
   const fldCss = 'width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;color:#0F2E45;background:#fff;font-family:inherit';
-  const lblCss = 'display:block;font-size:11px;font-weight:700;color:#64748B;letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px';
+  const lblCss = 'display:block;font-size:11px;font-weight:600;color:#64748B;letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px';
 
   ov.innerHTML = `
     <div style="background:#fff;width:100%;max-width:560px;max-height:92vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden">
@@ -441,7 +441,7 @@ async function diemBulkPreview() {
     }
     const n = data.so_diem_tru || 0, nnv = data.so_nhan_vien || 0;
     if (n === 0) {
-      box.innerHTML = '<span style="color:#0F6E56;font-weight:700">Không có điểm trừ nào khớp bộ lọc</span>';
+      box.innerHTML = '<span style="color:#0F6E56;font-weight:600">Không có điểm trừ nào khớp bộ lọc</span>';
       _diemBulk.previewed = null;
     } else {
       box.innerHTML = 'Sẽ xóa <b style="color:#B91C1C;font-size:16px">' + n + '</b> điểm trừ của <b>' + nnv + '</b> nhân viên · tháng ' + escHtml(args.p_thang);
@@ -480,7 +480,7 @@ async function diemBulkExecute() {
       if (result) result.innerHTML = '<div style="color:#B91C1C;background:#FEF2F2;border:1px solid #FCA5A5;padding:10px 12px;border-radius:10px">Lỗi: ' + escHtml((data && data.error) || (error && error.message) || 'không rõ') + '</div>';
       return;
     }
-    if (result) result.innerHTML = '<div style="color:#065F46;background:#D1FAE5;border:1px solid #6EE7B7;padding:10px 12px;border-radius:10px;font-weight:700">✓ Đã xóa ' + (data.so_diem_tru || 0) + ' điểm trừ (' + (data.so_nhan_vien || 0) + ' nhân viên)</div>';
+    if (result) result.innerHTML = '<div style="color:#065F46;background:#D1FAE5;border:1px solid #6EE7B7;padding:10px 12px;border-radius:10px;font-weight:600">✓ Đã xóa ' + (data.so_diem_tru || 0) + ' điểm trừ (' + (data.so_nhan_vien || 0) + ' nhân viên)</div>';
     showToast('✓ Đã xóa ' + (data.so_diem_tru || 0) + ' điểm trừ', 'ok');
     _diemBulk.previewed = null;
     // Reload hub để cập nhật số liệu
@@ -555,10 +555,10 @@ async function diemHistoryOpen(maNv, hoTen) {
           return `<div style="display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid #F5F7FA">
             <div style="flex:none;width:8px;height:8px;border-radius:50%;background:${off ? '#CBD5E1' : L.c}"></div>
             <div style="flex:1;min-width:0;${off ? 'opacity:.5' : ''}">
-              <div style="font-size:12.5px;font-weight:700;color:${L.c};${off ? 'text-decoration:line-through' : ''}">${escHtml(L.t)}</div>
+              <div style="font-size:12.5px;font-weight:600;color:${L.c};${off ? 'text-decoration:line-through' : ''}">${escHtml(L.t)}</div>
               <div style="font-size:11px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(_diemNgay(e.ngay))} · ${escHtml(e.mo_ta || '')}</div>
             </div>
-            ${off ? '<div style="flex:none;font-size:10px;font-weight:700;color:#64748B;background:#F1F5F9;padding:3px 8px;border-radius:99px">đã xóa</div>'
+            ${off ? '<div style="flex:none;font-size:10px;font-weight:600;color:#64748B;background:#F1F5F9;padding:3px 8px;border-radius:99px">đã xóa</div>'
                   : '<div style="flex:none;font-size:13px;font-weight:800;color:#DC2626">−1</div>'}
           </div>`;
         }).join('') +
@@ -571,7 +571,7 @@ async function diemHistoryOpen(maNv, hoTen) {
     body.innerHTML = `<div style="font-size:11.5px;color:#94A3B8;margin-bottom:10px">Tổng <b style="color:#DC2626">${tongLoi}</b> lỗi còn tính${tongMien ? ' · <b>' + tongMien + '</b> đã xóa' : ''}</div>` + html;
   } catch (e) {
     const body = document.getElementById('diem-history-body');
-    if (body) body.innerHTML = '<div style="text-align:center;color:#DC2626;padding:34px">Lỗi tải lịch sử</div>';
+    if (body) body.innerHTML = nsLoiHtml('Lỗi tải lịch sử');
   }
 }
 function diemHistoryClose() { const o = document.getElementById('diem-history-ov'); if (o) o.remove(); }

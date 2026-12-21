@@ -81,7 +81,7 @@ function _chqBoLoc(){
   const q = _chq.q.trim().toLowerCase();
   let ds = _chq.ds.filter(x => {
     if (_chq.kv && x.khu_vuc !== _chq.kv) return false;
-    if (q && ((x.ten_ch || '') + ' ' + (x.ma_ch || '')).toLowerCase().indexOf(q) === -1) return false;
+    if (q && !((x.ten_ch || '') + ' ' + (x.ma_ch || '')).nsCo(q)) return false;
     return true;
   });
   const dem = { all: ds.length, co: ds.filter(x => x.anh).length, chua: ds.filter(x => !x.anh).length, cu: ds.filter(_chqCu).length };
@@ -196,7 +196,7 @@ function _chqVeCt(){
       '<div class="bsk-mhead"><div class="nm">' + e(ch.ten_ch) + '</div><div class="mt">' + e([ch.khu_vuc, ch.ma_ch].filter(Boolean).join(' · ')) + '</div>' +
         '<button type="button" class="bsk-mx chq-x" aria-label="Đóng" onclick="chqDong()">×</button></div>' +
       '<div class="bsk-mbody chq-ct">' +
-        '<a class="chq-ct-anh" href="' + e(CHA.url(a.path_in)) + '" target="_blank" rel="noopener"><img src="' + e(CHA.url(a.path_in)) + '" alt=""></a>' +
+        '<a class="chq-ct-anh" href="' + e(CHA.url(a.path_in)) + '" target="_blank" rel="noopener" onclick="if(window.nsXemAnh){event.preventDefault();nsXemAnh([{src:this.href,ten:' + e(JSON.stringify(ch.ten_ch || '')) + '}],0);}"><img src="' + e(CHA.url(a.path_in)) + '" alt=""></a>' +
         '<div class="chq-ct-tt">' +
           dong('Chụp lúc', e(CHA.ngayGio(a.chup_luc)) + (guiTre ? ' <small>(gửi ' + e(CHA.ngayGio(a.gui_luc)) + ')</small>' : '')) +
           dong('Nguồn ảnh', e(nguon)) +

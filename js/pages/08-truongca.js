@@ -110,7 +110,7 @@ function tcCardHtml(coNutChuyen){
     <div style="position:absolute;right:36px;top:24px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.10)"></div>
     <div style="position:relative;z-index:1;display:flex;align-items:center;gap:13px">
       <div style="flex:none;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px">${TC_FLAG_SVG}</svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px">${TC_FLAG_SVG}</svg>
       </div>
       <div style="flex:1;min-width:0">
         <div style="font-size:10px;font-weight:800;letter-spacing:.13em;color:rgba(255,255,255,.85);text-transform:uppercase">Trưởng ca · Phụ trách cửa hàng</div>
@@ -193,12 +193,12 @@ function tcAskDialog(onYes, onNo){
   root.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center';
   root.innerHTML=`<div style="background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:22px 20px 26px">
     <div style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#F97316,#C2410C);display:flex;align-items:center;justify-content:center;margin-bottom:14px">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:25px;height:25px">${TC_FLAG_SVG}</svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:25px;height:25px">${TC_FLAG_SVG}</svg>
     </div>
     <div style="font-size:18px;font-weight:800;color:#0F2E45">Bạn có phải Trưởng ca hiện tại không?</div>
     <div style="font-size:13px;color:#64748B;margin-top:6px;line-height:1.5">Ca này chưa có Trưởng ca. Chọn "Là Trưởng ca" nếu bạn chịu trách nhiệm chính trong ca.</div>
     <div style="display:flex;gap:10px;margin-top:20px">
-      <button id="tc-ask-no" style="flex:1;padding:14px;border:1.5px solid #E2E8F0;border-radius:13px;background:#fff;color:#64748B;font-size:15px;font-weight:700;cursor:pointer">Không</button>
+      <button id="tc-ask-no" style="flex:1;padding:14px;border:1.5px solid #E2E8F0;border-radius:13px;background:#fff;color:#64748B;font-size:15px;font-weight:600;cursor:pointer">Không</button>
       <button id="tc-ask-yes" style="flex:1;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,#F97316,#C2410C);color:#fff;font-size:15px;font-weight:800;cursor:pointer">Là Trưởng ca</button>
     </div>
   </div>`;
@@ -215,8 +215,8 @@ function tcOpenTransfer(){
   const list=others.length
     ? others.map(p=>`<button onclick="tcDoTransfer('${escHtml(p.ma_nv)}',this.getAttribute('data-ten'))" data-ten="${escHtml(p.ten||p.ma_nv)}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;border:1px solid #E6EBF0;border-radius:13px;background:#fff;cursor:pointer;margin-bottom:8px">
         <div style="flex:none;width:36px;height:36px;border-radius:10px;background:#FFF7ED;color:#C2410C;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">${escHtml((p.ten||'?').trim().charAt(0)||'?')}</div>
-        <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#0F2E45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.ten||p.ma_nv)}</div><div style="font-size:11px;color:#94A3B8">${escHtml(p.ma_nv)} · đang trong ca</div></div>
-        <svg viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.4" style="width:18px;height:18px;flex:none"><polyline points="9 18 15 12 9 6"/></svg>
+        <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;color:#0F2E45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.ten||p.ma_nv)}</div><div style="font-size:11px;color:#94A3B8">${escHtml(p.ma_nv)} · đang trong ca</div></div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" style="width:18px;height:18px;flex:none"><polyline points="9 18 15 12 9 6"/></svg>
       </button>`).join('')
     : '<div style="text-align:center;color:#94A3B8;font-size:13px;padding:24px 8px;line-height:1.5">Chưa có nhân viên nào khác đang trong ca tại cửa hàng này để nhận Trưởng ca.</div>';
   root.innerHTML=`<div style="background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 18px 24px;max-height:80vh;overflow-y:auto">
@@ -256,8 +256,8 @@ function tcAskRaCaTransfer(others, go, cancel){
   root.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center';
   const list=others.map(p=>`<button onclick="tcRaCaPick('${escHtml(p.ma_nv)}',this.getAttribute('data-ten'))" data-ten="${escHtml(p.ten||p.ma_nv)}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;border:1px solid #E6EBF0;border-radius:13px;background:#fff;cursor:pointer;margin-bottom:8px">
       <div style="flex:none;width:36px;height:36px;border-radius:10px;background:#FFF7ED;color:#C2410C;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">${escHtml((p.ten||'?').trim().charAt(0)||'?')}</div>
-      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#0F2E45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.ten||p.ma_nv)}</div><div style="font-size:11px;color:#94A3B8">${escHtml(p.ma_nv)} · đang trong ca</div></div>
-      <svg viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.4" style="width:18px;height:18px;flex:none"><polyline points="9 18 15 12 9 6"/></svg>
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;color:#0F2E45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.ten||p.ma_nv)}</div><div style="font-size:11px;color:#94A3B8">${escHtml(p.ma_nv)} · đang trong ca</div></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" style="width:18px;height:18px;flex:none"><polyline points="9 18 15 12 9 6"/></svg>
     </button>`).join('');
   root.innerHTML=`<div style="background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 18px 24px;max-height:80vh;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -268,11 +268,11 @@ function tcAskRaCaTransfer(others, go, cancel){
     <div style="font-size:10.5px;font-weight:800;color:#94A3B8;letter-spacing:.6px;margin-bottom:8px">CHUYỂN CHO NGƯỜI ĐANG TRONG CA</div>
     ${list}
     <div style="display:flex;align-items:center;gap:10px;margin:12px 0">
-      <div style="flex:1;height:1px;background:#E6EBF0"></div><div style="font-size:11px;color:#94A3B8;font-weight:700">HOẶC</div><div style="flex:1;height:1px;background:#E6EBF0"></div>
+      <div style="flex:1;height:1px;background:#E6EBF0"></div><div style="font-size:11px;color:#94A3B8;font-weight:600">HOẶC</div><div style="flex:1;height:1px;background:#E6EBF0"></div>
     </div>
     <button onclick="tcRaCaSkip()" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;border:1.5px solid #CBD5E1;border-radius:13px;background:#F8FAFC;cursor:pointer">
       <div style="flex:none;width:36px;height:36px;border-radius:10px;background:#EEF2F7;color:#475569;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/></svg></div>
-      <div style="flex:1"><div style="font-size:14px;font-weight:700;color:#0F2E45">Ra ca — không chuyển Trưởng ca</div><div style="font-size:11px;color:#94A3B8">Chỉ kết thúc ca của bạn, không bàn giao cho ai</div></div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:600;color:#0F2E45">Ra ca — không chuyển Trưởng ca</div><div style="font-size:11px;color:#94A3B8">Chỉ kết thúc ca của bạn, không bàn giao cho ai</div></div>
     </button>
   </div>`;
   document.body.appendChild(root);
@@ -308,12 +308,12 @@ function tcOpenGiamSat(){
         <div style="position:absolute;right:55px;top:55px;width:80px;height:80px;border-radius:50%;background:var(--cc-bubble-color-sm)"></div>
         <div style="position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
           <div style="min-width:0">
-            <div style="font-size:10px;font-weight:700;letter-spacing:.6px;opacity:.9">GIÁM SÁT</div>
-            <div style="font-size:20px;font-weight:700;margin-top:1px">Trưởng ca toàn chuỗi</div>
+            <div style="font-size:10px;font-weight:600;letter-spacing:.6px;opacity:.9">GIÁM SÁT</div>
+            <div style="font-size:20px;font-weight:600;margin-top:1px">Trưởng ca toàn chuỗi</div>
             <div id="tcgs-sub" style="font-size:11.5px;opacity:.85;margin-top:2px">Hôm nay</div>
           </div>
           <div style="display:flex;gap:8px;flex:none">
-            <button onclick="tcGsReload()" style="background:rgba(255,255,255,.22);border:none;color:#fff;height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">Tải lại</button>
+            <button onclick="tcGsReload()" style="background:rgba(255,255,255,.22);border:none;color:#fff;height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Tải lại</button>
             <button onclick="document.getElementById('tcgs-overlay').remove()" style="background:rgba(255,255,255,.22);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer">✕</button>
           </div>
         </div>
@@ -330,7 +330,7 @@ async function tcGsReload(){
   body.innerHTML='<div style="text-align:center;color:#64748B;padding:30px">Đang tải...</div>';
   try{
     const { data, error } = await supa.rpc('fn_truong_ca_toan_chuoi',{p_ngay:tcToday(), p_ma_ch:(typeof _laCuaHang==='function'&&_laCuaHang())?(SESSION.cuaHangMa||null):null});  // [v18.29] CH chỉ xem cửa hàng mình
-    if(error||!data){ body.innerHTML='<div style="text-align:center;color:#DC2626;padding:30px">Lỗi tải dữ liệu.</div>'; return; }
+    if(error||!data){ body.innerHTML=nsLoiHtml('Lỗi tải dữ liệu.'); return; }
     _tcGsData=data;
     // [v18.140] Ẩn trưởng ca có phân quyền khỏi tài khoản cửa hàng (nếu ds_tc có mã NV)
     if (typeof _laCuaHang === 'function' && _laCuaHang() && typeof _locPhanQuyenCH === 'function' && _tcGsData && Array.isArray(_tcGsData.cua_hang)){
@@ -381,15 +381,15 @@ function tcGsRender(){
     const n=s.so_tc||0;
     const badge = n>=2 ? `<span style="background:#FEE2E2;color:#DC2626;font-weight:800;font-size:12px;padding:4px 10px;border-radius:9px;white-space:nowrap">${n} TC ⚠</span>`
       : n===1 ? `<span style="background:#D1FAE5;color:#059669;font-weight:800;font-size:12px;padding:4px 10px;border-radius:9px;white-space:nowrap">1 TC</span>`
-      : `<span style="background:#F1F5F9;color:#94A3B8;font-weight:700;font-size:12px;padding:4px 10px;border-radius:9px;white-space:nowrap">Chưa có TC</span>`;
+      : `<span style="background:#F1F5F9;color:#94A3B8;font-weight:600;font-size:12px;padding:4px 10px;border-radius:9px;white-space:nowrap">Chưa có TC</span>`;
     const tcLines=(Array.isArray(s.ds_tc)&&s.ds_tc.length)
-      ? '<div style="margin-top:9px;padding-top:9px;border-top:1px solid #F1F5F9;display:flex;flex-direction:column;gap:5px">'+s.ds_tc.map(t=>`<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#334155"><svg viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2.2" style="width:14px;height:14px;flex:none">${TC_FLAG_SVG}</svg><b style="font-weight:700">${escHtml(t.ten||'')}</b><span style="color:#94A3B8">· vào ${escHtml(t.gio_vao||'--')}</span></div>`).join('')+'</div>'
+      ? '<div style="margin-top:9px;padding-top:9px;border-top:1px solid #F1F5F9;display:flex;flex-direction:column;gap:5px">'+s.ds_tc.map(t=>`<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#334155"><svg viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" style="width:14px;height:14px;flex:none">${TC_FLAG_SVG}</svg><b style="font-weight:600">${escHtml(t.ten||'')}</b><span style="color:#94A3B8">· vào ${escHtml(t.gio_vao||'--')}</span></div>`).join('')+'</div>'
       : '';
     const border = n>=2 ? 'border:1.5px solid #FCA5A5' : n===0 ? 'border:1px solid #FDE68A' : 'border:1px solid #E6EBF0';
     return `<div style="background:#fff;border-radius:14px;padding:13px 14px;margin-bottom:9px;${border}">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
         <div style="flex:1;min-width:0">
-          <div style="font-size:14.5px;font-weight:700;color:#0F2E45">${escHtml(s.ten_ch||s.ma_ch)}</div>
+          <div style="font-size:14.5px;font-weight:600;color:#0F2E45">${escHtml(s.ten_ch||s.ma_ch)}</div>
           <div style="font-size:11.5px;color:#94A3B8;margin-top:2px">${escHtml(s.ma_ch)}${s.khu_vuc&&s.khu_vuc!=='—'?' · '+escHtml(s.khu_vuc):''} · ${s.so_dang_ca||0} người trong ca</div>
         </div>
         ${badge}
@@ -410,11 +410,11 @@ window.tcGsSearchInput=function(kw){
   _tcGsSearchTimer=setTimeout(()=>{
     const all=(_tcGsData&&_tcGsData.cua_hang)||[];
     const low=kw.toLowerCase();
-    const kvs=[...new Set(all.map(s=>s.khu_vuc).filter(k=>k&&k!=='—'&&k.toLowerCase().includes(low)))].slice(0,3);
+    const kvs=[...new Set(all.map(s=>s.khu_vuc).filter(k=>k&&k!=='—'&&k.nsCo(low)))].slice(0,3);
     const chMap=new Map();
-    all.forEach(s=>{ if(s.ma_ch&&!chMap.has(s.ma_ch)){ const t=s.ten_ch||s.ma_ch; if(t.toLowerCase().includes(low)||String(s.ma_ch).toLowerCase().includes(low)) chMap.set(s.ma_ch,t); }});
+    all.forEach(s=>{ if(s.ma_ch&&!chMap.has(s.ma_ch)){ const t=s.ten_ch||s.ma_ch; if(t.nsCo(low)||String(s.ma_ch).nsCo(low)) chMap.set(s.ma_ch,t); }});
     const chs=[...chMap.entries()].slice(0,6);
-    const lbl=t=>`<div style="font-size:10.5px;font-weight:700;color:#94A3B8;padding:6px 8px 3px">${t}</div>`;
+    const lbl=t=>`<div style="font-size:10.5px;font-weight:600;color:#94A3B8;padding:6px 8px 3px">${t}</div>`;
     const it=(act,html)=>`<div onclick="${act}" style="padding:8px 9px;border-radius:8px;cursor:pointer;font-size:13px;color:#0F6E56" onmouseover="this.style.background='#E1F5EE'" onmouseout="this.style.background='transparent'">${html}</div>`;
     let html='';
     if(kvs.length) html+=lbl('Khu vực')+kvs.map(k=>it(`tcGsPickKhu('${escHtml(k)}')`,escHtml(k))).join('');

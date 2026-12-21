@@ -95,7 +95,7 @@
   };
 
   // ── Thẻ chọn chủ đề trong màn Giao diện (#cd-root) ──
-  var IC_TICK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  var IC_TICK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   function CHA_ten() { try { var t = (SESSION.ten || '').trim().split(/\s+/).slice(-1)[0] || ''; return t.replace(/[<>&"']/g, ''); } catch (e) { return ''; } }
   function cdVeThe() {
     var root = document.getElementById('cd-root');

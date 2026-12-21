@@ -161,7 +161,7 @@
     if (!t) {
       t = document.createElement('div');
       t.id = '_pwa-check-toast';
-      t.style.cssText = 'position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-width:90vw;text-align:center;opacity:0;transition:opacity .25s;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;';
+      t.style.cssText = 'position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:400;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-width:90vw;text-align:center;opacity:0;transition:opacity .25s;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;';
       document.body.appendChild(t);
     }
     if (type === 'success') t.style.background = '#059669';

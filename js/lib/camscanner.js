@@ -101,7 +101,7 @@
           font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif }
         #cs-top { padding:12px 14px; padding-top:max(12px, env(safe-area-inset-top)); background:#1E293B; color:#fff;
           display:flex; justify-content:space-between; align-items:center }
-        #cs-top .ttl { font-size:14.5px; font-weight:700; letter-spacing:-.01em }
+        #cs-top .ttl { font-size:14.5px; font-weight:600; letter-spacing:-.01em }
         #cs-close { background:rgba(255,255,255,.1); border:0; color:#fff; font-size:18px; cursor:pointer;
           width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center }
         #cs-stage { flex:1; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;
@@ -113,7 +113,7 @@
         #cs-status.err { background:#B91C1C }
         #cs-bottom { padding:14px; padding-bottom:max(14px, env(safe-area-inset-bottom)); background:#1E293B;
           display:flex; gap:10px }
-        .cs-btn { padding:13px 18px; border-radius:12px; border:0; font-size:14px; font-weight:700; cursor:pointer; flex:1;
+        .cs-btn { padding:13px 18px; border-radius:12px; border:0; font-size:14px; font-weight:600; cursor:pointer; flex:1;
           font-family:inherit; letter-spacing:-.005em }
         .cs-btn-full { background:#334155; color:#fff }
         .cs-btn-primary { background:linear-gradient(135deg,#10B981,#047857); color:#fff;

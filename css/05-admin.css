@@ -66,11 +66,11 @@
 .adm2-stat-icon.teal { background:#F0FDFA; color:#0F766E; }
 .adm2-stat-icon.rose { background:#FFF1F2; color:#E11D48; }
 .adm2-stat-icon.slate { background:#F1F5F9; color:#475569; }
-.adm2-stat-label { font-size:11px; color:#6B7280; font-weight:500; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; }
-.adm2-stat-value { font-size:22px; font-weight:700; color:#111827; line-height:1.1; }
+.adm2-stat-label { font-size:11px; color:#6B7280; font-weight:400; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; }
+.adm2-stat-value { font-size:22px; font-weight:800; color:#111827; line-height:1.1; }
 .adm2-stat-value.warn { color:#D97706; }
 .adm2-stat-value.alert { color:#DC2626; }
-.adm2-stat-suffix { font-size:12px; color:#9CA3AF; font-weight:500; margin-left:4px; }
+.adm2-stat-suffix { font-size:12px; color:#9CA3AF; font-weight:400; margin-left:4px; }
 .adm2-stat-chev { position:absolute; top:14px; right:14px; color:#D1D5DB; }
 .adm2-stat-chev svg { width:14px; height:14px; }
 
@@ -101,7 +101,7 @@
 .adm2-date { background:#F3F4F6; }
 
 /* Buttons */
-.adm2-btn { border:none; cursor:pointer; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:500; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s; white-space:nowrap; }
+.adm2-btn { border:none; cursor:pointer; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:400; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s; white-space:nowrap; }
 .adm2-btn svg { width:14px; height:14px; }
 .adm2-btn-primary { background:var(--green); color:#fff; }
 .adm2-btn-primary:hover { background:var(--green-m); }
@@ -155,7 +155,7 @@
 .adm2-modal-foot { display:flex; gap:8px; justify-content:flex-end; padding:8px 20px 18px; }
 
 /* Toast */
-.adm2-toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,0.25); z-index:10000; animation: adm2ToastIn 0.25s ease; }
+.adm2-toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:400; box-shadow:0 8px 24px rgba(0,0,0,0.25); z-index:10000; animation: adm2ToastIn 0.25s ease; }
 .adm2-toast.success { background:#059669; }
 .adm2-toast.error { background:#DC2626; }
 @keyframes adm2ToastIn { from { opacity:0; transform:translate(-50%, 10px); } to { opacity:1; transform:translate(-50%, 0); } }

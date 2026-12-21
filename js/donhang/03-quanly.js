@@ -96,7 +96,7 @@ async function dhQLLoadDon(){
       </div>`).join('');
   } catch(e){
     const box = document.getElementById('dh-ql-don-list');
-    if (box) box.innerHTML = '<div class="dh-ql-empty" style="color:#E0827D">Lỗi tải: '+escHtml(e.message||'')+'</div>';
+    if (box) box.innerHTML = nsLoiHtml('Lỗi tải: ' + (e.message||''));
   }
 }
 

@@ -50,7 +50,7 @@
 .muanon-status-info { flex: 1; min-width: 0; }
 .muanon-status-title {
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #1a1d18;
   letter-spacing: -0.2px;
 }
@@ -59,12 +59,12 @@
   color: #6b7280;
   margin-top: 2px;
 }
-.muanon-status-sub b { color: #0F6E56; font-weight: 700; }
+.muanon-status-sub b { color: #0F6E56; font-weight: 600; }
 
 /* ═══ SECTION ═══ */
 .muanon-section-title {
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.2px;
   color: #6b7280;
   text-transform: uppercase;
@@ -164,7 +164,7 @@
   border: none;
   cursor: pointer;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -178,7 +178,7 @@
   box-shadow: 0 4px 12px -3px rgba(15,110,86,0.5);
 }
 .muanon-slot-tag .tag-label {
-  font-weight: 700;
+  font-weight: 600;
 }
 .muanon-slot-tag:active { transform: translateY(1px); }
 
@@ -217,7 +217,7 @@
   background: linear-gradient(135deg, #1D9E75, #0F6E56);
   color: #fff;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.2px;
   border: none;
   cursor: pointer;
@@ -276,7 +276,7 @@
 .muanon-history-info { flex: 1; min-width: 0; }
 .muanon-history-title {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: #1a1d18;
 }
 .muanon-history-sub {
@@ -320,7 +320,7 @@
 .muanon-tag-sheet-title {
   text-align: center;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: #1a1d18;
   margin-bottom: 16px;
   letter-spacing: -0.2px;
@@ -410,7 +410,7 @@
   color: #fff;
   border: none;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   letter-spacing: 0.2px;
   -webkit-tap-highlight-color: transparent;
@@ -517,7 +517,7 @@
 .muanon-tl-head-left { flex: 1; min-width: 0; }
 .muanon-tl-title {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: #1f2d28;
 }
 .muanon-tl-meta {
@@ -532,7 +532,7 @@
   padding: 4px 10px;
   border-radius: 99px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
 }
 .muanon-tl-badge svg { width: 12px; height: 12px; }
@@ -579,7 +579,7 @@
   background: rgba(0,0,0,.55);
   color: #fff;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -593,7 +593,7 @@
   background: rgba(0,0,0,.55);
   color: #fff;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   backdrop-filter: blur(4px);
 }
 
@@ -673,7 +673,7 @@
   background: rgba(0,0,0,.55);
   color: #fff;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   backdrop-filter: blur(4px);
 }
 .muanon-gl-bottom {
@@ -691,7 +691,7 @@
 .muanon-gl-tuan {
   color: #fff;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .muanon-gl-date {
   color: rgba(255,255,255,.85);
@@ -747,7 +747,7 @@
 .muanon-lb-title {
   color: #fff;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .muanon-lb-sub {
   color: rgba(255,255,255,.7);

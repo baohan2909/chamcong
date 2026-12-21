@@ -165,7 +165,7 @@ async function lscReload() {
     _lscRenderFbFilter(); _lscRenderFb();
     _lscFillKvOptions();
   } catch (e) {
-    if (elK) elK.innerHTML = '<div class="lsc-err" style="grid-column:1/-1">Lỗi tải: ' + _lscEsc((e && e.message) || '') + '</div>';
+    if (elK) elK.innerHTML = nsLoiHtml('Lỗi tải: ' + ((e && e.message) || ''));
   }
   _lscBusy = false;
 }
@@ -254,7 +254,7 @@ function _lscRenderTS() {
   });
   thead += '</tr></thead>';
   var sngay = (_lscTQ && _lscTQ.so_ngay_ky) || 7;
-  var caret = '<svg class="lsc-caret" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>';
+  var caret = '<svg class="lsc-caret" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>';
   var body = '<tbody>';
   _lscTS.forEach(function (n) {
     var md = n.muc_do === 'TICH_CUC' ? ['ok', 'Tích cực'] : n.muc_do === 'IT' ? ['low', 'Ít tham gia'] : ['mid', 'Trung bình'];
@@ -349,6 +349,7 @@ function _lscRenderFb() {
   el.innerHTML = html;
 }
 function lscOpenAnh(url) {
+  if (typeof nsXemAnh === 'function') { nsXemAnh([url], 0); return; }   // [v18.249] bộ xem ảnh chung
   var lb = document.getElementById('lsc-lightbox'), im = document.getElementById('lsc-lightbox-img');
   if (!lb || !im) return; im.src = url; lb.classList.add('show');
 }
@@ -406,7 +407,7 @@ async function lscOpenNV(maNV) {
     if (d.ok === false) { ov.querySelector('.lsc-modal').innerHTML = '<div class="lsc-err">' + _lscEsc(d.error || 'Lỗi') + '</div>'; return; }
     _lscRenderNVModal(ov, d);
   } catch (e) {
-    var m = ov.querySelector('.lsc-modal'); if (m) m.innerHTML = '<div class="lsc-err">Lỗi tải: ' + _lscEsc((e && e.message) || '') + '</div>';
+    var m = ov.querySelector('.lsc-modal'); if (m) m.innerHTML = nsLoiHtml('Lỗi tải: ' + ((e && e.message) || ''));
   }
 }
 function lscCloseNV() { var ov = document.getElementById('lsc-modal-ov'); if (ov) { ov.classList.remove('show'); ov.innerHTML = ''; } }

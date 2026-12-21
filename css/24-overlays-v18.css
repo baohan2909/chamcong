@@ -93,7 +93,7 @@ body.ns18-shell .app-confirm{
 }
 body.ns18-shell .app-confirm-title{ color:var(--ink); font-weight:800; }
 body.ns18-shell .app-confirm-body{ color:var(--ink-2); }
-body.ns18-shell .app-confirm-btn{ border-radius:11px; font-weight:700; }
+body.ns18-shell .app-confirm-btn{ border-radius:11px; font-weight:600; }
 body.ns18-shell .app-confirm-btn.cancel{
   background:#fff; color:var(--ink); border:1.5px solid var(--line);
 }
@@ -269,7 +269,7 @@ body.ns18-shell #hub-submenu-overlay .hubsub-item::after{content:'';position:abs
 body.ns18-shell #hub-submenu-overlay .hubsub-item:last-child::after{display:none}
 body.ns18-shell #hub-submenu-overlay .hubsub-ic{background:none!important;border:none!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important;color:var(--teal-deep)!important;margin-right:4px}
 body.ns18-shell #hub-submenu-overlay .hubsub-ic svg{width:24px!important;height:24px!important;stroke:var(--teal-deep)!important;color:var(--teal-deep)!important;fill:none!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-lb{color:var(--ink)!important;font-weight:700!important}
+body.ns18-shell #hub-submenu-overlay .hubsub-lb{color:var(--ink)!important;font-weight:600!important}
 body.ns18-shell #hub-submenu-overlay .hubsub-ds{color:var(--ink-2)!important}
 body.ns18-shell #hub-submenu-overlay .hubsub-arr{color:var(--ink-3)!important;stroke:var(--ink-3)!important}
 body.ns18-shell #hub-submenu-overlay .hubsub-empty{color:var(--ink-2)!important}
@@ -354,7 +354,7 @@ body.ns18-shell #ns18-bell-badge{background:var(--magenta)!important}
 /* [v18.09] Chi tiết sự vụ (#bgsv-detail): xanh thép #1B4965 / navy #0F2E45 → teal/ink */
 body.ns18-shell #bgsv-ph-btn{background:var(--grad)!important;box-shadow:var(--glow)!important}
 body.ns18-shell #bgsv-detail b[style*="color:#1B4965"]{color:var(--teal-deep)!important}
-body.ns18-shell #bgsv-detail div[style*="border-left:3px solid #1B4965"]{border-left-color:var(--teal)!important;background:var(--teal-tint)!important}
+body.ns18-shell #bgsv-detail div[style*="border:1px solid color-mix(in srgb,#1B4965 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#1B4965 7%,transparent),color-mix(in srgb,#1B4965 7%,transparent))"]{border-left-color:var(--teal)!important;background:var(--teal-tint)!important}
 body.ns18-shell #bgsv-detail [style*="color:#0F2E45"]{color:var(--ink)!important}
 
 /* ============================================================

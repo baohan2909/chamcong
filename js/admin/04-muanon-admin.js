@@ -90,7 +90,7 @@ function _mnaRenderActiveFilters() {
     html += `
       <button class="mna-filter-chip" onclick="mnaSetFilter('${p.key}', '')">
         <span>${escHtml(p.label)}</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="11" height="11"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     `;
   }
@@ -145,7 +145,7 @@ async function mnaLoadTuanList() {
     mnaRenderHeader();
   } catch (err) {
     const el = document.getElementById('muanon-admin-content');
-    if (el) el.innerHTML = '<div class="mna-empty">Lỗi tải tuần: ' + (err.message || 'network') + '</div>';
+    if (el) el.innerHTML = nsLoiHtml('Lỗi tải tuần: ' + ((err.message || 'network')));
   }
 }
 
@@ -197,7 +197,7 @@ function mnaRenderHeader() {
     <div class="mna-header-row">
       ${weekHtml}
       <button class="mna-refresh-btn" onclick="mnaReload()" title="Tải lại">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.51-7.13"/><polyline points="21 4 21 10 15 10"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.51-7.13"/><polyline points="21 4 21 10 15 10"/></svg>
       </button>
     </div>
     <div class="mna-tabs">${tabsHtml}</div>
@@ -391,7 +391,7 @@ function mnaRenderTongQuan(m, drillRes) {
         </div>
         <div class="mna-tq-card-label">${c.label}</div>
         <div class="mna-tq-card-value"><b>${c.big}</b><span class="mna-tq-card-sub">${c.sub}</span></div>
-        ${active ? '<div class="mna-tq-card-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><polyline points="18 15 12 9 6 15"/></svg></div>' : ''}
+        ${active ? '<div class="mna-tq-card-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><polyline points="18 15 12 9 6 15"/></svg></div>' : ''}
       </button>
     `;
   }
@@ -759,7 +759,7 @@ function mnaRenderGallery() {
     html += `
       <div class="mna-album-header">
         <button class="mna-album-back" onclick="mnaExitAlbum()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <div class="mna-album-h-info">
           <div class="mna-album-h-name">${escHtml(albumName)}</div>
@@ -825,7 +825,7 @@ function mnaRenderGallery() {
       <div class="mna-gallery-info" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <span>Hiển thị <b>${data.length}</b>/${MUANON_ADMIN.galleryTotal} ảnh</span>
         <span style="display:inline-flex;gap:5px">${[[100,'100'],[500,'500'],[100000,'Tất cả']].map(([v,lbl])=>{const on=(v>=100000)?(MUANON_ADMIN.galleryLimit>=100000):(MUANON_ADMIN.galleryLimit===v);return `<button onclick="mnaSetGalleryLimit(${v})" style="border:1px solid ${on?'#1D9E75':'#D1D5DB'};background:${on?'#1D9E75':'#fff'};color:${on?'#fff':'#475569'};padding:3px 11px;border-radius:16px;font-size:12px;cursor:pointer">${lbl}</button>`;}).join('')}</span>
-        <button onclick="mnaDownloadAll()" style="display:inline-flex;align-items:center;gap:5px;border:1px solid #1D9E75;background:#fff;color:#0F6E56;padding:4px 12px;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;margin-left:auto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><rect x="4" y="18" width="16" height="3" rx="1"/></svg>${inAlbum ? 'Tải bộ sưu tập' : 'Tải tất cả'}</button>
+        <button onclick="mnaDownloadAll()" style="display:inline-flex;align-items:center;gap:5px;border:1px solid #1D9E75;background:#fff;color:#0F6E56;padding:4px 12px;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;margin-left:auto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><rect x="4" y="18" width="16" height="3" rx="1"/></svg>${inAlbum ? 'Tải bộ sưu tập' : 'Tải tất cả'}</button>
       </div>
     </div>
   `;
@@ -847,9 +847,9 @@ function mnaRenderGallery() {
         <img src="${_mnaEscAttr(a.url || '')}" alt="${_mnaEscAttr(a.ten_nv || '')}" loading="lazy"/>
         ${a.tag ? `<span class="mna-gallery-tag" style="background:${tagColor}">${escHtml(mnaTagLabel(a.tag))}</span>` : ''}
         <button class="mna-fav-btn ${a.is_fav ? 'on' : ''}" onclick="mnaToggleFav(${a.anh_id}, event)" aria-label="Yêu thích">
-          <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         </button>
-        <div class="mna-sel-cb ${isSel ? 'on' : ''}">${isSel ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</div>
+        <div class="mna-sel-cb ${isSel ? 'on' : ''}">${isSel ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</div>
         <div class="mna-gallery-overlay">
           <div class="mna-gallery-nv">${escHtml(a.ten_nv || a.ma_nv || '')}</div>
           <div class="mna-gallery-ch">${escHtml(a.ten_ch || a.ma_ch || '')}${a.khu_vuc ? ' · ' + escHtml(a.khu_vuc) : ''}</div>
@@ -963,7 +963,7 @@ function _mnaApplyDragSel(anhId) {
     if (cb) {
       cb.classList.toggle('on', set.has(anhId));
       cb.innerHTML = set.has(anhId)
-        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
         : '';
     }
   }
@@ -1075,7 +1075,7 @@ function _mnaRenderFacetSuggestions(val) {
   if (!dd) return;
   const q = (val || '').trim().toLowerCase();
   const fc = MUANON_ADMIN.facets || { stores: [], employees: [], regions: [] };
-  const m = (s) => (s || '').toLowerCase().indexOf(q) > -1;
+  const m = (s) => (s || '').nsCo(q);
   let regions, stores, emps;
   if (!q) {
     // Focus/rỗng → duyệt nhanh: các khu vực + vài cửa hàng đầu
@@ -1351,7 +1351,7 @@ function mnaRenderLightbox() {
   const isFav = !!a.is_fav;
   lb.innerHTML = `
     <button class="mna-lb-close" onclick="mnaCloseLightbox()">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
     <div class="mna-lb-actions">
       <button class="mna-lb-act" onclick="mnaLightboxDownload()" title="Tải về máy">
@@ -1365,10 +1365,10 @@ function mnaRenderLightbox() {
       <svg width="22" height="22" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
     </button>
     <button class="mna-lb-prev" onclick="mnaLightboxNav(-1)">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
     <button class="mna-lb-next" onclick="mnaLightboxNav(1)">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
     <img src="${_mnaEscAttr(a.url || '')}" class="mna-lb-img" alt="" style="transform: translateX(0); opacity: 0; transition: opacity .2s"/>
     <div class="mna-lb-info">
@@ -1440,7 +1440,7 @@ function mnaRenderChuaGui(list, total) {
   html += '<div class="mna-cg-list">';
   for (const nv of list) {
     const isSelected = selected.has(nv.ma_nv);
-    const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
     html += `
       <div class="mna-cg-item ${isSelected ? 'selected' : ''}" data-ma-nv="${_mnaEscAttr(nv.ma_nv)}" onclick="mnaToggleSelect('${_mnaEscAttr(nv.ma_nv)}')">
         <div class="mna-cg-checkbox">${isSelected ? checkSvg : ''}</div>
@@ -1459,7 +1459,7 @@ function mnaRenderChuaGui(list, total) {
 
   html += `
     <button class="mna-cg-fab" id="mna-cg-fab" onclick="mnaNhacBulk()" style="display:${selected.size > 0 ? 'flex' : 'none'}">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       <span>Gửi cảnh báo cho <b id="mna-cg-fab-count">${selected.size}</b> người</span>
     </button>
   `;
@@ -1467,7 +1467,7 @@ function mnaRenderChuaGui(list, total) {
   document.getElementById('muanon-admin-content').innerHTML = html;
 }
 
-const _MNA_CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const _MNA_CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
 function _mnaUpdateItemVisual(el, isSel) {
   if (!el) return;
@@ -1626,7 +1626,7 @@ function mnaRenderCompliance() {
     html += `
       <div class="mna-comp-item" data-search="${search}">
         <div class="mna-comp-row1">
-          <div class="mna-comp-name">${escHtml(c.ten_nv || '')}<span style="opacity:0.6;font-weight:500"> · ${escHtml(c.ma_nv)}</span></div>
+          <div class="mna-comp-name">${escHtml(c.ten_nv || '')}<span style="opacity:0.6;font-weight:400"> · ${escHtml(c.ma_nv)}</span></div>
           <div class="mna-comp-pct mna-comp-${cls}">${pctGui}%</div>
         </div>
         <div class="mna-comp-meta">${escHtml(c.ma_ch || '')}${c.khu_vuc ? ' · ' + escHtml(c.khu_vuc) : ''}</div>
@@ -2189,7 +2189,7 @@ function mnaToggleAnhSelect(anhId, ev) {
     const cb = el.querySelector('.mna-sel-cb');
     if (cb) cb.classList.toggle('on', set.has(anhId));
     if (cb) cb.innerHTML = set.has(anhId)
-      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
       : '';
   }
   _mnaSyncMultiBar();
@@ -2204,7 +2204,7 @@ function mnaSelectAllGallery() {
     const cb = el.querySelector('.mna-sel-cb');
     if (cb) {
       cb.classList.add('on');
-      cb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      cb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
     }
   });
   _mnaRenderToolbarOnly();
@@ -2787,7 +2787,7 @@ function mnaRenderCluster() {
         <img src="${_mnaEscAttr(a.url)}" loading="lazy"/>
         ${a.tag ? '<span class="mna-gallery-tag" style="background:' + tagColor + '">' + escHtml(mnaTagLabel(a.tag)) + '</span>' : ''}
         <button class="mna-fav-btn ${a.is_fav ? 'on' : ''}" onclick="mnaToggleFav(${a.anh_id}, event)" aria-label="Yêu thích">
-          <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         </button>
         <div class="mna-gallery-overlay">
           <div class="mna-gallery-nv">${escHtml(a.ten_nv || '')}</div>

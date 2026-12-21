@@ -54,8 +54,8 @@ function _bscShowGrace(d){
         '<div style="font-size:12.5px;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:10px 12px;margin:12px 0;line-height:1.55">'+
           'Lần này bạn được chấm công sau <b id="bsg-count">30</b> giây — <b>CHỈ 1 LẦN DUY NHẤT</b>.<br>'+
           'Nếu chưa nộp đủ biên bản, <b>lần chấm công sau sẽ bị CHẶN HOÀN TOÀN</b>.</div>'+
-        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B45309,#D97706);color:#fff;border:none;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
-        '<button id="bsg-proceed" disabled onclick="_bscQuaAnHan()" style="width:100%;padding:12px;background:#E5E7EB;color:#9CA3AF;border:none;border-radius:11px;font-weight:700;font-size:14px;cursor:not-allowed">Chờ 30 giây…</button>'+
+        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B45309,#D97706);color:#fff;border:none;border-radius:11px;font-weight:600;font-size:14px;cursor:pointer">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
+        '<button id="bsg-proceed" disabled onclick="_bscQuaAnHan()" style="width:100%;padding:12px;background:#E5E7EB;color:#9CA3AF;border:none;border-radius:11px;font-weight:600;font-size:14px;cursor:not-allowed">Chờ 30 giây…</button>'+
       '</div></div>';
   let n = 30;
   if (_bscCountIv) clearInterval(_bscCountIv);
@@ -79,7 +79,7 @@ function _bscShowBlock(d){
         '<div style="width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#FEE2E2;display:grid;place-items:center;font-size:30px">⛔</div>'+
         '<div style="font-size:18px;font-weight:800;color:#991B1B">Không thể chấm công</div>'+
         '<div style="font-size:13px;color:#374151;line-height:1.6;margin:10px 0 14px">Bạn đã dùng lần ân hạn nhưng còn <b>'+owed+' lỗi</b> chưa nộp giải trình + biên bản (điểm '+diem+'/10). Vui lòng nộp cho từng lỗi ở mục Theo dõi phong độ để tiếp tục chấm công — nếu không sẽ bị <b>xử lý kỷ luật</b>.</div>'+
-        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B91C1C,#DC2626);color:#fff;border:none;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
+        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B91C1C,#DC2626);color:#fff;border:none;border-radius:11px;font-weight:600;font-size:14px;cursor:pointer">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
         '<button onclick="_bscDongCong()" style="width:100%;padding:11px;background:#F3F4F6;color:#374151;border:none;border-radius:11px;font-weight:600;font-size:13.5px;cursor:pointer">Đóng</button>'+
       '</div></div>';
 }
@@ -129,14 +129,14 @@ function bscbbMo(loai, eventKey){
         '<div style="font-size:12px;color:#6B7280;margin-bottom:12px">'+moTa+'</div>'+
         '<textarea id="bsbb-nd" rows="4" placeholder="'+(laBB?'Nội dung biên bản / cam kết…':'Nội dung giải trình lỗi / cam kết cải thiện…')+'" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #D1D5DB;border-radius:8px;font-size:13px;resize:none"></textarea>'+
         '<div style="margin-top:10px">'+
-          '<label style="display:inline-flex;align-items:center;gap:7px;padding:9px 13px;background:#EEF6F5;border:1px solid #99F6E4;border-radius:9px;color:#0F766E;font-size:12.5px;font-weight:700;cursor:pointer">📎 '+(laBB?'Chọn ảnh biên bản (bắt buộc)':'Chọn ảnh')+'<input type="file" accept="image/*" multiple style="display:none" onchange="bscbbChonAnh(this)"></label>'+
+          '<label style="display:inline-flex;align-items:center;gap:7px;padding:9px 13px;background:#EEF6F5;border:1px solid #99F6E4;border-radius:9px;color:#0F766E;font-size:12.5px;font-weight:600;cursor:pointer">📎 '+(laBB?'Chọn ảnh biên bản (bắt buộc)':'Chọn ảnh')+'<input type="file" accept="image/*" multiple style="display:none" onchange="bscbbChonAnh(this)"></label>'+
           '<span id="bsbb-anh-ten" style="font-size:11.5px;color:#059669;margin-left:8px"></span>'+
         '</div>'+
         '<div id="bsbb-anh-grid" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>'+
         '<div id="bsbb-err" style="display:none;color:#DC2626;font-size:12px;margin-top:8px;padding:8px;background:#FEF2F2;border-radius:6px"></div>'+
         '<div style="display:flex;gap:8px;margin-top:14px">'+
-          '<button onclick="_bscDongCong()" style="flex:1;padding:12px;background:#F3F4F6;color:#374151;border:none;border-radius:8px;font-weight:500;font-size:14px;cursor:pointer">Hủy</button>'+
-          '<button id="bsbb-gui" onclick="bscbbGui()" style="flex:2;padding:12px;background:linear-gradient(135deg,#0F6E56,#1D9E75);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer">'+nut+'</button>'+
+          '<button onclick="_bscDongCong()" style="flex:1;padding:12px;background:#F3F4F6;color:#374151;border:none;border-radius:8px;font-weight:400;font-size:14px;cursor:pointer">Hủy</button>'+
+          '<button id="bsbb-gui" onclick="bscbbGui()" style="flex:2;padding:12px;background:linear-gradient(135deg,#0F6E56,#1D9E75);color:#fff;border:none;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer">'+nut+'</button>'+
         '</div>'+
       '</div></div>';
   setTimeout(function(){ const t=document.getElementById('bsbb-nd'); if(t)t.focus(); }, 80);
@@ -330,7 +330,7 @@ function _bskRenderLoi(maNV, msg){
       '<div style="font-size:34px">⚠️</div>'+
       '<div style="font-weight:800;margin-top:6px;color:#B91C1C">Không tải được hồ sơ lỗi</div>'+
       '<div style="font-size:12px;color:#6B7280;margin-top:6px;line-height:1.5">'+(to?'Máy chủ quá tải (hết thời gian chờ). ĐÂY KHÔNG PHẢI nhân viên sạch lỗi — vui lòng bấm Thử lại.':'Có lỗi khi tải hồ sơ. Vui lòng thử lại.')+'</div>'+
-      '<button type="button" onclick="bskOpenNV(\''+_bscEsc(maNV)+'\')" style="margin-top:15px;padding:10px 22px;background:linear-gradient(135deg,#0F6E56,#1D9E75);color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer">↻ Thử lại</button>'+
+      '<button type="button" onclick="bskOpenNV(\''+_bscEsc(maNV)+'\')" style="margin-top:15px;padding:10px 22px;background:linear-gradient(135deg,#0F6E56,#1D9E75);color:#fff;border:none;border-radius:9px;font-weight:600;cursor:pointer">↻ Thử lại</button>'+
     '</div>'+
   '</div></div></div>';
 }

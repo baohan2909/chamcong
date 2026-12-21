@@ -97,7 +97,7 @@ async function lsfReload() {
     _lsfFb = d.ds || []; _lsfStat = d.thong_ke || {};
     _lsfRenderFilter(); _lsfRenderList();
   } catch (e) {
-    if (list) list.innerHTML = '<div class="lsc-err">Lỗi tải: ' + _lsfEsc((e && e.message) || '') + '</div>';
+    if (list) list.innerHTML = nsLoiHtml('Lỗi tải: ' + ((e && e.message) || ''));
   }
   _lsfBusy = false;
 }
@@ -198,7 +198,7 @@ function _lsfRenderDetail(ov, p) {
   if (!av.length) h += '<div class="lsc-seen-none" style="padding:6px 2px">Chưa có BQL nào xem phản hồi này</div>';
   av.forEach(function (v) {
     h += '<div class="lsc-day"><span class="lsc-seen-av" style="background:' + _lsfColor(v.ma_ql) + ';margin:0">' + _lsfEsc(_lsfInitials(v.ho_ten, v.ma_ql)) + '</span>' +
-      '<span class="mt" style="font-weight:700;color:var(--ink)">' + _lsfEsc(v.ho_ten || v.ma_ql) + '</span>' +
+      '<span class="mt" style="font-weight:600;color:var(--ink)">' + _lsfEsc(v.ho_ten || v.ma_ql) + '</span>' +
       '<span style="font-size:11px;color:var(--ink-3)">' + _lsfEsc(v.luc || '') + '</span></div>';
   });
   h += '</div></div>';

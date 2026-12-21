@@ -60,7 +60,7 @@
 #page-lichca.ns18 .thang-btn,
 #page-lichca-ql.ns18 .thang-btn{
   background:#fff!important;border:1.5px solid var(--line)!important;border-radius:50%!important;
-  width:38px;height:38px;color:var(--teal-deep)!important;font-weight:700!important;
+  width:38px;height:38px;color:var(--teal-deep)!important;font-weight:600!important;
   box-shadow:var(--shadow)!important;transition:.15s;
 }
 #page-giocong.ns18 .thang-btn:hover,
@@ -95,7 +95,7 @@
   letter-spacing:-1px!important;font-variant-numeric:tabular-nums;position:relative;z-index:1;
 }
 #page-giocong.ns18 .stat-lbl{
-  color:var(--ink-2)!important;font-size:11px!important;font-weight:700!important;
+  color:var(--ink-2)!important;font-size:11px!important;font-weight:600!important;
   letter-spacing:.05em;text-transform:uppercase;margin-top:6px!important;position:relative;z-index:1;
 }
 #page-giocong.ns18 .gc-table-wrap{
@@ -120,7 +120,7 @@
 #page-giocong-ql.ns18 .gcql-mode-tabs{background:transparent!important;gap:8px!important}
 #page-giocong-ql.ns18 .gcql-mode-tab{
   border:1.5px solid var(--line)!important;background:#fff!important;color:var(--ink-2)!important;
-  border-radius:10px!important;font-weight:700!important;padding:8px 16px!important;
+  border-radius:10px!important;font-weight:600!important;padding:8px 16px!important;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 #page-giocong-ql.ns18 .gcql-mode-tab.active{
@@ -163,7 +163,7 @@
   letter-spacing:-.5px!important;font-variant-numeric:tabular-nums;position:relative;z-index:1;
 }
 #page-giocong-ql.ns18 .stat-lbl{
-  color:var(--ink-2)!important;font-size:11px!important;font-weight:700!important;
+  color:var(--ink-2)!important;font-size:11px!important;font-weight:600!important;
   letter-spacing:.05em;text-transform:uppercase;margin-top:6px!important;position:relative;z-index:1;
 }
 #page-giocong-ql.ns18 .gc-table-wrap{
@@ -188,7 +188,7 @@
 }
 #page-lichca.ns18 .lcnv-subtab{
   background:transparent!important;border:none!important;color:var(--ink-2)!important;
-  font-weight:700!important;border-radius:8px!important;box-shadow:none!important;padding:9px 4px!important;
+  font-weight:600!important;border-radius:8px!important;box-shadow:none!important;padding:9px 4px!important;
 }
 #page-lichca.ns18 .lcnv-subtab.active{
   background:var(--grad)!important;color:#fff!important;
@@ -234,7 +234,7 @@
 #page-lichca.ns18 #lc-xdl-btn{background:var(--grad)!important;box-shadow:var(--glow)!important}
 /* bộ lọc thời gian (Đơn nghỉ phép) — chip v18 */
 #page-lichca.ns18 .ns-time-tab{
-  border:1.5px solid var(--line)!important;background:#fff!important;color:var(--ink-2)!important;font-weight:700!important;
+  border:1.5px solid var(--line)!important;background:#fff!important;color:var(--ink-2)!important;font-weight:600!important;
 }
 #page-lichca.ns18 .ns-time-tab.active{border-color:transparent!important;background:var(--teal-deep)!important;color:#fff!important}
 #page-lichca.ns18 .gcql-date-inp{border:1.5px solid var(--line)!important;background:#fff!important;box-shadow:none!important;border-radius:10px!important}
@@ -257,7 +257,7 @@
   border-radius:12px!important;box-shadow:var(--shadow)!important;
 }
 #page-lichca-ql.ns18 .lcql-mode-tab{
-  background:transparent!important;color:var(--ink-2)!important;font-weight:700!important;border-radius:8px!important;
+  background:transparent!important;color:var(--ink-2)!important;font-weight:600!important;border-radius:8px!important;
 }
 #page-lichca-ql.ns18 .lcql-mode-tab.active{background:var(--teal-deep)!important;color:#fff!important}
 #page-lichca-ql.ns18 .lcql-mode-tab svg{stroke:currentColor}
@@ -268,7 +268,7 @@
 }
 #page-lichca-ql.ns18 .lcql-mstat.active{border-color:var(--teal)!important;background:var(--teal-tint)!important}
 #page-lichca-ql.ns18 .lcql-mstat-val{font-variant-numeric:tabular-nums;font-weight:800!important}
-#page-lichca-ql.ns18 .lcql-mstat-lbl{color:var(--ink-2)!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.04em}
+#page-lichca-ql.ns18 .lcql-mstat-lbl{color:var(--ink-2)!important;font-weight:600!important;text-transform:uppercase;letter-spacing:.04em}
 /* màu số 4 thẻ (đè inline HTML: ms2 green / ms3 amber / ms4 blue) */
 #page-lichca-ql.ns18 #lcql-ms1{color:var(--teal-deep)!important}
 #page-lichca-ql.ns18 #lcql-ms2{color:var(--green)!important}
@@ -299,7 +299,7 @@
   background:var(--surface)!important;border:1px solid var(--line)!important;
   border-radius:var(--r)!important;box-shadow:var(--shadow)!important;
 }
-#page-bandochidung.ns18 .map-search-label{color:var(--ink-2)!important;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px!important}
+#page-bandochidung.ns18 .map-search-label{color:var(--ink-2)!important;font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:11px!important}
 #page-bandochidung.ns18 .map-search-input{
   border:1.5px solid var(--line)!important;background:#fff!important;border-radius:10px!important;color:var(--ink)!important;
 }
@@ -330,7 +330,7 @@
 #page-bandochidung.ns18 .map-nearby-item::after{content:'';position:absolute;left:52px;right:14px;bottom:0;height:1px;background:var(--line)}
 #page-bandochidung.ns18 .map-nearby-item:last-child::after{display:none}
 #page-bandochidung.ns18 .map-nearby-pin{background:none!important;border:none!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important;font-size:17px!important}
-#page-bandochidung.ns18 .map-nearby-name{color:var(--ink)!important;font-weight:700!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-bandochidung.ns18 .map-nearby-name{color:var(--ink)!important;font-weight:600!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #page-bandochidung.ns18 .map-nearby-kv{color:var(--ink-2)!important}
 #page-bandochidung.ns18 .map-nearby-kv strong{color:var(--teal-deep)!important}
 #page-bandochidung.ns18 .map-nearby-arrow{color:var(--ink-3)!important}
@@ -452,12 +452,12 @@ body.ns18-shell #page-lichca.ns18 .lc-header{background:var(--surface)!important
   }
 }
 /* hộp hướng dẫn tab Đơn nghỉ (inline hồng legacy) — thẳng lề + màu v18 */
-#page-lichca.ns18 #lcnv-sub-nghi > div[style*="border-left:3px solid #C2185B"]{
+#page-lichca.ns18 #lcnv-sub-nghi > div[style*="border:1px solid color-mix(in srgb,#C2185B 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#C2185B 7%,transparent),color-mix(in srgb,#C2185B 7%,transparent))"]{
   margin:10px 0 0!important;background:var(--pink-card)!important;
   border-left-color:var(--magenta)!important;border-radius:10px!important;
   color:var(--ink-2)!important;
 }
-#page-lichca.ns18 #lcnv-sub-nghi > div[style*="border-left:3px solid #C2185B"] strong{color:var(--magenta)!important}
+#page-lichca.ns18 #lcnv-sub-nghi > div[style*="border:1px solid color-mix(in srgb,#C2185B 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#C2185B 7%,transparent),color-mix(in srgb,#C2185B 7%,transparent))"] strong{color:var(--magenta)!important}
 
 /* ── U1. NAV THÁNG/TUẦN "TRẦN" đồng bộ cả cụm (pattern 23-fix của trang QL)
    — trang NV cũng bỏ card to, căn giữa, nút vuông-bo 34px. ── */
@@ -473,12 +473,12 @@ body.ns18-shell #page-lichca.ns18 .lc-header{
 #page-lichca.ns18 .lc-tuan-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px!important}
 #page-lichca.ns18 .lc-meta{justify-content:center!important}
 #page-lichca.ns18 #lc-meta-txt{color:var(--ink-3)!important}
-#page-lichca.ns18 .lc-han-badge{padding:4px 11px!important;border-radius:999px!important;font-weight:700!important}
+#page-lichca.ns18 .lc-han-badge{padding:4px 11px!important;border-radius:999px!important;font-weight:600!important}
 #page-giocong.ns18 .thang-btn,
 #page-lichca.ns18 .thang-btn{
   width:34px!important;height:34px!important;min-height:0!important;border-radius:9px!important;
   background:var(--surface)!important;border:1px solid var(--line)!important;
-  color:var(--teal-deep)!important;font-size:18px!important;font-weight:700!important;
+  color:var(--teal-deep)!important;font-size:18px!important;font-weight:800!important;
   box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;padding:0!important;
 }
 #page-giocong.ns18 .thang-btn:hover,
@@ -531,9 +531,9 @@ body.ns18-shell #page-giocong.ns18 .stat-val{font-size:clamp(28px,9vw,34px)!impo
 #page-lichca.ns18 .lc-week{margin-top:10px!important;gap:10px!important}
 #page-lichca.ns18 .lc-day-head{padding:12px 14px!important}
 #page-lichca.ns18 .lc-day-dot{width:40px!important;height:40px!important;border-radius:12px!important}
-#page-lichca.ns18 .lc-day-tt{font-size:14px!important;font-weight:700!important}
+#page-lichca.ns18 .lc-day-tt{font-size:14px!important;font-weight:600!important}
 #page-lichca.ns18 .lc-day-card.lc-today{
-  border:1.5px solid var(--teal)!important;border-left:3px solid var(--teal-deep)!important;
+  border:1.5px solid var(--teal)!important;border:1px solid color-mix(in srgb,var(--teal-deep) 32%,transparent)!important;background-image:linear-gradient(color-mix(in srgb,var(--teal-deep) 7%,transparent),color-mix(in srgb,var(--teal-deep) 7%,transparent))!important;
   box-shadow:0 0 0 3px rgba(63,182,168,.14),var(--shadow)!important;
 }
 #page-lichca.ns18 .lc-day-status.lcs-wait{background:var(--amber-lt)!important;color:var(--amber)!important}
@@ -560,11 +560,11 @@ body.ns18-shell #page-giocong.ns18 .stat-val{font-size:clamp(28px,9vw,34px)!impo
 #page-lichca.ns18 .lc-nghi-anh-btn{border-color:var(--pink-line)!important;background:var(--pink-card)!important;color:var(--magenta)!important}
 /* banner xin đổi lịch */
 #page-lichca.ns18 #lc-xdl-banner{
-  border:1px solid rgba(63,182,168,.3)!important;border-left:4px solid var(--teal-deep)!important;
+  border:1px solid rgba(63,182,168,.3)!important;border:1px solid color-mix(in srgb,var(--teal-deep) 32%,transparent)!important;background-image:linear-gradient(color-mix(in srgb,var(--teal-deep) 7%,transparent),color-mix(in srgb,var(--teal-deep) 7%,transparent))!important;
   border-radius:12px!important;padding:13px 14px!important;
 }
 #page-lichca.ns18 #lc-xdl-pending-info{background:var(--teal-tint)!important;color:var(--ink-2)!important}
-#page-lichca.ns18 #lc-xdl-btn{border-radius:10px!important;font-weight:700!important}
+#page-lichca.ns18 #lc-xdl-btn{border-radius:10px!important;font-weight:600!important}
 /* nút gửi */
 #page-lichca.ns18 .lc-footer{margin-top:14px!important}
 #page-lichca.ns18 .lc-btn-send{padding:15px!important;font-size:15px!important;font-weight:800!important}

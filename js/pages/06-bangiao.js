@@ -120,7 +120,7 @@ async function bgInitPage(){
       bgNhomCache = (nhomRes && Array.isArray(nhomRes.data) && nhomRes.data.length) ? nhomRes.data : null;
       bgSoLuongSet = new Set(Array.isArray(slRes && slRes.data) ? slRes.data : []);
     } catch(e){
-      document.getElementById('bg-groups').innerHTML = '<div class="ns-empty" style="color:#DC2626">Lỗi tải danh mục: '+e.message+'</div>';
+      document.getElementById('bg-groups').innerHTML = nsLoiHtml('Lỗi tải danh mục: ' + (e.message));
       return;
     }
   }
@@ -250,12 +250,12 @@ function bgRenderForm(){
         <div class="chk-group-num" id="bg-gnum-${g.key}">${gi+1}</div>
         <div class="chk-group-title">${escHtml(g.ten)}</div>
         <div class="chk-group-status" id="bg-gstatus-${g.key}">${stat}</div>
-        <svg class="chk-group-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <svg class="chk-group-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
       <div class="chk-group-body">
         ${g.type==='taisan' ? `<div class="chk-group-quick">
           <button class="chk-quick-ok" id="bg-quick-${g.key}" onclick="bgQuickOK('${g.key}')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             Tất cả bình thường
           </button>
         </div>` : ''}
@@ -279,7 +279,7 @@ function bgRenderGroupTien(g){
     const displayVal = stored ? bgFmtVN(v) : '';  // empty khi chưa nhập (hiển thị placeholder)
     const note = (bgState[it.id]&&bgState[it.id].ghi_chu)||'';
     return `<div class="bg-tien-row" style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F1F5F9">
-      <div style="flex:1;font-size:13.5px;color:#1E293B;font-weight:500">${escHtml(it.ten)}</div>
+      <div style="flex:1;font-size:13.5px;color:#1E293B;font-weight:400">${escHtml(it.ten)}</div>
       <input type="text" inputmode="numeric" class="bg-tien-input" id="bg-tien-${it.id}"
         style="width:130px;padding:9px 11px;text-align:right;border:1.5px solid #E2E8F0;border-radius:10px;color:#0F172A;background:#F8FAFC"
         value="${displayVal}" placeholder="0"
@@ -297,7 +297,7 @@ function bgRenderGroupTien(g){
     </div>`;
   }).join('');
   rows += `<div style="display:flex;align-items:center;padding:15px 0 5px;border-top:2px solid #D1FAE5;margin-top:6px">
-    <div style="flex:1;font-size:13.5px;font-weight:700;color:#047857;letter-spacing:-0.005em">Tổng tiền bàn giao (1 + 2 − 3)</div>
+    <div style="flex:1;font-size:13.5px;font-weight:600;color:#047857;letter-spacing:-0.005em">Tổng tiền bàn giao (1 + 2 − 3)</div>
     <div id="bg-tien-tong" class="bg-num-display" style="min-width:130px;text-align:right;padding:9px 11px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#10B981,#047857);border-radius:10px;box-shadow:0 3px 10px rgba(16,185,129,.30)">0</div>
   </div>`;
   return rows;
@@ -546,7 +546,7 @@ function bgRenderGroupHang(g){
     const sl = (st.so_luong!==undefined && st.so_luong !== null) ? st.so_luong : '';
     const note = st.ghi_chu || '';
     html += `<div class="bg-hang-row" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F8FAFC">
-      <div style="flex:1;font-size:13px;color:#1E293B;font-weight:500">${escHtml(it.ten)}</div>
+      <div style="flex:1;font-size:13px;color:#1E293B;font-weight:400">${escHtml(it.ten)}</div>
       <input type="number" inputmode="numeric" min="0" 
         style="width:84px;padding:9px 11px;text-align:right;border:1.5px solid #E2E8F0;border-radius:10px;color:#0F172A;background:#F8FAFC"
         value="${sl}" placeholder="-"
@@ -590,7 +590,7 @@ function bgRenderGroupAnh(g){
   const canAdd = bgPhotos.length < 6;
   return `<div class="chk-photo-row" id="bg-anh-row" style="padding:6px 0 4px">
     ${photos}
-    ${canAdd ? `<label class="chk-photo-add" style="width:84px;height:84px;border-color:#10B981;color:#047857;background:#ECFDF5;font-weight:700;font-size:11px;border-radius:12px;border-width:2px">
+    ${canAdd ? `<label class="chk-photo-add" style="width:84px;height:84px;border-color:#10B981;color:#047857;background:#ECFDF5;font-weight:600;font-size:11px;border-radius:12px;border-width:2px">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
       <span style="margin-top:4px">Chọn ảnh</span>
       <input type="file" accept="image/*" style="display:none" onchange="bgAddBienBanPhoto(this)">
@@ -1016,7 +1016,7 @@ async function bgSubmit(){
     try { window._nsBusy = false; if (typeof window.nsReloadIfPending === 'function') window.nsReloadIfPending(); } catch(_){}
     _bgWakeLockOff();   // [v18.229] nhả wake lock
     showToast('⚠ ' + (e.message||'Lỗi gửi'), 'warn');
-    btn.disabled = false; btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg> Hoàn tất & gửi';
+    btn.disabled = false; btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg> Hoàn tất & gửi';
   }
 }
 window.bgSubmit = bgSubmit;
@@ -1158,7 +1158,7 @@ function bgSvApplyFilter(data, opts){
   }
   if (f.store && f.store.trim()){
     const q = f.store.trim().toLowerCase();
-    out = out.filter(s => ((s.ten_ch_snapshot||'')+' '+(s.ma_ch||'')+' '+(s.khu_vuc||'')).toLowerCase().includes(q));
+    out = out.filter(s => ((s.ten_ch_snapshot||'')+' '+(s.ma_ch||'')+' '+(s.khu_vuc||'')).nsCo(q));
   }
   return out;
 }
@@ -1207,7 +1207,7 @@ function bgSvFilterBarHtml(){
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
         <span>${_stLbl}</span>
         <span class="bgql-nhom-badge" id="bg-sv-st-badge"${_stSel.length?'':' style="display:none"'}>${_stSel.length?bgSvApplyFilter(all).length:''}</span>
-        <svg class="bgql-nhom-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <svg class="bgql-nhom-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
     </div>
     <div class="bgql-nhom-panel" id="bg-sv-st-panel" style="display:${window._bgSvStPanelOpen?'flex':'none'}">
@@ -1239,11 +1239,11 @@ window.bgSvSearchInput = function(kw){
   _bgSvSearchTimer = setTimeout(()=>{
     const all = (window._bgSuVuCache||[]).filter(s=>s.trang_thai!=='HUY');
     const low = kw.toLowerCase();
-    const kvs = [...new Set(all.map(s=>s.khu_vuc).filter(k=>k && k.toLowerCase().includes(low)))].slice(0,3);
+    const kvs = [...new Set(all.map(s=>s.khu_vuc).filter(k=>k && k.nsCo(low)))].slice(0,3);
     const chMap = new Map();
-    all.forEach(s=>{ if(s.ma_ch && !chMap.has(s.ma_ch)){ const t=s.ten_ch_snapshot||s.ma_ch; if(t.toLowerCase().includes(low)||String(s.ma_ch).toLowerCase().includes(low)) chMap.set(s.ma_ch,t); }});
+    all.forEach(s=>{ if(s.ma_ch && !chMap.has(s.ma_ch)){ const t=s.ten_ch_snapshot||s.ma_ch; if(t.nsCo(low)||String(s.ma_ch).nsCo(low)) chMap.set(s.ma_ch,t); }});
     const chs = [...chMap.entries()].slice(0,6);
-    const lbl = t=>`<div style="font-size:10.5px;font-weight:700;color:#94A3B8;padding:6px 8px 3px">${t}</div>`;
+    const lbl = t=>`<div style="font-size:10.5px;font-weight:600;color:#94A3B8;padding:6px 8px 3px">${t}</div>`;
     const it = (val,main,sub)=>`<div onmousedown="event.preventDefault(); bgSvPickStore('${escHtml(val)}')" style="padding:8px 9px;border-radius:8px;cursor:pointer;font-size:13px;color:#0F6E56" onmouseover="this.style.background='#E1F5EE'" onmouseout="this.style.background='transparent'"><b>${escHtml(main)}</b>${sub?` <small style="color:#94A3B8">${escHtml(sub)}</small>`:''}</div>`;
     let html='';
     if(kvs.length) html += lbl('Khu vực') + kvs.map(k=>it(k,k,'')).join('');
@@ -1312,7 +1312,7 @@ function bgSuVuCardCoDong(s){
   const desc = (s.mo_ta||'').replace(/\s+/g,' ').trim();
   const descShort = desc.length>72 ? desc.slice(0,72)+'…' : desc;
   const baoLai = (s.so_lan_bao_lai>1) ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:600;white-space:nowrap">Đã gửi ${s.so_lan_bao_lai} lần</span>` : '';
-  return `<div class="chk-rec ${isOpen?'has-issue':''}" style="border-left:3px solid ${accent};cursor:pointer" onclick="bgSuVuOpenDetail('${s.id}')">
+  return `<div class="chk-rec ${isOpen?'has-issue':''}" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent));cursor:pointer" onclick="bgSuVuOpenDetail('${s.id}')">
     <div class="chk-rec-head">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px">
         <span class="chk-mucdo-tag ${mdCls}">${mdLbl}</span>
@@ -1400,7 +1400,7 @@ function bgSuVuCardHtml(s){
     ? `<span class="bg-sv-xl-chip">Người xử lý: ${escHtml(s.nguoi_xu_ly_ten)}${laNguoiXuLy?' (bạn)':''}</span>`
     : (laCD ? `<span class="bg-sv-xl-chip">Điều phối: Ban quản lý</span>` : '');
 
-  return `<div class="chk-rec ${isOpen?'has-issue':''}"${laCD?` style="border-left:3px solid ${borderColor};cursor:pointer" onclick="bgSuVuOpenDetail('${s.id}')"`:` style="border-left:3px solid ${borderColor}"`}>
+  return `<div class="chk-rec ${isOpen?'has-issue':''}"${laCD?` style="border:1px solid color-mix(in srgb,${borderColor} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${borderColor} 7%,transparent),color-mix(in srgb,${borderColor} 7%,transparent));cursor:pointer" onclick="bgSuVuOpenDetail('${s.id}')"`:` style="border:1px solid color-mix(in srgb,${borderColor} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${borderColor} 7%,transparent),color-mix(in srgb,${borderColor} 7%,transparent))"`}>
     <div class="chk-rec-head">
       <div class="chk-rec-top">
         <span class="chk-rec-time">${bgFmtDateTimeShort(s.created_at)}</span>
@@ -1408,13 +1408,13 @@ function bgSuVuCardHtml(s){
         <span class="chk-rec-badge ${isOpen?'issue':'ok'}" style="margin-left:auto">${stLbl}</span>
       </div>
       <div style="font-weight:600;font-size:15px;color:#0F172A;margin-top:5px">${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</div>
-      <div style="font-weight:600;font-size:13.5px;color:#334155;margin-top:1px">${escHtml(s.tieu_de)}${s.ma_sv?` <span style="font-weight:500;color:#94A3B8;font-size:11px">#${escHtml(s.ma_sv)}</span>`:''}</div>
+      <div style="font-weight:600;font-size:13.5px;color:#334155;margin-top:1px">${escHtml(s.tieu_de)}${s.ma_sv?` <span style="font-weight:400;color:#94A3B8;font-size:11px">#${escHtml(s.ma_sv)}</span>`:''}</div>
       <div class="chk-rec-by">Tạo: ${escHtml(s.nguoi_tao_ten||'?')}</div>
       ${xlChip}
       ${s.so_lan_bao_lai > 1 ? `<div class="bg-sv-baolai">Cửa hàng đã báo lại <b>${s.so_lan_bao_lai} lần</b> · đây là cùng một sự vụ đang xử lý, không tạo mới</div>` : ''}
       ${bgSuVuDeadlineHtml(s)}
       ${s.mo_ta?`<div class="chk-rec-note">${escHtml(s.mo_ta).slice(0,160)}</div>`:''}
-      ${s.phan_hoi_xu_ly?`<div style="margin-top:6px;padding:8px 10px;background:#F0F7FB;border-left:3px solid #1B4965;border-radius:6px;font-size:12.5px;color:#0F2E45"><b style="color:#1B4965">Phản hồi:</b> ${escHtml(s.phan_hoi_xu_ly).slice(0,200)}</div>`:''}
+      ${s.phan_hoi_xu_ly?`<div style="margin-top:6px;padding:8px 10px;background:#F0F7FB;border:1px solid color-mix(in srgb,#1B4965 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#1B4965 7%,transparent),color-mix(in srgb,#1B4965 7%,transparent));border-radius:6px;font-size:12.5px;color:#0F2E45"><b style="color:#1B4965">Phản hồi:</b> ${escHtml(s.phan_hoi_xu_ly).slice(0,200)}</div>`:''}
       ${laCD ? '' : bgSuVuLoTrinh(s)}
       ${actBtns?`<div class="bg-sv-acts">${actBtns}</div>`:''}
     </div>
@@ -1542,7 +1542,7 @@ function bgSuVuDetailHtml(s){
       <div style="display:flex;flex-wrap:wrap;gap:8px">${s.anh_urls.map(u=>`<img src="${escHtml(u)}" loading="lazy" onclick="bgSuVuLightbox('${escHtml(u)}')" style="width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in;border:1px solid #E2E8F0">`).join('')}</div></div>`;
   }
   const baoLai = s.so_lan_bao_lai>1 ? `<div style="margin-top:12px;padding:8px 11px;background:#FEF3C7;border-radius:8px;font-size:12.5px;color:#92400E">Cửa hàng đã báo lại <b>${s.so_lan_bao_lai} lần</b> · cùng một sự vụ, không tạo mới</div>` : '';
-  const phanHoiCu = s.phan_hoi_xu_ly ? `<div style="margin-top:12px;padding:10px 12px;background:#F0F7FB;border-left:3px solid #1B4965;border-radius:8px;font-size:13px;color:#0F2E45"><b style="color:#1B4965">Phản hồi gần nhất:</b> ${escHtml(s.phan_hoi_xu_ly)}</div>` : '';
+  const phanHoiCu = s.phan_hoi_xu_ly ? `<div style="margin-top:12px;padding:10px 12px;background:#F0F7FB;border:1px solid color-mix(in srgb,#1B4965 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#1B4965 7%,transparent),color-mix(in srgb,#1B4965 7%,transparent));border-radius:8px;font-size:13px;color:#0F2E45"><b style="color:#1B4965">Phản hồi gần nhất:</b> ${escHtml(s.phan_hoi_xu_ly)}</div>` : '';
 
   let coDongActs = '';
   if (laCD && isOpen){
@@ -1567,7 +1567,7 @@ function bgSuVuDetailHtml(s){
       <button onclick="bgSuVuCloseDetail()" style="background:#F1F5F9;border:none;width:32px;height:32px;border-radius:9px;font-size:16px;cursor:pointer;color:#475569">✕</button>
     </div>
     <div style="font-weight:600;font-size:17px;color:#0F172A">${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</div>
-    <div style="font-weight:600;font-size:14px;color:#334155;margin-top:2px">${escHtml(s.tieu_de||'')}${s.ma_sv?` <span style="color:#94A3B8;font-size:11px;font-weight:500">#${escHtml(s.ma_sv)}</span>`:''}</div>
+    <div style="font-weight:600;font-size:14px;color:#334155;margin-top:2px">${escHtml(s.tieu_de||'')}${s.ma_sv?` <span style="color:#94A3B8;font-size:11px;font-weight:400">#${escHtml(s.ma_sv)}</span>`:''}</div>
     ${bgSuVuDeadlineHtml(s)}
     ${s.mo_ta?`<div style="margin-top:12px;font-size:14px;color:#1E293B;line-height:1.5;white-space:pre-wrap">${escHtml(s.mo_ta)}</div>`:''}
     ${baoLai}
@@ -1598,7 +1598,7 @@ function bgSuVuDetailFlow(s){
           ${last?'':'<div style="width:2px;flex:1;min-height:20px;background:#E2E8F0"></div>'}
         </div>
         <div style="padding-bottom:${last?'0':'12px'}">
-          <div style="font-size:13.5px;font-weight:600;color:#0F172A">${escHtml(st.lbl)}${st.who?` · <span style="color:#475569;font-weight:500">${escHtml(st.who)}</span>`:''}</div>
+          <div style="font-size:13.5px;font-weight:600;color:#0F172A">${escHtml(st.lbl)}${st.who?` · <span style="color:#475569;font-weight:400">${escHtml(st.who)}</span>`:''}</div>
           ${st.t?`<div style="font-size:11.5px;color:#94A3B8;margin-top:1px">${bgFmtDateTimeShort(st.t)}</div>`:''}
         </div>
       </div>`;
@@ -1607,6 +1607,7 @@ function bgSuVuDetailFlow(s){
 }
 
 window.bgSuVuLightbox = function(url){
+  if (typeof nsXemAnh === 'function') { nsXemAnh([url], 0); return; }   // [v18.249] bộ xem ảnh chung
   let lb = document.getElementById('bgsv-lightbox');
   if (!lb){ lb = document.createElement('div'); lb.id='bgsv-lightbox'; document.body.appendChild(lb); }
   lb.style.cssText = 'position:fixed;inset:0;z-index:11000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
@@ -1899,7 +1900,7 @@ function bgTimelineCardHtml(b){
     </div>`;
   }
 
-  return `<div class="bg-tl-card" onclick="bgOpenBanGiaoDetail('${b.id}')" style="border-left:4px solid ${accent}">
+  return `<div class="bg-tl-card" onclick="bgOpenBanGiaoDetail('${b.id}')" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent))">
     <div class="bg-tl-head">
       <div class="bg-tl-time">${time}</div>
       <div class="bg-tl-by">${escHtml(b.nguoi_ban_giao_ten||'?')}</div>
@@ -1920,6 +1921,7 @@ window.bgSetTimelineCond = function(c){ bgTimelineCond = c; bgRenderTimelineMode
 window.bgSetTimelineDay = function(d){ bgTimelineDay = d; bgRenderTimelineMode(); };
 
 window.bgViewImage = function(url){
+  if (typeof nsXemAnh === 'function') { nsXemAnh([url], 0); return; }   // [v18.249] bộ xem ảnh chung
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99999;display:flex;align-items:center;justify-content:center;cursor:pointer';
   ov.onclick = ()=>ov.remove();
@@ -2003,7 +2005,7 @@ function bgXoaBtnHtml(id, soSV){
   const isAdmin = (typeof SESSION !== 'undefined') && SESSION && String(SESSION.vaiTro||'').toUpperCase() === 'ADMIN';
   if (!isAdmin) return '';
   return '<div style="margin-top:18px;padding-top:16px;border-top:1px solid #F0EDE6">'
-    + '<button onclick="bgXoaBienBan(\''+id+'\','+(soSV||0)+',this)" style="width:100%;padding:12px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">Xóa biên bản này</button>'
+    + '<button onclick="bgXoaBienBan(\''+id+'\','+(soSV||0)+',this)" style="width:100%;padding:12px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">Xóa biên bản này</button>'
     + '<div style="margin-top:8px;font-size:11.5px;color:#9CA3AF;line-height:1.5;text-align:center">Chỉ ADMIN · Xóa sẽ gỡ toàn bộ: ảnh, mục tài sản, hàng hóa, xác nhận'
     + (soSV>0 ? (' và <b style="color:#B91C1C">'+soSV+' sự vụ kèm</b>') : '')
     + ' — KHÔNG khôi phục được.</div>'
@@ -2120,9 +2122,9 @@ function bgDetailRenderHtml(d){
         const past = ddt < new Date() && !['HOAN_TAT','HUY'].includes(s.trang_thai);
         dl = `<div class="bgql-deadline${past?' past':''}">Deadline: ${pad(ddt.getDate())}/${pad(ddt.getMonth()+1)} ${pad(ddt.getHours())}:${pad(ddt.getMinutes())}${past?' · QUÁ HẠN':''}</div>`;
       }
-      return `<div class="bgd-sv" style="border-left:3px solid ${accent}">
+      return `<div class="bgd-sv" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent))">
         <div class="bgd-sv-h"><b>${escHtml(s.tieu_de||'')}</b>
-          <span style="background:${accent}15;color:${accent};font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:8px">${mdLbl}</span>
+          <span style="background:${accent}15;color:${accent};font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:99px;margin-left:8px">${mdLbl}</span>
           <span style="color:#64748B;font-size:11px;margin-left:6px">· ${stLbl}</span>
         </div>
         ${s.mo_ta?`<div class="bgd-sv-mt">${escHtml(s.mo_ta)}</div>`:''}

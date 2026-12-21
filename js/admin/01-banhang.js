@@ -169,7 +169,7 @@ function bhShowToast(text, type, undoFn) {
   const t = document.createElement('div');
   t.className = 'bh-toast' + (type ? ' ' + type : '');
   const icon = type === 'success'
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
   t.innerHTML = icon + '<span>' + bhEscHtml(text) + '</span>';
   if (undoFn) {
@@ -423,10 +423,10 @@ const BXH_ICONS = {
 };
 
 // SVG mũi tên ↑↓
-const BXH_ARROW_UP = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
-const BXH_ARROW_DOWN = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>';
-const BXH_DASH = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-const BXH_SPARK = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+const BXH_ARROW_UP = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
+const BXH_ARROW_DOWN = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>';
+const BXH_DASH = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+const BXH_SPARK = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
 
 async function bxhLoad(force) {
   // Cache 4 phút — nếu chưa có subscription event báo có data mới thì giữ cache
@@ -547,7 +547,7 @@ function _bxhRankChangeHtml(loai, maNV, currentRank) {
 const BXH_RANK_ICON = {
   1: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/></svg>',
   2: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-  3: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6" fill="currentColor"/><polyline points="6 3 6 8 12 11 18 8 18 3" fill="currentColor"/></svg>'
+  3: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6" fill="currentColor"/><polyline points="6 3 6 8 12 11 18 8 18 3" fill="currentColor"/></svg>'
 };
 
 function _bxhRankIconCornerHtml(rank) {
@@ -760,7 +760,7 @@ function bxhRenderFull() {
         // [v10.85] Avatar thực + medal nhỏ ở góc
         const avatarHtml = window._avatarCache && window._avatarCache[e.ma_nv]
           ? `<img src="${window._avatarCache[e.ma_nv]}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" loading="lazy" decoding="async">`
-          : `<div style="width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz*0.4)}px;font-weight:700;color:#5C4408">${_avatarInitial(e.ten_nv)}</div>`;
+          : `<div style="width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz*0.4)}px;font-weight:600;color:#5C4408">${_avatarInitial(e.ten_nv)}</div>`;
         return `
         <div class="bxh-full-podium-item rank-${e.xep_hang}">
           <div class="bxh-podium-rank-num">${e.xep_hang}</div>
@@ -1546,7 +1546,7 @@ function bhRenderCardContent(card, s) {
         Chưa mua
       </button>
       <button class="bh-btn bh-btn-success" onclick="bhOpenBoughtModal('${s.idPhien}')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         Đã mua
       </button>
     </div>`
@@ -1647,7 +1647,7 @@ async function bhShowPhienCanDienModal(soPhien) {
   modal.innerHTML = `
     <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column">
       <div style="padding:16px 18px;border-bottom:1px solid #F3F4F6">
-        <div style="font-size:15px;font-weight:700;color:#9A3412">Còn ${phienCanDien.length || soPhien} phiên chưa điền kết quả</div>
+        <div style="font-size:15px;font-weight:600;color:#9A3412">Còn ${phienCanDien.length || soPhien} phiên chưa điền kết quả</div>
         <div style="font-size:12px;color:var(--text-m);margin-top:4px;line-height:1.5">Phải điền kết quả (Mua/Chưa mua) hoặc gửi yêu cầu xóa cho phiên cũ trước khi mở phiên mới.</div>
       </div>
       <div style="padding:14px 18px;overflow-y:auto">${listHtml}</div>
@@ -1674,12 +1674,12 @@ function bhMoModalDienKetQua(phienId) {
   modal.innerHTML = `
     <div style="background:#fff;border-radius:16px;width:100%;max-width:400px;overflow:hidden">
       <div style="padding:16px 18px;border-bottom:1px solid #F3F4F6">
-        <div style="font-size:15px;font-weight:700">Điền kết quả phiên #${p.stt}</div>
+        <div style="font-size:15px;font-weight:600">Điền kết quả phiên #${p.stt}</div>
         <div style="font-size:12px;color:var(--text-m);margin-top:3px">${p.gioBD} → ${p.gioKT}</div>
       </div>
       <div style="padding:18px;display:flex;flex-direction:column;gap:10px">
-        <button onclick="bhDienKetQuaPhien('${phienId}','MUA')" style="background:var(--green);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">✓ Khách đã mua</button>
-        <button onclick="bhDienKetQuaPhien('${phienId}','CHUA_MUA')" style="background:#fff;color:var(--red);border:1.5px solid var(--red);border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">✗ Khách chưa mua</button>
+        <button onclick="bhDienKetQuaPhien('${phienId}','MUA')" style="background:var(--green);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">✓ Khách đã mua</button>
+        <button onclick="bhDienKetQuaPhien('${phienId}','CHUA_MUA')" style="background:#fff;color:var(--red);border:1.5px solid var(--red);border-radius:10px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">✗ Khách chưa mua</button>
         <button onclick="bhYCXoaTuModal('${phienId}')" style="background:#FFF7ED;color:#9A3412;border:1px solid #FDBA74;border-radius:10px;padding:11px;font-size:12px;font-weight:600;cursor:pointer;margin-top:4px">Gửi yêu cầu xóa phiên này</button>
         <button onclick="document.getElementById('bh-dien-kq-modal').remove()" style="background:transparent;color:var(--text-m);border:none;padding:8px;font-size:12px;cursor:pointer">Huỷ</button>
       </div>
@@ -1922,7 +1922,7 @@ async function bhRenderSpListLocal(containerId, query, toggleFn, selectedList) {
     list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text-m);font-size:13px">Đang tải SP...</div>';
     await bhLoadSpData();
     if (!BH.spList.length) {
-      list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text-m);font-size:13px">Không tải được dữ liệu SP. Kiểm tra mạng?</div>';
+      list.innerHTML = nsLoiHtml('Không tải được dữ liệu SP. Kiểm tra mạng?');
       return;
     }
   }
@@ -2075,7 +2075,7 @@ async function bhOpenBoughtModal(sid) {
   const nvInfo = document.getElementById('bh-bought-nv-info');
   if (BH.tempBoughtNV) {
     nvInp.value = BH.tempBoughtNV.ma;
-    nvInfo.innerHTML = '<span style="color:var(--green);font-size:12px;font-weight:500">✓ ' + bhEscHtml(BH.tempBoughtNV.ten) + '</span>';
+    nvInfo.innerHTML = '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(BH.tempBoughtNV.ten) + '</span>';
   } else {
     nvInp.value = '';
     nvInfo.innerHTML = '<span style="color:var(--text-lt);font-size:12px">Chưa chọn nhân viên</span>';
@@ -2122,7 +2122,7 @@ async function bhOpenSessionNVModal(sid) {
   if (BH.tempSessionNV) {
     inp.value = BH.tempSessionNV.ma;
     document.getElementById('bh-sessnv-nv-info').innerHTML =
-      '<span style="color:var(--green);font-size:12px;font-weight:500">✓ ' + bhEscHtml(BH.tempSessionNV.ten) + '</span>';
+      '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(BH.tempSessionNV.ten) + '</span>';
   } else {
     inp.value = '';
     document.getElementById('bh-sessnv-nv-info').innerHTML = '<span style="color:var(--text-lt);font-size:12px">Chưa chọn nhân viên</span>';
@@ -2212,7 +2212,7 @@ function bhSelectNV(ma, ten) {
   BH.tempBoughtNV = { ma, ten };
   document.getElementById('bh-bought-nv-input').value = ma;
   document.getElementById('bh-bought-nv-info').innerHTML =
-    '<span style="color:var(--green);font-size:12px;font-weight:500">✓ ' + bhEscHtml(ten) + '</span>';
+    '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(ten) + '</span>';
   document.getElementById('bh-bought-nv-sug').style.display = 'none';
   bhUpdateBoughtConfirmBtn();
 }
@@ -2508,7 +2508,7 @@ async function bhOpenNotBoughtModal(sid) {
   const nvInfo = document.getElementById('bh-notbought-nv-info');
   if (BH.tempNotBoughtNV) {
     nvInp.value = BH.tempNotBoughtNV.ma;
-    nvInfo.innerHTML = '<span style="color:var(--green);font-size:12px;font-weight:500">✓ ' + bhEscHtml(BH.tempNotBoughtNV.ten) + '</span>';
+    nvInfo.innerHTML = '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(BH.tempNotBoughtNV.ten) + '</span>';
   } else {
     nvInp.value = '';
     nvInfo.innerHTML = '<span style="color:var(--text-lt);font-size:12px">Chưa chọn nhân viên</span>';
@@ -2535,7 +2535,7 @@ function bhSelectNvNotBought(ma, ten) {
   BH.tempNotBoughtNV = { ma, ten };
   document.getElementById('bh-notbought-nv-input').value = ma;
   document.getElementById('bh-notbought-nv-info').innerHTML =
-    '<span style="color:var(--green);font-size:12px;font-weight:500">✓ ' + bhEscHtml(ten) + '</span>';
+    '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(ten) + '</span>';
   document.getElementById('bh-notbought-nv-sug').style.display = 'none';
   bhUpdateNotBoughtConfirmBtn();
 }
@@ -3039,7 +3039,7 @@ async function bhQlLoadPhien() {
     bhQlRenderHistory();
   } catch(e) {
     console.error('[BH QL] Load lỗi:', e);
-    document.getElementById('bh-ql-content-live').innerHTML = '<div style="padding:20px;text-align:center;color:var(--red);font-size:13px">Lỗi tải dữ liệu: ' + (e.message || 'unknown') + '</div>';
+    document.getElementById('bh-ql-content-live').innerHTML = nsLoiHtml('Lỗi tải dữ liệu: ' + ((e.message || 'unknown')));
   }
 }
 
@@ -3464,7 +3464,7 @@ async function bhQlLoadDashboard() {
     `;
   } catch(e) {
     console.error('[BH dashboard]', e);
-    el.innerHTML = '<div style="padding:40px;text-align:center;color:var(--red)">Lỗi tải dashboard: ' + (e.message || 'unknown') + '</div>';
+    el.innerHTML = nsLoiHtml('Lỗi tải dashboard: ' + ((e.message || 'unknown')));
   }
 }
 

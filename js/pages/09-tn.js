@@ -67,7 +67,7 @@ function tnRenderGate(){
   const root=document.getElementById('tn-body'); if(!root) return;
   root.innerHTML =
     '<div class="tn-gate">'+
-      '<div class="tn-gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>'+
+      '<div class="tn-gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>'+
       '<div class="tn-gate-t">Xác thực để xem</div>'+
       '<div class="tn-gate-s">Nhập lại mật khẩu đăng nhập để mở thông tin của bạn.</div>'+
       '<input id="tn-pw" class="tn-inp" type="password" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')tnVerify()">'+
@@ -154,7 +154,7 @@ function _tnSlipCore(p, d, groupsOverride){
     else if(g.sum){ var _s=0; grows.forEach(function(r){ if(r.fmt==='money' && !r.noSum) _s+=_tnNum(d[r.key]); }); totalTxt=(g.neg?'−':'')+_tnMoney(_s); }
     h+='<div class="tn-grp'+(open?' open':'')+'" style="--ga:'+(g.accent||'#1E5F63')+'">'+
        '<button class="tn-grp-head" onclick="tnTg(this)"><span class="tn-grp-dot"></span><span class="tn-grp-name">'+_tnEsc(g.name)+'</span>'+
-       '<span class="tn-grp-meta'+(g.neg?' neg':'')+'">'+totalTxt+'<svg class="tn-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>'+
+       '<span class="tn-grp-meta'+(g.neg?' neg':'')+'">'+totalTxt+'<svg class="tn-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>'+
        '<div class="tn-grp-rows">';
     rows.forEach(r=>{
       const key=r.key, lbl=r.label, fmt=r.fmt; const raw=d[key];
@@ -260,7 +260,7 @@ function tnLeaveModal(){
   ov.innerHTML=
     '<div class="tn-leave-bd" onclick="tnLeaveStay()"></div>'+
     '<div class="tn-leave-box" role="dialog" aria-modal="true" aria-labelledby="tn-leave-t">'+
-      '<div class="tn-leave-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>'+
+      '<div class="tn-leave-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>'+
       '<div class="tn-leave-t" id="tn-leave-t">Xác nhận trước khi thoát</div>'+
       '<div class="tn-leave-s">Bạn vừa xem phiếu <b>'+_tnEsc(p.kyTen||p.ky||'')+'</b>'+
         (_tnHasVal(d.tong_thuc_lanh)?' — thực lãnh <b>'+_tnMoney(d.tong_thuc_lanh)+' ₫</b>':'')+'.'+
@@ -352,7 +352,7 @@ function tnAdminSyncCardHtml(){
   const kySel=(TN.adData&&TN.adData.kyList||[]).map(k=>'<option value="'+k.ky+'"'+(k.ky===TN.adKy?' selected':'')+'>'+_tnEsc(k.ten||k.ky)+'</option>').join('');
   // [v18.36] mặc định = THÁNG TRƯỚC (lương tháng N chốt đầu tháng N+1)
   const now=new Date(); const pm=new Date(now.getFullYear(), now.getMonth()-1, 1); const defM=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0');
-  const gear=(window.SLIPCFG)?'<button class="tn-cfg-gear" onclick="SLIPCFG.open(\'tn\')" title="Cấu hình cột dữ liệu & hiển thị phiếu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Cấu hình</button>':'';
+  const gear=(window.SLIPCFG)?'<button class="tn-cfg-gear" onclick="SLIPCFG.open(\'tn\')" title="Cấu hình cột dữ liệu & hiển thị phiếu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Cấu hình</button>':'';
   return '<div class="tn-card"><div class="tn-ad-top"><div><div class="tn-ad-title">Đồng bộ dữ liệu</div>'+
     '<div class="tn-ad-sub">Chọn <b>tháng</b> cần đồng bộ → kéo TẤT CẢ dòng sheet TN vào kỳ đó (đây cũng là tháng hiển thị cho NV). Secret chỉ giữ trong phiên.</div></div>'+
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+
@@ -362,7 +362,7 @@ function tnAdminSyncCardHtml(){
     '<div class="tn-sync-row">'+
       '<div class="tn-fld"><label>Tháng đồng bộ / hiển thị</label><input id="tn-sync-month" class="tn-inp sm" type="month" value="'+defM+'"></div>'+
       '<div class="tn-fld"><label>Secret <span class="tn-nolock">không lưu</span></label><input id="tn-secret" class="tn-inp sm" type="password" placeholder="Nhập secret" autocomplete="off"></div>'+
-      '<button class="tn-btn-ok tn-sync-btn" onclick="tnAdminSyncNow()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Đồng bộ ngay</button>'+
+      '<button class="tn-btn-ok tn-sync-btn" onclick="tnAdminSyncNow()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Đồng bộ ngay</button>'+
       '<label class="tn-btn-ghost tn-file">Tải Excel/CSV<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="tnAdminImportData(this)"></label>'+
     '</div>'+
     '<label class="tn-sync-replace"><input type="checkbox" id="tn-sync-replace" checked> <b>Thay dữ liệu cũ</b> — xóa sạch phiếu của tháng này trước khi nạp (nạp mới bỏ cũ)</label>'+
@@ -649,7 +649,7 @@ function tnAdFilterSort(list){
   if(f==='xem')r=r.filter(p=>p.xemLuc); else if(f==='xacnhan')r=r.filter(p=>p.xacNhanLuc); else if(f==='ykien')r=r.filter(p=>p.coYkien);
   // [Request 4] tìm tên/mã + lọc cửa hàng
   const q=(TN.adSearch||'').trim().toLowerCase();
-  if(q) r=r.filter(p=>(String(p.hoTen||'')+' '+String(p.maNV||'')).toLowerCase().includes(q));
+  if(q) r=r.filter(p=>(String(p.hoTen||'')+' '+String(p.maNV||'')).nsCo(q));
   if(TN.adCH) r=r.filter(p=>p.maCH===TN.adCH);
   const s=TN.adSort;
   r.sort((a,b)=>{ let va,vb; if(s.col==='thucLanh'){va=_tnNum(a.thucLanh);vb=_tnNum(b.thucLanh);} else {va=(a[s.col]||'').toString().toLowerCase();vb=(b[s.col]||'').toString().toLowerCase();} return (va<vb?-1:va>vb?1:0)*s.dir; });
@@ -709,7 +709,7 @@ function tnAdminToggleThread(id, btn){
   box.style.display='block';
   box.innerHTML='<div class="tn-loading" style="padding:10px 2px">Đang tải ý kiến...</div>';
   supa.rpc('fn_tn_admin_thread',{p_ma:TN.ma,p_password:TN.pw,p_phieu_id:id}).then(({data})=>{
-    if(!data||!data.success){ box.innerHTML='<div class="tn-empty">Không tải được ý kiến</div>'; return; }
+    if(!data||!data.success){ box.innerHTML=nsLoiHtml('Không tải được ý kiến'); return; }
     box.innerHTML=tnThreadHtml(data.phanHoi)+
       '<div class="tn-fb" style="display:block;margin-top:8px"><textarea id="tn-reply-'+id+'" class="tn-ta" placeholder="Trả lời nhân viên..."></textarea><button class="tn-btn-teal" onclick="tnAdminReplyInline(\''+id+'\')">Gửi trả lời</button></div>';
   }).catch(()=>{ box.innerHTML='<div class="tn-empty">Lỗi kết nối</div>'; });
