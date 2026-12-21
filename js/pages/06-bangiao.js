@@ -1522,7 +1522,7 @@ window.bgSuVuOpenDetail = function(id){
   if (!s){ showToast('Không tìm thấy sự vụ', 'warn'); return; }
   let ov = document.getElementById('bgsv-detail');
   if (!ov){ ov = document.createElement('div'); ov.id='bgsv-detail'; document.body.appendChild(ov); }
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center';
+  ov.className = 'ns-hop-phu'; ov.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center';
   ov.onclick = bgSuVuCloseDetail;
   ov.innerHTML = bgSuVuDetailHtml(s);
   bgSuVuStartTimer();
@@ -1564,7 +1564,7 @@ function bgSuVuDetailHtml(s){
         <span style="background:${accent};color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px">${mdLbl}</span>
         <span style="font-size:12px;color:#64748B;font-weight:600">${stLbl}</span>
       </div>
-      <button onclick="bgSuVuCloseDetail()" style="background:#F1F5F9;border:none;width:32px;height:32px;border-radius:9px;font-size:16px;cursor:pointer;color:#475569">✕</button>
+      <button class="ns-hop-x" aria-label="Đóng" onclick="bgSuVuCloseDetail()" style="background:#F1F5F9;border:none;width:32px;height:32px;border-radius:9px;font-size:16px;cursor:pointer;color:#475569">✕</button>
     </div>
     <div style="font-weight:600;font-size:17px;color:#0F172A">${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</div>
     <div style="font-weight:600;font-size:14px;color:#334155;margin-top:2px">${escHtml(s.tieu_de||'')}${s.ma_sv?` <span style="color:#94A3B8;font-size:11px;font-weight:400">#${escHtml(s.ma_sv)}</span>`:''}</div>

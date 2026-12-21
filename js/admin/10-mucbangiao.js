@@ -251,7 +251,7 @@ async function mucBGXoaNhom(khuVuc) {
 function _mucBGPrompt(title, value) {
   return new Promise(resolve => {
     const bd = document.createElement('div');
-    bd.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,30,45,.45);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:max(24px,env(safe-area-inset-top,0px))';
+    bd.className = 'ns-hop-phu'; bd.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,30,45,.45);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:max(24px,env(safe-area-inset-top,0px))';
     bd.innerHTML = `
       <div style="width:100%;max-width:360px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden">
         <div style="padding:16px 18px 10px;font-size:15px;font-weight:800;color:#0F2E45">${escHtml(title)}</div>

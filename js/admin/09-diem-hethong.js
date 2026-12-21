@@ -350,7 +350,7 @@ function diemBulkOpen() {
   _diemBulk = { loading: false, previewed: null };
   let ov = document.getElementById('diem-bulk-ov');
   if (!ov) { ov = document.createElement('div'); ov.id = 'diem-bulk-ov'; document.body.appendChild(ov); }
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  ov.className = 'ns-hop-phu'; ov.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
   ov.onclick = function (e) { if (e.target === ov) diemBulkClose(); };
 
   // Danh sách cửa hàng / khu vực suy ra từ dữ liệu đang xem (tháng hiện tại)
@@ -378,7 +378,7 @@ function diemBulkOpen() {
             <div style="font-size:18px;font-weight:800;margin-top:2px">Xóa điểm trừ hàng loạt</div>
             <div style="font-size:11.5px;opacity:.9;margin-top:2px;line-height:1.4">Chọn phạm vi bên dưới. Điểm bị xóa vẫn được ghi lại (audit + khôi phục cá nhân được).</div>
           </div>
-          <button onclick="diemBulkClose()" style="flex:none;border:none;background:rgba(255,255,255,.22);color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer">✕</button>
+          <button class="ns-hop-x ns-hop-x-toi" aria-label="Đóng" onclick="diemBulkClose()" style="flex:none;border:none;background:rgba(255,255,255,.22);color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer">✕</button>
         </div>
       </div>
       <div id="diem-bulk-body" style="flex:1;overflow-y:auto;padding:16px 20px 20px;-webkit-overflow-scrolling:touch">
@@ -508,7 +508,7 @@ const _DIEM_HISTORY_SO_THANG = 12;
 async function diemHistoryOpen(maNv, hoTen) {
   let ov = document.getElementById('diem-history-ov');
   if (!ov) { ov = document.createElement('div'); ov.id = 'diem-history-ov'; document.body.appendChild(ov); }
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center';
+  ov.className = 'ns-hop-phu'; ov.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center';
   ov.onclick = function (e) { if (e.target === ov) diemHistoryClose(); };
   ov.innerHTML = `
     <div style="background:#fff;width:100%;max-width:520px;max-height:86vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden">
@@ -517,7 +517,7 @@ async function diemHistoryOpen(maNv, hoTen) {
           <div style="font-size:16px;font-weight:800;color:#0F2E45">Lịch sử điểm trừ</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(hoTen || maNv)} · ${_DIEM_HISTORY_SO_THANG} tháng gần nhất</div>
         </div>
-        <button onclick="diemHistoryClose()" style="flex:none;border:none;background:#F1F5F9;width:32px;height:32px;border-radius:8px;font-size:16px;color:#475569;cursor:pointer">✕</button>
+        <button class="ns-hop-x" aria-label="Đóng" onclick="diemHistoryClose()" style="flex:none;border:none;background:#F1F5F9;width:32px;height:32px;border-radius:8px;font-size:16px;color:#475569;cursor:pointer">✕</button>
       </div>
       <div id="diem-history-body" style="flex:1;overflow-y:auto;padding:12px 16px 22px;-webkit-overflow-scrolling:touch">
         <div style="text-align:center;color:#94A3B8;padding:34px">Đang tải lịch sử...</div>

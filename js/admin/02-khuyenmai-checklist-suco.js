@@ -782,6 +782,7 @@ function chkRecHtml(c){
 }
 
 function chkViewPhoto(url){
+  if (typeof nsXemAnh === 'function') { nsXemAnh([url], 0); return; }   // [v18.250] bộ xem ảnh chung
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
   ov.onclick = ()=>ov.remove();

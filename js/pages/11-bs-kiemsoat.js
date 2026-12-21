@@ -46,7 +46,7 @@ function _bscShowGrace(d){
   const diem = (d.diem!=null)?d.diem:'—'; const owed = d.owed_tt||0;
   const root = _bscGateRoot();
   root.innerHTML =
-    '<div class="bsg-ov" style="position:fixed;inset:0;z-index:12000;background:rgba(10,10,12,.78);display:flex;align-items:center;justify-content:center;padding:20px">'+
+    '<div class="bsg-ov ns-hop-phu" style="position:fixed;inset:0;z-index:12000;background:rgba(10,10,12,.78);display:flex;align-items:center;justify-content:center;padding:20px">'+
       '<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">'+
         '<div style="width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#FEF3C7;display:grid;place-items:center;font-size:30px">⚠️</div>'+
         '<div style="font-size:18px;font-weight:800;color:#92400E">Cảnh báo kiểm soát</div>'+
@@ -74,7 +74,7 @@ function _bscShowBlock(d){
   const diem = (d.diem!=null)?d.diem:'—'; const owed = d.owed_tt||0;
   const root = _bscGateRoot();
   root.innerHTML =
-    '<div class="bsg-ov" style="position:fixed;inset:0;z-index:12000;background:rgba(10,10,12,.82);display:flex;align-items:center;justify-content:center;padding:20px">'+
+    '<div class="bsg-ov ns-hop-phu" style="position:fixed;inset:0;z-index:12000;background:rgba(10,10,12,.82);display:flex;align-items:center;justify-content:center;padding:20px">'+
       '<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">'+
         '<div style="width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#FEE2E2;display:grid;place-items:center;font-size:30px">⛔</div>'+
         '<div style="font-size:18px;font-weight:800;color:#991B1B">Không thể chấm công</div>'+
@@ -122,9 +122,9 @@ function bscbbMo(loai, eventKey){
   const nut = laBB ? 'Nộp biên bản' : 'Nộp tường trình';
   const root = _bscGateRoot();
   root.innerHTML =
-    '<div class="bsg-ov" style="position:fixed;inset:0;z-index:12100;background:rgba(10,10,12,.72);display:flex;align-items:flex-end;justify-content:center;padding:0">'+
+    '<div class="bsg-ov ns-hop-phu" style="position:fixed;inset:0;z-index:12100;background:rgba(10,10,12,.72);display:flex;align-items:flex-end;justify-content:center;padding:0">'+
       '<div style="background:#fff;border-radius:16px 16px 0 0;max-width:460px;width:100%;padding:18px;max-height:92vh;overflow-y:auto">'+
-        '<div style="width:36px;height:4px;background:#D1D5DB;border-radius:2px;margin:0 auto 12px"></div>'+
+        '<div class="ns-hop-keo" style="width:36px;height:4px;background:#D1D5DB;border-radius:2px;margin:0 auto 12px"></div>'+
         '<div style="font-size:16px;font-weight:800;color:#111827;margin-bottom:3px">'+tieu+'</div>'+
         '<div style="font-size:12px;color:#6B7280;margin-bottom:12px">'+moTa+'</div>'+
         '<textarea id="bsbb-nd" rows="4" placeholder="'+(laBB?'Nội dung biên bản / cam kết…':'Nội dung giải trình lỗi / cam kết cải thiện…')+'" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #D1D5DB;border-radius:8px;font-size:13px;resize:none"></textarea>'+
