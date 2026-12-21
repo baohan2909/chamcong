@@ -1643,7 +1643,7 @@ async function bhShowPhienCanDienModal(soPhien) {
   }
   const modal = document.createElement('div');
   modal.id = 'bh-can-dien-modal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
+  modal.className = 'ns-hop-phu'; modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
   modal.innerHTML = `
     <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column">
       <div style="padding:16px 18px;border-bottom:1px solid #F3F4F6">
@@ -1670,7 +1670,7 @@ function bhMoModalDienKetQua(phienId) {
   // Mở modal nhỏ chọn Mua / Chưa mua
   const modal = document.createElement('div');
   modal.id = 'bh-dien-kq-modal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
+  modal.className = 'ns-hop-phu'; modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
   modal.innerHTML = `
     <div style="background:#fff;border-radius:16px;width:100%;max-width:400px;overflow:hidden">
       <div style="padding:16px 18px;border-bottom:1px solid #F3F4F6">

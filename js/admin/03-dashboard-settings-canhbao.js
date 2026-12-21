@@ -1107,12 +1107,12 @@ async function settingsViewAuditLog(btn){
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'audit-log-modal';
-      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+      modal.className = 'ns-hop-phu'; modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
       modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
       document.body.appendChild(modal);
     }
     modal.innerHTML = `<div style="background:#fff;border-radius:14px;max-width:600px;width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden">
-      <div style="padding:14px 18px;border-bottom:1px solid #E5E7EB;display:flex;align-items:center"><strong style="flex:1">Audit log thao tác admin</strong><button onclick="document.getElementById('audit-log-modal').style.display='none'" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B">×</button></div>
+      <div style="padding:14px 18px;border-bottom:1px solid #E5E7EB;display:flex;align-items:center"><strong class="ns-hop-tieu" style="flex:1">Audit log thao tác admin</strong><button class="ns-hop-x" aria-label="Đóng" onclick="document.getElementById('audit-log-modal').style.display='none'" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B">×</button></div>
       <div style="flex:1;overflow-y:auto">${html}</div>
     </div>`;
     modal.style.display = 'flex';
@@ -1395,7 +1395,7 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'adm2-sua-log-modal';
-    modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px';
+    modal.className = 'ns-hop-phu ns-hop-phu-rong'; modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px';
     modal.innerHTML = `
       <div style="background:#fff;border-radius:14px;max-width:850px;width:100%;margin:20px auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.2)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #E5E7EB">
@@ -1403,7 +1403,7 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
             <div style="font-size:16px;font-weight:600;color:#111827" id="adm2-sua-log-title">Sửa lịch chấm công</div>
             <div style="font-size:12px;color:#6B7280;margin-top:2px" id="adm2-sua-log-sub">--</div>
           </div>
-          <button class="adm2-btn adm2-btn-ghost" onclick="adm2CloseSuaLog()" style="padding:4px 8px">✕</button>
+          <button class="adm2-btn adm2-btn-ghost ns-hop-x" aria-label="Đóng" onclick="adm2CloseSuaLog()" style="padding:4px 8px">✕</button>
         </div>
         <div id="adm2-sua-log-body"><div class="adm2-empty">Đang tải...</div></div>
       </div>`;
@@ -1984,13 +1984,13 @@ async function adm2EditPhien(id){
     if (modal) modal.remove();
     modal = document.createElement('div');
     modal.id = 'adm2-edit-phien-modal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)';
+    modal.className = 'ns-hop-phu'; modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)';
     modal.onclick = (e) => { if(e.target === modal) modal.remove(); };
     modal.innerHTML = `
       <div style="background:white;border-radius:14px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:18px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #E5E7EB">
           <div style="font-size:15px;font-weight:600;color:#0F172A">✎ Sửa phiên #${p.stt_trong_ngay || '?'}</div>
-          <button onclick="document.getElementById('adm2-edit-phien-modal').remove()" style="background:none;border:none;font-size:20px;color:#9CA3AF;cursor:pointer">✕</button>
+          <button class="ns-hop-x" aria-label="Đóng" onclick="document.getElementById('adm2-edit-phien-modal').remove()" style="background:none;border:none;font-size:20px;color:#9CA3AF;cursor:pointer">✕</button>
         </div>
         
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">

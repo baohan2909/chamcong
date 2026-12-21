@@ -147,11 +147,11 @@ try{var _K={noel:'rung',noel_dem:'dem',noel_nhung:'nhung',noel_bacau:'bacau',noe
 </div>
 
 <!-- [v7.0] MODAL XIN BỔ SUNG CA -->
-<div id="bsc-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2200;align-items:flex-end;justify-content:center"
+<div id="bsc-modal" class="ns-hop-phu" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2200;align-items:flex-end;justify-content:center"
      onmousedown="window._bscBgMd=(event.target===this)"
      onclick="if(event.target===this && window._bscBgMd)dongModalBoSungCa()">
   <div style="background:#fff;border-radius:16px 16px 0 0;max-width:480px;width:100%;padding:18px;max-height:90vh;overflow-y:auto">
-    <div style="width:36px;height:4px;background:#D1D5DB;border-radius:2px;margin:0 auto 12px"></div>
+    <div class="ns-hop-keo" style="width:36px;height:4px;background:#D1D5DB;border-radius:2px;margin:0 auto 12px"></div>
     <div style="font-size:16px;font-weight:600;color:#111827;margin-bottom:4px">Xin bổ sung ca thiếu</div>
     <div style="font-size:12px;color:#6B7280;margin-bottom:12px">
       <span style="color:#DC2626;font-weight:600">Chỉ gửi yêu cầu bổ sung công khi quên chấm công. Các trường hợp khác gửi thông tin vào nhóm để được hỗ trợ.</span><br>
@@ -241,9 +241,9 @@ try{var _K={noel:'rung',noel_dem:'dem',noel_nhung:'nhung',noel_bacau:'bacau',noe
 </div>
 
 <!-- [v10.85] MODAL QLNS SỬA CẢNH BÁO BỔ SUNG CA -->
-<div id="sua-cb-modal" onclick="if(event.target===this)dongModalSuaCB()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-end;justify-content:center">
+<div id="sua-cb-modal" class="ns-hop-phu" onclick="if(event.target===this)dongModalSuaCB()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-end;justify-content:center">
   <div style="background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:20px;max-height:90vh;overflow-y:auto">
-    <div style="width:36px;height:4px;background:#D1D5DB;border-radius:99px;margin:0 auto 14px"></div>
+    <div class="ns-hop-keo" style="width:36px;height:4px;background:#D1D5DB;border-radius:99px;margin:0 auto 14px"></div>
     <div style="font-size:17px;font-weight:600;color:#0F172A;margin-bottom:4px">✏️ Sửa yêu cầu bổ sung ca</div>
     <div style="font-size:12px;color:#6B7280;margin-bottom:16px">Sửa thông tin trước khi duyệt (vd: NV chọn sai cửa hàng)</div>
 
@@ -280,13 +280,13 @@ try{var _K={noel:'rung',noel_dem:'dem',noel_nhung:'nhung',noel_bacau:'bacau',noe
 
 <!-- [v10.85] MODAL ADMIN — THÊM LOG (z-index 10001 > 9999 modal Sửa lịch, không bị ẩn) -->
 <!-- onmousedown track: chỉ đóng nếu mousedown BẮT ĐẦU ở background (tránh bug drag select text từ input ra ngoài) -->
-<div id="admin-themlog-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:10001;align-items:center;justify-content:center;padding:14px"
+<div id="admin-themlog-modal" class="ns-hop-phu" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:10001;align-items:center;justify-content:center;padding:14px"
      onmousedown="window._atlBgMd=(event.target===this)"
      onclick="if(event.target===this && window._atlBgMd)dongAdminThemLog()">
   <div style="background:#fff;width:100%;max-width:440px;border-radius:14px;padding:18px 18px 16px;max-height:92vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
       <div style="font-size:17px;font-weight:800;color:#0F172A">+ Thêm log chấm công</div>
-      <button onclick="dongAdminThemLog()" style="background:none;border:none;font-size:22px;color:#94A3B8;cursor:pointer;line-height:1;padding:0">×</button>
+      <button class="ns-hop-x" aria-label="Đóng" onclick="dongAdminThemLog()" style="background:none;border:none;font-size:22px;color:#94A3B8;cursor:pointer;line-height:1;padding:0">×</button>
     </div>
     <div id="atl-context" style="font-size:12px;color:#6B7280;margin-bottom:14px"></div>
 
@@ -442,7 +442,7 @@ try{var _K={noel:'rung',noel_dem:'dem',noel_nhung:'nhung',noel_bacau:'bacau',noe
   </div>
 
   <!-- [v9.45] Modal XIN ĐỔI LỊCH — Multi-day, hỗ trợ cả tuần hiện tại và tuần sau -->
-  <div id="xdl-modal" onclick="if(event.target===this)closeXinDoiLichModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)">
+  <div id="xdl-modal" class="ns-hop-phu" onclick="if(event.target===this)closeXinDoiLichModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)">
     <div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column">
       <!-- Header -->
       <div style="padding:18px 18px 12px;border-bottom:1px solid #F1F5F9;flex-shrink:0">
@@ -459,7 +459,7 @@ try{var _K={noel:'rung',noel_dem:'dem',noel_nhung:'nhung',noel_bacau:'bacau',noe
               <div style="font-size:11.5px;color:#64748B;margin-top:2px" id="xdl-tuan-label">Chọn ngày + ca mới · QLNS sẽ duyệt</div>
             </div>
           </div>
-          <button onclick="closeXinDoiLichModal()" style="background:#F1F5F9;border:none;width:30px;height:30px;border-radius:50%;color:#64748B;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent">
+          <button class="ns-hop-x" aria-label="Đóng" onclick="closeXinDoiLichModal()" style="background:#F1F5F9;border:none;width:30px;height:30px;border-radius:50%;color:#64748B;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
@@ -549,14 +549,14 @@ try{var _K={noel:'rung',noel_dem:'dem',noel_nhung:'nhung',noel_bacau:'bacau',noe
   </div>
 
   <!-- [v9.45] Modal đơn nghỉ phép đột xuất (giữ làm fallback) -->
-  <div id="dx-modal" onclick="if(event.target===this)closeNghiDotXuatModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)">
+  <div id="dx-modal" class="ns-hop-phu" onclick="if(event.target===this)closeNghiDotXuatModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)">
     <div style="background:#fff;border-radius:14px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
           <div style="font-size:16px;font-weight:600;color:#9A3412">Đơn nghỉ phép đột xuất</div>
           <div style="font-size:11px;color:#6B7280;margin-top:2px">Tuần hiện tại — gửi đơn gấp cho QLNS duyệt</div>
         </div>
-        <button onclick="closeNghiDotXuatModal()" style="background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;padding:4px 8px">✕</button>
+        <button class="ns-hop-x" aria-label="Đóng" onclick="closeNghiDotXuatModal()" style="background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;padding:4px 8px">✕</button>
       </div>
       <div style="margin-bottom:12px">
         <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px">Ngày xin nghỉ <span style="color:#DC2626">*</span></label>
@@ -1495,7 +1495,7 @@ try{var _K={noel:'rung',noel_dem:'dem',noel_nhung:'nhung',noel_bacau:'bacau',noe
   </div>
 
   <!-- [v8.2] MODAL CHI TIẾT GIỜ CÔNG NV (Admin/QLNS drill-down) -->
-  <div id="gcql-detail-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto">
+  <div id="gcql-detail-modal" class="ns-hop-phu" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto">
     <div style="background:#fff;border-radius:16px;width:100%;max-width:480px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,0.3)">
       <!-- Header modal -->
       <div style="background:var(--green);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
@@ -1503,7 +1503,7 @@ try{var _K={noel:'rung',noel_dem:'dem',noel_nhung:'nhung',noel_bacau:'bacau',noe
           <div style="font-size:11px;opacity:0.85;font-weight:400">Chi tiết giờ công · <span id="gcql-detail-thang">--</span></div>
           <div id="gcql-detail-title" style="font-size:15px;font-weight:600;margin-top:2px">--</div>
         </div>
-        <button onclick="_closeGioCongChiTiet()" style="background:rgba(255,255,255,0.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center">✕</button>
+        <button class="ns-hop-x ns-hop-x-toi" aria-label="Đóng" onclick="_closeGioCongChiTiet()" style="background:rgba(255,255,255,0.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center">✕</button>
       </div>
       <!-- KPI -->
       <div style="display:flex;gap:8px;padding:12px 16px;background:#FAFAFA;flex-shrink:0">
