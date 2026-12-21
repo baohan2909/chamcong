@@ -4525,16 +4525,26 @@ function _avatarInitial(ten){
   return (last.charAt(0) || '?').toUpperCase();
 }
 
+// [v18.250] Ảnh đại diện đã mất trên kho (trả 400) → nhớ lại, lần vẽ sau hiện chữ cái luôn, không gọi kho nữa
+//   (log 21/12: 1 ảnh mất bị gọi 1.105 lần/giờ do màn tự làm mới).
+window._avatarHong = (function(){ try{ const o = JSON.parse(localStorage.getItem('ns_avatar_hong')||'{}'); const hn = new Date().toISOString().slice(0,10); return new Set(o.ngay === hn ? (o.ds||[]) : []); }catch(e){ return new Set(); } })();
+function _avHong(img){
+  try{ img.style.display='none'; if(img.nextElementSibling) img.nextElementSibling.style.display='flex'; }catch(e){}
+  try{ const u = img.getAttribute('src'); if(u && !window._avatarHong.has(u)){ window._avatarHong.add(u);
+    localStorage.setItem('ns_avatar_hong', JSON.stringify({ ngay: new Date().toISOString().slice(0,10), ds: Array.from(window._avatarHong).slice(-300) })); } }catch(e){}
+}
+window._avHong = _avHong;
 function _renderAvatar(maNV, tenNV, sizePx, urlOverride){
   const size = sizePx || 36;
-  const url = urlOverride || window._avatarCache[maNV] || '';
+  let url = urlOverride || window._avatarCache[maNV] || '';
+  if (url && window._avatarHong && window._avatarHong.has(url)) url = '';
   const initial = _avatarInitial(tenNV);
   const fontSize = Math.round(size * 0.44);
   const baseStyle = `width:${size}px;height:${size}px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;`;
   // [v10.85] data-anv = mã NV để bù ảnh khi cache load sau; data-asz = size
   if (url){
     return `<span class="ns-avatar" data-anv="${escHtml(maNV||'')}" data-asz="${size}" style="${baseStyle}background:#E0F2F1;position:relative">
-      <img src="${url}" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <img src="${url}" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block" onerror="_avHong(this)">
       <span style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:${fontSize}px;font-weight:600;color:#0F6E56;background:#E0F2F1">${initial}</span>
     </span>`;
   }
@@ -4548,14 +4558,14 @@ function _patchAvatars(){
   document.querySelectorAll('span.ns-avatar[data-anv]').forEach(span => {
     const anv = span.getAttribute('data-anv');
     const url = window._avatarCache[anv];
-    if (!url) return;
+    if (!url || (window._avatarHong && window._avatarHong.has(url))) return;
     // Nếu span chưa có <img> (đang hiện chữ) → chèn img
     if (!span.querySelector('img')) {
       const sz = span.getAttribute('data-asz') || 36;
       const ini = span.getAttribute('data-aini') || '';
       const fs = Math.round(Number(sz) * 0.44);
       span.style.position = 'relative';
-      span.innerHTML = `<img src="${url}" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      span.innerHTML = `<img src="${url}" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block" onerror="_avHong(this)">
         <span style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:${fs}px;font-weight:600;color:#0F6E56;background:#E0F2F1">${ini}</span>`;
     }
   });

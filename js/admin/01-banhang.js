@@ -2395,10 +2395,35 @@ async function bhBoughtConfirm() {
 
 // [v12-P1] Helper: gửi kết thúc phiên với retry tự động qua Supabase RPC
 // Payload format giữ nguyên cho code cũ tương thích
+// [v18.250] Phiên mở lúc mất mạng còn mã tạm 'temp_…' (không phải uuid) → máy chủ trả 400 mãi, hàng đợi gửi lại
+//   vô hạn (log 21/12: ~150 lỗi/15 phút). Đổi mã tạm → mã thật theo idempotency_key; lúc kết phiên trực tiếp mà
+//   máy chủ chưa có phiên thì mở bù với cùng mã chống trùng rồi kết.
+const _BH_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function _bhIdThat(idPhien, moBu) {
+  if (!idPhien || _BH_UUID.test(String(idPhien))) return idPhien;
+  try {
+    const { data } = await supa.from('phien_ban_hang').select('id').eq('idempotency_key', String(idPhien)).limit(1);
+    if (data && data[0] && data[0].id) return data[0].id;
+    if (moBu && SESSION) {
+      const { data: d } = await supa.rpc('fn_bh_mo_phien', {
+        p_ma_ch: SESSION.cuaHangMa, p_ma_nv: SESSION.vaiTro === 'CUA_HANG' ? null : SESSION.ma,
+        p_ten_nv: SESSION.vaiTro === 'CUA_HANG' ? null : SESSION.ten,
+        p_idempotency_key: String(idPhien), p_device_info: navigator.userAgent.substring(0, 200) });
+      if (d && d.success && d.idPhien) return d.idPhien;
+    }
+  } catch (e) {}
+  return null;
+}
 async function bhSendKtPhienWithRetry(payload, s, kind, retries) {
   retries = retries || 0;
   try {
     let data, error;
+    if (!_BH_UUID.test(String(payload.idPhien || ''))) {
+      const idThat = await _bhIdThat(payload.idPhien, true);
+      if (!idThat) throw new Error('Phiên chưa tạo được trên máy chủ');
+      if (s && s.idPhien === payload.idPhien) s.idPhien = idThat;
+      payload.idPhien = idThat;
+    }
     if (payload.action === 'kt_phien_mua') {
       ({ data, error } = await supa.rpc('fn_bh_kt_phien_mua', {
         p_phien_id: payload.idPhien,
@@ -2457,11 +2482,17 @@ async function bhFlushKtQueue() {
   try {
     const queue = JSON.parse(localStorage.getItem('bh_kt_queue') || '[]');
     if (!queue.length) return;
-    const remaining = [];
+    const remaining = [], boQua = [];
     for (const item of queue) {
       try {
         const p = item.payload;
         let data, error;
+        // [v18.250] Mã tạm không tra được ra phiên thật → bỏ khỏi hàng đợi (lưu riêng để tra cứu), không gửi lại mãi
+        if (!_BH_UUID.test(String(p.idPhien || ''))) {
+          const idThat = await _bhIdThat(p.idPhien, false);
+          if (!idThat) { boQua.push(Object.assign({ lyDo: 'Không tìm thấy phiên trên máy chủ' }, item)); continue; }
+          p.idPhien = idThat;
+        }
         if (p.action === 'kt_phien_mua') {
           ({ data, error } = await supa.rpc('fn_bh_kt_phien_mua', {
             p_phien_id: p.idPhien,
@@ -2481,12 +2512,22 @@ async function bhFlushKtQueue() {
             p_ten_nv: p.tenNV || '',
           }));
         }
-        if (error || !(data && data.success)) remaining.push(item);
+        if (error) {
+          // Lỗi dữ liệu (4xx có mã lỗi Postgres/PostgREST) → gửi lại cũng hỏng như cũ; chỉ giữ lỗi mạng
+          if (error.code && error.code !== 'P0001') boQua.push(Object.assign({ lyDo: error.message || error.code }, item)); else remaining.push(item);
+        } else if (!(data && data.success)) {
+          const m = (data && data.error) || '';
+          if (/đã kết thúc|không tìm thấy/i.test(m)) boQua.push(Object.assign({ lyDo: m }, item)); else remaining.push(item);
+        }
       } catch(e) {
         remaining.push(item);
       }
     }
     localStorage.setItem('bh_kt_queue', JSON.stringify(remaining));
+    if (boQua.length) {
+      try { const cu = JSON.parse(localStorage.getItem('bh_kt_queue_bo') || '[]'); localStorage.setItem('bh_kt_queue_bo', JSON.stringify(cu.concat(boQua).slice(-50))); } catch(e) {}
+      console.warn('[BH] Bỏ ' + boQua.length + ' phiên trong hàng đợi không gửi được (xem localStorage bh_kt_queue_bo)');
+    }
     if (queue.length > remaining.length) {
       console.log('[BH] Đã flush ' + (queue.length - remaining.length) + ' phiên trong queue');
     }

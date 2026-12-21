@@ -216,8 +216,8 @@ function _diemHubRender() {
     const avArg = escHtml(av).replace(/'/g, '');
     const avSt = 'width:40px;height:40px;border-radius:11px;flex:none';
     const fbBase = `background:${m.bg};color:${m.c};align-items:center;justify-content:center;font-weight:800;font-size:16px`;
-    const avHtml = av
-      ? `<img src="${escHtml(av)}" onmouseenter="diemAvatarZoom(this,'${avArg}')" onmouseleave="diemAvatarUnzoom()" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="${avSt};object-fit:cover;cursor:zoom-in;display:block"><div style="${avSt};${fbBase};display:none">${escHtml(kt)}</div>`
+    const avHtml = (av && !(window._avatarHong && window._avatarHong.has(av)))
+      ? `<img src="${escHtml(av)}" onmouseenter="diemAvatarZoom(this,'${avArg}')" onmouseleave="diemAvatarUnzoom()" onerror="_avHong(this)" style="${avSt};object-fit:cover;cursor:zoom-in;display:block"><div style="${avSt};${fbBase};display:none">${escHtml(kt)}</div>`
       : `<div style="${avSt};${fbBase};display:flex">${escHtml(kt)}</div>`;
     return `<div style="background:#fff;border-radius:14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow:hidden">
       <div onclick="diemHubToggle('${escHtml(r.ma_nv)}')" style="display:flex;align-items:center;gap:11px;padding:11px 12px;cursor:pointer">

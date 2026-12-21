@@ -752,8 +752,8 @@ async function taiLichSuCC(){
       const nv2 = nvMap[maNV];
       const avatarUrl = nv2 && nv2.avatar ? nv2.avatar : '';
       const initial = (tenNV || maNV || '?').trim().charAt(0).toUpperCase();
-      const avatarHtml = avatarUrl
-        ? `<img class="lscc-avatar" src="${escHtml(avatarUrl)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="lscc-avatar lscc-avatar-fallback" style="display:none">${escHtml(initial)}</div>`
+      const avatarHtml = (avatarUrl && !(window._avatarHong && window._avatarHong.has(avatarUrl)))
+        ? `<img class="lscc-avatar" src="${escHtml(avatarUrl)}" alt="" onerror="_avHong(this)"><div class="lscc-avatar lscc-avatar-fallback" style="display:none">${escHtml(initial)}</div>`
         : `<div class="lscc-avatar lscc-avatar-fallback">${escHtml(initial)}</div>`;
       const gid = 'lscg_' + k.replace(/[^a-zA-Z0-9]/g, '_');
       const gAction = _isAdminCC
