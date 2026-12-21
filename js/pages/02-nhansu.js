@@ -662,6 +662,15 @@ async function taiLichSuCC(){
     document.getElementById('lscc-stat-hl').textContent  = all.filter(r => _ccIsHopLe(r.xac_nhan)).length;
     document.getElementById('lscc-stat-khl').textContent = all.filter(r => _ccIsKhongHopLe(r.xac_nhan)).length;
     document.getElementById('lscc-stat-auto').textContent = all.filter(_ccIsAuto).length;
+    // [v18.250] TB/ngày theo khoảng ngày đang xem. Dữ liệu bị cắt ở MAX dòng → số tổng chưa đủ → không chia.
+    if (typeof nsDatTb === 'function') {
+      const _sn = (tu && den && all.length < MAX) ? nsSoNgayKy(tu, den) : 0;
+      const _v = (n) => _sn > 0 ? n : null;
+      nsDatTb(document.getElementById('lscc-stat-tong'), _v(all.length), _sn);
+      nsDatTb(document.getElementById('lscc-stat-hl'), _v(all.filter(r => _ccIsHopLe(r.xac_nhan)).length), _sn);
+      nsDatTb(document.getElementById('lscc-stat-khl'), _v(all.filter(r => _ccIsKhongHopLe(r.xac_nhan)).length), _sn);
+      nsDatTb(document.getElementById('lscc-stat-auto'), _v(all.filter(_ccIsAuto).length), _sn);
+    }
 
     if (!list.length) {
       el.innerHTML = '<div class="ns-empty">' + (all.length ? 'Không có dòng nào khớp bộ lọc' : 'Không có log nào trong khoảng thời gian này') + '</div>';
@@ -1197,6 +1206,10 @@ async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
     const setTxt = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
     setTxt('lsd-stat-tong', list.length);
     setTxt('lsd-stat-duyet', 0); setTxt('lsd-stat-tuchoi', 0); setTxt('lsd-stat-chodet', 0);
+    if (typeof nsDatTb === 'function') {   // [v18.250] chỉ ô Tổng có TB/ngày ở chế độ thiếu ra ca
+      nsDatTb(document.getElementById('lsd-stat-tong'), list.length, nsSoNgayKy(tu, denCap));
+      ['lsd-stat-bosung','lsd-stat-duyet','lsd-stat-tuchoi'].forEach(id => nsDatTb(document.getElementById(id), null));
+    }
     const badge = document.getElementById('lsd-badge'); if (badge) badge.style.display='none';
 
     if (!list.length) {
@@ -1390,6 +1403,14 @@ async function taiLichSuDuyet(){
       bosungChoCount = list.filter(r => r.loaiCB === 'BỔ SUNG CA' &&
         (r.trangThai === 'CHO_DUYET' || r.trangThai === 'CHUA_GIAI_TRINH' || r.trangThai === 'DA_GIAI_TRINH')).length;
       bosungEl.textContent = bosungCount;
+    }
+    // [v18.250] TB/ngày cho số TỔNG trong khoảng ngày (Tổng, Bổ sung ca, Đã duyệt, Từ chối). Chờ duyệt = tồn → không chia.
+    if (typeof nsDatTb === 'function') {
+      const _sn = nsSoNgayKy(tu, den);
+      nsDatTb(document.getElementById('lsd-stat-tong'), list.length, _sn);
+      nsDatTb(document.getElementById('lsd-stat-bosung'), bosungCount, _sn);
+      nsDatTb(document.getElementById('lsd-stat-duyet'), list.filter(r => r.trangThai === 'DA_DUYET').length, _sn);
+      nsDatTb(document.getElementById('lsd-stat-tuchoi'), list.filter(r => r.trangThai === 'TU_CHOI').length, _sn);
     }
     // Badge trên tab nav (số chờ duyệt tổng)
     const lsdBadge = document.getElementById('lsd-badge');

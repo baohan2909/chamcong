@@ -7,6 +7,41 @@ function nsBoDau(s) {
   return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 }
 window.nsBoDau = nsBoDau;
+
+// [v18.250] TRUNG BÌNH / NGÀY cho thẻ số liệu (anh xem số trung bình ngày là chính).
+//   nsSoNgayKy('YYYY-MM-DD','YYYY-MM-DD'): số ngày của kỳ, kỳ đang chạy thì chỉ tính đến HÔM NAY (giờ VN).
+//   nsDatTb(elSo, tong, soNgay): thêm/cập nhật dòng "TB/ngày x,y" trong thẻ chứa elSo (1 chữ số lẻ, dấu phẩy).
+function nsHomNayVN() { return new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); }
+function nsSoNgayKy(tu, den) {
+  if (!tu) return 0;
+  const hn = nsHomNayVN();
+  const d2 = (!den || den > hn) ? hn : den;
+  if (d2 < tu) return 0;
+  return Math.round((Date.parse(d2 + 'T00:00:00Z') - Date.parse(tu + 'T00:00:00Z')) / 86400000) + 1;
+}
+function nsSoNgayThang(thang) {   // 'YYYY-MM' → số ngày đã qua của tháng (tháng cũ = đủ tháng)
+  if (!/^\d{4}-\d{2}$/.test(thang || '')) return 0;
+  const [y, m] = thang.split('-').map(Number);
+  const cuoi = thang + '-' + String(new Date(y, m, 0).getDate()).padStart(2, '0');
+  return nsSoNgayKy(thang + '-01', cuoi);
+}
+function nsTbNgay(tong, soNgay) {
+  const t = Number(tong);
+  if (!(soNgay > 0) || !isFinite(t)) return '--';
+  return (Math.round(t / soNgay * 10) / 10).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+}
+function nsDatTb(elSo, tong, soNgay, theCha) {
+  try {
+    if (!elSo) return;
+    const the = theCha || elSo.parentElement; if (!the) return;
+    let t = the.querySelector(':scope > .ns-tb');
+    if (!t) { t = document.createElement('div'); t.className = 'ns-tb'; the.appendChild(t); }
+    if (tong == null) { t.remove(); return; }
+    t.innerHTML = 'TB/ngày <b>' + nsTbNgay(tong, soNgay) + '</b>';
+    t.title = soNgay > 0 ? ('Chia cho ' + soNgay + ' ngày') : '';
+  } catch (e) {}
+}
+window.nsSoNgayKy = nsSoNgayKy; window.nsSoNgayThang = nsSoNgayThang; window.nsTbNgay = nsTbNgay; window.nsDatTb = nsDatTb;
 if (!String.prototype.nsCo) {
   Object.defineProperty(String.prototype, 'nsCo', {
     value: function (q) { return nsBoDau(this).includes(nsBoDau(q).trim()); },

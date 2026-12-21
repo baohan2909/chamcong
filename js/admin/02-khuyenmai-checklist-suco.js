@@ -840,9 +840,12 @@ async function chkqlLoadVanDe(){
     const khan = arr.filter(v=>v.muc_do==='KHAN_CAP').length;
     const chua = arr.filter(v=>!v.da_xu_ly).length;
     const chSet = new Set(arr.map(v=>v.ma_ch));
+    // [v18.250] TB/ngày cho số TỔNG trong khoảng ngày (Chưa xử lý, Cửa hàng = số tức thời → không chia)
+    const _sn = (tu && den && typeof nsSoNgayKy === 'function') ? nsSoNgayKy(tu, den) : 0;
+    const _tb = (v) => _sn > 0 ? '<div class="ns-tb">TB/ngày <b>' + nsTbNgay(v, _sn) + '</b></div>' : '';
     document.getElementById('chkql-quickstats').innerHTML = `
-      <div class="chkql-stat total"><div class="chkql-stat-val">${arr.length}</div><div class="chkql-stat-lbl">Sự cố</div></div>
-      <div class="chkql-stat khan"><div class="chkql-stat-val">${khan}</div><div class="chkql-stat-lbl">Khẩn cấp</div></div>
+      <div class="chkql-stat total"><div class="chkql-stat-val">${arr.length}</div><div class="chkql-stat-lbl">Sự cố</div>${_tb(arr.length)}</div>
+      <div class="chkql-stat khan"><div class="chkql-stat-val">${khan}</div><div class="chkql-stat-lbl">Khẩn cấp</div>${_tb(khan)}</div>
       <div class="chkql-stat pending"><div class="chkql-stat-val">${chua}</div><div class="chkql-stat-lbl">Chưa xử lý</div></div>
       <div class="chkql-stat issue"><div class="chkql-stat-val">${chSet.size}</div><div class="chkql-stat-lbl">Cửa hàng</div></div>`;
     if (!arr.length) { list.innerHTML = '<div class="ns-empty">Không có sự cố nào trong khoảng này. 🎉</div>'; return; }
@@ -902,14 +905,17 @@ async function chkqlLoadThongKe(){
     const { data, error } = await supa.rpc('fn_checklist_thong_ke', { p_tu_ngay: tu, p_den_ngay: den });
     if (error || !data) { box.innerHTML = nsLoiHtml('Lỗi tải thống kê.'); return; }
     const d = data;
+    // [v18.250] TB/ngày cho Lần kiểm, Sự cố, Khẩn cấp (Chưa xử lý = tồn → không chia)
+    const _sn = (tu && den && typeof nsSoNgayKy === 'function') ? nsSoNgayKy(tu, den) : 0;
+    const _tb = (v) => _sn > 0 ? '<div class="ns-tb">TB/ngày <b>' + nsTbNgay(v || 0, _sn) + '</b></div>' : '';
     const maxCH = Math.max(1, ...(d.ch_nhieu_su_co||[]).map(x=>x.so_van_de));
     const maxLoai = Math.max(1, ...(d.loai_su_co||[]).map(x=>x.so_lan));
     const maxMuc = Math.max(1, ...(d.muc_hay_loi||[]).map(x=>x.so_lan));
     box.innerHTML = `
       <div class="chkql-stats" style="margin-bottom:12px">
-        <div class="chkql-stat total"><div class="chkql-stat-val">${d.tong_checklist||0}</div><div class="chkql-stat-lbl">Lần kiểm</div></div>
-        <div class="chkql-stat issue"><div class="chkql-stat-val">${d.tong_van_de||0}</div><div class="chkql-stat-lbl">Sự cố</div></div>
-        <div class="chkql-stat khan"><div class="chkql-stat-val">${d.tong_khan_cap||0}</div><div class="chkql-stat-lbl">Khẩn cấp</div></div>
+        <div class="chkql-stat total"><div class="chkql-stat-val">${d.tong_checklist||0}</div><div class="chkql-stat-lbl">Lần kiểm</div>${_tb(d.tong_checklist)}</div>
+        <div class="chkql-stat issue"><div class="chkql-stat-val">${d.tong_van_de||0}</div><div class="chkql-stat-lbl">Sự cố</div>${_tb(d.tong_van_de)}</div>
+        <div class="chkql-stat khan"><div class="chkql-stat-val">${d.tong_khan_cap||0}</div><div class="chkql-stat-lbl">Khẩn cấp</div>${_tb(d.tong_khan_cap)}</div>
         <div class="chkql-stat pending"><div class="chkql-stat-val">${d.chua_xu_ly||0}</div><div class="chkql-stat-lbl">Chưa xử lý</div></div>
       </div>
       <div class="chkql-tk-card">
