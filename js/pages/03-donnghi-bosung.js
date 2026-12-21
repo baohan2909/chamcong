@@ -1222,16 +1222,10 @@ async function duyetDoiLichById(lcId, qd) {
   // Update lich_ca trực tiếp — trigger trg_after_duyet_lich_ca sẽ tự xử lý ca cũ
   try {
     const newStatus = qd === 'Đã duyệt' ? 'DA_DUYET' : 'TU_CHOI';
-    const updates = { 
-      trang_thai: newStatus,
-      nguoi_duyet: SESSION.ma
-    };
-    if (ghiChu) updates.ghi_chu_qlns = ghiChu;
-    
-    const { error } = await supa
-      .from('lich_ca')
-      .update(updates)
-      .eq('id', lcId);
+    // [v18.248] Qua hàm máy chủ (bảng lich_ca đã khóa ghi trực tiếp) — trigger trg_after_duyet_lich_ca vẫn chạy
+    const { data: _r, error: _e } = await supa.rpc('fn_lich_ca_duyet_dong', {
+      p_ma: SESSION.ma, p_id: lcId, p_trang_thai: newStatus, p_ghi_chu: ghiChu || null });
+    const error = _e || ((!_r || !_r.success) ? { message: (_r && _r.error) || 'Không cập nhật được' } : null);
     
     if (error) {
       console.error('[Duyệt XDL] Lỗi:', error);

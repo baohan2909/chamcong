@@ -1357,14 +1357,8 @@ async function adm2TuChoiCanhBao(id) {
     if (!eRpc && r && r.ok) {
       daBao = true;
     } else {
-      // RPC chưa cài / lỗi → từ chối bằng update thẳng (chuông sẽ không báo)
-      const { error } = await supa.from('canh_bao').update({
-        trang_thai: 'TU_CHOI',
-        nguoi_duyet: SESSION.ma,
-        thoi_gian_duyet: new Date().toISOString(),
-        ghi_chu_duyet: lyDo.trim()
-      }).eq('id', id);
-      if (error) throw error;
+      // [v18.248] Bảng canh_bao đã khóa ghi trực tiếp → chỉ từ chối qua hàm máy chủ
+      throw new Error((r && (r.error || r.message)) || (eRpc && eRpc.message) || 'Không từ chối được cảnh báo');
     }
     const _recT = (window._lsdCachedList || []).find(r => r.id === id);
     if (_recT) await _rebuildCong(_recT.maNV || _recT.ma_nv, _recT.ngay);   // [fix] dựng lại giờ công
@@ -2060,8 +2054,12 @@ async function adm2SaveEditPhien(id){
       trang_thai: document.getElementById('aep-trang-thai').value,
       ghi_chu: document.getElementById('aep-ghi-chu').value.trim() || null,
     };
-    const { error } = await supa.from('phien_ban_hang').update(updates).eq('id', id);
+    // [v18.248] Qua hàm máy chủ (bảng phien_ban_hang đã khóa ghi trực tiếp)
+    const { data: r, error } = await supa.rpc('fn_admin_phien_sua', {
+      p_admin: SESSION.ma, p_id: id, p_gio_mo: updates.gio_mo, p_gio_dong: updates.gio_dong,
+      p_ket_qua: updates.ket_qua, p_trang_thai: updates.trang_thai, p_ghi_chu: updates.ghi_chu });
     if(error) throw error;
+    if(!r || !r.success) throw new Error((r && r.error) || 'Không lưu được');
     adm2Toast('Đã lưu', 'success');
     document.getElementById('adm2-edit-phien-modal').remove();
     // Reload list
@@ -2074,10 +2072,10 @@ async function adm2XoaPhien(id){
   if(!confirm('Xóa VĨNH VIỄN phiên này? Không thể hoàn tác.')) return;
   if(!confirm('Xác nhận lần 2: thực sự xóa phiên này?')) return;
   try {
-    // Xóa cả san_pham_phien liên quan trước
-    await supa.from('san_pham_phien').delete().eq('phien_id', id);
-    const { error } = await supa.from('phien_ban_hang').delete().eq('id', id);
+    // [v18.248] Qua hàm máy chủ (bảng phien_ban_hang đã khóa ghi trực tiếp)
+    const { data: r, error } = await supa.rpc('fn_admin_phien_xoa', { p_admin: SESSION.ma, p_id: id });
     if(error) throw error;
+    if(!r || !r.success) throw new Error((r && r.error) || 'Không xóa được');
     const row = document.getElementById('adm2-phien-' + id);
     if (row) row.remove();
     adm2Toast('Đã xóa phiên', 'success');
@@ -2173,16 +2171,10 @@ async function adm2DuyetDN(id, quyetDinh){
 async function adm2RevertDN(id){
   if(!confirm('Đặt lại đơn nghỉ này về trạng thái Chờ duyệt?')) return;
   try {
-    const { error } = await supa.from('don_nghi').update({
-      trang_thai: 'CHO_DUYET',
-      ghi_chu_duyet: '[Đã đặt lại bởi Admin lúc ' + new Date().toLocaleString('vi-VN') + ']'
-    }).eq('id', id);
-    if(error) throw error;
-    // Đồng bộ lich_ca tương ứng
-    await supa.from('lich_ca').update({
-      trang_thai: 'CHO_DUYET'
-    }).eq('ma_nv', (await supa.from('don_nghi').select('ma_nv,ngay_nghi').eq('id',id).single()).data.ma_nv)
-      .eq('loai', 'Nghỉ phép');
+    // [v18.248] Qua hàm máy chủ (bảng don_nghi / lich_ca đã khóa ghi trực tiếp); chỉ đặt lại dòng lịch CÙNG NGÀY nghỉ
+    const { data: r, error } = await supa.rpc('fn_admin_dat_lai_don_nghi', { p_admin: SESSION.ma, p_id: id });
+    if (error) throw error;
+    if (!r || !r.success) throw new Error((r && r.error) || 'Không đặt lại được');
     adm2Toast('Đã đặt lại', 'success');
     adm2LoadDNList();
   } catch(e) { adm2Toast(e.message, 'error'); }

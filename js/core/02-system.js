@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.247',
+  'sys.cache_version': 'v18.248',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -969,6 +969,8 @@ function doLogin(){
     if(error){showLoginErr(error.message||'Lỗi máy chủ.');return;}
     if(!res || !res.success){showLoginErr((res&&res.error)||'Đăng nhập thất bại.');return;}
     SESSION=res.nhanVien;
+    // [v18.248] Gắn mã phiên vào mọi lệnh gửi máy chủ
+    try { if (SESSION && SESSION.phien && typeof ccDatPhien === 'function') ccDatPhien(SESSION.phien); } catch(e){}
     // [v9.45] Fetch avatar URL sau login (không block UI)
     _fetchAvatarUrl();
     // [v10.85 YC#7] Preload bulk avatars để render avatar nhanh ở các tab
@@ -983,7 +985,7 @@ function doLogin(){
     khoiDongApp();
   }).catch(()=>{btn.disabled=false;btn.textContent='ĐĂNG NHẬP';showLoginErr('Lỗi kết nối.');});
 }
-function showLoginErr(msg){const el=document.getElementById('login-err');el.textContent=msg;el.style.display='block';}
+function showLoginErr(msg){const el=document.getElementById('login-err');el.classList.remove('login-info');el.textContent=msg;el.style.display='block';}
 
 // [v10.85] Tải lại toàn app: clear service worker cache + force reload (giữ session)
 async function forceReloadApp(){
@@ -1015,6 +1017,9 @@ async function doLogout(){
   try { bxhStopRealtime(); } catch(e){}
   try { bhStopRealtimeSubCH(); } catch(e){}
   try { bhStopRealtimeSubQL(); } catch(e){}
+  // [v18.248] Thu hồi mã phiên trên máy chủ rồi bỏ khỏi máy
+  try { if (SESSION && SESSION.phien) supa.rpc('fn_dang_xuat', { p_phien: SESSION.phien }).then(()=>{}, ()=>{}); } catch(e){}
+  try { if (typeof ccDatPhien === 'function') setTimeout(() => ccDatPhien(null), 400); } catch(e){}
   // [v10.85] Clear cả session + loginTime
   SESSION=null;
   try{
@@ -1096,6 +1101,11 @@ window.addEventListener('load',()=>{
       }
     }catch(e){}
   }
+  // [v18.248] Phiên cũ chưa có mã phiên (đăng nhập trước bản nâng cấp bảo mật) → đăng nhập lại 1 lần
+  if(s){ try{ const _o=JSON.parse(s); if(_o && !_o.phien){
+    localStorage.removeItem('session_cc'); localStorage.removeItem('session_login_ts'); s=null;
+    setTimeout(()=>{ try{ const el=document.getElementById('login-err'); if(el){ el.textContent='Hệ thống vừa nâng cấp bảo mật. Vui lòng đăng nhập lại một lần.'; el.style.display='block'; el.classList.add('login-info'); } }catch(e){} }, 0);
+  } }catch(e){} }
   if(s){try{SESSION=JSON.parse(s);_fetchAvatarUrl();try{_loadAvatarBulk();}catch(e){}try{_loadAllSettings();}catch(e){}khoiDongApp();}catch(e){
     try{ localStorage.removeItem('session_cc'); }catch(_){}
   }}

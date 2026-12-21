@@ -528,12 +528,10 @@ function duyetLichTuModal(qd){
   const ngayDau = new Date(_thuHai(_lcTuanModal)+'T00:00:00');
   const ngayCuoi = new Date(ngayDau); ngayCuoi.setDate(ngayCuoi.getDate()+6);
   const dStr = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
-  supa.from('lich_ca')
-    .update({ trang_thai: ttEnum, nguoi_duyet: SESSION.ma, thoi_gian_duyet: new Date().toISOString() })
-    .eq('ma_nv', _lcMaNV)
-    .gte('ngay', dStr(ngayDau))
-    .lte('ngay', dStr(ngayCuoi))
-    .then(({ error }) => {
+  // [v18.248] Qua hàm máy chủ (bảng lich_ca đã khóa ghi trực tiếp)
+  supa.rpc('fn_lich_ca_duyet_tuan', { p_ma: SESSION.ma, p_ma_nv: _lcMaNV, p_tu: dStr(ngayDau), p_den: dStr(ngayCuoi), p_trang_thai: ttEnum })
+    .then(({ data: _r, error }) => {
+      if(!error && (!_r || !_r.success)) error = { message: (_r && _r.error) || 'Không cập nhật được' };
       if(error){showToast('Lỗi: '+error.message,'err');return;}
       showToast(quyetDinh==='Đã duyệt'?'✓ Đã duyệt lịch ca':'✗ Đã từ chối lịch ca','ok');
       taiLichCaQL();

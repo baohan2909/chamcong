@@ -2766,10 +2766,10 @@ window.bgqlDigestRemove = async function(id){
 
 window.bgqlDigestToggle = async function(turnOn){
   try {
-    const { error } = await supa.from('app_settings')
-      .update({ value: turnOn, updated_at: new Date().toISOString() })
-      .eq('key', 'digest.enabled');
+    // [v18.248] Qua hàm máy chủ có kiểm quyền ADMIN + mã phiên (thôi ghi thẳng bảng app_settings)
+    const { data: _r, error } = await supa.rpc('fn_admin_set_setting', { p_admin: SESSION.ma, p_key: 'digest.enabled', p_value: !!turnOn });
     if (error) throw error;
+    if (!_r || !_r.success) throw new Error((_r && _r.error) || 'Không lưu được');
     showToast(turnOn?'✓ Đã bật digest':'Đã tắt digest', 'ok');
     bgqlRenderDigestConfig();
   } catch(e){ showToast('⚠ ' + e.message, 'warn'); }

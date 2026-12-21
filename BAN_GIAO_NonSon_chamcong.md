@@ -850,3 +850,17 @@ Aroma: "tại sao banner đỏ phần chấm công lại lớn như vậy?"
 - Tiêu đề băng (Noel) thêm `text-wrap:balance` → "Giáng sinh an lành, / Anh Hân" xuống dòng cân, không còn 1 chữ lẻ.
 
 **Bản version: v18.240** (đủ 5 chỗ, DB đã cập nhật).
+
+## ⏩ NỐI TIẾP (v18.248 · 21/12/2026 — BẢO MẬT ĐỢT 1: MÃ PHIÊN ĐĂNG NHẬP + KHÓA GHI BẢNG)
+Nguồn: bản rà soát của nhân viên (Notion) + phản hồi của em (Claude Doc "Phản hồi bản rà soát App Chấm công"). Aroma giao làm hết.
+- **Mã phiên đăng nhập**: bảng `phien_dang_nhap` (khóa cứng, không đọc qua API). `fn_dang_nhap` mới bọc hàm gốc `_dang_nhap_goc` (không đổi logic đăng nhập) → cấp mã 48 ký tự, hạn 35 ngày, trả trong `nhanVien.phien`. Máy khách gửi mã qua header `x-phien` trên MỌI lệnh gọi (`ccDatPhien()` trong `01-config.js`). Đăng xuất gọi `fn_dang_xuat` thu hồi mã.
+- Phiên cũ (đăng nhập trước v18.248, không có mã) → về màn đăng nhập 1 lần, báo "Hệ thống vừa nâng cấp bảo mật…" (khung xanh `login-info`).
+- **`_xac_thuc(p_ma)`**: đúng khi gọi nội bộ (cron/SQL) · khóa máy chủ service_role · mã phiên hợp lệ của đúng người · hoặc công tắc `app_settings.bao_mat.bat_buoc_phien = false`. Đã gắn vào `fn_co_quyen`, `_admin_check_role`, `fn_admin_set_setting`, `fn_admin_emergency_delete` (hàm này thôi so mật khẩu chữ thường, so bản mã hóa).
+- `fn_bao_mat_tu_kiem(p_ma)` → {co_header, hop_le, bat_buoc} để kiểm từ trình duyệt.
+- **Khóa ghi trực tiếp** (thêm/sửa/xóa) bảng từ khóa công khai: canh_bao, cham_cong, cham_cong_face_log, dh_*, don_nghi, face_threshold_config, lich_ca, muanon_ai_job/album/album_anh/anh_cluster/favorite, nv_face_embedding, phien_ban_hang, rate_limit. Ẩn hẳn dữ liệu khuôn mặt (nv_face_embedding, cham_cong_face_log). KHÔNG đụng bảng Apps Script ghi: san_pham, thong_bao, phien_san_pham(_quan_tam), muanon_tuan.
+- Các chỗ app trước ghi thẳng bảng → đổi sang hàm: `fn_lich_ca_duyet_dong` (duyệt xin đổi lịch), `fn_lich_ca_duyet_tuan` (duyệt lịch tuần ≤13 ngày), `fn_admin_dat_lai_don_nghi`, `fn_admin_phien_sua`, `fn_admin_phien_xoa`; bật/tắt bản tin sáng qua `fn_admin_set_setting`; cảnh báo bỏ đường ghi dự phòng.
+- **Mã bí mật cron bản tin sáng** chuyển từ `app_settings` (ai cũng đọc được) sang bảng khóa `_bi_mat`; cron 'ai-morning-digest' đọc từ đó.
+- ⚠️ ĐÃ THỬ ẩn cột mật khẩu (`mat_khau_plain/hash`) khỏi khóa công khai → Apps Script đồng bộ Sheet đọc cột này bằng khóa công khai bị 401 → ĐÃ HOÀN LẠI ngay. Muốn ẩn hẳn: Apps Script phải chuyển sang khóa máy chủ trước (việc của anh, xem báo cáo).
+- Bật bắt buộc: sau khi đa số máy đã có mã phiên → `fn_admin_set_setting(... 'bao_mat.bat_buoc_phien', true)` hoặc SQL.
+
+**Bản version: v18.248** (đủ 5 chỗ, DB đã cập nhật).
