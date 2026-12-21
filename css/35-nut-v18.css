@@ -1,0 +1,126 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   35-nut-v18.css — [v18.250] THỐNG NHẤT NÚT VÀ VỊ TRÍ NÚT (mục 18 bản rà soát)
+   Chuẩn: nút LỚN cao 44px (điện thoại) / 40px (máy tính), bo 12px · nút NHỎ trong thẻ/hàng 32px, bo 9px
+          · chữ 600 · nút chính = dải navy→xanh ngọc + quầng sáng nhẹ (không bóng tối đổ xuống)
+          · nút hủy/phụ = viền, đứng BÊN TRÁI nút chính
+          · điện thoại: hàng nút cuối khối, nút chính rộng gấp đôi · máy tính: hàng nút dồn phải, rộng theo chữ.
+   Cố ý KHÔNG đụng: tab/chip lọc (đã chuẩn ở 32-dong-bo), thanh menu dưới, nút đầu trang nền tối (btn-hd,
+          hd-edit-btn), ô vuông Vào ca/Ra ca, nút GPS/ảnh, nút XÁC NHẬN chấm công (submit-btn), thẻ KPI (the-g),
+          cặp Duyệt/Từ chối trong thẻ (giữ vị trí cũ để quản lý không bấm nhầm), nút đỏ phá hủy (giữ đỏ),
+          thành phần dùng chung ở 34-thanh-phan (.ns-sel-*, .ns-xa-*, .ns-hop-loi*, .ns-nut-*).
+   Mẫu :not(#_) = +1 độ ưu tiên ID để thắng các luật !important cũ.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. NÚT LỚN: chiều cao, bo góc, độ đậm ─── */
+body.ns18-shell :is(
+  .don-nghi-send, .don-nghi-cancel, .pw-btn, .gt-btn, .app-confirm-btn,
+  .bh-md-footer .bh-btn, .adm2-modal-foot .adm2-btn:not(.adm2-btn-sm), .bgql-modal-act .bgql-act,
+  .lc-btn-send, .tn-btn-ok, .yc-bulk-btn, .bsk-refresh, .ls-ph-btn, .dh-btn-tim,
+  #bsc-btn-gui, #bsc-modal button[onclick="dongModalBoSungCa()"],
+  #scb-btn-luu, #sua-cb-modal button[onclick="dongModalSuaCB()"],
+  #admin-themlog-modal button[onclick="atlConfirm()"],
+  #admin-themlog-modal div[style^="display:flex;gap:8px"] > button[onclick="dongAdminThemLog()"]
+):not(#_){
+  min-height:44px!important;height:auto!important;
+  padding-top:8px!important;padding-bottom:8px!important;
+  border-radius:12px!important;font-weight:600!important;font-size:14px!important;line-height:1.25!important;
+  letter-spacing:0!important;box-sizing:border-box!important;cursor:pointer
+}
+@media (min-width:900px){
+  body.ns18-shell :is(
+    .don-nghi-send, .don-nghi-cancel, .pw-btn, .gt-btn, .app-confirm-btn,
+    .bh-md-footer .bh-btn, .adm2-modal-foot .adm2-btn:not(.adm2-btn-sm), .bgql-modal-act .bgql-act,
+    .lc-btn-send, .tn-btn-ok, .yc-bulk-btn, .bsk-refresh, .ls-ph-btn, .dh-btn-tim,
+    #bsc-btn-gui, #bsc-modal button[onclick="dongModalBoSungCa()"],
+    #scb-btn-luu, #sua-cb-modal button[onclick="dongModalSuaCB()"],
+    #admin-themlog-modal button[onclick="atlConfirm()"],
+    #admin-themlog-modal div[style^="display:flex;gap:8px"] > button[onclick="dongAdminThemLog()"]
+  ):not(#_){min-height:40px!important}
+}
+
+/* ─── 2. NÚT CHÍNH: dải navy→xanh ngọc + quầng sáng nhẹ ─── */
+body.ns18-shell :is(
+  .don-nghi-send, .pw-btn, .gt-btn, .app-confirm-btn.confirm:not(.danger),
+  .bh-md-footer .bh-btn-success, .adm2-modal-foot .adm2-btn-primary, #bgql-ph-submit,
+  .lc-btn-send, .tn-btn-ok, #bsc-btn-gui, #scb-btn-luu, #admin-themlog-modal button[onclick="atlConfirm()"]
+):not(#_):not(:disabled){
+  background:var(--grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%))!important;
+  color:#fff!important;border:none!important;
+  box-shadow:0 0 10px rgba(63,182,168,.28)!important;
+  transition:filter .16s ease,transform .16s ease,box-shadow .16s ease!important
+}
+body.ns18-shell :is(
+  .don-nghi-send, .pw-btn, .gt-btn, .app-confirm-btn.confirm:not(.danger),
+  .bh-md-footer .bh-btn-success, .adm2-modal-foot .adm2-btn-primary, #bgql-ph-submit,
+  .lc-btn-send, .tn-btn-ok, #bsc-btn-gui, #scb-btn-luu, #admin-themlog-modal button[onclick="atlConfirm()"]
+):not(#_):not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 0 16px rgba(63,182,168,.45)!important;opacity:1!important}
+body.ns18-shell :is(
+  .don-nghi-send, .pw-btn, .gt-btn, .app-confirm-btn.confirm:not(.danger),
+  .bh-md-footer .bh-btn-success, .adm2-modal-foot .adm2-btn-primary, #bgql-ph-submit,
+  .lc-btn-send, .tn-btn-ok, #bsc-btn-gui, #scb-btn-luu, #admin-themlog-modal button[onclick="atlConfirm()"]
+):not(#_):not(:disabled):active{transform:none;box-shadow:0 0 8px rgba(63,182,168,.25)!important}
+body.ns18-shell :is(
+  .don-nghi-send, .pw-btn, .gt-btn, .lc-btn-send, .tn-btn-ok, #bsc-btn-gui, #scb-btn-luu
+):not(#_):disabled{background:#E6E9EC!important;color:#8A93A5!important;border:none!important;box-shadow:none!important;transform:none!important;cursor:not-allowed}
+
+/* ─── 3. NÚT HỦY / PHỤ: viền, nền trắng, không quầng sáng ─── */
+body.ns18-shell :is(
+  .don-nghi-cancel, .app-confirm-btn.cancel, .bh-md-footer .bh-btn-secondary,
+  .adm2-modal-foot .adm2-btn-secondary, .bgql-modal-act .bgql-act-ghost,
+  #bsc-modal button[onclick="dongModalBoSungCa()"], #sua-cb-modal button[onclick="dongModalSuaCB()"],
+  #admin-themlog-modal div[style^="display:flex;gap:8px"] > button[onclick="dongAdminThemLog()"]
+):not(#_){
+  background:#fff!important;color:var(--ink,#14213A)!important;border:1.5px solid var(--line,#E6E2D8)!important;
+  box-shadow:none!important;transition:border-color .16s ease,color .16s ease,background .16s ease!important
+}
+body.ns18-shell :is(
+  .don-nghi-cancel, .app-confirm-btn.cancel, .bh-md-footer .bh-btn-secondary,
+  .adm2-modal-foot .adm2-btn-secondary, .bgql-modal-act .bgql-act-ghost,
+  #bsc-modal button[onclick="dongModalBoSungCa()"], #sua-cb-modal button[onclick="dongModalSuaCB()"],
+  #admin-themlog-modal div[style^="display:flex;gap:8px"] > button[onclick="dongAdminThemLog()"]
+):not(#_):hover{border-color:#3FB6A8!important;color:#1E5F63!important;background:rgba(63,182,168,.06)!important;opacity:1!important}
+
+/* ─── 4. HÀNG NÚT CUỐI CỬA SỔ: Hủy bên trái · nút chính bên phải ─── */
+/* Điện thoại: rộng hết, nút chính gấp đôi nút hủy */
+body.ns18-shell :is(.don-nghi-actions, .app-confirm-actions, .bh-md-footer, .bgql-modal-act, .adm2-modal-foot):not(#_){display:flex!important;gap:10px!important;align-items:stretch}
+body.ns18-shell :is(.don-nghi-cancel, .app-confirm-btn.cancel, .bh-md-footer .bh-btn-secondary, .bgql-modal-act .bgql-act-ghost, .adm2-modal-foot .adm2-btn-secondary,
+  #bsc-modal button[onclick="dongModalBoSungCa()"], #sua-cb-modal button[onclick="dongModalSuaCB()"],
+  #admin-themlog-modal div[style^="display:flex;gap:8px"] > button[onclick="dongAdminThemLog()"]):not(#_){flex:1 1 0!important;order:1!important;min-width:0}
+body.ns18-shell :is(.don-nghi-send, .app-confirm-btn.confirm, .bh-md-footer .bh-btn-success, #bgql-ph-submit, .adm2-modal-foot #adm2-modal-ok,
+  #bsc-btn-gui, #scb-btn-luu, #admin-themlog-modal button[onclick="atlConfirm()"]):not(#_){flex:2 1 0!important;order:2!important;min-width:0}
+/* Máy tính: dồn phải, rộng theo chữ */
+@media (min-width:900px){
+  body.ns18-shell :is(.don-nghi-actions, .app-confirm-actions, .bh-md-footer, .bgql-modal-act, .adm2-modal-foot,
+    #bsc-modal div:has(> #bsc-btn-gui), #sua-cb-modal div:has(> #scb-btn-luu),
+    #admin-themlog-modal div:has(> button[onclick="atlConfirm()"])):not(#_){justify-content:flex-end!important}
+  body.ns18-shell :is(.don-nghi-cancel, .don-nghi-send, .app-confirm-btn, .bh-md-footer .bh-btn, .bgql-modal-act .bgql-act, .adm2-modal-foot .adm2-btn,
+    #bsc-btn-gui, #bsc-modal button[onclick="dongModalBoSungCa()"], #scb-btn-luu, #sua-cb-modal button[onclick="dongModalSuaCB()"],
+    #admin-themlog-modal button[onclick="atlConfirm()"], #admin-themlog-modal div[style^="display:flex;gap:8px"] > button[onclick="dongAdminThemLog()"]):not(#_){
+    flex:0 0 auto!important;min-width:120px!important;padding-left:20px!important;padding-right:20px!important;width:auto!important}
+}
+
+/* ─── 5. THỨ TỰ: Hủy/Đóng luôn đứng trước nút chính (chỉ đổi thứ tự hiển thị, không đổi mã) ─── */
+body.ns18-shell .pq-inline-add:not(#_) .pq-inline-ok{order:2}
+body.ns18-shell .pq-inline-add:not(#_) .pq-inline-cancel{order:1}
+body.ns18-shell .scf-imp-acts:not(#_){display:flex;gap:8px}
+body.ns18-shell .scf-imp-acts:not(#_) .scf-btn.pri{order:2}
+body.ns18-shell .scf-imp-acts:not(#_) .scf-btn:not(.pri){order:1}
+body.ns18-shell .bgql-ms-r:not(#_) .bgql-act-primary{order:4}
+body.ns18-shell .bgql-ms-r:not(#_) .bgql-act-danger{order:3}
+body.ns18-shell .bgql-ms-r:not(#_) button[onclick="bgqlToggleMultiSelect()"]{order:2}
+body.ns18-shell .bgql-ms-r:not(#_) button[onclick="bgqlSelectAll()"]{order:1}
+body.ns18-shell div:has(> button[onclick="adm2CloseSuaLog()"]):not(#_) > button[onclick="adm2CloseSuaLog()"]{order:-1}
+
+/* ─── 6. NÚT NHỎ trong thẻ / hàng: 32px, bo 9px, chữ 600 ─── */
+body.ns18-shell :is(.ns-btn-ok, .ns-btn-no, .ls-mini-btn, .btn-mini, .adm2-btn-sm, .nvai-mb-btn, .lsd-btn-mini, .ct-row-del, .ct-reset):not(#_){
+  min-height:32px!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important;
+  border-radius:9px!important;font-weight:600!important;line-height:1.2!important;box-sizing:border-box!important
+}
+body.ns18-shell .ct-row-del:not(#_){min-width:32px!important;display:inline-flex!important;align-items:center;justify-content:center;padding-left:0!important;padding-right:0!important}
+
+/* ─── 7. NÚT TRÊN THANH CÔNG CỤ (đứng cạnh ô nhập/ô chọn 36px): cao bằng ô nhập để thẳng hàng ─── */
+body.ns18-shell :is(.bgql-tool-btn, .bgql-msel-btn, .lsc-btn, .gd-reset-btn, .nvai-new-btn):not(#_){
+  min-height:36px!important;height:36px!important;padding-top:0!important;padding-bottom:0!important;
+  font-weight:600!important;line-height:1!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center;justify-content:center
+}
