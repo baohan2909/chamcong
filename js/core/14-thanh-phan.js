@@ -176,12 +176,13 @@
     var csSong = getComputedStyle(inp);
     // Chụp lại kiểu chữ/khoảng đệm TRƯỚC khi đổi (getComputedStyle là đối tượng sống)
     var cs = {};
-    ['display', 'position', 'font', 'color', 'paddingLeft', 'borderLeftWidth', 'textAlign',
+    ['display', 'position', 'font', 'color', 'paddingLeft', 'borderLeftWidth', 'paddingRight', 'borderRightWidth', 'boxSizing', 'textAlign',
      'flex', 'flexGrow', 'flexShrink', 'flexBasis', 'gridColumn', 'gridRow', 'gridArea', 'alignSelf', 'justifySelf', 'order',
      'marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'top', 'left', 'right', 'bottom', 'zIndex'].forEach(function (k) { cs[k] = csSong[k]; });
     var r0 = inp.getBoundingClientRect();
     var cha = inp.parentNode;
-    var w = document.createElement('span');
+    // Thẻ riêng (không phải span) để luật CSS cũ kiểu `.hang > span {…}` không bám vào khung bọc
+    var w = document.createElement('ns-ngay');
     w.className = 'ns-ngay';
     // Bọc giữ nguyên chỗ đứng của ô trong bố cục cũ
     w.style.display = (cs.display === 'block' || cs.display === 'flex') ? 'block' : 'inline-block';
@@ -190,6 +191,10 @@
       if (k === 'position' && cs.position === 'static') return;
       try { w.style[k] = cs[k]; } catch (e) {}
     });
+    // flex-basis 0 + border-box: ô gốc không co dưới đệm+viền của nó → khung bọc phải giữ đúng mức sàn đó
+    if (/^0(px|%)?$/.test(String(cs.flexBasis)) && cs.boxSizing === 'border-box') {
+      w.style.flexBasis = (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)) + 'px';
+    }
     var chaRong = cha.getBoundingClientRect ? cha.getBoundingClientRect().width : 0;
     var csCha = cha.nodeType === 1 ? getComputedStyle(cha) : null;
     var trongCha = chaRong - (csCha ? (parseFloat(csCha.paddingLeft) + parseFloat(csCha.paddingRight) + parseFloat(csCha.borderLeftWidth) + parseFloat(csCha.borderRightWidth)) : 0);
@@ -203,7 +208,7 @@
     inp.style.margin = '0';
     inp.style.width = '100%';
     inp.classList.add('ns-ngay-o');
-    var o = document.createElement('span');
+    var o = document.createElement('ns-ngay-chu');
     o.className = 'ns-ngay-hien';
     o.setAttribute('aria-hidden', 'true');
     o.style.font = cs.font;
@@ -218,7 +223,7 @@
     if (Math.abs(r1.width - r0.width) > 2 || Math.abs(r1.height - r0.height) > 2 || Math.abs(r1.left - r0.left) > 2 || Math.abs(r1.top - r0.top) > 2) {
       cha.insertBefore(inp, w); w.remove();
       inp.classList.remove('ns-ngay-o'); inp.style.margin = ''; inp.style.width = ''; inp.style.position = '';
-      inp._nsHien = null; inp._nsNgay = 'bo';
+      inp._nsHien = null; inp._nsNgay = 'bo'; inp._nsLech = [r0.left, r0.top, r0.width, r0.height, r1.left, r1.top, r1.width, r1.height].map(Math.round);
       return;
     }
     try {

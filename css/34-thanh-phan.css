@@ -118,6 +118,7 @@ input.ns-ngay-o::-webkit-date-and-time-value{opacity:0}
   /* Bán hàng: trước trượt dính đáy → giữa màn; ẩn/hiện bằng độ mờ (KHÔNG dùng transform — bài học v11.7 ô nhập bị giật) */
   .bh-modal:not(#_){top:0!important;bottom:0!important;margin:auto!important;height:fit-content;max-height:calc(100vh - 48px)!important;max-width:560px!important;border-radius:16px!important;transform:none!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s!important}
   .bh-modal.show:not(#_){opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease!important}
+  .gps-modal:not(#_),.app-confirm:not(#_){border-radius:16px}
 }
 
 /* ─── 6. ĐỘ ĐẬM CHỮ: 3 mức 400 / 600 / 800 (v18.249 đã đổi toàn bộ 300·500 → 400, 700 → 600 hoặc 800 theo cỡ chữ, 900 → 800) ─── */
