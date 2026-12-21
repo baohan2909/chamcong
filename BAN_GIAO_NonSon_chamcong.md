@@ -888,3 +888,12 @@ Nguồn: bản rà soát của nhân viên (Notion) + phản hồi của em (Cla
 - KHÔNG làm (anh đã chốt trước): bật lại nút AI nổi (24-overlays "BỎ nút AI (FAB)… Aroma chốt"); đổi tên "TN" (có thể anh cố ý viết tắt cho kín).
 
 **Bản version: v18.249** (đủ 5 chỗ; DB cập nhật cùng lần chạy SQL v18.248 phần 2).
+
+## ⏩ NỐI TIẾP (v18.250 · 21/12/2026 — SQL BẢO MẬT PHẦN 2 ĐÃ CHẠY + SỬA LỖI TỪ NHẬT KÝ + 3 LUỒNG HOÀN THIỆN)
+- **SQL v18.249 đã chạy 15:35** (Aroma duyệt): 5 hàm thay ghi bảng + `_la_quan_ly`; mã bí mật cron ở `_bi_mat` (cron `ai-morning-digest` đọc từ đó, `app_settings` không còn khóa này); khóa thêm/sửa/xóa trực tiếp 20 bảng từ khóa công khai; ẩn `nv_face_embedding`, `cham_cong_face_log`. Kiểm từ trình duyệt thật: ghi thẳng lich_ca → 401; hàm duyệt với mã giả → từ chối; header `x-phien` tới máy chủ. Apps Script vẫn 200.
+- **Còn mở**: cột `mat_khau_plain` vẫn đọc được bằng khóa công khai (Apps Script cần). Muốn khóa: Apps Script đổi sang khóa máy chủ (service_role) cho các lệnh đọc nhan_vien/quan_ly/cua_hang có cột mật khẩu → rồi chạy lại bước A (revoke select bảng + grant select các cột trừ 2 cột mật khẩu).
+- **Bật bắt buộc mã phiên**: sau ~7 ngày (phiên đăng nhập cũ hết hạn), kiểm `select count(distinct ma) from phien_dang_nhap where not thu_hoi and het_han>now()` rồi đặt `bao_mat.bat_buoc_phien = true`.
+- **Sửa lỗi phát hiện qua nhật ký 21/12**:
+  - Bán hàng: phiên mở lúc mất mạng giữ mã tạm `temp_…` → kết phiên gửi mã không phải uuid → 400 lặp vô hạn (~150 lỗi/15'). Nay `_bhIdThat()` đổi mã tạm → mã thật theo `idempotency_key` (lúc kết phiên trực tiếp: mở bù cùng mã chống trùng); hàng đợi bỏ mục hỏng vĩnh viễn sang `localStorage.bh_kt_queue_bo` (giữ lỗi mạng + P0001 chờ YC xóa).
+  - `fn_muanon_my_history` lỗi 42803 (ORDER BY ngoài nhóm khi gộp) → NV không xem được lịch sử Mua nón. Đã sửa bằng truy vấn con (chạy trên máy chủ 21/12).
+  - Ảnh đại diện mất trên kho (400) bị gọi lại liên tục (1 ảnh 1.105 lần/giờ): `_avHong(img)` nhớ URL hỏng trong ngày (`localStorage.ns_avatar_hong`), lần vẽ sau hiện chữ cái.

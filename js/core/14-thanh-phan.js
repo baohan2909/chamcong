@@ -281,6 +281,16 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', batDau); else batDau();
   window.nsQuetThanhPhan = function (el) { quetMot(el || document.body); };
+  // Màn mở bằng goToPage mà không có cú bấm (tự chuyển, mở từ thông báo…) → vẫn quét lại ô ngày/ô chọn
+  function bocGoToPage() {
+    if (typeof window.goToPage !== 'function' || window.goToPage._nsBoc) return;
+    var goc = window.goToPage;
+    var moi = function () { var r = goc.apply(this, arguments); [60, 450].forEach(function (ms) { setTimeout(function () { datQuet(document.body); }, ms); }); return r; };
+    moi._nsBoc = true;
+    window.goToPage = moi;
+  }
+  bocGoToPage();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bocGoToPage);
 
   /* ═════════════════ 5. EMOJI → ICON NÉT 2px (toàn app, tự động) ═════════════════
      Mọi emoji còn sót trong chữ hiển thị được thay bằng icon nét cùng bộ (stroke 2px, cỡ 1em, theo màu chữ).
