@@ -333,6 +333,13 @@ function taiDashboard(){
     _set('dash-k-cb', tq.tongCanhBao||0);
     _set('dash-k-cbcho', tq.cbChuaXuLy||0);
     _set('dash-k-dncho', tq.dnChoDuyet||0);
+    // [v18.250] TB/ngày cho số TỔNG theo kỳ (Đi làm, Nghỉ phép, Cảnh báo). Tổng NS, Không HĐ, Chưa xử lý, Đơn chờ duyệt là số tức thời → không chia.
+    if (typeof nsDatTb === 'function') {
+      const _sn = nsSoNgayKy(tu, den);
+      nsDatTb(document.getElementById('dash-k-dilam'), tq.tongChamCong||0, _sn);
+      nsDatTb(document.getElementById('dash-k-nghi'), tq.tongDonNghi||0, _sn);
+      nsDatTb(document.getElementById('dash-k-cb'), tq.tongCanhBao||0, _sn);
+    }
     // [v18.140] Ẩn NV có phân quyền khỏi tài khoản cửa hàng (chỉ lọc khi _laCuaHang; admin giữ nguyên)
     const _loc = (arr)=> (typeof _locPhanQuyenCH==='function') ? _locPhanQuyenCH(arr, x=>x.maNV||x.ma_nv||x.ma) : arr;
     _renderCanhBaoLoai(dRes.data.canhBaoLoai||{}, _loc(dRes.data.topNVCB||[]));

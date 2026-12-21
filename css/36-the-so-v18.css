@@ -1,0 +1,98 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   36-the-so-v18.css — [v18.250] THẺ SỐ LIỆU GỌN + DÒNG "TB/ngày" (mục 21 bản rà soát 21/12/2026)
+   Kiểu thẻ anh Aroma đã duyệt (ĐIỀU PHỐI HÀNG HÓA v3.2.6):
+     - Máy tính: SỐ LỚN bên trái + nhãn bên phải trên một dòng, dòng "TB/ngày" dưới nhãn; các thẻ một hàng.
+     - Điện thoại: thẻ hẹp → số trên, nhãn + TB/ngày dưới, căn giữa, đệm gọn.
+     - Một tông xanh ngọc (#1E5F63 / #3FB6A8); thẻ đang chọn = dải navy→teal + quầng sáng nhẹ, chữ trắng.
+     - Bỏ bong bóng / vạch trang trí ở thẻ nhỏ (chỉ giữ ở băng tiêu đề và thẻ báo cáo lớn).
+     - Chữ: số 800 · nhãn 600 · dòng TB 400.
+   Dòng TB/ngày do JS thêm (nsDatTb / class .ns-tb) — chỉ ở số TỔNG theo kỳ, số tức thời không chia.
+   Áp cho: Tổng quan nhân sự (dash-kpi) · Giờ công + Giờ công cửa hàng (stat-card) · Checklist QL (chkql-stat)
+           · Lịch sử duyệt (lsd-stat-card) · Nhân sự (ns-stat) · Bán hàng QL (bh-ql-stat)
+           · Lịch ca hệ thống (lcql-mstat) · Bàn giao QL thống kê (bgql-stat-c).
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Thẻ: khung chung ─── */
+body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c):not(#_){
+  position:relative!important;overflow:hidden!important;
+  background:#fff!important;border:1px solid #E6E2D8!important;border-radius:14px!important;
+  box-shadow:0 1px 2px rgba(20,33,58,.04)!important;
+  background-image:none!important;
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease,background .16s ease!important;
+}
+body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c):not(#_)::before,
+body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c):not(#_)::after{
+  display:none!important;content:none!important;
+}
+/* Thẻ bấm được (lọc) */
+body.ns18-shell :is(.lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat[onclick], .bgql-stat-c):not(#_){cursor:pointer}
+body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c):is(.lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat[onclick], .bgql-stat-c):not(#_):hover{
+  border-color:#3FB6A8!important;box-shadow:0 0 0 3px rgba(63,182,168,.10)!important;
+}
+
+/* ─── Số / nhãn / TB ─── */
+body.ns18-shell :is(#page-dashboard .dash-kpi-val, #page-giocong .stat-val, #page-giocong-ql .stat-val, .chkql-stat-val, .lsd-stat-num, .ns-stat-val, .bh-ql-stat > .n, .lcql-mstat-val, .bgql-stat-c-v):not(#_){
+  font-weight:800!important;line-height:1!important;letter-spacing:-.02em!important;
+  color:#1E5F63!important;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0!important;
+  background:none!important;-webkit-text-fill-color:currentColor!important;
+}
+body.ns18-shell :is(#page-dashboard .dash-kpi-lbl, #page-giocong .stat-lbl, #page-giocong-ql .stat-lbl, .chkql-stat-lbl, .lsd-stat-lbl, .ns-stat-lbl, .bh-ql-stat > .l, .lcql-mstat-lbl, .bgql-stat-c-l):not(#_){
+  font-weight:600!important;color:#4A5670!important;line-height:1.25!important;margin:0!important;
+  letter-spacing:0!important;text-transform:none!important;
+}
+body.ns18-shell :is(#page-dashboard .dash-kpi-lbl, #page-giocong .stat-lbl, #page-giocong-ql .stat-lbl, .chkql-stat-lbl, .lsd-stat-lbl, .ns-stat-lbl, .bh-ql-stat > .l, .lcql-mstat-lbl, .bgql-stat-c-l):not(#_)::first-letter{text-transform:uppercase}
+.ns-tb{font-size:11.5px;font-weight:400;line-height:1.2;color:#8A93A5;white-space:nowrap}
+.ns-tb b{font-weight:600;color:#1E5F63;font-variant-numeric:tabular-nums}
+/* phần "/tổng" nhỏ cạnh số (Bàn giao QL) */
+body.ns18-shell .bgql-stat-c-vs:not(#_){font-size:.55em!important;font-weight:600!important;color:#8A93A5!important;margin-left:1px}
+
+/* ─── Thẻ đang chọn: dải navy→teal + quầng sáng nhẹ, chữ trắng ─── */
+body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c).active:not(#_){
+  background:linear-gradient(135deg,#1E3A5F 0%,#1E5F63 55%,#3FB6A8 100%)!important;
+  border-color:transparent!important;box-shadow:0 0 10px rgba(63,182,168,.28)!important;
+}
+body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c).active:not(#_) :is(.lsd-stat-num, .lsd-stat-lbl, .n, .l, .lcql-mstat-val, .lcql-mstat-lbl, .bgql-stat-c-v, .bgql-stat-c-l, .bgql-stat-c-vs, .ns-tb, .ns-tb b){
+  color:#fff!important;
+}
+body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c).active:not(#_) .ns-tb{opacity:.85}
+
+/* ═════ MÁY TÍNH (≥900px): số trái + nhãn phải một dòng, các thẻ một hàng ═════ */
+@media (min-width:900px){
+  body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c):not(#_){
+    display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:1fr auto auto 1fr!important;
+    column-gap:12px!important;row-gap:3px!important;align-items:center!important;justify-items:start!important;
+    text-align:left!important;padding:12px 16px!important;min-height:66px!important;height:auto!important;
+  }
+  body.ns18-shell :is(#page-dashboard .dash-kpi-val, #page-giocong .stat-val, #page-giocong-ql .stat-val, .chkql-stat-val, .lsd-stat-num, .ns-stat-val, .bh-ql-stat > .n, .lcql-mstat-val, .bgql-stat-c-v):not(#_){
+    grid-column:1!important;grid-row:1 / -1!important;align-self:center!important;font-size:28px!important;
+  }
+  body.ns18-shell :is(#page-dashboard .dash-kpi-lbl, #page-giocong .stat-lbl, #page-giocong-ql .stat-lbl, .chkql-stat-lbl, .lsd-stat-lbl, .ns-stat-lbl, .bh-ql-stat > .l, .lcql-mstat-lbl, .bgql-stat-c-l):not(#_){
+    grid-column:2!important;grid-row:2!important;font-size:12.5px!important;align-self:end!important;
+    overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap;
+  }
+  body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c):not(#_) > :not(:is(.dash-kpi-val, .stat-val, .chkql-stat-val, .lsd-stat-num, .ns-stat-val, .n, .lcql-mstat-val, .bgql-stat-c-v, .dash-kpi-lbl, .stat-lbl, .chkql-stat-lbl, .lsd-stat-lbl, .ns-stat-lbl, .l, .lcql-mstat-lbl, .bgql-stat-c-l)){
+    grid-column:2!important;grid-row:3!important;align-self:start!important;
+  }
+  /* Hàng thẻ: chia đều, một hàng */
+  body.ns18-shell :is(#page-dashboard .dash-kpi-grid, #page-giocong .gc-stats, #page-giocong-ql .gcql-stats, .chkql-stats, .ns-stats-grid, .bh-ql-stats, .lcql-mode-stats, .bgql-stats-compact):not(#_){
+    display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:10px!important;
+  }
+  body.ns18-shell div:has(> .lsd-stat-card):not(#_){
+    display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:10px!important;
+  }
+}
+
+/* ═════ ĐIỆN THOẠI (<900px): thẻ hẹp → số trên, nhãn + TB dưới, căn giữa, đệm gọn ═════ */
+@media (max-width:899px){
+  body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c):not(#_){
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    text-align:center!important;gap:4px!important;padding:10px 6px!important;min-height:0!important;
+  }
+  body.ns18-shell :is(#page-dashboard .dash-kpi-val, #page-giocong .stat-val, #page-giocong-ql .stat-val, .chkql-stat-val, .lsd-stat-num, .ns-stat-val, .bh-ql-stat > .n, .lcql-mstat-val, .bgql-stat-c-v):not(#_){
+    font-size:22px!important;
+  }
+  body.ns18-shell :is(#page-dashboard .dash-kpi-lbl, #page-giocong .stat-lbl, #page-giocong-ql .stat-lbl, .chkql-stat-lbl, .lsd-stat-lbl, .ns-stat-lbl, .bh-ql-stat > .l, .lcql-mstat-lbl, .bgql-stat-c-l):not(#_){
+    font-size:11px!important;
+  }
+  .ns-tb{font-size:10.5px}
+}

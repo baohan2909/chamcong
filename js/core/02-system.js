@@ -3188,6 +3188,7 @@ function renderGioCongQL(){
   });
   if(!filtered.length){
     ['gcql-nv','gcql-ngay','gcql-gio','gcql-tb'].forEach(id=>{const e=document.getElementById(id); if(e) e.textContent='0';});
+    if (typeof nsDatTb === 'function') ['gcql-ngay','gcql-gio'].forEach(id => nsDatTb(document.getElementById(id), null));
     document.getElementById('gcql-content').innerHTML='<div class="gc-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Không có nhân viên nào đã hoàn tất chấm công</div>';
     return;
   }
@@ -3216,6 +3217,14 @@ function renderGioCongQL(){
   // [v18.236] TB giờ / ngày công = tổng phút ÷ số ngày công (1 số lẻ)
   const _tbEl = document.getElementById('gcql-tb');
   if (_tbEl) _tbEl.textContent = ngayDone.size ? (tongPhut / 60 / ngayDone.size).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0';
+  // [v18.250] TB/ngày theo LỊCH (tháng đang xem / khoảng ngày; kỳ đang chạy tính đến hôm nay) cho Ngày công + Tổng giờ
+  if (typeof nsDatTb === 'function') {
+    const _sn = (gcqlMode === 'range')
+      ? nsSoNgayKy(document.getElementById('gcql-tu').value, document.getElementById('gcql-den').value)
+      : nsSoNgayThang(gcThangQL);
+    nsDatTb(document.getElementById('gcql-ngay'), ngayDone.size, _sn);
+    nsDatTb(document.getElementById('gcql-gio'), Math.round(tongPhut / 6) / 10, _sn);
+  }
 
   // [v10.85 YC#2] Map KV đầy đủ về tên ngắn — bỏ prefix "Khu vực"
   const _kvShort = (kv) => {
