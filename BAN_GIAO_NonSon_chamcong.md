@@ -1026,3 +1026,9 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - Bỏ hẳn Nói thử. Người không có lượt → bộ câu chuẩn `cs_bo_cau.nhom='tu_do'` (5 câu), lưu + gửi thật. RPC `fn_cs_tu_do(p_ma)` lấy/tạo `cs_dot` cột mới `tu_do=true`, ngày = hôm qua, cửa hàng = lần chấm công gần nhất 30 ngày → cửa hàng mặc định → 'VP'. Khoá duy nhất đổi thành (ngay, ma_ch, tu_do).
 - `_cs_duoc`: lượt cửa hàng cần chấm công ngày đó; lượt tự do: mọi nhân viên ACTIVE. `fn_cs_cua_toi` không trả lượt tự do; `fn_cs_admin_ds` chỉ hiện lượt tự do đã có người trả lời.
 - Trang Chia sẻ dùng thẻ `.cs-the-lon` cùng kiểu `.cs-hop-the`.
+
+## ⏩ NỐI TIẾP (v18.264 · 26/12/2026 — Chia sẻ: CHỐT TỪNG CÂU)
+- Dữ liệu iPhone thật: giữ micro xuyên suốt thì 6 câu chỉ có 3 tệp ghi âm, tệp ngắn hơn thời gian nói → `T.khongTuNghe=true` mặc định: chốt câu là tắt micro hẳn, câu sau bấm lại mới ghi.
+- Dải trạng thái `.cs-tt-mic`: "ĐANG GHI ÂM CÂU n 0:12" (hồng, chớp) / "Đã chốt câu n · micro đang tắt" (xanh). Nút `.cs-nut-chot` "Chốt câu n".
+- Khoá nháp trên máy đổi thành `cs_nhap2_`.
+- Bảng `cs_da_xoa` (chỉ service role): bản sao dữ liệu chia sẻ đã xoá theo yêu cầu.

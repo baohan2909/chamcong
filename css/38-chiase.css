@@ -387,3 +387,14 @@
 
 /* [v18.263] trang Chia sẻ dùng thẻ lớn cùng kiểu hộp thông báo */
 .cs-the-lon{max-width:none;max-height:none;overflow:hidden;transform:none;cursor:pointer;padding:28px 20px 20px;box-shadow:0 14px 34px rgba(11,18,32,.22);font-family:var(--cs-font)}
+
+/* [v18.264] chốt từng câu: trạng thái micro rõ ràng */
+.cs-tt-mic{display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;max-width:100%;margin:0 auto 8px;padding:7px 14px;border-radius:99px;font:600 12.5px/1.2 var(--cs-font);color:var(--cs-chu2);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+.cs-tt-mic i{width:8px;height:8px;border-radius:50%;background:#6B7A8C}
+.cs-tt-mic.chot{color:#8FE3D8;background:rgba(63,182,168,.13);border-color:rgba(63,182,168,.40)}
+.cs-tt-mic.chot i{background:var(--cs-teal)}
+.cs-tt-mic.ghi{color:#fff;background:rgba(214,0,108,.24);border-color:rgba(255,94,163,.60)}
+.cs-tt-mic.ghi i{background:#FF5EA3;animation:csChopGhi 1s ease-in-out infinite}
+.cs-tt-mic .cs-dh{margin:0;color:#FFC2DC}
+@keyframes csChopGhi{50%{opacity:.25}}
+.cs-day-nghe .cs-nut-chot{flex:1 1 auto;min-height:50px;font-size:15.5px;color:#fff;background:linear-gradient(135deg,#FF4D98,#D6006C);box-shadow:0 0 14px rgba(214,0,108,.40)}

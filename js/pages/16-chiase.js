@@ -701,7 +701,7 @@
   //  MÀN TRÒ CHUYỆN
   // ════════════════════════════════════════════════════════════════════
   var T = null;   // trạng thái cuộc trò chuyện đang mở
-  var LS_NHAP = function (id) { return 'cs_nhap_' + id + '_' + maToi(); };
+  var LS_NHAP = function (id) { return 'cs_nhap2_' + id + '_' + maToi(); };
   var LS_CHI_CHU = 'cs_chi_chu';
 
   function docNhap(dot) {
@@ -807,6 +807,8 @@
     T.chiChu = false; try { localStorage.removeItem(LS_CHI_CHU); } catch (e) {}
     // [v18.261] chủ yếu là NÓI: nút Gõ phím chỉ hiện khi nói bị lỗi (giữ tới hết cuộc trò chuyện)
     T.choGo = false; T.loiNhan = {};
+    // [v18.264] CHỐT TỪNG CÂU: chốt xong thì micro TẮT hẳn, câu sau bấm lại mới ghi (iPhone giữ micro xuyên suốt bị mất tiếng từ câu 4)
+    T.khongTuNghe = true;
     if (!G.co) moGoPhim('khong_ho_tro');
     CS._capNhatAm = function (dotId, i) { if (T && T.dot.id === dotId) veMetaAm(i); };
 
@@ -1034,6 +1036,10 @@
     var noi = !!T.noi, choKe = !noi && T.choKe === q.i;
     day.innerHTML =
       '<div class="cs-nhac" id="cs-nhac" hidden></div>' +
+      '<div class="cs-tt-mic' + (noi ? ' ghi' : (T.dangChot || T.vuaChot === T.idx ? ' chot' : '')) + '" role="status"><i></i>' +
+        (noi ? 'ĐANG GHI ÂM CÂU ' + (T.idx + 1) + ' <b class="cs-dh" id="cs-dh">' + dongHo((Date.now() - T.noi.t0) / 1000) + '</b>'
+             : T.dangChot ? 'Đang lưu câu ' + (T.idx + 1) + '…'
+             : T.vuaChot && T.vuaChot === T.idx ? 'Đã chốt câu ' + T.vuaChot + ' · micro đang tắt' : 'Micro đang tắt') + '</div>' +
       '<div class="cs-mic-vung">' +
         (T.choGo ? '<button type="button" class="cs-nut-nho" data-v="go"' + (noi ? ' disabled' : '') + '>' + IC.phim + '<span>Gõ phím</span></button>'
                  : '<span class="cs-nut-nho cs-giu-cho" aria-hidden="true"></span>') +
@@ -1044,9 +1050,9 @@
         '<button type="button" class="cs-nut-nho" data-v="noi_lai"' + (!noi && !coChu ? ' disabled' : '') + '>' + IC.lai + '<span>Nói lại</span></button>' +
       '</div>' +
       '<div class="cs-mic-chu" id="cs-mic-chu">' + (noi
-        ? '<b class="cs-dh" id="cs-dh">' + dongHo((Date.now() - T.noi.t0) / 1000) + '</b> ' + (T.choKe === q.i ? 'Em kể thêm nha, xong bấm nút tròn' : (cuoi ? 'Xong câu này bấm nút tròn để xem báo cáo' : 'Xong câu này bấm nút tròn, mình hỏi tiếp'))
-        : (choKe ? 'Bấm nút tròn để kể thêm nha' : (coChu ? 'Bấm nút tròn để nói thêm' : 'Bấm nút tròn và kể tự nhiên nha'))) + '</div>' +
-      (noi ? '<div class="cs-day-hang cs-day-nghe"><button type="button" class="cs-nut cs-nut-phu cs-nut-vua" data-v="tiep"><span>' + (cuoi ? 'Bỏ qua, xem báo cáo' : 'Bỏ qua câu này') + '</span>' + IC.phai + '</button></div>' :
+        ? (T.choKe === q.i ? 'Em kể thêm nha, micro vẫn đang ghi' : 'Em cứ kể, nói xong thì bấm chốt câu')
+        : (choKe ? 'Bấm nút tròn để kể thêm nha' : (coChu ? 'Bấm nút tròn để nói thêm' : 'Bấm nút tròn để trả lời câu ' + (T.idx + 1)))) + '</div>' +
+      (noi ? '<div class="cs-day-hang cs-day-nghe"><button type="button" class="cs-nut cs-nut-chot" data-v="mic">' + IC.tich + '<span>' + (cuoi ? 'Chốt câu cuối' : 'Chốt câu ' + (T.idx + 1)) + '</span></button><button type="button" class="cs-nut cs-nut-phu cs-nut-vua" data-v="tiep"><span>' + (cuoi ? 'Bỏ qua' : 'Bỏ qua') + '</span>' + IC.phai + '</button></div>' :
       '<div class="cs-day-hang">' +
         (T.idx > 0 ? '<button type="button" class="cs-nut cs-nut-phu cs-nut-vua" data-v="truoc">' + IC.trai + '<span>Câu trước</span></button>' : '') +
         (choKe ? '<button type="button" class="cs-nut cs-nut-phu cs-bo-ke" data-v="tiep"><span>' + (cuoi ? 'Xem báo cáo' : 'Sang câu tiếp') + '</span>' + (cuoi ? IC.ai : IC.phai) + '</button>'
@@ -1102,7 +1108,7 @@
 
   // ── Micro ─────────────────────────────────────────────────────────────
   async function bamMic() {
-    if (!T || T.moMic) return;
+    if (!T || T.moMic || T.dangChot) return;
     if (T.noi) { await xongCau(false); return; }
     var q = cauHien(); if (!q) return;
     T.noi = { i: q.i, t0: Date.now() }; T.choKe = null;
@@ -1204,7 +1210,9 @@
     var kTiep = cauTiepSau(k);
     if (kTiep >= soCau() || t.khongTuNghe) {
       // câu cuối → dừng mic, soạn báo cáo; chế độ chạm (máy không cho tự nghe) → câu kế chờ chạm
-      await dungNoi(false);
+      t.dangChot = true;
+      try { await dungNoi(false); } finally { t.dangChot = false; }
+      if (!boQua) { t.vuaChot = k + 1; try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
       if (T === t) diTiep();
       return;
     }
