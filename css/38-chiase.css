@@ -342,3 +342,6 @@
 @keyframes csMoiKe{0%,100%{transform:scale(1);box-shadow:0 0 14px rgba(63,182,168,.40),inset 0 1px 0 rgba(255,255,255,.25)}50%{transform:scale(1.07);box-shadow:0 0 26px rgba(63,182,168,.75),0 0 0 8px rgba(63,182,168,.12),inset 0 1px 0 rgba(255,255,255,.25)}}
 .cs-yeu .cs-mic.moi{animation:none;box-shadow:0 0 0 4px rgba(63,182,168,.35),0 0 18px rgba(63,182,168,.55)}
 .cs-bo-ke{font-weight:500}
+
+/* [v18.261] chủ yếu là nói: ô trái giữ chỗ khi chưa cần Gõ phím → micro vẫn chính giữa */
+.cs-giu-cho{visibility:hidden;pointer-events:none}

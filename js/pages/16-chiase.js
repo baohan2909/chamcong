@@ -21,7 +21,7 @@
   // [v18.259] câu trả lời cụt (dưới 8 chữ) → nhắc kể thêm 1 lần, xoay vòng 3 lời; không gợi ý lý do
   var LOI_NHAC_KE = [
     'Em kể thêm chút nữa nha, kể càng cụ thể thì ban quản lý càng dễ hỗ trợ cửa hàng mình nè.',
-    'Hay quá! Em kể rõ hơn chút nữa được không nè?',
+    'Hay quá! Em kể rõ hơn chút nữa nha, chuyện đó diễn ra thế nào?',
     'Em nói thêm một chút nha, ví dụ lúc nào, khách nào, chuyện gì.'
   ];
   var NGUONG_KE = 8;
@@ -722,6 +722,7 @@
       bao: function (m) {
         if (!T) return;
         nhatKy('bao', { m: m, am: GA.dang(), mo: !!T.moMic });
+        moGoPhim('sr_loi');
         // nhận chữ lỗi: ghi âm vẫn chạy thì nói rõ, KHÔNG dừng lượt nói
         if (T.noi && (GA.dang() || T.moMic)) { T.srLoi = m; datNhac('Ghi âm đang chạy. Máy chưa chuyển được giọng nói thành chữ, em cứ nói, xong bấm nút tròn rồi đọc lại ý chính bằng micro trên bàn phím.'); return; }
         datNhac(m, true);
@@ -731,9 +732,12 @@
         nhatKy('nghe', { v: v, am: GA.dang(), mo: !!T.moMic });
         if (!v && T.noi && !GA.dang() && !T.moMic) dungNoi(false);   // không có ghi âm, nhận chữ dừng → kết thúc lượt
       },
-      onCanh: function (ly) { if (T && T.noi && ly) datNhac('Micro chưa nhận được chữ. Em có thể bấm "Gõ phím" rồi dùng nút micro trên bàn phím để đọc chính tả.', true); }
+      onCanh: function (ly) { if (T && T.noi && ly) moGoPhim('khong_ra_chu'); if (T && T.noi && ly) datNhac('Micro chưa nhận được chữ. Em có thể bấm "Gõ phím" rồi dùng nút micro trên bàn phím để đọc chính tả.', true); }
     });
     T.chiChu = false; try { localStorage.removeItem(LS_CHI_CHU); } catch (e) {}
+    // [v18.261] chủ yếu là NÓI: nút Gõ phím chỉ hiện khi nói bị lỗi (giữ tới hết cuộc trò chuyện)
+    T.choGo = false; T.loiNhan = {};
+    if (!G.co) moGoPhim('khong_ho_tro');
     CS._capNhatAm = function (dotId, i) { if (T && T.dot.id === dotId) veMetaAm(i); };
 
     // dựng lịch sử
@@ -881,7 +885,7 @@
     if (!n) return;
     if (!m) { n.hidden = true; n.innerHTML = ''; return; }
     n.hidden = false;
-    n.innerHTML = '<span>' + esc(m) + '</span>' + (coGo ? '<button type="button" data-v="go">Gõ phím</button>' : '');
+    n.innerHTML = '<span>' + esc(m) + '</span>' + (coGo && T && T.choGo ? '<button type="button" data-v="go">Gõ phím</button>' : '');
   }
 
   // ── Tiến độ ───────────────────────────────────────────────────────────
@@ -947,7 +951,8 @@
     day.innerHTML =
       '<div class="cs-nhac" id="cs-nhac" hidden></div>' +
       '<div class="cs-mic-vung">' +
-        '<button type="button" class="cs-nut-nho" data-v="go"' + (noi ? ' disabled' : '') + '>' + IC.phim + '<span>Gõ phím</span></button>' +
+        (T.choGo ? '<button type="button" class="cs-nut-nho" data-v="go"' + (noi ? ' disabled' : '') + '>' + IC.phim + '<span>Gõ phím</span></button>'
+                 : '<span class="cs-nut-nho cs-giu-cho" aria-hidden="true"></span>') +
         '<div class="cs-mic-o' + (noi ? ' dang' : '') + '">' +
           '<canvas class="cs-song" id="cs-song" width="176" height="176" aria-hidden="true"></canvas>' +
           '<button type="button" class="cs-mic' + (noi ? ' dang' : (choKe ? ' moi' : '')) + '" data-v="mic" aria-label="' + (noi ? 'Nói xong' : 'Bấm để nói') + '">' + (noi ? IC.tich : IC.mic) + '</button>' +
@@ -1031,13 +1036,14 @@
     if (!coAm && !G.dang()) {
       // không ghi âm được, không nhận chữ được → mở ô gõ (micro trên bàn phím luôn dùng được)
       T.noi = null; clearInterval(T.tDh);
+      moGoPhim('mic_loi');
       T.go = true; veDay('cau'); veTraLoi(T.idx);
       var tuChoi = loiAm && /NotAllowed|Permission|denied/i.test(String(loiAm.name) + ' ' + String(loiAm.message));
       datNhac(tuChoi ? 'Máy chưa cho phép dùng micro. Em bấm micro trên bàn phím để đọc câu trả lời, hoặc bật quyền micro rồi thử lại.'
                      : 'Máy này chưa mở được micro trong ứng dụng. Em bấm micro trên bàn phím để đọc câu trả lời.');
       return;
     }
-    if (!coAm && loiAm) datNhac('Máy chưa cho phép ghi âm, câu trả lời vẫn được chuyển thành chữ.');
+    if (!coAm && loiAm) { moGoPhim('tu_choi_ghi_am'); veDay('cau'); datNhac('Máy chưa cho phép ghi âm, câu trả lời vẫn được chuyển thành chữ.'); }
     batSong();
   }
 
@@ -1062,11 +1068,18 @@
     var coChu = String(x.chu || '').trim().length > 0, coGhi = !!(kq && kq.blob && kq.blob.size > 800);
     if (!coChu && coGhi) {
       // có ghi âm mà chưa có chữ → mở ô gõ để đọc lại ý chính bằng micro bàn phím (ghi âm đã lưu)
+      moGoPhim('khong_ra_chu');
       t.go = true; veDay('cau');
       datNhac('Đã lưu ghi âm. Máy chưa ra chữ, em bấm micro trên bàn phím đọc lại ý chính rồi bấm Xong.');
       return;
     }
-    if (!coChu) { datNhac('Mình chưa nghe rõ, em bấm nút tròn nói lại giúp nhé.'); return; }
+    if (!coChu) {
+      // [v18.261] không nghe rõ 2 lần liên tiếp ở cùng câu → mở gõ phím
+      t.loiNhan = t.loiNhan || {}; t.loiNhan[v.i] = (t.loiNhan[v.i] || 0) + 1;
+      if (t.loiNhan[v.i] >= 2) { moGoPhim('khong_nghe_ro_2_lan'); t.go = true; veDay('cau'); datNhac('Mình vẫn chưa nghe rõ, em gõ giúp câu trả lời nha, hoặc bấm micro trên bàn phím để đọc.'); return; }
+      datNhac('Mình chưa nghe rõ, em bấm nút tròn nói lại giúp nhé.'); return;
+    }
+    if (t.loiNhan) t.loiNhan[v.i] = 0;
     // [v18.259] trả lời cụt (dưới 8 chữ) → CHƯA sang câu: nhắc kể thêm 1 lần (miễn câu có "sau" = câu doanh thu)
     var qn = (t.dot.cau || [])[k];
     t.daNhac = t.daNhac || {};
@@ -1077,6 +1090,12 @@
     }
     // một nút: nói xong là tự sang câu tiếp
     setTimeout(function () { if (T === t && !t.noi && !t.go && t.idx === k) diTiep(); }, 650);
+  }
+  function moGoPhim(ly) {
+    if (!T || T.choGo) return;
+    T.choGo = true;
+    nhatKy('mo_go', { ly: ly });
+    if (T.che === 'cau' && !T.go && !T.noi) veDay('cau');
   }
   function nhacKeThem(k) {
     if (!T) return;
