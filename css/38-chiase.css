@@ -313,3 +313,19 @@
   .cs-tc *,.cs-hop *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   .cs-xong-vong .chay{stroke-dashoffset:0}
 }
+
+/* [v18.254] thẻ Quản lý chia sẻ (người có quyền) + nút Nói thử */
+.cs-ql-the{-webkit-appearance:none;appearance:none;display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(63,182,168,.35);background:linear-gradient(135deg,rgba(30,95,99,.08),rgba(63,182,168,.12));color:var(--text,#14213A);text-align:left;cursor:pointer;font-family:var(--cs-font);transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;-webkit-tap-highlight-color:transparent}
+.cs-ql-the:hover{border-color:var(--cs-teal);box-shadow:0 0 10px rgba(63,182,168,.28);transform:translateY(-1px)}
+.cs-ql-the:active{transform:scale(.99)}
+.cs-ql-the>svg{width:20px;height:20px;color:var(--cs-teal-dam);flex:0 0 auto}
+.cs-ql-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--cs-grad);box-shadow:0 0 10px rgba(63,182,168,.28);flex:0 0 auto}
+.cs-ql-ic svg{width:20px;height:20px}
+.cs-ql-chu{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.cs-ql-chu b{font:600 15px/1.3 var(--cs-font)}
+.cs-ql-chu small{font:400 12.5px/1.35 var(--cs-font);color:var(--text-muted,#5B6B7B)}
+.cs-trong .cs-thu{margin-top:8px;min-height:52px;padding:0 26px;font-size:16px}
+.cs-trong .cs-thu svg,.cs-thu-nho svg{width:20px;height:20px}
+.cs-thu-nho{align-self:center;margin:4px auto 0;display:flex}
+.cs-trang .cs-thu-nho{color:var(--cs-teal-dam);border-color:rgba(63,182,168,.40);background:rgba(63,182,168,.06)}
+.cs-trang .cs-thu-nho:hover{border-color:var(--cs-teal);background:rgba(63,182,168,.10)}

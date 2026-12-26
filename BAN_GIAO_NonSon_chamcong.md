@@ -941,3 +941,8 @@ RPC: `fn_cs_cua_toi`, `fn_cs_xac_nhan`, `fn_cs_luu`, `fn_cs_gui`, `fn_cs_admin_t
 - **Một nút:** nút tròn = bắt đầu nói / nói xong (biểu tượng dấu tích khi đang nghe); nói xong TỰ sang câu tiếp sau 0,65 giây, câu cuối tự soạn báo cáo. Khi đang nói ẩn hàng nút dưới.
 - **Chẩn đoán máy thật:** `nhatKy()` gửi Edge `chia-se` viec `nhat_ky` → log máy chủ dòng `cs-nhat-ky <mã> {buoc, ios, pwa, ua, am, loiAm, sr, srLoi...}` (tối đa 60 dòng/lần mở). Xem bằng nhật ký Edge function.
 - Kiểm thử: /home/claude/h/cs_ios_mic.py (6 kiểu lỗi micro iPhone) + cs_nv_test.py (luồng đủ, tự sang câu 2→5) → 0 lỗi JS.
+
+## ⏩ NỐI TIẾP (v18.254 · 26/12/2026 — Chia sẻ bán hàng: NÓI THỬ một nút + lối vào Quản lý)
+- **Anh báo "vẫn như cũ":** nhật ký máy chủ cho thấy điện thoại ĐÃ cập nhật (gọi `fn_cs_cua_toi` từ 08:01) nhưng CHƯA từng gọi `fn_cs_admin_ds`/Edge `chia-se` → anh đang ở trang nhân viên (chưa có cửa hàng nào được chọn) và bấm vào 3 ô trang trí "Nghe câu hỏi / Bấm micro và nói / Xem báo cáo" + biểu tượng micro trong ô trống — những thứ đó KHÔNG phải nút.
+- **Sửa:** bỏ 3 ô trang trí; ô trống có nút **"Nói thử ngay"** (`CS.noiThu()` → trò chuyện mẫu 2 câu, `xemThu`, không lưu, không gửi, không gọi AI → bản tổng hợp tự động; nút cuối "Xong"); danh sách có đợt thì có nút phụ "Nói thử (không gửi)". Người có quyền `chiase.quanly`/ADMIN thấy thẻ **"Quản lý chia sẻ"** đầu trang → `goToPage('chiase-ql')`. Nhóm Trang chủ `chiase`: mục "Quản lý chia sẻ" xếp TRƯỚC.
+- Nói thử vẫn gửi nhật ký chẩn đoán micro (`cs-nhat-ky`) để xem lỗi micro trên máy thật.

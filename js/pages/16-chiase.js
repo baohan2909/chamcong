@@ -510,6 +510,20 @@
   //  TRANG DANH SÁCH
   // ════════════════════════════════════════════════════════════════════
   function root() { return document.getElementById('cs-root'); }
+  function laQuanLy() { try { return typeof _hubItemVisible === 'function' && _hubItemVisible({ roles: [], quyen: 'chiase.quanly' }); } catch (e) { return false; } }
+  // NÓI THỬ: bấm 1 nút là vào trò chuyện mẫu (không lưu, không gửi) — để làm quen và kiểm micro trên máy thật
+  CS.noiThu = function () {
+    var hq = new Date(Date.now() + 7 * 3600000 - 86400000).toISOString().slice(0, 10);
+    CS.moTroChuyen({
+      id: -1, ngay: hq, han: hq, ma_ch: '', ten_ch: 'Nói thử', nhom: 'them', nhom_ten: 'Nói thử', so_lieu: {},
+      mo_dau: 'Đây là lượt nói thử, không gửi đi đâu cả. Anh chị bấm nút tròn, nói tự nhiên, nói xong bấm lại nút tròn.',
+      cau: [
+        { i: 1, q: 'Hôm qua cửa hàng mình bán hàng thế nào?', goi_y: 'Nói tự nhiên như đang kể chuyện với đồng nghiệp' },
+        { i: 2, q: 'Khách hỏi mẫu nào nhiều nhất?', goi_y: 'Nói tên mẫu hoặc mã hàng nếu nhớ' }
+      ],
+      trang_thai: 'chua', tra_loi: null, so_am: 0
+    }, { xemThu: true });
+  };
   function veTrang(trangThai, loi) {
     var r = root(); if (!r) return;
     var ds = CS.ds || [];
@@ -518,18 +532,15 @@
         '<div class="cs-dau-ic">' + IC.mic + '</div>' +
         '<div class="cs-dau-chu"><h2>Chia sẻ bán hàng</h2><p>Kể nhanh 2 phút cho ban quản lý. Trợ lý AI biên tập giúp anh chị thành bản báo cáo chỉn chu.</p></div>' +
       '</section>' +
-      '<ol class="cs-buoc">' +
-        '<li><span>' + IC.loa + '</span><b>Nghe câu hỏi</b></li>' +
-        '<li><span>' + IC.mic + '</span><b>Bấm micro và nói</b></li>' +
-        '<li><span>' + IC.ai + '</span><b>Xem báo cáo rồi gửi</b></li>' +
-      '</ol>';
+      (laQuanLy() ? '<button type="button" class="cs-ql-the" data-ql="1"><span class="cs-ql-ic">' + IC.ai + '</span><span class="cs-ql-chu"><b>Quản lý chia sẻ</b><small>Lấy cửa hàng đặc biệt · gửi thông báo · xem báo cáo</small></span>' + IC.phai + '</button>' : '');
     if (trangThai === 'tai') {
       html += '<div class="cs-ds"><div class="cs-the cs-the-cho"></div><div class="cs-the cs-the-cho"></div></div>';
     } else if (loi) {
       html += (typeof nsLoiHtml === 'function') ? nsLoiHtml(loi, 'csInitPage()') : '<div class="cs-trong"><p>' + esc(loi) + '</p></div>';
     } else if (!ds.length) {
-      html += '<div class="cs-trong"><div class="cs-trong-ic">' + IC.mic + '</div><b>Hôm nay cửa hàng của anh chị chưa có lượt chia sẻ nào</b>' +
-        '<p>Khi cửa hàng anh chị làm ca được chọn, hệ thống sẽ báo ngay khi anh chị mở ứng dụng.</p></div>';
+      html += '<div class="cs-trong"><b>Hôm nay cửa hàng của anh chị chưa có lượt chia sẻ nào</b>' +
+        '<p>Khi cửa hàng anh chị làm ca được chọn, hệ thống sẽ báo ngay khi anh chị mở ứng dụng. Anh chị có thể nói thử trước cho quen.</p>' +
+        '<button type="button" class="cs-nut cs-nut-chinh cs-thu" data-thu="1">' + IC.mic + '<span>Nói thử ngay</span></button></div>';
     } else {
       html += '<div class="cs-ds">' + ds.map(function (d) {
         var nh = nhan(d.nhom), tt = d.trang_thai;
@@ -547,7 +558,8 @@
           '<div class="cs-the-duoi"><span class="cs-han">Hạn chia sẻ hết ngày ' + esc(ddmm(d.han)) + '</span>' +
           '<button type="button" class="cs-nut ' + (tt === 'da_gui' ? 'cs-nut-phu' : 'cs-nut-chinh') + '" data-mo="' + d.id + '"><span>' + nut + '</span>' + IC.phai + '</button></div>' +
         '</article>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' +
+      '<button type="button" class="cs-nut cs-nut-phu cs-thu-nho" data-thu="1">' + IC.mic + '<span>Nói thử (không gửi)</span></button>';
     }
     html += '</div>';
     r.innerHTML = html;
@@ -557,6 +569,8 @@
     if (!r._csGan) {
       r._csGan = true;
       r.addEventListener('click', function (ev) {
+        if (ev.target.closest('[data-thu]')) { CS.noiThu(); return; }
+        if (ev.target.closest('[data-ql]')) { goToPage('chiase-ql'); return; }
         var b = ev.target.closest('[data-mo]') || ev.target.closest('.cs-the[data-dot]');
         if (!b) return;
         var id = Number(b.getAttribute('data-mo') || b.getAttribute('data-dot'));
@@ -639,7 +653,7 @@
       '<div class="cs-tc-khung">' +
         '<header class="cs-tc-dau">' +
           '<button type="button" class="cs-tc-dong" data-v="dong" aria-label="Đóng">' + IC.dong + '</button>' +
-          '<div class="cs-tc-ten"><b>' + esc(dot.ten_ch) + '</b><span><i class="cs-cham cs-cham-' + nhNhom.lop + '"></i>' + esc(nhNhom.chu) + ' · ngày ' + esc(ddmm(dot.ngay)) + (T.xemThu ? ' · Xem thử' : '') + '</span></div>' +
+          '<div class="cs-tc-ten"><b>' + esc(dot.ten_ch) + '</b><span><i class="cs-cham cs-cham-' + nhNhom.lop + '"></i>' + (dot.id < 0 ? 'Không gửi đi đâu, chỉ để làm quen' : esc(nhNhom.chu) + ' · ngày ' + esc(ddmm(dot.ngay)) + (T.xemThu ? ' · Xem thử' : '')) + '</span></div>' +
           '<div class="cs-tc-so" id="cs-tc-so"></div>' +
         '</header>' +
         '<div class="cs-tc-tien" id="cs-tc-tien"></div>' +
@@ -851,7 +865,8 @@
     if (che === 'bao_cao') {
       day.innerHTML = '<div class="cs-day-hang">' +
         '<button type="button" class="cs-nut cs-nut-phu" data-v="sua_lai">' + IC.sua + '<span>Sửa lại</span></button>' +
-        '<button type="button" class="cs-nut cs-nut-chinh" data-v="gui"' + (T.xemThu ? ' disabled' : '') + '>' + IC.gui + '<span>' + (T.xemThu ? 'Xem thử, không gửi' : 'Gửi ban quản lý') + '</span></button></div>';
+        (T.xemThu ? '<button type="button" class="cs-nut cs-nut-chinh" data-v="dong">' + IC.tich + '<span>Xong</span></button></div>'
+                  : '<button type="button" class="cs-nut cs-nut-chinh" data-v="gui">' + IC.gui + '<span>Gửi ban quản lý</span></button></div>');
       return;
     }
     if (che === 'soan') { day.innerHTML = '<div class="cs-day-soan"><span class="cs-soan-vong"></span>Trợ lý AI đang soạn báo cáo</div>'; return; }
@@ -1086,7 +1101,7 @@
     var bc = null;
     if (t.bc && t.bcKhoa === k) bc = t.bc;
     else {
-      try { bc = await goiAI(); bc.nguon = bc.nguon || 'AI'; }
+      try { if (t.dot.id < 0) throw new Error('noi_thu'); bc = await goiAI(); bc.nguon = bc.nguon || 'AI'; }
       catch (e) { console.warn('[Chia sẻ] AI soạn báo cáo:', e); bc = null; }
       if (T !== t) return;
       if (!bc || (!Array.isArray(bc.y) || !bc.y.length) && !bc.mo_dau) bc = baoCaoLuat();
