@@ -2578,6 +2578,13 @@ function bgqlUrlB64ToUint8(base64String){
 }
 
 window.bgqlEnablePush = async function(btn){
+  // [v18.260] dùng hệ thống thông báo đẩy mới (js/core/15-thong-bao-day.js · máy chủ day-thong-bao)
+  if (typeof window.tbdBat === 'function') {
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang bật...'; }
+    try { await window.tbdBat(); showToast('✓ Đã bật thông báo đẩy trên thiết bị này', 'ok'); if (btn) btn.textContent = '✓ Đã bật thông báo'; }
+    catch (e) { showToast('⚠ Chưa bật được thông báo: ' + String((e && e.message) || e).slice(0, 120), 'warn'); if (btn) { btn.disabled = false; btn.textContent = 'Bật thông báo đẩy'; } }
+    return;
+  }
   try {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
       showToast('Thiết bị không hỗ trợ thông báo đẩy. iPhone: cần cài app vào màn hình chính (iOS 16.4+)', 'warn');

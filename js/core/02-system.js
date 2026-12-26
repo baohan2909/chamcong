@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.259',
+  'sys.cache_version': 'v18.260',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -309,12 +309,14 @@ let _tbPermRequested = false;
 
 function _xinQuyenThongBao(){
   if(!('Notification' in window))return;
+  try { if (typeof _getSetting === 'function' && _getSetting('push.bat', false) === true) return; } catch(e){}   // [v18.260] thông báo đẩy bật → để thẻ "Bật thông báo" xin quyền khi em bấm (không tự hỏi lúc mở app)
   if(Notification.permission==='default' && !_tbPermRequested){
     _tbPermRequested=true;
     Notification.requestPermission().catch(()=>{});
   }
 }
 function _hienThongBaoNative(tb){
+  if(window._tbDayBat)return;   // [v18.260] máy đã bật thông báo đẩy → hệ điều hành tự báo, khỏi báo trùng
   if(!('Notification' in window) || Notification.permission!=='granted')return;
   try{
     const n=new Notification(tb.tieuDe,{
@@ -1056,6 +1058,7 @@ async function forceReloadApp(){
 async function doLogout(){
   const ok = await appConfirm('Bạn có chắc muốn đăng xuất?', { title:'Đăng xuất', okLabel:'Đăng xuất', danger:true });
   if(!ok) return;
+  try { if (typeof tbdKhiDangXuat === 'function') tbdKhiDangXuat(); } catch(e){}   // [v18.260] gỡ máy này khỏi thông báo đẩy của người vừa đăng xuất
   // [v11.5 TB] Stop notif polling
   try { stopNotifPolling(); } catch(e){}
   // [v10.85] Stop tất cả realtime + polling khi logout
@@ -1332,6 +1335,7 @@ function khoiDongApp(){
   // [v2-role] Kiểm tra đổi vị trí CTV⇄NV → buộc đăng nhập lại (delay để không chặn khởi động)
   if (typeof _kiemTraDoiViTri === 'function') setTimeout(_kiemTraDoiViTri, 1500);
   if (typeof _kiemTraHieuLucTaiKhoan === 'function') setTimeout(_kiemTraHieuLucTaiKhoan, 1800);
+  if (typeof tbdKhoiDong === 'function') setTimeout(tbdKhoiDong, 4200);   // [v18.260] mời bật thông báo đẩy (sau hộp Chia sẻ)
   if (typeof csKhoiDong === 'function') setTimeout(csKhoiDong, (typeof csCoMoThang === 'function' && csCoMoThang()) ? 900 : 2600);  // [v18.256] link ?mo=chiase vào nhanh   // [v18.252] hộp thông báo Chia sẻ bán hàng  // [v18.140] đá phiên nếu mã đã chuyển (CTV→NS)
   if (typeof _loadMaPhanQuyenSet === 'function' && typeof _laCuaHang === 'function' && _laCuaHang()) _loadMaPhanQuyenSet();  // [v18.140] nạp sớm tập mã phân quyền để ẩn khỏi màn cửa hàng
   document.getElementById('header-nv-info').textContent=SESSION.ten+' ('+SESSION.ma+')';
@@ -3539,6 +3543,7 @@ function renderTaiKhoan(){
 
   // [v16.95] Thẻ tải ứng dụng
   if (typeof tkRefreshInstallCard === 'function') tkRefreshInstallCard();
+  if (typeof tbdVeTaiKhoan === 'function') tbdVeTaiKhoan();   // [v18.260] công tắc thông báo đẩy
   // [v17.67] Thẻ điểm phong độ + lịch sử trừ
   if (typeof taiDiemTaiKhoan === 'function') taiDiemTaiKhoan();
 }

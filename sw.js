@@ -12,7 +12,7 @@
  *   4. User bấm → skipWaiting + reload
  */
 
-const CACHE_VERSION = 'nonson-v18.259';
+const CACHE_VERSION = 'nonson-v18.260';
 const CACHE_NAME = `nonson-cache-${CACHE_VERSION}`;
 // [ỔN ĐỊNH v18.49] Cache RIÊNG cho model khuôn mặt (self-host ~7.8MB) — BỀN qua mọi lần deploy
 // (KHÔNG bị xoá khi đổi CACHE_VERSION). Chỉ đổi khi CHÍNH model đổi → khỏi tải lại 7.8MB mỗi deploy.
@@ -166,7 +166,8 @@ self.addEventListener('message', event => {
 });
 
 // ═══════════════════════════════════════════════════════════════════════════
-// [v13.38] WEB PUSH — nhận thông báo đẩy từ Supabase Edge Function
+// [v18.260] WEB PUSH — máy chủ day-thong-bao đẩy mọi thong_bao (trigger push_thong_bao)
+//   nội dung: { title, body, url, tag, id }. Luôn hiện thông báo (Safari bắt buộc mỗi lần đẩy phải hiện).
 // ═══════════════════════════════════════════════════════════════════════════
 self.addEventListener('push', event => {
   let payload = {};
@@ -180,20 +181,24 @@ self.addEventListener('push', event => {
     badge: payload.badge || './icons/icon-192.png',
     tag: payload.tag || 'nonson-tb',
     renotify: true,
-    data: { url: payload.url || './' }
+    data: { url: payload.url || './', id: payload.id || null }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
+// bấm thông báo: app đang mở → nhắn 'mo_url' để app tự vào đúng trang (không tải lại) rồi đưa lên trước;
+// app đang đóng → mở cửa sổ mới đúng đường dẫn (link ?mo=chiase&dot=… do app xử lý lúc khởi động)
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || './';
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const c of list) {
-        if ('focus' in c) { c.focus(); return; }
-      }
-      if (clients.openWindow) return clients.openWindow(url);
-    })
-  );
+  const url = new URL((event.notification.data && event.notification.data.url) || './', self.location.href).href;
+  event.waitUntil((async () => {
+    const list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of list) {
+      if (new URL(c.url).origin !== self.location.origin) continue;
+      try { c.postMessage({ action: 'mo_url', url }); } catch (e) {}
+      if ('focus' in c) { try { await c.focus(); } catch (e) {} }
+      return;
+    }
+    if (clients.openWindow) return clients.openWindow(url);
+  })());
 });
