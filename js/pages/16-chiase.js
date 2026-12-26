@@ -641,7 +641,7 @@
     var r = root(); if (!r) return;
     var ds = CS.ds || [];
     var html = '<div class="cs-trang">' +
-      (laQuanLy() ? '<button type="button" class="cs-nut cs-nut-chinh cs-doc-bc" data-docbc="1">' + IC.ai + '<span>Đọc báo cáo AI của nhân viên</span></button>' : '') +
+      (laQuanLy() ? '<button type="button" class="cs-nut cs-nut-chinh cs-doc-bc" data-docbc="1">' + IC.ai + '<span>Đọc báo cáo tổng hợp</span></button>' : '') +
       (laQuanLy() ? '<button type="button" class="cs-ql-the" data-ql="1"><span class="cs-ql-ic">' + IC.ai + '</span><span class="cs-ql-chu"><b>Quản lý chia sẻ</b><small>Lấy cửa hàng đặc biệt · gửi thông báo · xem báo cáo</small></span>' + IC.phai + '</button>' +
         '<button type="button" class="cs-nut cs-nut-phu cs-thu-that" data-thu-that="1">' + IC.mic + '<span>Trả lời thử như nhân viên</span></button>' : '');
     if (trangThai === 'tai') {

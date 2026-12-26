@@ -1039,3 +1039,7 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 ## ⏩ NỐI TIẾP (v18.266 · 26/12/2026 — Chia sẻ: ĐỌC BÁO CÁO AI gộp)
 - Nút "Đọc báo cáo AI" ở đầu trang Quản lý chia sẻ (`#csq-nut-bc`, `csqDocBc`) và ở trang Chia sẻ với quản lý (`data-docbc` → `window._csqMoBc`). Đọc liền mọi bản đã gửi của ngày; `csqInBc` in A4 qua iframe.
 - Máy chủ chia-se bản 15: việc `viet_lai` {ma,id} (quản lý) soạn lại từ lời gốc, giữ bản cũ ở `bao_cao.cu`; lời dặn AI sửa bằng SQL ở `_bi_mat` khoá `cs.dan_them` (bản gốc gọn: `cs.dan_full`).
+
+## ⏩ NỐI TIẾP (v18.267 · 26/12/2026 — Chia sẻ: BÁO CÁO TỔNG HỢP trong app)
+- Bảng `cs_tong_hop` (ngay, khu_vuc, tieu_de, tom_tat, noi_dung dạng chữ có dấu ##/bảng/ý), chỉ đọc qua RPC `fn_cs_tong_hop(p_ma,p_ngay)` (cần quyền quản lý; trả bản mới nhất có ngày ≤ ngày chọn). Nội dung do Claude soạn rồi ghi bằng SQL, KHÔNG để trong repo.
+- Màn quản lý: nút vàng "Báo cáo tổng hợp" (`csqDocTh`, in A4 `csqInTh`) nằm trên nút "Báo cáo từng nhân viên". Trang Chia sẻ: nút quản lý "Đọc báo cáo tổng hợp" mở thẳng bản này.

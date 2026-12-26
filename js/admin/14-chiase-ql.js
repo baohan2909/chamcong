@@ -341,8 +341,12 @@ async function taiTd(lanDau){
   S.td.tai = true; S.td.loi = ''; veTd();
   const ngay = S.ngay;
   try {
-    const d = await rpc('fn_cs_admin_ds', { p_ma: SESSION.ma, p_ngay: ngay });
+    const [d, th] = await Promise.all([
+      rpc('fn_cs_admin_ds', { p_ma: SESSION.ma, p_ngay: ngay }),
+      rpc('fn_cs_tong_hop', { p_ma: SESSION.ma, p_ngay: ngay }).catch(() => ({ loi: true }))
+    ]);
     if (ngay !== S.ngay) return;
+    S.td.th = (th && th.bc) || null; S.td.thLoi = !!(th && th.loi);
     S.td.ds = (d && Array.isArray(d.ds)) ? d.ds : [];
     S.td.ngayCo = (d && Array.isArray(d.ngay_co)) ? d.ngay_co : [];
     S.td.daTai = true;
@@ -464,9 +468,13 @@ function dsBc(){
 function veNutBc(){
   const el = document.getElementById('csq-nut-bc'); if (!el) return;
   const n = dsBc().length;
-  el.innerHTML = '<button type="button" class="csq-doc-bc" onclick="csqDocBc()"' + (n ? '' : ' disabled') + '><span class="csq-doc-ic">' + IC.ai + '</span><span class="csq-doc-chu"><b>Đọc báo cáo AI</b><small>' +
+  const th = S.td.th;
+  const nutTh = th ? '<button type="button" class="csq-doc-bc csq-doc-th" onclick="csqDocTh()"><span class="csq-doc-ic">' + IC.ai + '</span><span class="csq-doc-chu"><b>Báo cáo tổng hợp</b><small>' +
+      esc(th.khu_vuc) + ' ngày ' + esc(ddmm(th.ngay)) + (th.tom_tat ? ' · ' + esc(th.tom_tat) : '') + '</small></span></button>'
+    : S.td.thLoi ? '<button type="button" class="csq-doc-bc csq-doc-th" onclick="csqTaiTd()"><span class="csq-doc-ic">' + IC.tai + '</span><span class="csq-doc-chu"><b>Báo cáo tổng hợp</b><small>Chưa tải được, bấm để thử lại</small></span></button>' : '';
+  el.innerHTML = nutTh + '<button type="button" class="csq-doc-bc" onclick="csqDocBc()"' + (n ? '' : ' disabled') + '><span class="csq-doc-ic">' + IC.ai + '</span><span class="csq-doc-chu"><b>Báo cáo từng nhân viên</b><small>' +
     (S.td.tai && !S.td.daTai ? 'Đang tải…' : n ? n + ' nhân viên đã gửi · ngày ' + esc(ddmm(S.ngay)) : 'Chưa có báo cáo nào ngày ' + esc(ddmm(S.ngay))) + '</small></span>' + (n ? '<span class="csq-doc-so">' + n + '</span>' : '') + '</button>';
-  if (n && window._csqMoBc) { window._csqMoBc = false; setTimeout(window.csqDocBc, 60); }
+  if ((n || th) && !S.td.tai && window._csqMoBc) { window._csqMoBc = false; setTimeout(th ? window.csqDocTh : window.csqDocBc, 60); }
 }
 function bcHtml1(x, nut){
   const d = x.d, p = x.p, bc = x.bc, sl = d.so_lieu || {}, dg = bc.danh_gia || {}, ht = (bc.can_ho_tro || []).filter(Boolean);
@@ -484,15 +492,47 @@ window.csqDocBc = function(){
   moHop('<div class="bsk-mhead"><div class="nm">Báo cáo AI từ cửa hàng</div><div class="mt">' + a.length + ' nhân viên · ngày ' + esc(ddmm(S.ngay)) + '</div><button type="button" class="bsk-mx" aria-label="Đóng" onclick="csqDong()">×</button></div>' +
     '<div class="bsk-mbody csq-xem csq-doc"><button type="button" class="ns-nut-chinh csq-in" onclick="csqInBc()">In hoặc lưu PDF</button>' + a.map(x => bcHtml1(x, true)).join('') + '</div>', 'csq-modal-xem');
 };
+// Chữ có dấu (## tiêu đề, | bảng |, - ý, 1. ý, **đậm**) → HTML; mọi chữ đều qua esc()
+function mdHtml(md){
+  const dam = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const o = l => l.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+  return String(md || '').split(/\n\s*\n/).map(k => {
+    const d = k.trim().split('\n').filter(Boolean); if (!d.length) return '';
+    if (/^## /.test(d[0])) return '<h3>' + dam(d[0].slice(3)) + '</h3>';
+    if (d[0][0] === '|') {
+      const dau = o(d[0]);
+      return '<div class="csq-th-bang' + (dau.length > 2 ? ' rong' : '') + '"><table><thead><tr>' + dau.map(x => '<th>' + dam(x) + '</th>').join('') + '</tr></thead><tbody>' +
+        d.slice(2).map(l => '<tr>' + o(l).map(x => '<td' + (/^[+-]\d+%$/.test(x) ? ' class="' + (x[0] === '+' ? 'tang' : 'giam') + '"' : '') + '>' + dam(x) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    }
+    if (/^- /.test(d[0])) return '<ul>' + d.map(l => '<li>' + dam(l.slice(2)) + '</li>').join('') + '</ul>';
+    if (/^\d+\. /.test(d[0])) return '<ol>' + d.map(l => '<li>' + dam(l.replace(/^\d+\. /, '')) + '</li>').join('') + '</ol>';
+    return '<p>' + dam(d.join(' ')) + '</p>';
+  }).join('');
+}
+// [v18.267] báo cáo tổng hợp có phân tích (bảng cs_tong_hop · RPC fn_cs_tong_hop)
+window.csqDocTh = function(){
+  const th = S.td.th; if (!th) return; const n = dsBc().length;
+  moHop('<div class="bsk-mhead"><div class="nm">Báo cáo tổng hợp</div><div class="mt">' + esc(th.khu_vuc) + ' · ngày ' + esc(ddmmyyyy(th.ngay)) + ' · cập nhật ' + esc(gioPhut(th.sua_luc)) + '</div><button type="button" class="bsk-mx" aria-label="Đóng" onclick="csqDong()">×</button></div>' +
+    '<div class="bsk-mbody csq-xem csq-doc"><div class="csq-th-nut"><button type="button" class="ns-nut-chinh" onclick="csqInTh()">In hoặc lưu PDF</button>' +
+      (n ? '<button type="button" class="ns-nut-phu" onclick="csqDocBc()">Xem ' + n + ' báo cáo từng nhân viên</button>' : '') + '</div>' +
+      '<article class="csq-th">' + mdHtml(th.noi_dung) + '</article></div>', 'csq-modal-xem csq-modal-th');
+};
+window.csqInTh = function(){
+  const th = S.td.th; if (!th) return;
+  inTrang('Bao cao tong hop ' + th.ngay, '<h1>' + esc(th.tieu_de) + '</h1><div class="th">' + mdHtml(th.noi_dung) + '</div>');
+};
 window.csqInBc = function(){
   const a = dsBc(); if (!a.length) return;
+  inTrang('Bao cao chia se ban hang ' + S.ngay, '<h1>Báo cáo chia sẻ bán hàng ngày ' + esc(ddmmyyyy(S.ngay)) + '</h1><p>' + a.length + ' nhân viên đã gửi. Nội dung do trợ lý AI biên tập từ lời nhân viên.</p>' + a.map(x => bcHtml1(x, false)).join(''));
+};
+function inTrang(ten, than){
   const cu = document.getElementById('csq-khung-in'); if (cu) cu.remove();
   const f = document.createElement('iframe'); f.id = 'csq-khung-in'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
   document.body.appendChild(f);
   const w = f.contentWindow, t = w.document;
-  t.open(); t.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bao cao chia se ban hang ' + esc(S.ngay) + '</title><style>@page{size:A4;margin:14mm}body{font:12pt/1.45 Arial,sans-serif;color:#111;margin:0}h1{font-size:17pt;margin:0 0 2mm}h3{font-size:14pt;margin:0}p{margin:1mm 0}.csq-b1{border-top:1.5pt solid #1E5F63;padding:4mm 0 5mm}header{break-inside:avoid;break-after:avoid}.mo{font-weight:bold;margin:2mm 0}dl{margin:2mm 0}dt{font-weight:bold;color:#1E5F63;break-after:avoid}dd{margin:0 0 2mm;break-inside:avoid}.ht,.dg{break-inside:avoid;border:1pt solid #999;padding:2mm 3mm;margin:2mm 0}ul{margin:1mm 0 0;padding-left:6mm}</style></head><body><h1>Báo cáo chia sẻ bán hàng ngày ' + esc(ddmmyyyy(S.ngay)) + '</h1><p>' + a.length + ' nhân viên đã gửi. Nội dung do trợ lý AI biên tập từ lời nhân viên.</p>' + a.map(x => bcHtml1(x, false)).join('') + '</body></html>'); t.close();
+  t.open(); t.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(ten) + '</title><style>@page{size:A4;margin:14mm}body{font:12pt/1.45 Arial,sans-serif;color:#111;margin:0}h1{font-size:17pt;margin:0 0 2mm}h3{font-size:14pt;margin:0}p{margin:1mm 0}.csq-b1{border-top:1.5pt solid #1E5F63;padding:4mm 0 5mm}header{break-inside:avoid;break-after:avoid}.mo{font-weight:bold;margin:2mm 0}dl{margin:2mm 0}dt{font-weight:bold;color:#1E5F63;break-after:avoid}dd{margin:0 0 2mm;break-inside:avoid}.ht,.dg{break-inside:avoid;border:1pt solid #999;padding:2mm 3mm;margin:2mm 0}ul{margin:1mm 0 0;padding-left:6mm}.th h3{color:#1E5F63;margin:5mm 0 2mm;break-after:avoid}.th table{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:11pt}.th th,.th td{border:.75pt solid #888;padding:1.5mm 2mm;text-align:left;vertical-align:top}.th th{background:#E8F1F1}.th tr,.th li{break-inside:avoid}.th p{margin:2mm 0}.th ol,.th ul{padding-left:7mm;margin:2mm 0}.th li{margin-bottom:1.5mm}</style></head><body>' + than + '</body></html>'); t.close();
   setTimeout(() => { try { w.focus(); w.print(); } catch(e){ bao('Máy này chưa in được, anh mở bằng máy tính giúp.', 'err'); } }, 300);
-};
+}
 
 // ─── hộp xem bản đã gửi ───
 const _xem = { id: 0, ma: '' };
