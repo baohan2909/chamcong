@@ -17,7 +17,7 @@
   var CS = window.CS = window.CS || {};
 
   // ── Câu chữ đã chốt ───────────────────────────────────────────────────
-  var LOI_TRAN_AN = 'Mình nói chuyện vui vẻ, thoải mái thôi, anh chị không cần hồi hộp gì cả. Cứ nói tự nhiên như đang kể chuyện, nói thật là được, không cần chọn câu chữ. Trợ lý AI sẽ giúp anh chị biên tập lại thành một bản báo cáo gọn gàng, chỉn chu trước khi gửi.';
+  var LOI_TRAN_AN = 'Mình nói chuyện vui vẻ, thoải mái thôi, em không cần hồi hộp gì cả. Cứ nói tự nhiên như đang kể chuyện, nói thật là được, không cần chọn câu chữ. Trợ lý AI sẽ giúp em biên tập lại thành một bản báo cáo gọn gàng, chỉn chu trước khi gửi.';
   var NHOM_TOT = { cao_db: 1, gio_cong: 1, cao: 1 };
   // nhãn hiển thị cho NHÂN VIÊN (nhóm thấp không gắn chữ "thấp" để không làm nản lòng)
   var NHAN = {
@@ -51,7 +51,7 @@
     if (laCuaHang()) return 'Chào cả nhà';
     var dx = ''; try { dx = (typeof dxLay === 'function' ? dxLay() : '') || ''; } catch (e) {}
     var ten = String((SESSION && SESSION.ten) || '').trim().split(/\s+/).pop() || '';
-    return dx ? ('Chào ' + dx.toLowerCase() + ' ' + ten) : 'Chào anh chị';
+    return ten ? ('Chào em ' + ten) : 'Chào em';
   }
   var fnUrl = function () { return SUPABASE_URL + '/functions/v1/chia-se'; };
   // chẩn đoán micro trên máy thật: gửi máy chủ ghi nhật ký (không chặn, không ảnh hưởng)
@@ -122,7 +122,7 @@
     return a.slice(k).join(' ');
   }
   var LOI_DUNG = {
-    'not-allowed': 'Chưa cho phép dùng micro, anh chị bật quyền micro cho trang này rồi bấm lại',
+    'not-allowed': 'Chưa cho phép dùng micro, em bật quyền micro cho trang này rồi bấm lại',
     'service-not-allowed': 'Máy chưa bật Đọc chính tả (Cài đặt › Cài đặt chung › Bàn phím › Bật Đọc chính tả), hoặc dùng nút micro trên bàn phím',
     'audio-capture': 'Không mở được micro, có ứng dụng khác đang dùng micro?',
     'language-not-supported': 'Máy chưa hỗ trợ nhận giọng nói tiếng Việt'
@@ -133,7 +133,7 @@
     if (!S || typeof window.SpeechSynthesisUtterance === 'undefined') { cb(); return; }
     var xong = false; var di = function () { if (xong) return; xong = true; setTimeout(cb, 400); };
     try {
-      var u = new window.SpeechSynthesisUtterance('Em đang nghe ạ');
+      var u = new window.SpeechSynthesisUtterance('Mình đang nghe nhé');
       u.lang = 'vi-VN'; u.rate = 1.05; u.volume = 0.7; u.onend = di; u.onerror = di;
       S.cancel(); S.speak(u); setTimeout(di, 2800);
     } catch (e) { di(); }
@@ -189,12 +189,12 @@
         if (s.giu && s.chetNhanh < 4 && (s.loiMang || 0) < 4 && s.lan < 300) {
           s.lan++; setTimeout(function () { if (ss === s && s.giu) khoi(s); }, 120);
         } else {
-          ket(s, s.loiDung || (s.chetNhanh >= 4 ? 'Micro ngắt liên tục, anh chị bấm lại hoặc dùng micro trên bàn phím'
+          ket(s, s.loiDung || (s.chetNhanh >= 4 ? 'Micro ngắt liên tục, em bấm lại hoặc dùng micro trên bàn phím'
             : (s.loiMang || 0) >= 4 ? 'Mạng yếu nên nhận giọng nói dừng, chữ đã nói vẫn được giữ' : null));
         }
       };
       try { r.start(); } catch (e) {
-        setTimeout(function () { if (ss === s && s.r === r) { try { r.start(); } catch (e2) { ket(s, 'Micro đang bận, anh chị bấm lại giúp'); } } }, 350);
+        setTimeout(function () { if (ss === s && s.r === r) { try { r.start(); } catch (e2) { ket(s, 'Micro đang bận, em bấm lại giúp nhé'); } } }, 350);
       }
       henCho(s);
     }
@@ -234,16 +234,16 @@
           if (t.loiDung) { ket(t, t.loiDung); return; }
           t.chetNhanh = Date.now() - p.batDau < 1500 ? (t.chetNhanh || 0) + 1 : 0;
           if (t.giu && t.chetNhanh < 3 && t.lan < 60) { t.lan++; moIOS(t, true); }
-          else ket(t, t.chetNhanh >= 3 ? 'Micro ngắt liên tục, anh chị dùng micro trên bàn phím giúp' : null);
+          else ket(t, t.chetNhanh >= 3 ? 'Micro ngắt liên tục, em dùng micro trên bàn phím giúp nhé' : null);
         };
         s.ph = p; s.moc = ''; s.tam = '';
         henCho(s);
-        try { r.start(); } catch (e) { ket(s, 'Micro đang bận, anh chị chờ chút rồi bấm lại, hoặc dùng micro trên bàn phím'); }
+        try { r.start(); } catch (e) { ket(s, 'Micro đang bận, em chờ chút rồi bấm lại, hoặc dùng micro trên bàn phím'); }
       };
       if (doc) docMoi(mo); else mo();
     }
     function batDau() {
-      if (!SR) { bao('Trình duyệt này chưa hỗ trợ nhập giọng nói, anh chị dùng Safari hoặc Chrome bản mới, hoặc micro trên bàn phím'); return; }
+      if (!SR) { bao('Trình duyệt này chưa hỗ trợ nhập giọng nói, em dùng Safari hoặc Chrome bản mới, hoặc micro trên bàn phím'); return; }
       var goc = ''; try { goc = String((cb.layNhap && cb.layNhap()) || '').trim(); } catch (e) {}
       var s = { goc: goc, chot: '', fin: '', tam: '', giu: true, lan: 0, ios: ios };
       ss = s; setNghe(true); setCanh(null);
@@ -413,8 +413,9 @@
   function chuaGui() { return (CS.ds || []).filter(function (d) { return d.trang_thai !== 'da_gui'; }); }
   function veHuyHieu() {
     var c = document.getElementById('hub-card-chiase');
-    if (!c) return;
+    if (!c) { try { if (typeof window.ns18SyncChiaSe === 'function') window.ns18SyncChiaSe(chuaGui().length); } catch (e) {} return; }
     var n = chuaGui().length, b = c.querySelector('.cs-dem');
+    try { if (typeof window.ns18SyncChiaSe === 'function') window.ns18SyncChiaSe(n); } catch (e) {}   // [v18.256] chấm đếm thanh dưới
     if (!n) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('span'); b.className = 'cs-dem'; c.appendChild(b); }
     b.textContent = String(n);
@@ -432,7 +433,7 @@
     dongHop();
     var nh = nhan(dot.nhom), tot = laTot(dot.nhom), nhac = kieu === 'nhac';
     var them = chuaGui().length - 1;
-    var noi = esc(dot.ten_ch) + ' là cửa hàng đặc biệt của ngày ' + esc(ddmm(dot.ngay)) + '. Anh chị vào mục Chia sẻ bán hàng để chia sẻ thông tin bán hàng đến ban quản lý nhanh nhất. Toàn bộ báo cáo do hệ thống tự làm và chỉnh câu chữ, anh chị cứ thoải mái, tự nhiên nói.';
+    var noi = esc(dot.ten_ch) + ' là cửa hàng đặc biệt của ngày ' + esc(ddmm(dot.ngay)) + '. Em vào mục Chia sẻ bán hàng kể nhanh tình hình bán hàng hôm qua cho ban quản lý nhé. Em cứ nói chuyện bình thường, vui vẻ thoải mái, hệ thống tự ghi nhận và làm báo cáo hoàn chỉnh, không cần trau chuốt câu chữ.';
     var el = document.createElement('div');
     el.id = 'cs-hop';
     el.className = 'cs-hop' + (YEU ? ' cs-yeu' : '');
@@ -441,12 +442,12 @@
       '<div class="cs-hop-the">' +
         '<div class="cs-hop-dinh"><div class="cs-hop-vong"><span>' + IC.mic + '</span></div>' +
           '<div class="cs-hop-nhan">' + (nhac ? 'Nhắc nhẹ sau khi vào ca' : 'Chia sẻ bán hàng') + '</div>' +
-          '<div class="cs-hop-td">' + (nhac ? 'Anh chị dành 2 phút chia sẻ giúp nhé' : 'Cửa hàng đặc biệt ngày ' + esc(ddmm(dot.ngay))) + '</div>' +
+          '<div class="cs-hop-td">' + (nhac ? 'Em dành 2 phút chia sẻ giúp nhé' : 'Cửa hàng đặc biệt ngày ' + esc(ddmm(dot.ngay))) + '</div>' +
         '</div>' +
         '<div class="cs-hop-ch"><span class="cs-hop-ch-ic">' + IC.cua + '</span><b>' + esc(dot.ten_ch) + '</b><span class="cs-chip cs-chip-' + nh.lop + '">' + esc(nh.chu) + '</span></div>' +
         (tot && dot.mo_dau ? '<div class="cs-hop-khen"><span>' + IC.sao + '</span><p>' + esc(dot.mo_dau) + '</p></div>' : '') +
         '<p class="cs-hop-noi">' + noi + '</p>' +
-        (them > 0 ? '<p class="cs-hop-phu">Còn ' + them + ' cửa hàng khác đang chờ anh chị chia sẻ.</p>' : '') +
+        (them > 0 ? '<p class="cs-hop-phu">Còn ' + them + ' cửa hàng khác đang chờ em chia sẻ.</p>' : '') +
         '<div class="cs-hop-nut">' +
           '<button type="button" class="cs-nut cs-nut-chinh" data-cs="ngay">' + IC.mic + '<span>Chia sẻ ngay</span></button>' +
           '<button type="button" class="cs-nut cs-nut-phu" data-cs="hieu">' + (nhac ? 'Để sau' : 'Đã hiểu') + '</button>' +
@@ -474,10 +475,50 @@
     });
   }
 
-  // gọi sau khi vào app (khoiDongApp + 2,6 giây)
+  // ── LINK MỞ THẲNG (gửi kèm Zalo): https://chamcong.nonson.vn/?mo=chiase  (thêm &dot=<id> để mở đúng cửa hàng) ──
+  //   đọc ngay lúc tải trang (trước cả đăng nhập) → nhớ vào sessionStorage → xoá tham số khỏi thanh địa chỉ
+  //   → khởi động xong (hoặc đăng nhập xong) thì vào thẳng trang Chia sẻ; chỉ có 1 lượt chưa gửi thì mở luôn lượt đó
+  var MO_THANG = 'cs_mo_thang';
+  (function docLinkMoThang() {
+    try {
+      var q = new URLSearchParams(location.search || '');
+      if (String(q.get('mo') || '').toLowerCase() !== 'chiase') return;
+      var o = { dot: Number(q.get('dot') || 0) || 0, luc: Date.now() };
+      window._csMoThangNho = o;   // dự phòng khi máy chặn sessionStorage
+      try { sessionStorage.setItem(MO_THANG, JSON.stringify(o)); } catch (e) {}
+      q.delete('mo'); q.delete('dot');
+      var con = q.toString();
+      history.replaceState(history.state, '', location.pathname + (con ? '?' + con : '') + location.hash);
+    } catch (e) {}
+  })();
+  function layMoThang(xoa) {
+    var o = null;
+    try { var s = sessionStorage.getItem(MO_THANG); if (s) o = JSON.parse(s); } catch (e) {}
+    if (!o && window._csMoThangNho) o = window._csMoThangNho;
+    if (o && o.luc && Date.now() - o.luc > 30 * 60000) o = null;   // mở link quá 30 phút chưa đăng nhập thì thôi
+    if (xoa) { try { sessionStorage.removeItem(MO_THANG); } catch (e) {} window._csMoThangNho = null; }
+    return o;
+  }
+  window.csCoMoThang = function () { return !!layMoThang(false); };
+  function duocVaoChiaSe() {
+    if (!batTinhNang()) return false;
+    try { if (typeof HUB_GROUPS === 'object' && HUB_GROUPS.chiase && typeof _hubItemVisible === 'function') return HUB_GROUPS.chiase.items.some(_hubItemVisible); } catch (e) {}
+    return true;
+  }
+
+  // gọi sau khi vào app (khoiDongApp + 2,6 giây; mở bằng link thì + 0,9 giây)
   window.csKhoiDong = async function () {
     try {
-      if (!batTinhNang() || !maToi()) return;
+      if (!maToi()) return;
+      var mt = layMoThang(true);
+      if (mt && duocVaoChiaSe()) {
+        HD.day().catch(function () {});
+        if (mt.dot) window._csMoDot = mt.dot; else window._csMoMotCai = true;
+        nhatKy('mo_link', { dot: mt.dot || 0 });
+        goToPage('chiase');
+        return;
+      }
+      if (!batTinhNang()) return;
       HD.day().catch(function () {});
       var ds = await CS.taiDs();
       var d = ds.filter(function (x) { return x.trang_thai !== 'da_gui' && !x.hieu_luc; })[0];
@@ -516,9 +557,9 @@
     var hq = new Date(Date.now() + 7 * 3600000 - 86400000).toISOString().slice(0, 10);
     CS.moTroChuyen({
       id: -1, ngay: hq, han: hq, ma_ch: '', ten_ch: 'Nói thử', nhom: 'them', nhom_ten: 'Nói thử', so_lieu: {},
-      mo_dau: 'Đây là lượt nói thử, không gửi đi đâu cả. Anh chị bấm nút tròn, nói tự nhiên, nói xong bấm lại nút tròn.',
+      mo_dau: 'Đây là lượt nói thử, không gửi đi đâu cả. Em bấm nút tròn, nói tự nhiên, nói xong bấm lại nút tròn.',
       cau: [
-        { i: 1, q: 'Hôm qua cửa hàng mình bán được khoảng bao nhiêu tiền, mấy đơn?', goi_y: 'Anh chị nhớ sao nói vậy, gần đúng là được', sau: 'Ở lượt thật, trả lời xong câu này hệ thống sẽ cho anh chị biết số thật đã ghi nhận.' },
+        { i: 1, q: 'Hôm qua cửa hàng mình bán được khoảng bao nhiêu tiền, mấy đơn em?', goi_y: 'Em nhớ sao nói vậy, gần đúng là được', sau: 'Ở lượt thật, trả lời xong câu này hệ thống sẽ cho em biết số thật đã ghi nhận.' },
         { i: 2, q: 'Khách hỏi mẫu nào nhiều nhất?', goi_y: 'Nói tên mẫu hoặc mã hàng nếu nhớ' }
       ],
       trang_thai: 'chua', tra_loi: null, so_am: 0
@@ -530,7 +571,7 @@
     var html = '<div class="cs-trang">' +
       '<section class="cs-dau">' +
         '<div class="cs-dau-ic">' + IC.mic + '</div>' +
-        '<div class="cs-dau-chu"><h2>Chia sẻ bán hàng</h2><p>Kể nhanh 2 phút cho ban quản lý. Trợ lý AI biên tập giúp anh chị thành bản báo cáo chỉn chu.</p></div>' +
+        '<div class="cs-dau-chu"><h2>Chia sẻ bán hàng</h2><p>Kể nhanh 2 phút cho ban quản lý. Trợ lý AI biên tập giúp em thành bản báo cáo chỉn chu.</p></div>' +
       '</section>' +
       (laQuanLy() ? '<button type="button" class="cs-ql-the" data-ql="1"><span class="cs-ql-ic">' + IC.ai + '</span><span class="cs-ql-chu"><b>Quản lý chia sẻ</b><small>Lấy cửa hàng đặc biệt · gửi thông báo · xem báo cáo</small></span>' + IC.phai + '</button>' : '');
     if (trangThai === 'tai') {
@@ -538,8 +579,8 @@
     } else if (loi) {
       html += (typeof nsLoiHtml === 'function') ? nsLoiHtml(loi, 'csInitPage()') : '<div class="cs-trong"><p>' + esc(loi) + '</p></div>';
     } else if (!ds.length) {
-      html += '<div class="cs-trong"><b>Hôm nay cửa hàng của anh chị chưa có lượt chia sẻ nào</b>' +
-        '<p>Khi cửa hàng anh chị làm ca được chọn, hệ thống sẽ báo ngay khi anh chị mở ứng dụng. Anh chị có thể nói thử trước cho quen.</p>' +
+      html += '<div class="cs-trong"><b>Hôm nay cửa hàng của em chưa có lượt chia sẻ nào</b>' +
+        '<p>Khi cửa hàng em làm ca được chọn, hệ thống sẽ báo ngay khi em mở ứng dụng. Em có thể nói thử trước cho quen.</p>' +
         '<button type="button" class="cs-nut cs-nut-chinh cs-thu" data-thu="1">' + IC.mic + '<span>Nói thử ngay</span></button></div>';
     } else {
       html += '<div class="cs-ds">' + ds.map(function (d) {
@@ -585,6 +626,8 @@
       veTrang('');
       var mo = Number(window._csMoDot || 0);
       window._csMoDot = 0;
+      var motCai = !!window._csMoMotCai; window._csMoMotCai = false;
+      if (!mo && motCai) { var cho = (CS.ds || []).filter(function (x) { return x.trang_thai !== 'da_gui'; }); if (cho.length === 1) mo = cho[0].id; }
       if (mo) { var d = (CS.ds || []).filter(function (x) { return x.id === mo; })[0]; if (d) CS.moTroChuyen(d); }
     } catch (e) {
       veTrang('', loiChu(e));
@@ -672,7 +715,7 @@
         if (!T) return;
         nhatKy('bao', { m: m, am: GA.dang(), mo: !!T.moMic });
         // nhận chữ lỗi: ghi âm vẫn chạy thì nói rõ, KHÔNG dừng lượt nói
-        if (T.noi && (GA.dang() || T.moMic)) { T.srLoi = m; datNhac('Ghi âm đang chạy. Máy chưa chuyển được giọng nói thành chữ, anh chị cứ nói, xong bấm nút tròn rồi đọc lại ý chính bằng micro trên bàn phím.'); return; }
+        if (T.noi && (GA.dang() || T.moMic)) { T.srLoi = m; datNhac('Ghi âm đang chạy. Máy chưa chuyển được giọng nói thành chữ, em cứ nói, xong bấm nút tròn rồi đọc lại ý chính bằng micro trên bàn phím.'); return; }
         datNhac(m, true);
       },
       onNghe: function (v) {
@@ -680,7 +723,7 @@
         nhatKy('nghe', { v: v, am: GA.dang(), mo: !!T.moMic });
         if (!v && T.noi && !GA.dang() && !T.moMic) dungNoi(false);   // không có ghi âm, nhận chữ dừng → kết thúc lượt
       },
-      onCanh: function (ly) { if (T && T.noi && ly) datNhac('Micro chưa nhận được chữ. Anh chị có thể bấm "Gõ phím" rồi dùng nút micro trên bàn phím để đọc chính tả.', true); }
+      onCanh: function (ly) { if (T && T.noi && ly) datNhac('Micro chưa nhận được chữ. Em có thể bấm "Gõ phím" rồi dùng nút micro trên bàn phím để đọc chính tả.', true); }
     });
     T.chiChu = false; try { localStorage.removeItem(LS_CHI_CHU); } catch (e) {}
     CS._capNhatAm = function (dotId, i) { if (T && T.dot.id === dotId) veMetaAm(i); };
@@ -688,7 +731,7 @@
     // dựng lịch sử
     var than = document.getElementById('cs-tc-than');
     than.innerHTML = '';
-    themTroLy('<p class="cs-chao">' + esc(loiChao()) + '! Em là trợ lý AI của Nón Sơn.</p><p>' + esc(LOI_TRAN_AN) + '</p>', 'cs-tl-tran-an', true);
+    themTroLy('<p class="cs-chao">' + esc(loiChao()) + '! Mình là trợ lý AI của Nón Sơn.</p><p>' + esc(LOI_TRAN_AN) + '</p>', 'cs-tl-tran-an', true);
     if (dot.mo_dau) themTroLy('<div class="cs-khen">' + (laTot(dot.nhom) ? '<span class="cs-khen-ic">' + IC.sao + '</span>' : '') + '<p>' + esc(dot.mo_dau) + '</p></div>', laTot(dot.nhom) ? 'cs-tl-khen tot' : 'cs-tl-khen', true);
 
     if (T.daGui && !T.xemThu) {
@@ -981,8 +1024,8 @@
       T.noi = null; clearInterval(T.tDh);
       T.go = true; veDay('cau'); veTraLoi(T.idx);
       var tuChoi = loiAm && /NotAllowed|Permission|denied/i.test(String(loiAm.name) + ' ' + String(loiAm.message));
-      datNhac(tuChoi ? 'Máy chưa cho phép dùng micro. Anh chị bấm micro trên bàn phím để đọc câu trả lời, hoặc bật quyền micro rồi thử lại.'
-                     : 'Máy này chưa mở được micro trong ứng dụng. Anh chị bấm micro trên bàn phím để đọc câu trả lời.');
+      datNhac(tuChoi ? 'Máy chưa cho phép dùng micro. Em bấm micro trên bàn phím để đọc câu trả lời, hoặc bật quyền micro rồi thử lại.'
+                     : 'Máy này chưa mở được micro trong ứng dụng. Em bấm micro trên bàn phím để đọc câu trả lời.');
       return;
     }
     if (!coAm && loiAm) datNhac('Máy chưa cho phép ghi âm, câu trả lời vẫn được chuyển thành chữ.');
@@ -1011,10 +1054,10 @@
     if (!coChu && coGhi) {
       // có ghi âm mà chưa có chữ → mở ô gõ để đọc lại ý chính bằng micro bàn phím (ghi âm đã lưu)
       t.go = true; veDay('cau');
-      datNhac('Đã lưu ghi âm. Máy chưa ra chữ, anh chị bấm micro trên bàn phím đọc lại ý chính rồi bấm Xong.');
+      datNhac('Đã lưu ghi âm. Máy chưa ra chữ, em bấm micro trên bàn phím đọc lại ý chính rồi bấm Xong.');
       return;
     }
-    if (!coChu) { datNhac('Em chưa nghe rõ, anh chị bấm nút tròn nói lại giúp em.'); return; }
+    if (!coChu) { datNhac('Mình chưa nghe rõ, em bấm nút tròn nói lại giúp nhé.'); return; }
     // một nút: nói xong là tự sang câu tiếp
     setTimeout(function () { if (T === t && !t.noi && !t.go && t.idx === k) diTiep(); }, 650);
   }
@@ -1082,7 +1125,7 @@
     return {
       tieu_de: 'Chia sẻ bán hàng ngày ' + ddmm(d.ngay) + ' · ' + d.ten_ch,
       mo_dau: d.mo_dau || '', y: y, can_ho_tro: hotro,
-      loi_cam_on: laTot(d.nhom) ? 'Cảm ơn anh chị đã chia sẻ. Ban quản lý ghi nhận kết quả rất tốt của cửa hàng, cả nhà tiếp tục giữ phong độ nhé.' : 'Cảm ơn anh chị đã chia sẻ. Ban quản lý sẽ xem và hỗ trợ cửa hàng sớm nhất.',
+      loi_cam_on: laTot(d.nhom) ? 'Cảm ơn em đã chia sẻ. Ban quản lý ghi nhận kết quả rất tốt của cửa hàng, cả nhà tiếp tục giữ phong độ nhé.' : 'Cảm ơn em đã chia sẻ. Ban quản lý sẽ xem và hỗ trợ cửa hàng sớm nhất.',
       nguon: 'LUAT'
     };
   }
@@ -1103,10 +1146,10 @@
     if (!T) return;
     var t = T;
     var coGi = goiCau().some(function (c) { return c.chu.length > 1 || c.giay > 0; });
-    if (!coGi) { datNhac('Anh chị chưa trả lời câu nào. Bấm micro để nói giúp em nhé.'); return; }
+    if (!coGi) { datNhac('Em chưa trả lời câu nào. Bấm nút tròn để nói giúp mình nhé.'); return; }
     T.idx = soCau(); veTien();
     var k = khoaTl();
-    var cho = themTroLy('<p>Cảm ơn anh chị! Em đang soạn bản báo cáo từ những gì anh chị vừa kể, anh chị chờ em vài giây nhé.</p><div class="cs-soan"><i></i><i></i><i></i><i></i></div>', 'cs-tl-soan');
+    var cho = themTroLy('<p>Cảm ơn em! Trợ lý đang soạn bản báo cáo từ những gì em vừa kể, em chờ vài giây nhé.</p><div class="cs-soan"><i></i><i></i><i></i><i></i></div>', 'cs-tl-soan');
     veDay('soan'); cuonCuoi();
     var bc = null;
     if (t.bc && t.bcKhoa === k) bc = t.bc;
@@ -1172,7 +1215,7 @@
     } catch (e) {
       t.dangGui = false;
       if (nut) { nut.disabled = false; nut.querySelector('span').textContent = 'Gửi ban quản lý'; }
-      if (typeof nsHopLoi === 'function') nsHopLoi('Chưa gửi được', loiChu(e) + '. Câu trả lời vẫn được giữ trên máy, anh chị bấm Gửi lại giúp.', { thuLai: function () { gui(); } });
+      if (typeof nsHopLoi === 'function') nsHopLoi('Chưa gửi được', loiChu(e) + '. Câu trả lời vẫn được giữ trên máy, em bấm Gửi lại giúp nhé.', { thuLai: function () { gui(); } });
       else loiToast('Chưa gửi được: ' + loiChu(e));
     }
   }
@@ -1185,7 +1228,7 @@
     w.innerHTML =
       '<div class="cs-xong-vong"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="nen" cx="60" cy="60" r="52"/><circle class="chay" cx="60" cy="60" r="52"/></svg><span>' + IC.tich + '</span></div>' +
       '<h3>Đã gửi ban quản lý</h3>' +
-      '<p>' + (tot ? 'Cảm ơn cả nhà ' + esc(T.dot.ten_ch) + '! Kết quả của cửa hàng rất đáng tự hào, ban quản lý ghi nhận công sức của anh chị.' : 'Cảm ơn anh chị đã dành thời gian chia sẻ. Ban quản lý sẽ xem và hỗ trợ cửa hàng sớm nhất.') + '</p>' +
+      '<p>' + (tot ? 'Cảm ơn cả nhà ' + esc(T.dot.ten_ch) + '! Kết quả của cửa hàng rất đáng tự hào, ban quản lý ghi nhận công sức của các em.' : 'Cảm ơn em đã dành thời gian chia sẻ. Ban quản lý sẽ xem và hỗ trợ cửa hàng sớm nhất.') + '</p>' +
       '<button type="button" class="cs-nut cs-nut-chinh" data-v="ve"><span>Hoàn tất</span>' + IC.tich + '</button>';
     than.innerHTML = '';
     than.appendChild(w);

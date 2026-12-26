@@ -191,6 +191,10 @@
 #ns18-bnav .bi svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 #ns18-bnav .bi span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ns18-bnav .bi.on{color:#fff;background:var(--grad);box-shadow:0 4px 12px -2px rgba(30,95,99,.5)}
+/* [v18.256] mục "Chia sẻ" có chấm đếm; khi đủ 6 mục (.bn6) thu nhỏ chữ/biểu tượng để vừa 320–430px — 5 mục giữ nguyên */
+#ns18-bnav .bi{position:relative}
+#ns18-bnav .bi-dem{position:absolute;top:1px;left:calc(50% + 4px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--magenta,#D6006C);color:#fff;font:800 10px/16px 'Be Vietnam Pro',system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff,0 0 10px rgba(214,0,108,.45);pointer-events:none;box-sizing:border-box}
+#ns18-bnav .bi-dem[hidden]{display:none}
 
 /* ===== DRAWER điện thoại (menu đầy đủ) ===== */
 #ns18-drawer-bg{position:fixed;inset:0;z-index:70;background:rgba(20,33,58,.42);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
@@ -264,10 +268,18 @@ body.ns18-shell #main-header{background:var(--surface);border-bottom:1px solid v
   }
   body.ns18-shell #ns18-bnav .bi{border-radius:14px;padding:6px 2px}
   body.ns18-shell #ns18-bnav .bi.on{box-shadow:0 0 14px rgba(63,182,168,.4)}  /* glow đều thay bóng lệch */
+  body.ns18-shell #ns18-bnav.bn6{padding-left:4px;padding-right:4px}
+  body.ns18-shell #ns18-bnav.bn6 .bi{font-size:9.5px;gap:3px;padding:6px 0;min-height:48px;letter-spacing:-.1px}
+  body.ns18-shell #ns18-bnav.bn6 .bi svg{width:20px;height:20px}
   /* toast nổi trên thanh */
   body.ns18-shell .bh-toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
   /* [v18.24] NVAI (chat AI): ẩn thanh dưới (dock v18 KHÁC #bottom-nav legacy nên
      trước đây vẫn hiện, ĐÈ ô chat) + bỏ chừa chỗ đáy để chat kín màn. */
   body.nvai-active #ns18-bnav{display:none!important}
   body.nvai-active #main-app{padding-bottom:0!important}
+}
+@media (max-width:359px){
+  body.ns18-shell #ns18-bnav.bn6{padding-left:2px;padding-right:2px}
+  body.ns18-shell #ns18-bnav.bn6 .bi{font-size:9px;letter-spacing:-.2px}
+  body.ns18-shell #ns18-bnav.bn6 .bi svg{width:19px;height:19px}
 }

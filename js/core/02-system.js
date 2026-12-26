@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.255',
+  'sys.cache_version': 'v18.256',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -1330,7 +1330,7 @@ function khoiDongApp(){
   // [v2-role] Kiểm tra đổi vị trí CTV⇄NV → buộc đăng nhập lại (delay để không chặn khởi động)
   if (typeof _kiemTraDoiViTri === 'function') setTimeout(_kiemTraDoiViTri, 1500);
   if (typeof _kiemTraHieuLucTaiKhoan === 'function') setTimeout(_kiemTraHieuLucTaiKhoan, 1800);
-  if (typeof csKhoiDong === 'function') setTimeout(csKhoiDong, 2600);   // [v18.252] hộp thông báo Chia sẻ bán hàng  // [v18.140] đá phiên nếu mã đã chuyển (CTV→NS)
+  if (typeof csKhoiDong === 'function') setTimeout(csKhoiDong, (typeof csCoMoThang === 'function' && csCoMoThang()) ? 900 : 2600);  // [v18.256] link ?mo=chiase vào nhanh   // [v18.252] hộp thông báo Chia sẻ bán hàng  // [v18.140] đá phiên nếu mã đã chuyển (CTV→NS)
   if (typeof _loadMaPhanQuyenSet === 'function' && typeof _laCuaHang === 'function' && _laCuaHang()) _loadMaPhanQuyenSet();  // [v18.140] nạp sớm tập mã phân quyền để ẩn khỏi màn cửa hàng
   document.getElementById('header-nv-info').textContent=SESSION.ten+' ('+SESSION.ma+')';
 

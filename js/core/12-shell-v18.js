@@ -63,7 +63,7 @@
       'Dashboard bán hàng': 'Dashboard', 'Giám sát Trưởng ca': 'Trưởng ca', 'Điểm hệ thống': 'Điểm',
       'Lịch ca hệ thống': 'Lịch ca', 'Lịch hoạt động CH': 'Hoạt động', 'Mục kiểm tra bàn giao': 'Mục BG',
       'Mẫu nón sưu tầm': 'Mẫu nón', 'Khuôn mặt (AI)': 'Khuôn mặt', 'Duyệt yêu cầu': 'Duyệt',
-      'Gửi ảnh cửa hàng': 'Gửi ảnh', 'Hình ảnh cửa hàng': 'Ảnh CH' };
+      'Gửi ảnh cửa hàng': 'Gửi ảnh', 'Hình ảnh cửa hàng': 'Ảnh CH', 'Chia sẻ bán hàng': 'Chia sẻ' };
     return m[l] || l;
   }
 
@@ -176,14 +176,23 @@
     items.forEach(function (it, i) { if (it.page === 'huongdan') _iHd = i; if (it.page === 'hinhanh') _iGa = i; });
     var _pHd = primary.indexOf(_iHd);
     if (_pHd !== -1 && _iGa !== -1 && primary.indexOf(_iGa) === -1) primary[_pHd] = _iGa;
+    // [v18.256] Aroma 26/12: thêm mục thứ 6 "Chia sẻ" (trước "Thêm") — cùng điều kiện thẻ Hub "Chia sẻ bán hàng"
+    //   (công tắc chiase.bat + quyền chiase.gui, lọc sẵn trong items) và chỉ cho NV/CTV/CUA_HANG.
+    //   Người không đủ điều kiện vẫn 5 mục như cũ. Có số đếm khi còn lượt chưa gửi (ns18SyncChiaSe).
+    var _iCs = -1;
+    items.forEach(function (it, i) { if (it.page === 'chiase' && _iCs === -1) _iCs = i; });
+    var _vtCs = String((SESSION && SESSION.vaiTro) || '').toUpperCase();
+    if (_iCs !== -1 && ['NV', 'CTV', 'CUA_HANG'].indexOf(_vtCs) !== -1 && primary.indexOf(_iCs) === -1) primary.push(_iCs);
     var bh = '';
     primary.forEach(function (idx) {
       var it = items[idx];
       bh += '<button type="button" class="bi" data-idx="' + idx + '" data-page="' + _esc(it.page) + '">' +
-        (it.ic || '') + '<span>' + _esc(_shortLabel(it.label)) + '</span></button>';
+        (it.ic || '') + '<span>' + _esc(_shortLabel(it.label)) + '</span>' +
+        (it.page === 'chiase' ? '<i class="bi-dem" hidden></i>' : '') + '</button>';
     });
     bh += '<button type="button" class="bi" data-menu="1">' + _ic.menu + '<span>Thêm</span></button>';
     bn.innerHTML = bh;
+    bn.classList.toggle('bn6', primary.length >= 5);
     bn.querySelectorAll('.bi').forEach(function (btn) {
       if (btn.getAttribute('data-menu')) { btn.addEventListener('click', ns18OpenDrawer); return; }
       var idx = +btn.getAttribute('data-idx');
@@ -197,6 +206,16 @@
 
     document.body.classList.add('ns18-shell');
     ns18SyncSidebar(typeof currentPage !== 'undefined' ? currentPage : 'chamcong');
+    window.ns18SyncChiaSe();
+  };
+
+  // [v18.256] số lượt Chia sẻ bán hàng chưa gửi → chấm đếm trên mục "Chia sẻ" của thanh dưới
+  //   16-chiase.js gọi mỗi lần tải danh sách / gửi xong; shell dựng lại thì lấy số đã nhớ.
+  window.ns18SyncChiaSe = function (n) {
+    if (typeof n === 'number') window._csChuaGui = n; else n = window._csChuaGui || 0;
+    var b = document.querySelector('#' + BNAV_ID + ' .bi[data-page="chiase"] .bi-dem');
+    if (!b) return;
+    if (n > 0) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = false; } else { b.textContent = ''; b.hidden = true; }
   };
 
   window.ns18OpenDrawer = function () {
