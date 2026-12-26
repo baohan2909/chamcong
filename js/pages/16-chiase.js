@@ -54,6 +54,16 @@
     return dx ? ('Chào ' + dx.toLowerCase() + ' ' + ten) : 'Chào anh chị';
   }
   var fnUrl = function () { return SUPABASE_URL + '/functions/v1/chia-se'; };
+  // chẩn đoán micro trên máy thật: gửi máy chủ ghi nhật ký (không chặn, không ảnh hưởng)
+  var _nkDem = 0;
+  function nhatKy(buoc, o) {
+    try {
+      if (++_nkDem > 60) return;
+      var d = { buoc: buoc, luc: new Date().toISOString(), ios: laIOS(), pwa: !!(window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)), ua: navigator.userAgent.slice(0, 160) };
+      for (var k in (o || {})) d[k] = o[k];
+      fetch(fnUrl(), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ viec: 'nhat_ky', ma: maToi() || 'KHACH', du_lieu: d }) }).catch(function () {});
+    } catch (e) {}
+  }
   function dauGui(json) {
     var h = { apikey: SUPABASE_KEY };
     if (json) h['Content-Type'] = 'application/json';
@@ -646,24 +656,19 @@
       datNhap: function (t) { if (!T || T.dich == null) return; tlCua(T.dich).chu = t; veChuDangNoi(T.dich); },
       bao: function (m) {
         if (!T) return;
-        if (/micro/i.test(m) && GA.dang() && !T.chiChu) {
-          T.chiChu = true;
-          try { localStorage.setItem(LS_CHI_CHU, '1'); } catch (e) {}
-          datNhac('Máy này không cho vừa ghi âm vừa nhận chữ. Bản ghi âm lần này vẫn được lưu; từ lần sau máy chỉ nhận chữ.');
-          return;
-        }
-        datNhac(m);
+        nhatKy('bao', { m: m, am: GA.dang(), mo: !!T.moMic });
+        // nhận chữ lỗi: ghi âm vẫn chạy thì nói rõ, KHÔNG dừng lượt nói
+        if (T.noi && (GA.dang() || T.moMic)) { T.srLoi = m; datNhac('Ghi âm đang chạy. Máy chưa chuyển được giọng nói thành chữ, anh chị cứ nói, xong bấm nút tròn rồi đọc lại ý chính bằng micro trên bàn phím.'); return; }
+        datNhac(m, true);
       },
       onNghe: function (v) {
         if (!T) return;
-        if (!v && T.noi) {
-          if (GA.dang()) datNhac('Nhận chữ đã dừng, ghi âm vẫn tiếp tục. Bấm nút tròn để kết thúc.');
-          else dungNoi();
-        }
+        nhatKy('nghe', { v: v, am: GA.dang(), mo: !!T.moMic });
+        if (!v && T.noi && !GA.dang() && !T.moMic) dungNoi(false);   // không có ghi âm, nhận chữ dừng → kết thúc lượt
       },
       onCanh: function (ly) { if (T && T.noi && ly) datNhac('Micro chưa nhận được chữ. Anh chị có thể bấm "Gõ phím" rồi dùng nút micro trên bàn phím để đọc chính tả.', true); }
     });
-    try { T.chiChu = localStorage.getItem(LS_CHI_CHU) === '1'; } catch (e) { T.chiChu = false; }
+    T.chiChu = false; try { localStorage.removeItem(LS_CHI_CHU); } catch (e) {}
     CS._capNhatAm = function (dotId, i) { if (T && T.dot.id === dotId) veMetaAm(i); };
 
     // dựng lịch sử
@@ -870,15 +875,16 @@
         '<button type="button" class="cs-nut-nho" data-v="go"' + (noi ? ' disabled' : '') + '>' + IC.phim + '<span>Gõ phím</span></button>' +
         '<div class="cs-mic-o' + (noi ? ' dang' : '') + '">' +
           '<canvas class="cs-song" id="cs-song" width="176" height="176" aria-hidden="true"></canvas>' +
-          '<button type="button" class="cs-mic' + (noi ? ' dang' : '') + '" data-v="mic" aria-label="' + (noi ? 'Dừng nói' : 'Bấm để nói') + '">' + (noi ? IC.dung : IC.mic) + '</button>' +
+          '<button type="button" class="cs-mic' + (noi ? ' dang' : '') + '" data-v="mic" aria-label="' + (noi ? 'Nói xong' : 'Bấm để nói') + '">' + (noi ? IC.tich : IC.mic) + '</button>' +
         '</div>' +
         '<button type="button" class="cs-nut-nho" data-v="noi_lai"' + (noi || !coChu ? ' disabled' : '') + '>' + IC.lai + '<span>Nói lại</span></button>' +
       '</div>' +
-      '<div class="cs-mic-chu" id="cs-mic-chu">' + (noi ? '<b class="cs-dh" id="cs-dh">' + dongHo((Date.now() - T.noi.t0) / 1000) + '</b> Đang nghe, bấm nút tròn khi nói xong' : (coChu ? 'Bấm micro để nói thêm' : 'Bấm micro và nói tự nhiên')) + '</div>' +
+      '<div class="cs-mic-chu" id="cs-mic-chu">' + (noi ? '<b class="cs-dh" id="cs-dh">' + dongHo((Date.now() - T.noi.t0) / 1000) + '</b> Đang nghe. Nói xong bấm nút tròn' : (coChu ? 'Bấm nút tròn để nói thêm' : 'Bấm nút tròn và nói tự nhiên')) + '</div>' +
+      (noi ? '' :
       '<div class="cs-day-hang">' +
-        (T.idx > 0 ? '<button type="button" class="cs-nut cs-nut-phu cs-nut-vua" data-v="truoc"' + (noi ? ' disabled' : '') + '>' + IC.trai + '<span>Câu trước</span></button>' : '') +
-        '<button type="button" class="cs-nut ' + (coChu || noi || cuoi ? 'cs-nut-chinh' : 'cs-nut-phu') + '" data-v="tiep"' + (noi ? ' disabled' : '') + '><span>' + (cuoi ? 'Xem báo cáo' : (coChu || noi ? 'Câu tiếp' : 'Bỏ qua câu này')) + '</span>' + (cuoi ? IC.ai : IC.phai) + '</button>' +
-      '</div>';
+        (T.idx > 0 ? '<button type="button" class="cs-nut cs-nut-phu cs-nut-vua" data-v="truoc">' + IC.trai + '<span>Câu trước</span></button>' : '') +
+        '<button type="button" class="cs-nut ' + (coChu || cuoi ? 'cs-nut-chinh' : 'cs-nut-phu') + '" data-v="tiep"><span>' + (cuoi ? 'Xem báo cáo' : (coChu ? 'Câu tiếp' : 'Bỏ qua câu này')) + '</span>' + (cuoi ? IC.ai : IC.phai) + '</button>' +
+      '</div>');
     if (noi) batSong();
   }
 
@@ -906,7 +912,7 @@
 
   async function xinDong() {
     if (!T) return;
-    if (T.noi) await dungNoi();
+    if (T.noi) await dungNoi(false);
     CS.dongTroChuyen();
   }
 
@@ -924,37 +930,41 @@
 
   // ── Micro ─────────────────────────────────────────────────────────────
   async function bamMic() {
-    if (!T) return;
-    if (T.noi) { await dungNoi(); return; }
+    if (!T || T.moMic) return;
+    if (T.noi) { await dungNoi(true); return; }
     var q = cauHien(); if (!q) return;
     T.noi = { i: q.i, t0: Date.now() };
-    T.dich = q.i;
+    T.dich = q.i; T.srLoi = null;
     datNhac('');
-    var coAm = false;
-    // ghi âm + nhận chữ cùng mở NGAY trong lúc bấm (iPhone chỉ cho phép trong cử chỉ bấm)
-    var hua = (!T.chiChu && coGhiAm())
-      ? GA.batDau().then(function (ok) { coAm = ok; return ok; }).catch(function (e) {
-          datNhac(/NotAllowed|Permission|denied/i.test((e && e.name) + ' ' + (e && e.message)) ? 'Chưa cho phép dùng micro, anh chị bật quyền micro cho trang này rồi bấm lại' : 'Không mở được ghi âm, máy vẫn nhận chữ bình thường');
-          return false;
-        })
-      : Promise.resolve(false);
+    // ghi âm và nhận chữ cùng mở NGAY trong lúc bấm (iPhone chỉ cho phép trong cử chỉ bấm)
+    var coAm = false, loiAm = null;
+    T.moMic = coGhiAm();
+    var hua = T.moMic ? GA.batDau().then(function (ok) { coAm = ok; }).catch(function (e) { loiAm = e; }) : Promise.resolve();
+    var batSR = Date.now();
     if (G.co) G.bam();
     veDay('cau'); veTraLoi(T.idx); cuonCuoi();
     clearInterval(T.tDh);
     T.tDh = setInterval(function () { var dh = document.getElementById('cs-dh'); if (dh && T && T.noi) dh.textContent = dongHo((Date.now() - T.noi.t0) / 1000); }, 250);
     await hua;
+    if (T) T.moMic = false;
+    nhatKy('mo', { am: coAm, loiAm: loiAm ? String(loiAm.name || '') + ': ' + String(loiAm.message || '') : '', sr: G.co, srSong: G.dang(), srLoi: T && T.srLoi });
     if (!T || !T.noi) { if (GA.dang()) GA.dung(); return; }
-    if (!G.co && !coAm) {
+    // nhận chữ bị từ chối ngay lúc hộp xin quyền micro đang mở → thử lại một lần sau khi micro đã mở
+    if (G.co && !G.dang() && coAm && Date.now() - batSR < 6000) { T.srLoi = null; G.bam(); }
+    if (!coAm && !G.dang()) {
+      // không ghi âm được, không nhận chữ được → mở ô gõ (micro trên bàn phím luôn dùng được)
       T.noi = null; clearInterval(T.tDh);
       T.go = true; veDay('cau'); veTraLoi(T.idx);
-      datNhac('Máy này chưa hỗ trợ nói, anh chị gõ câu trả lời vào ô bên trên.');
+      var tuChoi = loiAm && /NotAllowed|Permission|denied/i.test(String(loiAm.name) + ' ' + String(loiAm.message));
+      datNhac(tuChoi ? 'Máy chưa cho phép dùng micro. Anh chị bấm micro trên bàn phím để đọc câu trả lời, hoặc bật quyền micro rồi thử lại.'
+                     : 'Máy này chưa mở được micro trong ứng dụng. Anh chị bấm micro trên bàn phím để đọc câu trả lời.');
       return;
     }
-    if (!G.co) datNhac('Trình duyệt chưa chuyển giọng nói thành chữ. Ghi âm vẫn được lưu, anh chị gõ thêm ý chính bằng nút "Gõ phím" sau khi nói.');
+    if (!coAm && loiAm) datNhac('Máy chưa cho phép ghi âm, câu trả lời vẫn được chuyển thành chữ.');
     batSong();
   }
 
-  async function dungNoi() {
+  async function dungNoi(tuDi) {
     if (!T || !T.noi) return;
     var v = T.noi, t = T;
     T.noi = null; clearInterval(T.tDh);
@@ -970,6 +980,18 @@
     // chờ chữ chốt (Android chốt sau ~1,5 giây) rồi lưu nháp lên máy chủ
     setTimeout(function () { if (T === t) { luuMay(); henLuu(10); } }, 1800);
     luuGhi(t, kq, v.i);
+    nhatKy('dung', { giay: s, coAm: !!(kq && kq.blob), kb: kq && kq.blob ? Math.round(kq.blob.size / 1024) : 0, chu: String(x.chu || '').length, srLoi: t.srLoi || '' });
+    if (T !== t || !tuDi) return;
+    var coChu = String(x.chu || '').trim().length > 0, coGhi = !!(kq && kq.blob && kq.blob.size > 800);
+    if (!coChu && coGhi) {
+      // có ghi âm mà chưa có chữ → mở ô gõ để đọc lại ý chính bằng micro bàn phím (ghi âm đã lưu)
+      t.go = true; veDay('cau');
+      datNhac('Đã lưu ghi âm. Máy chưa ra chữ, anh chị bấm micro trên bàn phím đọc lại ý chính rồi bấm Xong.');
+      return;
+    }
+    if (!coChu) { datNhac('Em chưa nghe rõ, anh chị bấm nút tròn nói lại giúp em.'); return; }
+    // một nút: nói xong là tự sang câu tiếp
+    setTimeout(function () { if (T === t && !t.noi && !t.go && t.idx === k) diTiep(); }, 650);
   }
   function luuGhi(t, kq, i) {
     if (!t || t.xemThu || !kq || !kq.blob || kq.blob.size <= 800) return;

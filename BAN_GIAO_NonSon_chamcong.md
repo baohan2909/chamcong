@@ -934,3 +934,10 @@ RPC: `fn_cs_cua_toi`, `fn_cs_xac_nhan`, `fn_cs_luu`, `fn_cs_gui`, `fn_cs_admin_t
 **Hàng hóa (yocddobdziclxseotekx):** `chiahang.cs_khoa` (khoá dùng chung, revoke), `_cs_khoa_dung`, `fn_cs_dac_biet(p_khoa, p_ngay, p_kv)`, `cs_chia_se` + `fn_cs_nhan`, `_fn_cs_ngay(p_ngay, p_ma_ch[])` để gắn vào báo cáo khu vực (CHƯA gắn — việc tiếp theo).
 **Giao diện:** js/pages/16-chiase.js + css/38-chiase.css (nhân viên, `CS.moTroChuyen(dot, {xemThu})`), js/admin/14-chiase-ql.js + css/39-chiase-ql.css (quản lý), nhóm Trang chủ `chiase`, quyền `chiase.gui` (thiết yếu) / `chiase.quanly`.
 **Còn lại:** gắn `chiahang.cs_chia_se` vào báo cáo khu vực Hàng hóa; thông báo đẩy ngoài app (Web Push) chưa có — hiện là hộp thông báo khi mở app + thông báo trong app (chuông) mỗi 45 giây.
+
+## ⏩ NỐI TIẾP (v18.253 · 26/12/2026 — Chia sẻ bán hàng: sửa micro iPhone, MỘT NÚT)
+- **Lỗi anh gặp:** bấm micro không chạy. Nguyên nhân (đã tái hiện trên máy giả lập iPhone): nhận giọng nói bị máy từ chối ngay (`service-not-allowed` / `not-allowed`, hay gặp khi hộp xin quyền micro đang mở hoặc máy chưa bật Đọc chính tả) → `onNghe(false)` chạy lúc ghi âm CHƯA mở xong → lượt nói bị cắt, không báo gì.
+- **Sửa:** cờ `T.moMic` (micro đang mở) — nhận chữ lỗi KHÔNG cắt lượt khi ghi âm đang mở/đang chạy; nhận chữ bị từ chối lúc xin quyền → thử lại 1 lần sau khi micro mở; không ghi âm + không nhận chữ → mở ô gõ (micro bàn phím); có ghi âm mà không ra chữ → lưu ghi âm + mở ô gõ đọc lại ý chính. Bỏ cờ "chỉ nhận chữ" lưu vĩnh viễn (`cs_chi_chu`) — luôn ghi âm.
+- **Một nút:** nút tròn = bắt đầu nói / nói xong (biểu tượng dấu tích khi đang nghe); nói xong TỰ sang câu tiếp sau 0,65 giây, câu cuối tự soạn báo cáo. Khi đang nói ẩn hàng nút dưới.
+- **Chẩn đoán máy thật:** `nhatKy()` gửi Edge `chia-se` viec `nhat_ky` → log máy chủ dòng `cs-nhat-ky <mã> {buoc, ios, pwa, ua, am, loiAm, sr, srLoi...}` (tối đa 60 dòng/lần mở). Xem bằng nhật ký Edge function.
+- Kiểm thử: /home/claude/h/cs_ios_mic.py (6 kiểu lỗi micro iPhone) + cs_nv_test.py (luồng đủ, tự sang câu 2→5) → 0 lỗi JS.
