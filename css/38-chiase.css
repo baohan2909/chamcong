@@ -384,3 +384,6 @@
 /* nút quản lý: trả lời thử như nhân viên */
 .cs-trang .cs-thu-that{align-self:stretch;width:100%;margin-top:-4px;color:var(--cs-teal-dam);border-color:rgba(63,182,168,.40);background:rgba(63,182,168,.06)}
 .cs-trang .cs-thu-that svg{width:18px;height:18px}
+
+/* [v18.263] trang Chia sẻ dùng thẻ lớn cùng kiểu hộp thông báo */
+.cs-the-lon{max-width:none;max-height:none;overflow:hidden;transform:none;cursor:pointer;padding:28px 20px 20px;box-shadow:0 14px 34px rgba(11,18,32,.22);font-family:var(--cs-font)}

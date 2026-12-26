@@ -16,7 +16,8 @@ const NHOM = {
   thap_db:  { ten:'Thấp đặc biệt',         mau:'thap', mo:'Doanh thu 30 ngày dưới 60 triệu' },
   cao:      { ten:'Cao',                   mau:'cao2', mo:'' },
   thap:     { ten:'Thấp',                  mau:'thap2',mo:'' },
-  them:     { ten:'Chọn thêm',             mau:'them', mo:'' }
+  them:     { ten:'Chọn thêm',             mau:'them', mo:'' },
+  tu_do:    { ten:'Góp ý tự do',           mau:'them', mo:'' }
 };
 const COT = ['cao_db', 'gio_cong', 'thap_db'];
 const KV = [
@@ -380,7 +381,7 @@ function veTd(){
     soO(gui, 'Đã gửi', '') +
     '<div class="csq-so csq-so-tl"><b>' + tyLe + '<i>%</i></b><span>Tỷ lệ gửi<span class="csq-tl"><span style="width:' + tyLe + '%"></span></span></span></div>' +
   '</div>';
-  const coNhom = ['tat'].concat(['cao_db', 'gio_cong', 'thap_db', 'cao', 'thap', 'them'].filter(k => ds.some(d => d.nhom === k)));
+  const coNhom = ['tat'].concat(['cao_db', 'gio_cong', 'thap_db', 'cao', 'thap', 'them', 'tu_do'].filter(k => ds.some(d => d.nhom === k)));
   if (!coNhom.includes(T.loc)) T.loc = 'tat';
   const loc = '<div class="csq-loc">' +
     '<div class="csq-seg">' + coNhom.map(k => {

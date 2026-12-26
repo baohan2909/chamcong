@@ -34,7 +34,8 @@
     cao: { chu: 'Giữ phong độ tốt', lop: 'teal' },
     thap_db: { chu: 'Cửa hàng đặc biệt', lop: 'xanh' },
     thap: { chu: 'Cửa hàng đặc biệt', lop: 'xanh' },
-    them: { chu: 'Cửa hàng đặc biệt', lop: 'xanh' }
+    them: { chu: 'Cửa hàng đặc biệt', lop: 'xanh' },
+    tu_do: { chu: 'Góp ý tự do', lop: 'teal' }   // [v18.263] bộ câu hỏi chuẩn, ai cũng gửi được
   };
   var YEU = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
   var GIAM = false; try { GIAM = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -446,6 +447,7 @@
     if (!maToi() || typeof supa === 'undefined' || !supa) return [];
     var d = await rpc('fn_cs_cua_toi', { p_ma: maToi() });
     CS.ds = (d && Array.isArray(d.ds)) ? d.ds : [];
+    CS.chu = maToi();   // [v18.263] danh sách của ai — đổi tài khoản thì không dùng lại
     CS.homNay = d && d.hom_nay;
     CS.lucTai = Date.now();
     veHuyHieu();
@@ -593,19 +595,28 @@
   // ════════════════════════════════════════════════════════════════════
   function root() { return document.getElementById('cs-root'); }
   function laQuanLy() { try { return typeof _hubItemVisible === 'function' && _hubItemVisible({ roles: [], quyen: 'chiase.quanly' }); } catch (e) { return false; } }
-  // NÓI THỬ: bấm 1 nút là vào trò chuyện mẫu (không lưu, không gửi) — để làm quen và kiểm micro trên máy thật
-  CS.noiThu = function () {
-    var hq = new Date(Date.now() + 7 * 3600000 - 86400000).toISOString().slice(0, 10);
-    CS.moTroChuyen({
-      id: -1, ngay: hq, han: hq, ma_ch: '', ten_ch: 'Nói thử', nhom: 'them', nhom_ten: 'Nói thử', so_lieu: {},
-      mo_dau: '',  // [v18.257] anh bỏ câu hướng dẫn lượt nói thử
-      cau: [
-        { i: 1, q: 'Hôm qua cửa hàng mình bán được khoảng bao nhiêu tiền, có bao nhiêu khách mua hàng em nhỉ?', goi_y: 'Em nhớ sao nói vậy, gần đúng là được nha', sau: 'Ở lượt thật, trả lời xong câu này hệ thống sẽ cho em biết số thật đã ghi nhận.' },
-        { i: 2, q: 'Em kể mình nghe hôm qua khách hỏi mẫu nào nhiều nhất nè?', goi_y: 'Kể cụ thể nha: mẫu nào, khách nào' }
-      ],
-      trang_thai: 'chua', tra_loi: null, so_am: 0
-    }, { xemThu: true });
+  // [v18.263] GÓP Ý TỰ DO (thay Nói thử): bộ câu hỏi chuẩn cho mọi nhân viên — lưu + gửi thật như lượt cửa hàng
+  CS.moTuDo = async function () {
+    if (CS._dangMoTuDo) return;
+    CS._dangMoTuDo = true;
+    try {
+      var d = await rpc('fn_cs_tu_do', { p_ma: maToi() });
+      if (!d || !d.dot) throw new Error((d && d.loi) || 'Chưa mở được, em bấm lại giúp nhé');
+      CS.moTroChuyen(d.dot);
+    } catch (e) { loiToast(loiChu(e)); }
+    CS._dangMoTuDo = false;
   };
+  // thẻ lớn cùng kiểu với hộp thông báo khi mở app
+  function theLon(o) {
+    return '<article class="cs-hop-the cs-the-lon"' + (o.id ? ' data-dot="' + o.id + '"' : ' data-tudo="1"') + '>' +
+      '<div class="cs-hop-dinh"><div class="cs-hop-vong"><span>' + IC.mic + '</span></div>' +
+        '<div class="cs-hop-nhan">' + esc(o.nhan) + '</div><div class="cs-hop-td">' + esc(o.td) + '</div></div>' +
+      (o.ch ? '<div class="cs-hop-ch"><span class="cs-hop-ch-ic">' + IC.cua + '</span><b>' + esc(o.ch) + '</b><span class="cs-chip cs-chip-' + o.nh.lop + '">' + esc(o.nh.chu) + '</span></div>' : '') +
+      (o.khen ? '<div class="cs-hop-khen"><span>' + IC.sao + '</span><p>' + esc(o.khen) + '</p></div>' : '') +
+      '<p class="cs-hop-noi">' + esc(o.noi) + '</p>' + (o.phu || '') +
+      '<div class="cs-hop-nut"><button type="button" class="cs-nut ' + (o.xong ? 'cs-nut-phu' : 'cs-nut-chinh') + '">' + (o.xong ? '' : IC.mic) + '<span>' + esc(o.nut) + '</span></button></div>' +
+    '</article>';
+  }
   // [v18.262] QUẢN LÝ TRẢ LỜI THỬ BỘ CÂU THẬT: mở lượt đang mở mới nhất ở chế độ xem thử — câu hỏi thật + AI thật,
   //   KHÔNG lưu nháp (luuMay/henLuu bỏ qua xemThu), KHÔNG tải ghi âm (luuGhi bỏ qua xemThu), KHÔNG gửi (gui bỏ qua xemThu).
   CS.traLoiThuThat = async function () {
@@ -630,10 +641,6 @@
     var r = root(); if (!r) return;
     var ds = CS.ds || [];
     var html = '<div class="cs-trang">' +
-      '<section class="cs-dau">' +
-        '<div class="cs-dau-ic">' + IC.mic + '</div>' +
-        '<div class="cs-dau-chu"><h2>Chia sẻ bán hàng</h2><p>Kể nhanh 2 phút cho ban quản lý. Trợ lý AI biên tập giúp em thành bản báo cáo chỉn chu.</p></div>' +
-      '</section>' +
       (laQuanLy() ? '<button type="button" class="cs-ql-the" data-ql="1"><span class="cs-ql-ic">' + IC.ai + '</span><span class="cs-ql-chu"><b>Quản lý chia sẻ</b><small>Lấy cửa hàng đặc biệt · gửi thông báo · xem báo cáo</small></span>' + IC.phai + '</button>' +
         '<button type="button" class="cs-nut cs-nut-phu cs-thu-that" data-thu-that="1">' + IC.mic + '<span>Trả lời thử như nhân viên</span></button>' : '');
     if (trangThai === 'tai') {
@@ -641,28 +648,20 @@
     } else if (loi) {
       html += (typeof nsLoiHtml === 'function') ? nsLoiHtml(loi, 'csInitPage()') : '<div class="cs-trong"><p>' + esc(loi) + '</p></div>';
     } else if (!ds.length) {
-      html += '<div class="cs-trong"><b>Hôm nay cửa hàng của em chưa có lượt chia sẻ nào</b>' +
-        '<p>Khi cửa hàng em làm ca được chọn, hệ thống sẽ báo ngay khi em mở ứng dụng. Em có thể nói thử trước cho quen.</p>' +
-        '<button type="button" class="cs-nut cs-nut-chinh cs-thu" data-thu="1">' + IC.mic + '<span>Nói thử ngay</span></button></div>';
+      html += theLon({ nhan: 'Chia sẻ bán hàng', td: 'Em muốn kể gì cho ban quản lý nè?',
+        noi: 'Chuyện bán hàng, khách hàng, hàng hóa hay góp ý xây dựng, em cứ kể thoải mái như nói chuyện bình thường. Hệ thống tự ghi nhận và làm thành báo cáo hoàn chỉnh, không cần trau chuốt câu chữ.',
+        nut: 'Chia sẻ ngay' });
     } else {
-      html += '<div class="cs-ds">' + ds.map(function (d) {
-        var nh = nhan(d.nhom), tt = d.trang_thai;
-        var soCau = (d.cau || []).length;
+      html += ds.map(function (d) {
+        var tt = d.trang_thai, soCau = (d.cau || []).length;
         var daTl = (d.tra_loi && Array.isArray(d.tra_loi.cau)) ? d.tra_loi.cau.filter(function (c) { return String(c.chu || '').trim().length > 1; }).length : 0;
-        var ttHtml = tt === 'da_gui' ? '<span class="cs-tt cs-tt-xong">' + IC.tich + 'Đã gửi lúc ' + esc(gioPhut(d.tra_loi && d.tra_loi.gui_luc)) + '</span>'
-          : tt === 'nhap' ? '<span class="cs-tt cs-tt-do">Đang làm dở · ' + daTl + '/' + soCau + ' câu</span>'
-          : '<span class="cs-tt cs-tt-moi">Chưa chia sẻ</span>';
-        var nut = tt === 'da_gui' ? 'Xem lại' : tt === 'nhap' ? 'Tiếp tục' : 'Bắt đầu';
-        return '<article class="cs-the' + (tt === 'da_gui' ? ' xong' : '') + '" data-dot="' + d.id + '">' +
-          '<div class="cs-the-tren"><span class="cs-chip cs-chip-' + nh.lop + '">' + esc(nh.chu) + '</span>' + ttHtml + '</div>' +
-          '<h3>' + esc(d.ten_ch) + '</h3>' +
-          '<div class="cs-the-phu"><span>' + IC.lich + 'Số liệu ngày ' + esc(ddmm(d.ngay)) + '</span><span>' + soCau + ' câu hỏi · khoảng 2 phút</span></div>' +
-          (laTot(d.nhom) && d.mo_dau && tt !== 'da_gui' ? '<p class="cs-the-khen">' + IC.sao + '<span>' + esc(d.mo_dau) + '</span></p>' : '') +
-          '<div class="cs-the-duoi"><span class="cs-han">Hạn chia sẻ hết ngày ' + esc(ddmm(d.han)) + '</span>' +
-          '<button type="button" class="cs-nut ' + (tt === 'da_gui' ? 'cs-nut-phu' : 'cs-nut-chinh') + '" data-mo="' + d.id + '"><span>' + nut + '</span>' + IC.phai + '</button></div>' +
-        '</article>';
-      }).join('') + '</div>' +
-      '<button type="button" class="cs-nut cs-nut-phu cs-thu-nho" data-thu="1">' + IC.mic + '<span>Nói thử (không gửi)</span></button>';
+        var phu = tt === 'da_gui' ? 'Đã gửi lúc ' + gioPhut(d.tra_loi && d.tra_loi.gui_luc) : (tt === 'nhap' && daTl ? 'Đang kể dở ' + daTl + '/' + soCau + ' câu' : soCau + ' câu · khoảng 2 phút') + ' · hạn hết ngày ' + ddmm(d.han);
+        return theLon({ id: d.id, nhan: 'Chia sẻ bán hàng', td: tt === 'da_gui' ? 'Cảm ơn em, ban quản lý đã nhận' : 'Cửa hàng đặc biệt ngày ' + ddmm(d.ngay),
+          ch: d.ten_ch, nh: nhan(d.nhom), khen: laTot(d.nhom) && tt !== 'da_gui' ? d.mo_dau : '',
+          noi: tt === 'da_gui' ? 'Em có thể mở lại để xem bản báo cáo đã gửi.' : 'Em cứ nói chuyện bình thường, vui vẻ thoải mái, hệ thống tự ghi nhận và làm báo cáo hoàn chỉnh, không cần trau chuốt câu chữ.',
+          phu: '<p class="cs-hop-phu">' + esc(phu) + '</p>', xong: tt === 'da_gui', nut: tt === 'da_gui' ? 'Xem lại' : tt === 'nhap' && daTl ? 'Kể tiếp' : 'Chia sẻ ngay' });
+      }).join('') +
+      '<button type="button" class="cs-nut cs-nut-phu cs-thu-nho" data-tudo="1">' + IC.mic + '<span>Góp ý thêm chuyện khác</span></button>';
     }
     html += '</div>';
     r.innerHTML = html;
@@ -673,15 +672,16 @@
       r._csGan = true;
       r.addEventListener('click', function (ev) {
         if (ev.target.closest('[data-thu-that]')) { CS.traLoiThuThat(); return; }
-        if (ev.target.closest('[data-thu]')) { CS.noiThu(); return; }
+        if (ev.target.closest('[data-tudo]')) { CS.moTuDo(); return; }
         if (ev.target.closest('[data-ql]')) { goToPage('chiase-ql'); return; }
-        var b = ev.target.closest('[data-mo]') || ev.target.closest('.cs-the[data-dot]');
+        var b = ev.target.closest('[data-mo]') || ev.target.closest('.cs-the-lon[data-dot]');
         if (!b) return;
         var id = Number(b.getAttribute('data-mo') || b.getAttribute('data-dot'));
         var d = (CS.ds || []).filter(function (x) { return x.id === id; })[0];
         if (d) CS.moTroChuyen(d);
       });
     }
+    if (CS.ds && CS.chu !== maToi()) CS.ds = null;
     var coSan = !!CS.ds;
     veTrang(coSan ? '' : 'tai');
     try {
@@ -769,7 +769,7 @@
       '<div class="cs-tc-khung">' +
         '<header class="cs-tc-dau">' +
           '<button type="button" class="cs-tc-dong" data-v="dong" aria-label="Đóng">' + IC.dong + '</button>' +
-          '<div class="cs-tc-ten"><b>' + esc(dot.ten_ch) + '</b><span><i class="cs-cham cs-cham-' + nhNhom.lop + '"></i>' + (dot.id < 0 ? 'Không gửi đi đâu, chỉ để làm quen' : esc(nhNhom.chu) + ' · ngày ' + esc(ddmm(dot.ngay)) + (T.xemThu ? ' · Xem thử' : '')) + '</span></div>' +
+          '<div class="cs-tc-ten"><b>' + esc(dot.ten_ch) + '</b><span><i class="cs-cham cs-cham-' + nhNhom.lop + '"></i>' + (dot.id < 0 ? 'Không gửi đi đâu, chỉ để làm quen' : esc(nhNhom.chu) + (dot.tu_do ? '' : ' · ngày ' + esc(ddmm(dot.ngay))) + (T.xemThu ? ' · Xem thử' : '')) + '</span></div>' +
           '<div class="cs-tc-so" id="cs-tc-so"></div>' +
         '</header>' +
         '<div class="cs-tc-tien" id="cs-tc-tien"></div>' +
