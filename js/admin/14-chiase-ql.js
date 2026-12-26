@@ -473,6 +473,7 @@ window.csqXemNguoi = function(id, ma){
           : '<li>' + (it.chu_de ? '<b>' + esc(it.chu_de) + '</b>' : '') + '<span>' + esc(it.noi_dung || '') + '</span></li>').join('') + '</ul>' : '') +
       (ht.length ? '<div class="csq-bc-ht"><div class="csq-bc-ht-t">' + IC.ho + '<span>Cửa hàng cần hỗ trợ</span></div><ul>' + ht.map(x => '<li>' + esc(typeof x === 'string' ? x : (x.noi_dung || x.chu_de || '')) + '</li>').join('') + '</ul></div>' : '') +
       (bc.loi_cam_on ? '<p class="csq-bc-cam">' + esc(bc.loi_cam_on) + '</p>' : '') +
+      (bc.danh_gia && (bc.danh_gia.nam_so_lieu || bc.danh_gia.nhan_xet) ? '<div class="csq-bc-dg"><b>Đánh giá nắm số liệu (chỉ quản lý xem):</b> <span class="csq-dg-' + (/rõ/i.test(bc.danh_gia.nam_so_lieu || '') ? 'tot' : /gần/i.test(bc.danh_gia.nam_so_lieu || '') ? 'vua' : 'kem') + '">' + esc(bc.danh_gia.nam_so_lieu || '') + '</span>' + (bc.danh_gia.nhan_xet ? '<div>' + esc(bc.danh_gia.nhan_xet) + '</div>' : '') + '</div>' : '') +
     '</div>';
   } else if (p.trang_thai === 'da_gui') {
     bcHtml = '<div class="csq-trong nho">Bản này chưa có báo cáo tổng hợp, xem chữ nguyên văn bên dưới.</div>';

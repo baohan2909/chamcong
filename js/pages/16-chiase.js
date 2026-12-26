@@ -17,7 +17,7 @@
   var CS = window.CS = window.CS || {};
 
   // ── Câu chữ đã chốt ───────────────────────────────────────────────────
-  var LOI_TRAN_AN = 'Anh chị cứ nói tự nhiên, thoải mái như đang kể chuyện, nói thật là được, không cần chọn câu chữ. Trợ lý AI sẽ giúp anh chị biên tập lại thành một bản báo cáo gọn gàng, chỉn chu trước khi gửi.';
+  var LOI_TRAN_AN = 'Mình nói chuyện vui vẻ, thoải mái thôi, anh chị không cần hồi hộp gì cả. Cứ nói tự nhiên như đang kể chuyện, nói thật là được, không cần chọn câu chữ. Trợ lý AI sẽ giúp anh chị biên tập lại thành một bản báo cáo gọn gàng, chỉn chu trước khi gửi.';
   var NHOM_TOT = { cao_db: 1, gio_cong: 1, cao: 1 };
   // nhãn hiển thị cho NHÂN VIÊN (nhóm thấp không gắn chữ "thấp" để không làm nản lòng)
   var NHAN = {
@@ -518,7 +518,7 @@
       id: -1, ngay: hq, han: hq, ma_ch: '', ten_ch: 'Nói thử', nhom: 'them', nhom_ten: 'Nói thử', so_lieu: {},
       mo_dau: 'Đây là lượt nói thử, không gửi đi đâu cả. Anh chị bấm nút tròn, nói tự nhiên, nói xong bấm lại nút tròn.',
       cau: [
-        { i: 1, q: 'Hôm qua cửa hàng mình bán hàng thế nào?', goi_y: 'Nói tự nhiên như đang kể chuyện với đồng nghiệp' },
+        { i: 1, q: 'Hôm qua cửa hàng mình bán được khoảng bao nhiêu tiền, mấy đơn?', goi_y: 'Anh chị nhớ sao nói vậy, gần đúng là được', sau: 'Ở lượt thật, trả lời xong câu này hệ thống sẽ cho anh chị biết số thật đã ghi nhận.' },
         { i: 2, q: 'Khách hỏi mẫu nào nhiều nhất?', goi_y: 'Nói tên mẫu hoặc mã hàng nếu nhớ' }
       ],
       trang_thai: 'chua', tra_loi: null, so_am: 0
@@ -706,7 +706,7 @@
     var batDauTu = 0;
     if (nh.idx >= 0 && !T.xemThu) batDauTu = Math.min(nh.idx, soCau() - 1);
     else { var k0 = (dot.cau || []).findIndex(function (q) { return !(T.tl[q.i] && String(T.tl[q.i].chu || '').trim()); }); batDauTu = k0 < 0 ? soCau() - 1 : k0; }
-    for (var k = 0; k < batDauTu; k++) { themCau(k, true); themTraLoi(k); }
+    for (var k = 0; k < batDauTu; k++) { themCau(k, true); themTraLoi(k); themSau(k, true); }
     T.xa = batDauTu;
     denCau(batDauTu, true);
   };
@@ -747,6 +747,15 @@
     than.appendChild(w);
     if (!ngay && !GIAM) { w.classList.add('vao'); }
     return w;
+  }
+  // câu có "sau" (vd câu hỏi doanh thu hôm qua): trả lời xong mới hiện số thật hệ thống ghi nhận
+  function themSau(k, ngay) {
+    var q = T && T.dot.cau[k]; if (!q || !q.sau) return;
+    T.daSau = T.daSau || {};
+    if (T.daSau[q.i]) return;
+    var x = T.tl[q.i]; if (!x || !(String(x.chu || '').trim() || x.giay)) return;
+    T.daSau[q.i] = true;
+    themTroLy('<p class="cs-sau">' + IC.lich + '<span>' + esc(q.sau) + '</span></p>', 'cs-tl-sau', ngay);
   }
   function themCau(k, ngay) {
     var q = T.dot.cau[k]; if (!q) return null;
@@ -939,6 +948,7 @@
     var k = T.idx + 1;
     if (T._quay != null) { k = Math.max(T._quay, T.idx + 1); T._quay = null; }
     while (k < T.xa && k < n && T.tl[T.dot.cau[k].i] && String(T.tl[T.dot.cau[k].i].chu || '').trim()) k++;
+    themSau(T.idx);
     if (k >= n) { soanBaoCao(); return; }
     denCau(k);
   }

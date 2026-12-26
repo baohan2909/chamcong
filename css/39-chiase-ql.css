@@ -339,3 +339,9 @@
 #csq-modal-root .csq-them .search input{padding-left:38px!important;height:44px}
 #page-chiase-ql .csq-bo-dau{flex-wrap:nowrap}
 #page-chiase-ql .csq-bo-dau .csq-the-tt{flex:1;min-width:0}
+/* [v18.255] đánh giá nắm số liệu (chỉ quản lý) */
+#csq-modal-root .csq-bc-dg{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(30,95,99,.30);background:rgba(63,182,168,.06);font-size:13px;line-height:1.5}
+#csq-modal-root .csq-bc-dg span{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:600;font-size:12px}
+#csq-modal-root .csq-dg-tot{background:rgba(63,182,168,.16);color:#1E5F63}
+#csq-modal-root .csq-dg-vua{background:rgba(203,164,90,.18);color:#7A5C1E}
+#csq-modal-root .csq-dg-kem{background:rgba(214,0,108,.10);color:#9A004E}

@@ -329,3 +329,7 @@
 .cs-thu-nho{align-self:center;margin:4px auto 0;display:flex}
 .cs-trang .cs-thu-nho{color:var(--cs-teal-dam);border-color:rgba(63,182,168,.40);background:rgba(63,182,168,.06)}
 .cs-trang .cs-thu-nho:hover{border-color:var(--cs-teal);background:rgba(63,182,168,.10)}
+/* [v18.255] số thật hiện sau câu hỏi doanh thu */
+.cs-sau{display:flex;align-items:flex-start;gap:8px;margin:0}
+.cs-sau svg{width:16px;height:16px;flex:0 0 auto;margin-top:3px;color:var(--cs-teal)}
+.cs-tl-sau .cs-bb{border-color:rgba(63,182,168,.40)}
