@@ -112,12 +112,33 @@
     });
     return h;
   }
+  // [v18.262] số phiên bản lấy từ APP_SETTINGS_DEFAULTS['sys.cache_version'] (nâng mỗi lần phát hành) — không gõ cứng
+  function _phienBan() { try { return String((window.APP_SETTINGS_DEFAULTS || {})['sys.cache_version'] || ''); } catch (e) { return ''; } }
   function _whoHTML() {
     var nm = SESSION.ten || SESSION.ma || '--';
     return '<div class="who"><b>' + _esc(nm) + '</b><small>' + _esc((SESSION.ma || '') + ' · ' + _roleLabel(SESSION.vaiTro)) + '</small>' +
       '<button type="button" class="side-btn sb-dl">' + _ic.dl + 'Tải ứng dụng</button>' +
-      '<button type="button" class="side-btn sb-out">' + _ic.logout + 'Đăng xuất</button></div>';
+      '<button type="button" class="side-btn sb-out">' + _ic.logout + 'Đăng xuất</button>' +
+      '<button type="button" class="side-ver">Phiên bản ' + _esc(_phienBan()) + ' · Bấm để kiểm tra</button></div>';
   }
+  // bấm số phiên bản → hỏi máy chủ bản mới nhất; có bản mới thì tự nạp (nsKiemBanMoi), không thì báo đang dùng bản mới nhất
+  window.ns18KiemPhienBan = function (btn) {
+    var ver = _phienBan();
+    var goc = 'Phiên bản ' + ver + ' · Bấm để kiểm tra';
+    var xong = function (m) { if (!btn) return; btn.textContent = m; setTimeout(function () { btn.disabled = false; btn.textContent = goc; }, 2800); };
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang kiểm tra bản mới…'; }
+    try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {}); } catch (e) {}
+    if (typeof supa === 'undefined' || !supa) { xong('Chưa kiểm tra được, em thử lại sau'); return; }
+    supa.rpc('fn_get_all_settings').then(function (r) {
+      var sv = r && r.data && r.data['sys.cache_version'];
+      if (sv) {
+        window.APP_SETTINGS = window.APP_SETTINGS || {}; window.APP_SETTINGS['sys.cache_version'] = sv;
+        try { sessionStorage.removeItem('_ns_cn_' + sv); } catch (e) {}
+        if (typeof window.nsKiemBanMoi === 'function' && window.nsKiemBanMoi(true)) { if (btn) btn.textContent = 'Đang cập nhật ' + sv + '…'; return; }
+      }
+      xong('Đang dùng bản mới nhất ' + ver);
+    }, function () { xong('Chưa kiểm tra được, em thử lại sau'); });
+  };
 
   // gắn click cho danh sách .side-item + nút dl/out trong 1 container
   function _wireMenu(container, items, closeAfter) {
@@ -135,6 +156,8 @@
     if (dl) dl.addEventListener('click', function () { if (typeof window.pwaInstall === 'function') window.pwaInstall(); });
     var out = container.querySelector('.sb-out');
     if (out) out.addEventListener('click', function () { if (typeof doLogout === 'function') doLogout(); });
+    var ver = container.querySelector('.side-ver');
+    if (ver) ver.addEventListener('click', function () { window.ns18KiemPhienBan(ver); });
   }
 
   window.ns18InitShell = function () {
@@ -177,12 +200,13 @@
     var _pHd = primary.indexOf(_iHd);
     if (_pHd !== -1 && _iGa !== -1 && primary.indexOf(_iGa) === -1) primary[_pHd] = _iGa;
     // [v18.256] Aroma 26/12: thêm mục thứ 6 "Chia sẻ" (trước "Thêm") — cùng điều kiện thẻ Hub "Chia sẻ bán hàng"
-    //   (công tắc chiase.bat + quyền chiase.gui, lọc sẵn trong items) và chỉ cho NV/CTV/CUA_HANG.
+    //   (công tắc chiase.bat + quyền chiase.gui, lọc sẵn trong items) và chỉ cho NV/CTV.
+    //   [v18.262] Aroma 12:51: dùng tài khoản CÁ NHÂN của nhân viên — tài khoản cửa hàng dùng chung (CUA_HANG) không có mục này.
     //   Người không đủ điều kiện vẫn 5 mục như cũ. Có số đếm khi còn lượt chưa gửi (ns18SyncChiaSe).
     var _iCs = -1;
     items.forEach(function (it, i) { if (it.page === 'chiase' && _iCs === -1) _iCs = i; });
     var _vtCs = String((SESSION && SESSION.vaiTro) || '').toUpperCase();
-    if (_iCs !== -1 && ['NV', 'CTV', 'CUA_HANG'].indexOf(_vtCs) !== -1 && primary.indexOf(_iCs) === -1) primary.push(_iCs);
+    if (_iCs !== -1 && ['NV', 'CTV'].indexOf(_vtCs) !== -1 && primary.indexOf(_iCs) === -1) primary.push(_iCs);
     var bh = '';
     primary.forEach(function (idx) {
       var it = items[idx];
@@ -191,6 +215,7 @@
         (it.page === 'chiase' ? '<i class="bi-dem" hidden></i>' : '') + '</button>';
     });
     bh += '<button type="button" class="bi" data-menu="1">' + _ic.menu + '<span>Thêm</span></button>';
+    bh += '<span class="bn-ver" aria-hidden="true">' + _esc(_phienBan()) + '</span>';   // [v18.262] số phiên bản dưới thanh
     bn.innerHTML = bh;
     bn.classList.toggle('bn6', primary.length >= 5);
     bn.querySelectorAll('.bi').forEach(function (btn) {

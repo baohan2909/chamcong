@@ -168,9 +168,28 @@
   }
 
   // ── KHỞI ĐỘNG (khoiDongApp + 4 giây) ──────────────────────────────────
+  // [v18.262] Aroma 13:08: BỎ thông báo đẩy, chỉ dùng chuông trong app. push.bat tắt → không thẻ mời, không công tắc,
+  //   không tự đăng ký; máy nào đã đăng ký trước đó thì LẶNG LẼ gỡ (không hiện gì).
+  async function goLangLe() {
+    try {
+      if (!hoTro()) return;
+      var reg = await navigator.serviceWorker.getRegistration(); if (!reg || !reg.pushManager) return;
+      var s = await reg.pushManager.getSubscription(); if (!s) return;
+      var ep = s.endpoint;
+      try { await s.unsubscribe(); } catch (e) {}
+      window._tbDayBat = false; _ep = null; lsSet(K_DB, null);
+      try {
+        var m = ma(), h = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, t = phien(); if (t) h['x-phien'] = t;
+        if (m && ep) fetch(SUPABASE_URL + '/rest/v1/rpc/fn_push_huy', { method: 'POST', keepalive: true, headers: h, body: JSON.stringify({ p_ma: m, p_endpoint: ep }) }).catch(function () {});
+      } catch (e) {}
+    } catch (e) {}
+  }
   window.tbdKhoiDong = async function () {
     try {
-      if (!ma() || !batTinhNang()) return;
+      if (!ma()) return;
+      // chờ cài đặt máy chủ về (tránh đọc nhầm push.bat cũ trong bộ nhớ máy)
+      try { if (window._settingsReady) await choToiDa(window._settingsReady, 8000); } catch (e) {}
+      if (!batTinhNang()) { dongThe(); goLangLe(); return; }
       var tt = await trangThai();
       if (tt === 'da_bat') {
         window._tbDayBat = true;
@@ -204,7 +223,7 @@
   async function veTaiKhoan() {
     var wrap = document.getElementById('tk-push-wrap'), mo = document.getElementById('tk-push-mo'), nut = document.getElementById('tk-push-nut');
     if (!wrap || !mo || !nut) return;
-    if (!batTinhNang()) { wrap.style.display = 'none'; return; }
+    if (!batTinhNang()) { wrap.style.display = 'none'; goLangLe(); return; }
     wrap.style.display = '';
     var tt = await trangThai();
     var bat_ = tt === 'da_bat';

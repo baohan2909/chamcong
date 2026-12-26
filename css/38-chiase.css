@@ -345,3 +345,42 @@
 
 /* [v18.261] chủ yếu là nói: ô trái giữ chỗ khi chưa cần Gõ phím → micro vẫn chính giữa */
 .cs-giu-cho{visibility:hidden;pointer-events:none}
+
+/* [v18.262] KHÔNG HIỆN CHỮ THÔ — đang nghe = sóng âm động; câu đã nói = tin nhắn thoại (micro + sóng tĩnh + thời lượng + Đã ghi nhận) */
+.cs-tn-ban.dang-noi .cs-a::after,.cs-tn-ban.dang-noi .cs-a:empty::before{content:none;display:none}
+.cs-tn-ban.dang-noi .cs-bb{background:linear-gradient(135deg,rgba(30,95,99,.92),rgba(36,128,122,.85));border-color:rgba(203,164,90,.6);box-shadow:0 0 14px rgba(203,164,90,.22)}
+.cs-nghe-song{display:inline-flex;align-items:center;gap:3px;height:22px;margin-right:10px;vertical-align:middle}
+.cs-nghe-song i{display:block;width:3px;height:100%;border-radius:2px;background:linear-gradient(180deg,#E8C886 0%,#5CCFC1 100%);transform-origin:center;transform:scaleY(.3);animation:csNgheSong 1.05s ease-in-out infinite}
+.cs-nghe-song i:nth-child(2){animation-delay:-.15s}.cs-nghe-song i:nth-child(3){animation-delay:-.45s}.cs-nghe-song i:nth-child(4){animation-delay:-.75s}
+.cs-nghe-song i:nth-child(5){animation-delay:-.3s}.cs-nghe-song i:nth-child(6){animation-delay:-.6s}.cs-nghe-song i:nth-child(7){animation-delay:-.9s}
+@keyframes csNgheSong{0%,100%{transform:scaleY(.28)}50%{transform:scaleY(1)}}
+.cs-nghe-chu{font:600 14px/1.2 var(--cs-font);color:#F3E6C9;vertical-align:middle;letter-spacing:.01em}
+.cs-yeu .cs-nghe-song i{animation:none;transform:scaleY(.6)}
+.cs-tn-ban.thoai .cs-bb{padding:9px 12px 8px}
+.cs-a-dong{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.cs-thoai{display:inline-flex;align-items:center;gap:9px}
+.cs-thoai-ic{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+.cs-thoai-ic svg{width:15px;height:15px}
+.cs-thoai-song{display:inline-flex;align-items:center;gap:2px;height:22px;width:84px}
+.cs-thoai-song i{flex:1 1 0;min-width:2px;border-radius:2px;background:rgba(255,255,255,.78)}
+.cs-thoai b{font:600 12.5px/1 var(--cs-mono);color:#fff;opacity:.92}
+.cs-thoai-ok{display:inline-flex;align-items:center;gap:4px;font:600 12px/1 var(--cs-font);color:#CFF3EC}
+.cs-thoai-ok svg{width:13px;height:13px}
+.cs-a-go{display:block;white-space:pre-wrap;word-break:break-word}
+.cs-a-dong+.cs-a-go{margin-top:8px}
+/* thẻ "Đã ghi nhận đầy đủ" (AI không soạn được) */
+.cs-bc-ds{list-style:none;counter-reset:csy;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cs-bc-ds li{counter-increment:csy;position:relative;padding:11px 12px 11px 44px;border-radius:14px;background:#fff;border:1px solid rgba(20,33,58,.07)}
+.cs-bc-ds li::before{content:counter(csy);position:absolute;left:12px;top:11px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(63,182,168,.14);color:#1E5F63;font:700 12px/22px var(--cs-mono);text-align:center}
+.cs-bc-ds li>p{margin:0 0 8px;font:600 13.5px/1.45 var(--cs-font);color:#14213A}
+.cs-bc-ghi .cs-thoai-ic{color:#1E5F63;background:rgba(63,182,168,.14);box-shadow:none}
+.cs-bc-ghi .cs-thoai-song i{background:#3FB6A8}
+.cs-bc-ghi .cs-thoai b{color:#1E5F63}
+.cs-bc-go{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 var(--cs-font);color:#1E5F63}
+.cs-bc-go svg{width:15px;height:15px}
+/* hàng nút lúc đang nghe: chỉ "Bỏ qua câu này", gọn ở giữa */
+.cs-day-nghe{justify-content:center}
+.cs-day-nghe .cs-nut{flex:0 1 auto;min-height:44px;font-size:14px;padding:0 18px}
+/* nút quản lý: trả lời thử như nhân viên */
+.cs-trang .cs-thu-that{align-self:stretch;width:100%;margin-top:-4px;color:var(--cs-teal-dam);border-color:rgba(63,182,168,.40);background:rgba(63,182,168,.06)}
+.cs-trang .cs-thu-that svg{width:18px;height:18px}
