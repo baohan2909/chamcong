@@ -701,7 +701,12 @@
   //  MÀN TRÒ CHUYỆN
   // ════════════════════════════════════════════════════════════════════
   var T = null;   // trạng thái cuộc trò chuyện đang mở
-  var LS_NHAP = function (id) { return 'cs_nhap2_' + id + '_' + maToi(); };
+  var LS_NHAP = function (id) { return 'cs_nhap3_' + id + '_' + maToi(); };
+  // [v18.265] đánh dấu nháp đã lên máy chủ: máy chủ xoá bản đó rồi thì nháp trên máy cũng bỏ theo
+  function daLenMayChu(dot, ma, cau) {
+    try { localStorage.setItem('cs_len_' + dot.id + '_' + ma, '1'); } catch (e) {}
+    if (!dot.tra_loi) dot.tra_loi = { cau: cau, sua_luc: new Date(0).toISOString() };
+  }
   var LS_CHI_CHU = 'cs_chi_chu';
 
   function docNhap(dot) {
@@ -711,6 +716,8 @@
       svLuc = new Date(dot.tra_loi.sua_luc || dot.tra_loi.gui_luc || 0).getTime() || 0;
     }
     try {
+      var kLen = 'cs_len_' + dot.id + '_' + maToi();
+      if (!dot.tra_loi && localStorage.getItem(kLen)) { localStorage.removeItem(kLen); localStorage.removeItem(LS_NHAP(dot.id)); }
       var l = JSON.parse(localStorage.getItem(LS_NHAP(dot.id)) || 'null');
       if (l && l.cau && (l.luc || 0) > svLuc) {
         Object.keys(l.cau).forEach(function (k) {
@@ -738,7 +745,10 @@
     var t = T;
     t.tLuu = setTimeout(function () {
       if (!t.dot || t.daGui) return;
-      rpc('fn_cs_luu', { p_ma: maToi(), p_dot_id: t.dot.id, p_cau: goiCau(), p_thiet_bi: String(navigator.userAgent || '').slice(0, 200) })
+      if (T !== t) return;   // đã đóng: lúc đóng đã lưu rồi
+      var ma = maToi(), cau = goiCau();
+      rpc('fn_cs_luu', { p_ma: ma, p_dot_id: t.dot.id, p_cau: cau, p_thiet_bi: String(navigator.userAgent || '').slice(0, 200) })
+        .then(function (d) { if (d && d.ok) daLenMayChu(t.dot, ma, cau); })
         .catch(function (e) { console.warn('[Chia sẻ] lưu nháp:', e); });
     }, ms || 600);
   }

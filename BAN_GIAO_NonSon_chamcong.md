@@ -1032,3 +1032,6 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - Dải trạng thái `.cs-tt-mic`: "ĐANG GHI ÂM CÂU n 0:12" (hồng, chớp) / "Đã chốt câu n · micro đang tắt" (xanh). Nút `.cs-nut-chot` "Chốt câu n".
 - Khoá nháp trên máy đổi thành `cs_nhap2_`.
 - Bảng `cs_da_xoa` (chỉ service role): bản sao dữ liệu chia sẻ đã xoá theo yêu cầu.
+
+## ⏩ NỐI TIẾP (v18.265 · 26/12/2026 — Chia sẻ: xoá trên máy chủ thì nháp trên máy bỏ theo)
+- Cờ `cs_len_<dot>_<ma>` = nháp đã lên máy chủ. Mở lại mà máy chủ không còn bản trả lời → xoá luôn nháp trên máy. Khoá nháp đổi `cs_nhap3_`.
