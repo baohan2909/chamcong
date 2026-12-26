@@ -333,3 +333,12 @@
 .cs-sau{display:flex;align-items:flex-start;gap:8px;margin:0}
 .cs-sau svg{width:16px;height:16px;flex:0 0 auto;margin-top:3px;color:var(--cs-teal)}
 .cs-tl-sau .cs-bb{border-color:rgba(63,182,168,.40)}
+
+/* [v18.259] nhắc kể thêm khi trả lời cụt: bong bóng ấm + micro nhấp nháy mời nói tiếp */
+.cs-nhac-ke{display:flex;align-items:flex-start;gap:8px;margin:0}
+.cs-nhac-ke svg{width:16px;height:16px;flex:0 0 auto;margin-top:3px;color:var(--cs-vang)}
+.cs-tl-nhac .cs-bb{background:linear-gradient(135deg,rgba(203,164,90,.14),rgba(63,182,168,.06));border-color:rgba(203,164,90,.36);color:#F3E6C9}
+.cs-mic.moi{animation:csMoiKe 1.5s ease-in-out infinite}
+@keyframes csMoiKe{0%,100%{transform:scale(1);box-shadow:0 0 14px rgba(63,182,168,.40),inset 0 1px 0 rgba(255,255,255,.25)}50%{transform:scale(1.07);box-shadow:0 0 26px rgba(63,182,168,.75),0 0 0 8px rgba(63,182,168,.12),inset 0 1px 0 rgba(255,255,255,.25)}}
+.cs-yeu .cs-mic.moi{animation:none;box-shadow:0 0 0 4px rgba(63,182,168,.35),0 0 18px rgba(63,182,168,.55)}
+.cs-bo-ke{font-weight:500}

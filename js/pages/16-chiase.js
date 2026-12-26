@@ -17,7 +17,15 @@
   var CS = window.CS = window.CS || {};
 
   // ── Câu chữ đã chốt ───────────────────────────────────────────────────
-  var LOI_TRAN_AN = 'Mình nói chuyện vui vẻ, thoải mái thôi, em không cần hồi hộp gì cả. Cứ nói tự nhiên như đang kể chuyện, nói thật là được, không cần chọn câu chữ. Trợ lý AI sẽ giúp em biên tập lại thành một bản báo cáo gọn gàng, chỉn chu trước khi gửi.';
+  var LOI_TRAN_AN = 'Mình nói chuyện vui vẻ, thoải mái thôi, em không cần hồi hộp gì cả. Cứ kể tự nhiên như đang tâm sự, nói thật là được, không cần chọn câu chữ, kể càng nhiều càng tốt nha. Trợ lý AI sẽ giúp em biên tập lại thành bản báo cáo gọn gàng, chỉn chu trước khi gửi.';
+  // [v18.259] câu trả lời cụt (dưới 8 chữ) → nhắc kể thêm 1 lần, xoay vòng 3 lời; không gợi ý lý do
+  var LOI_NHAC_KE = [
+    'Em kể thêm chút nữa nha, kể càng cụ thể thì ban quản lý càng dễ hỗ trợ cửa hàng mình nè.',
+    'Hay quá! Em kể rõ hơn chút nữa được không nè?',
+    'Em nói thêm một chút nha, ví dụ lúc nào, khách nào, chuyện gì.'
+  ];
+  var NGUONG_KE = 8;
+  function demChu(t) { t = String(t || '').trim(); return t ? t.split(/\s+/).length : 0; }
   var NHOM_TOT = { cao_db: 1, gio_cong: 1, cao: 1 };
   // nhãn hiển thị cho NHÂN VIÊN (nhóm thấp không gắn chữ "thấp" để không làm nản lòng)
   var NHAN = {
@@ -559,8 +567,8 @@
       id: -1, ngay: hq, han: hq, ma_ch: '', ten_ch: 'Nói thử', nhom: 'them', nhom_ten: 'Nói thử', so_lieu: {},
       mo_dau: '',  // [v18.257] anh bỏ câu hướng dẫn lượt nói thử
       cau: [
-        { i: 1, q: 'Hôm qua cửa hàng mình bán được khoảng bao nhiêu tiền, mấy đơn em?', goi_y: 'Em nhớ sao nói vậy, gần đúng là được', sau: 'Ở lượt thật, trả lời xong câu này hệ thống sẽ cho em biết số thật đã ghi nhận.' },
-        { i: 2, q: 'Khách hỏi mẫu nào nhiều nhất?', goi_y: 'Nói tên mẫu hoặc mã hàng nếu nhớ' }
+        { i: 1, q: 'Hôm qua cửa hàng mình bán được khoảng bao nhiêu tiền, có bao nhiêu khách mua hàng em nhỉ?', goi_y: 'Em nhớ sao nói vậy, gần đúng là được nha', sau: 'Ở lượt thật, trả lời xong câu này hệ thống sẽ cho em biết số thật đã ghi nhận.' },
+        { i: 2, q: 'Em kể mình nghe hôm qua khách hỏi mẫu nào nhiều nhất nè?', goi_y: 'Kể cụ thể nha: mẫu nào, khách nào' }
       ],
       trang_thai: 'chua', tra_loi: null, so_am: 0
     }, { xemThu: true });
@@ -893,7 +901,7 @@
   // ── Đi tới câu ────────────────────────────────────────────────────────
   function denCau(k, ngay) {
     if (!T) return;
-    T.idx = k; T.go = false;
+    T.idx = k; T.go = false; T.choKe = null;
     if (k > T.xa) T.xa = k;
     themCau(k, ngay);
     themTraLoi(k);
@@ -935,22 +943,23 @@
       setTimeout(function () { var t = document.getElementById('cs-go'); if (t) { try { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} } }, 60);
       return;
     }
-    var noi = !!T.noi;
+    var noi = !!T.noi, choKe = !noi && T.choKe === q.i;
     day.innerHTML =
       '<div class="cs-nhac" id="cs-nhac" hidden></div>' +
       '<div class="cs-mic-vung">' +
         '<button type="button" class="cs-nut-nho" data-v="go"' + (noi ? ' disabled' : '') + '>' + IC.phim + '<span>Gõ phím</span></button>' +
         '<div class="cs-mic-o' + (noi ? ' dang' : '') + '">' +
           '<canvas class="cs-song" id="cs-song" width="176" height="176" aria-hidden="true"></canvas>' +
-          '<button type="button" class="cs-mic' + (noi ? ' dang' : '') + '" data-v="mic" aria-label="' + (noi ? 'Nói xong' : 'Bấm để nói') + '">' + (noi ? IC.tich : IC.mic) + '</button>' +
+          '<button type="button" class="cs-mic' + (noi ? ' dang' : (choKe ? ' moi' : '')) + '" data-v="mic" aria-label="' + (noi ? 'Nói xong' : 'Bấm để nói') + '">' + (noi ? IC.tich : IC.mic) + '</button>' +
         '</div>' +
         '<button type="button" class="cs-nut-nho" data-v="noi_lai"' + (noi || !coChu ? ' disabled' : '') + '>' + IC.lai + '<span>Nói lại</span></button>' +
       '</div>' +
-      '<div class="cs-mic-chu" id="cs-mic-chu">' + (noi ? '<b class="cs-dh" id="cs-dh">' + dongHo((Date.now() - T.noi.t0) / 1000) + '</b> Đang nghe. Nói xong bấm nút tròn' : (coChu ? 'Bấm nút tròn để nói thêm' : 'Bấm nút tròn và nói tự nhiên')) + '</div>' +
+      '<div class="cs-mic-chu" id="cs-mic-chu">' + (noi ? '<b class="cs-dh" id="cs-dh">' + dongHo((Date.now() - T.noi.t0) / 1000) + '</b> Đang nghe. Nói xong bấm nút tròn' : (choKe ? 'Bấm nút tròn để kể thêm nha' : (coChu ? 'Bấm nút tròn để nói thêm' : 'Bấm nút tròn và kể tự nhiên nha'))) + '</div>' +
       (noi ? '' :
       '<div class="cs-day-hang">' +
         (T.idx > 0 ? '<button type="button" class="cs-nut cs-nut-phu cs-nut-vua" data-v="truoc">' + IC.trai + '<span>Câu trước</span></button>' : '') +
-        '<button type="button" class="cs-nut ' + (coChu || cuoi ? 'cs-nut-chinh' : 'cs-nut-phu') + '" data-v="tiep"><span>' + (cuoi ? 'Xem báo cáo' : (coChu ? 'Câu tiếp' : 'Bỏ qua câu này')) + '</span>' + (cuoi ? IC.ai : IC.phai) + '</button>' +
+        (choKe ? '<button type="button" class="cs-nut cs-nut-phu cs-bo-ke" data-v="tiep"><span>' + (cuoi ? 'Xem báo cáo' : 'Sang câu tiếp') + '</span>' + (cuoi ? IC.ai : IC.phai) + '</button>'
+               : '<button type="button" class="cs-nut ' + (coChu || cuoi ? 'cs-nut-chinh' : 'cs-nut-phu') + '" data-v="tiep"><span>' + (cuoi ? 'Xem báo cáo' : (coChu ? 'Câu tiếp' : 'Bỏ qua câu này')) + '</span>' + (cuoi ? IC.ai : IC.phai) + '</button>') +
       '</div>');
     if (noi) batSong();
   }
@@ -1001,7 +1010,7 @@
     if (!T || T.moMic) return;
     if (T.noi) { await dungNoi(true); return; }
     var q = cauHien(); if (!q) return;
-    T.noi = { i: q.i, t0: Date.now() };
+    T.noi = { i: q.i, t0: Date.now() }; T.choKe = null;
     T.dich = q.i; T.srLoi = null;
     datNhac('');
     // ghi âm và nhận chữ cùng mở NGAY trong lúc bấm (iPhone chỉ cho phép trong cử chỉ bấm)
@@ -1058,8 +1067,28 @@
       return;
     }
     if (!coChu) { datNhac('Mình chưa nghe rõ, em bấm nút tròn nói lại giúp nhé.'); return; }
+    // [v18.259] trả lời cụt (dưới 8 chữ) → CHƯA sang câu: nhắc kể thêm 1 lần (miễn câu có "sau" = câu doanh thu)
+    var qn = (t.dot.cau || [])[k];
+    t.daNhac = t.daNhac || {};
+    if (qn && !qn.sau && !t.daNhac[qn.i] && demChu(x.chu) < NGUONG_KE) {
+      t.daNhac[qn.i] = true;
+      setTimeout(function () { if (T === t && !t.noi && !t.go && t.idx === k) nhacKeThem(k); }, 500);
+      return;
+    }
     // một nút: nói xong là tự sang câu tiếp
     setTimeout(function () { if (T === t && !t.noi && !t.go && t.idx === k) diTiep(); }, 650);
+  }
+  function nhacKeThem(k) {
+    if (!T) return;
+    var q = T.dot.cau[k]; if (!q) return;
+    T.lanNhac = (T.lanNhac || 0);
+    var loi = LOI_NHAC_KE[T.lanNhac % LOI_NHAC_KE.length]; T.lanNhac++;
+    var w = themTroLy('<p class="cs-nhac-ke">' + IC.mic + '<span>' + esc(loi) + '</span></p>', 'cs-tl-nhac');
+    if (w) w.id = 'cs-nk-' + k;
+    T.choKe = q.i;
+    veDay('cau');
+    cuonCuoi();
+    nhatKy('nhac_ke', { i: q.i, chu: demChu((T.tl[q.i] || {}).chu) });
   }
   function luuGhi(t, kq, i) {
     if (!t || t.xemThu || !kq || !kq.blob || kq.blob.size <= 800) return;
