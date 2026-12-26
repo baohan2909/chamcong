@@ -345,3 +345,17 @@
 #csq-modal-root .csq-dg-tot{background:rgba(63,182,168,.16);color:#1E5F63}
 #csq-modal-root .csq-dg-vua{background:rgba(203,164,90,.18);color:#7A5C1E}
 #csq-modal-root .csq-dg-kem{background:rgba(214,0,108,.10);color:#9A004E}
+
+/* [v18.266] nút + màn đọc gộp báo cáo AI */
+.csq-doc-bc{width:100%;display:flex;align-items:center;gap:12px;min-height:66px;padding:12px 16px;margin:0 0 14px;border:0;border-radius:18px;text-align:left;color:#fff;background:linear-gradient(135deg,#1A2B40,#1E5F63 55%,#3FB6A8);box-shadow:0 0 14px rgba(63,182,168,.35);cursor:pointer;font-family:inherit}
+.csq-doc-bc:disabled{opacity:.55;box-shadow:none}
+.csq-doc-ic svg{width:26px;height:26px;display:block}
+.csq-doc-chu{flex:1;min-width:0}.csq-doc-chu b{display:block;font-size:17px;font-weight:700}.csq-doc-chu small{font-size:13px;opacity:.9}
+.csq-doc-so{min-width:34px;height:34px;padding:0 9px;border-radius:17px;display:grid;place-items:center;background:#fff;color:#1E5F63;font-weight:700}
+.csq-doc .csq-in{width:100%;margin-bottom:12px}
+.csq-b1{padding:16px;margin-bottom:14px;border:1px solid rgba(30,95,99,.22);border-radius:16px;background:#fff;color:#14213A}
+.csq-b1 h3{margin:0;font-size:17px;color:#1E5F63}.csq-b1 header p{margin:3px 0 0;font-size:13px;color:#5B6B7B}.csq-b1 header .so{color:#14213A}
+.csq-b1 .mo{margin:12px 0;font-size:15px;line-height:1.55;font-weight:600}
+.csq-b1 dl{margin:0}.csq-b1 dt{font-size:13.5px;font-weight:700;color:#1E5F63}.csq-b1 dd{margin:2px 0 10px;font-size:14.5px;line-height:1.55}
+.csq-b1 .ht{padding:10px 12px;margin:4px 0 10px;border-radius:12px;background:#FFF6E5;font-size:14px;line-height:1.5}.csq-b1 .ht ul{margin:4px 0 0;padding-left:18px}
+.csq-b1 .dg{margin:0 0 12px;font-size:13.5px;line-height:1.5;color:#44546A}

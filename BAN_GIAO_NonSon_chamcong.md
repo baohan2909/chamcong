@@ -1035,3 +1035,7 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 
 ## ⏩ NỐI TIẾP (v18.265 · 26/12/2026 — Chia sẻ: xoá trên máy chủ thì nháp trên máy bỏ theo)
 - Cờ `cs_len_<dot>_<ma>` = nháp đã lên máy chủ. Mở lại mà máy chủ không còn bản trả lời → xoá luôn nháp trên máy. Khoá nháp đổi `cs_nhap3_`.
+
+## ⏩ NỐI TIẾP (v18.266 · 26/12/2026 — Chia sẻ: ĐỌC BÁO CÁO AI gộp)
+- Nút "Đọc báo cáo AI" ở đầu trang Quản lý chia sẻ (`#csq-nut-bc`, `csqDocBc`) và ở trang Chia sẻ với quản lý (`data-docbc` → `window._csqMoBc`). Đọc liền mọi bản đã gửi của ngày; `csqInBc` in A4 qua iframe.
+- Máy chủ chia-se bản 15: việc `viet_lai` {ma,id} (quản lý) soạn lại từ lời gốc, giữ bản cũ ở `bao_cao.cu`; lời dặn AI sửa bằng SQL ở `_bi_mat` khoá `cs.dan_them` (bản gốc gọn: `cs.dan_full`).

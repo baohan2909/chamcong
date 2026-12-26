@@ -144,6 +144,7 @@ function csqInitPage(){
           '<button type="button" class="ns-nut-chinh csq-nut-lay" id="csq-nut-lay" onclick="csqLay()">' + IC.sao + '<span>Lấy cửa hàng đặc biệt</span></button>' +
         '</div>' +
       '</div>' +
+      '<div id="csq-nut-bc"></div>' +
       '<section class="csq-the" id="csq-chon"></section>' +
       '<section class="csq-the" id="csq-td"></section>' +
       '<section class="csq-the csq-bo" id="csq-bo"></section>' +
@@ -358,6 +359,7 @@ const TT = {
 };
 function veTd(){
   const el = document.getElementById('csq-td'); if (!el) return;
+  veNutBc();
   const T = S.td;
   const ngayCo = T.ngayCo.filter(x => x !== S.ngay).slice(0, 6);
   const dau = '<div class="csq-the-dau"><div class="csq-the-tt"><span class="csq-the-ic">' + IC.cau + '</span><div><b>Theo dõi chia sẻ</b><small>Ngày số liệu ' + esc(ddmmyyyy(S.ngay)) + '</small></div></div>' +
@@ -451,6 +453,45 @@ window.csqXemThu = function(id){
     id: d.id, ngay: d.ngay, han: d.han || null, ma_ch: d.ma_ch, ten_ch: d.ten_ch, nhom: d.nhom, nhom_ten: d.nhom_ten || tenNhom(d.nhom),
     so_lieu: d.so_lieu || {}, cau: d.cau || [], mo_dau: d.mo_dau || '', trang_thai: 'chua', tra_loi: null, so_am: 0, hieu_luc: null, nhac_luc: null
   }, { xemThu: true });
+};
+
+// ═══ [v18.266] ĐỌC GỘP BÁO CÁO AI — một nút, đọc liền tất cả, in được ═══
+function dsBc(){
+  const a = [];
+  S.td.ds.forEach(d => (d.nguoi || []).forEach(p => { if (p.trang_thai === 'da_gui' && p.goi && p.goi.bao_cao) a.push({ d, p, bc: p.goi.bao_cao }); }));
+  return a.sort((x, y) => String(x.d.ten_ch).localeCompare(String(y.d.ten_ch), 'vi') || String(x.p.gui_luc).localeCompare(String(y.p.gui_luc)));
+}
+function veNutBc(){
+  const el = document.getElementById('csq-nut-bc'); if (!el) return;
+  const n = dsBc().length;
+  el.innerHTML = '<button type="button" class="csq-doc-bc" onclick="csqDocBc()"' + (n ? '' : ' disabled') + '><span class="csq-doc-ic">' + IC.ai + '</span><span class="csq-doc-chu"><b>Đọc báo cáo AI</b><small>' +
+    (S.td.tai && !S.td.daTai ? 'Đang tải…' : n ? n + ' nhân viên đã gửi · ngày ' + esc(ddmm(S.ngay)) : 'Chưa có báo cáo nào ngày ' + esc(ddmm(S.ngay))) + '</small></span>' + (n ? '<span class="csq-doc-so">' + n + '</span>' : '') + '</button>';
+  if (n && window._csqMoBc) { window._csqMoBc = false; setTimeout(window.csqDocBc, 60); }
+}
+function bcHtml1(x, nut){
+  const d = x.d, p = x.p, bc = x.bc, sl = d.so_lieu || {}, dg = bc.danh_gia || {}, ht = (bc.can_ho_tro || []).filter(Boolean);
+  const co = sl.dt_hq != null;
+  return '<article class="csq-b1"><header><h3>' + esc(d.ten_ch || d.ma_ch) + '</h3><p>' + esc(p.ten || p.ma_nv) + ' · ' + esc(p.ma_nv) + ' · gửi lúc ' + esc(gioPhut(p.gui_luc)) + '</p>' +
+      (co ? '<p class="so">Doanh thu ngày ' + esc(ddmm(d.ngay)) + ': <b>' + esc(tien(sl.dt_hq)) + '</b> · ' + (Number(sl.don_hq) || 0) + ' đơn · trung bình 30 ngày <b>' + esc(tien(sl.tb30 != null ? sl.tb30 : (sl.r30 || 0) / 30)) + '/ngày</b></p>' : '') + '</header>' +
+    (bc.mo_dau ? '<p class="mo">' + esc(bc.mo_dau) + '</p>' : '') +
+    '<dl>' + (bc.y || []).map(i => '<dt>' + esc(i.chu_de || '') + '</dt><dd>' + esc(i.noi_dung || '') + '</dd>').join('') + '</dl>' +
+    (ht.length ? '<div class="ht"><b>Cần hỗ trợ</b><ul>' + ht.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul></div>' : '') +
+    (dg.nam_so_lieu ? '<p class="dg"><b>Nắm số liệu: ' + esc(dg.nam_so_lieu) + '.</b> ' + esc(dg.nhan_xet || '') + '</p>' : '') +
+    (nut ? '<button type="button" class="ns-nut-phu csq-nut-nho" onclick="csqXemNguoi(' + Number(d.id) + ',\'' + jsq(p.ma_nv) + '\')">' + IC.nghe + '<span>Nghe ghi âm và xem lời gốc</span></button>' : '') + '</article>';
+}
+window.csqDocBc = function(){
+  const a = dsBc(); if (!a.length) return;
+  moHop('<div class="bsk-mhead"><div class="nm">Báo cáo AI từ cửa hàng</div><div class="mt">' + a.length + ' nhân viên · ngày ' + esc(ddmm(S.ngay)) + '</div><button type="button" class="bsk-mx" aria-label="Đóng" onclick="csqDong()">×</button></div>' +
+    '<div class="bsk-mbody csq-xem csq-doc"><button type="button" class="ns-nut-chinh csq-in" onclick="csqInBc()">In hoặc lưu PDF</button>' + a.map(x => bcHtml1(x, true)).join('') + '</div>', 'csq-modal-xem');
+};
+window.csqInBc = function(){
+  const a = dsBc(); if (!a.length) return;
+  const cu = document.getElementById('csq-khung-in'); if (cu) cu.remove();
+  const f = document.createElement('iframe'); f.id = 'csq-khung-in'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+  document.body.appendChild(f);
+  const w = f.contentWindow, t = w.document;
+  t.open(); t.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bao cao chia se ban hang ' + esc(S.ngay) + '</title><style>@page{size:A4;margin:14mm}body{font:12pt/1.45 Arial,sans-serif;color:#111;margin:0}h1{font-size:17pt;margin:0 0 2mm}h3{font-size:14pt;margin:0}p{margin:1mm 0}.csq-b1{border-top:1.5pt solid #1E5F63;padding:4mm 0 5mm}header{break-inside:avoid;break-after:avoid}.mo{font-weight:bold;margin:2mm 0}dl{margin:2mm 0}dt{font-weight:bold;color:#1E5F63;break-after:avoid}dd{margin:0 0 2mm;break-inside:avoid}.ht,.dg{break-inside:avoid;border:1pt solid #999;padding:2mm 3mm;margin:2mm 0}ul{margin:1mm 0 0;padding-left:6mm}</style></head><body><h1>Báo cáo chia sẻ bán hàng ngày ' + esc(ddmmyyyy(S.ngay)) + '</h1><p>' + a.length + ' nhân viên đã gửi. Nội dung do trợ lý AI biên tập từ lời nhân viên.</p>' + a.map(x => bcHtml1(x, false)).join('') + '</body></html>'); t.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch(e){ bao('Máy này chưa in được, anh mở bằng máy tính giúp.', 'err'); } }, 300);
 };
 
 // ─── hộp xem bản đã gửi ───
