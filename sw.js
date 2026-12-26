@@ -12,7 +12,7 @@
  *   4. User bấm → skipWaiting + reload
  */
 
-const CACHE_VERSION = 'nonson-v18.257';
+const CACHE_VERSION = 'nonson-v18.258';
 const CACHE_NAME = `nonson-cache-${CACHE_VERSION}`;
 // [ỔN ĐỊNH v18.49] Cache RIÊNG cho model khuôn mặt (self-host ~7.8MB) — BỀN qua mọi lần deploy
 // (KHÔNG bị xoá khi đổi CACHE_VERSION). Chỉ đổi khi CHÍNH model đổi → khỏi tải lại 7.8MB mỗi deploy.
@@ -40,7 +40,8 @@ self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE_ASSETS).catch(err => {
+      // [v18.258] CẬP NHẬT NHANH: tải thẳng từ máy chủ (cache:'reload'), không lấy bản cũ trong bộ nhớ đệm trình duyệt (GitHub Pages giữ 10 phút)
+      .then(cache => cache.addAll(PRECACHE_ASSETS.map(u => new Request(u, { cache: 'reload' }))).catch(err => {
         console.warn('[SW] Precache partial:', err);
       }))
   );
@@ -108,7 +109,12 @@ self.addEventListener('fetch', event => {
 // ─── Strategies ───────────────────────────────────────────────────────────
 async function networkFirst(req) {
   try {
-    const fresh = await fetch(req);
+    // [v18.258] CẬP NHẬT NHANH: luôn hỏi lại máy chủ (cache:'no-cache' — so ETag, không tải lại nếu chưa đổi)
+    //   thay vì dùng index.html cũ trong bộ nhớ đệm trình duyệt tới 10 phút sau mỗi lần đưa bản mới lên.
+    const tuoi = req.mode === 'navigate'
+      ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+      : new Request(req, { cache: 'no-cache' });
+    const fresh = await fetch(tuoi);
     if (fresh && fresh.status === 200) {
       const cache = await caches.open(CACHE_NAME);
       cache.put(req, fresh.clone());

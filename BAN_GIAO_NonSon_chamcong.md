@@ -975,3 +975,10 @@ RPC: `fn_cs_cua_toi`, `fn_cs_xac_nhan`, `fn_cs_luu`, `fn_cs_gui`, `fn_cs_admin_t
 - Anh yêu cầu bỏ câu "Đây là lượt nói thử, không gửi đi đâu cả…" → `CS.noiThu` để `mo_dau: ''` (không hiện bong bóng mở đầu).
 - Cùng lúc sửa sự cố gửi thông báo bị quá thời gian (23 giây > giới hạn 3 giây của anon): thêm chỉ mục `idx_tb_chiase_link on thong_bao (link, ma_nv) where loai='CHIA_SE'` + điều kiện `tb.loai='CHIA_SE'` trong `fn_cs_admin_tao` → 0,35 giây cho 21 cửa hàng/76 người.
 - Thông báo đẩy (luồng riêng) sẽ lên bản v18.258.
+
+## ⏩ NỐI TIẾP (v18.258 · 26/12/2026 — CẬP NHẬT NHANH)
+Anh phàn nàn app cập nhật chậm. Gốc: (1) GitHub Pages trả `Cache-Control: max-age=600` → service worker lấy index.html cũ trong bộ nhớ đệm trình duyệt tới 10 phút; (2) tải lại bị hoãn tới lúc app chuyển nền; (3) `sys.cache_version` trên máy chủ chưa hề được app so sánh.
+- sw.js: precache bằng `cache:'reload'`; `networkFirst` hỏi lại máy chủ bằng `cache:'no-cache'` (điều hướng dựng `new Request(req.url, …)`).
+- js/core/03-router.js: `window.nsKiemBanMoi()` so `APP_SETTINGS['sys.cache_version']` (máy chủ) với `APP_SETTINGS_DEFAULTS['sys.cache_version']` (bản đang chạy). Máy chủ mới hơn → hiện "Đang cập nhật bản mới…", xoá cache `nonson-cache-*` (giữ model khuôn mặt), `reg.update()`, rồi `location.replace(pathname + '?cn=<bản>')` để vượt bộ nhớ đệm trình duyệt/CDN; tham số `cn` tự xoá sau khi tải. Hoãn khi đang quét mặt / camera / trò chuyện Chia sẻ (`#cs-tc`) → làm lúc app chuyển nền. Tối đa 2 lần/bản/phiên (chống lặp). Gọi ở `_applySettingsToRuntime` (khởi động) + mỗi lần mở lại app cách ≥ 90 giây (chỉ đọc `fn_get_all_settings`, không vẽ lại giao diện). `controllerchange` trong 12 giây đầu → tải lại ngay.
+- QUY TẮC PHÁT HÀNH GIỮ NGUYÊN: chỉ đặt `sys.cache_version` SAU KHI GitHub Pages báo success (đặt trước thì máy sẽ thử tải 2 lần rồi thôi).
+- Lưu ý: máy đang chạy bản ≤ v18.257 phải qua cơ chế cũ một lần để lên v18.258; từ v18.258 trở đi cập nhật trong vài giây sau khi mở app.

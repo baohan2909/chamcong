@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.257',
+  'sys.cache_version': 'v18.258',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -94,6 +94,8 @@ function _settingsDone(ok){
 
 // Áp settings ngay sau khi load (cho biến runtime cần đổi)
 function _applySettingsToRuntime(){
+  // [v18.258] CẬP NHẬT NHANH: máy chủ có bản mới hơn bản đang chạy → tự nạp bản mới (js/core/03-router.js)
+  try { if (typeof nsKiemBanMoi === 'function' && nsKiemBanMoi()) return; } catch(e){}
   // Force logout: nếu session_login_ts < force_logout_ts → kick
   try {
     const forceTs = Number(_getSetting('sys.force_logout_ts', 0));

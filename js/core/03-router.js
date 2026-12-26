@@ -1,6 +1,89 @@
 // ════════════════════════════════════════════════════════════════════════
 // PWA Service Worker registration + update flow
 // ════════════════════════════════════════════════════════════════════════
+var _NS_MO_LUC = Date.now();   // [v18.258] thời điểm trang vừa tải
+
+// ════════════════════════════════════════════════════════════════════════
+// [v18.258] CẬP NHẬT NHANH — so bản ĐANG CHẠY (APP_SETTINGS_DEFAULTS['sys.cache_version'], nâng mỗi lần
+//   phát hành) với bản trên MÁY CHỦ (app_settings 'sys.cache_version', chỉ đặt SAU KHI web đã triển khai xong).
+//   Máy chủ mới hơn → xoá bộ nhớ đệm app (giữ model khuôn mặt) + tải lại bằng địa chỉ có ?cn=<bản> để
+//   vượt bộ nhớ đệm trình duyệt/CDN → mở app là lên bản mới trong vài giây.
+//   An toàn: đang quét mặt / đang mở camera / đang trò chuyện Chia sẻ → HOÃN tới lúc app chuyển nền.
+//   Chống lặp: mỗi bản thử tối đa 2 lần trong một phiên (web chưa kịp trả bản mới thì thôi, để cơ chế cũ lo).
+//   Kiểm khi: nạp cài đặt lúc khởi động (_applySettingsToRuntime) + mỗi lần mở lại app (cách nhau ≥ 90 giây).
+// ════════════════════════════════════════════════════════════════════════
+(function () {
+  // bỏ tham số ?cn=… khỏi thanh địa chỉ sau khi đã tải lại
+  try {
+    var u = new URL(location.href);
+    if (u.searchParams.has('cn')) { u.searchParams.delete('cn'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+  } catch (e) {}
+  function soBan(v) { var m = String(v || '').match(/(\d+)\.(\d+)/); return m ? [Number(m[1]), Number(m[2])] : null; }
+  function moiHon(a, b) { return !!(a && b && (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]))); }
+  function dangBan() {
+    try {
+      if (window._nsBusy) return true;
+      if (document.querySelector('.ns-face-modal')) return true;
+      if (document.getElementById('cs-tc')) return true;      // đang trò chuyện Chia sẻ bán hàng
+    } catch (e) {}
+    return false;
+  }
+  function hienBao() {
+    try {
+      if (document.visibilityState === 'hidden') return;
+      var t = document.createElement('div');
+      t.id = '_ns-cap-nhat';
+      t.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:99999;' +
+        'background:linear-gradient(135deg,#0F172A,#134E4A);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:600;' +
+        'box-shadow:0 10px 30px rgba(15,23,42,.35),0 0 0 1px rgba(45,212,191,.35);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;white-space:nowrap';
+      t.textContent = 'Đang cập nhật bản mới…';
+      document.body.appendChild(t);
+    } catch (e) {}
+  }
+  var _dangCN = false;
+  window.nsKiemBanMoi = function (boQuaBan) {
+    try {
+      var sv = (window.APP_SETTINGS || {})['sys.cache_version'];
+      var cur = (window.APP_SETTINGS_DEFAULTS || {})['sys.cache_version'];
+      if (!moiHon(soBan(sv), soBan(cur))) { window._nsBanMoiCho = null; return false; }
+      var k = '_ns_cn_' + sv, n = 0;
+      try { n = Number(sessionStorage.getItem(k)) || 0; } catch (e) {}
+      if (n >= 2) return false;
+      if (!boQuaBan && dangBan()) { window._nsBanMoiCho = sv; return false; }
+      if (boQuaBan && dangBan() && document.visibilityState !== 'hidden') return false;
+      if (_dangCN) return true;
+      _dangCN = true;
+      try { sessionStorage.setItem(k, String(n + 1)); } catch (e) {}
+      hienBao();
+      var tai = function () {
+        try { location.replace(location.pathname + '?cn=' + encodeURIComponent(sv) + location.hash); }
+        catch (e) { location.reload(); }
+      };
+      var p = [];
+      try { if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (x) { return x.indexOf('nonson-cache-') === 0; }).map(function (x) { return caches.delete(x); })); })); } catch (e) {}
+      try { if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); })); } catch (e) {}
+      Promise.race([Promise.all(p).catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })]).then(tai, tai);
+      return true;
+    } catch (e) { return false; }
+  };
+  // mỗi lần mở lại app (từ nền) → hỏi máy chủ bản mới nhất (nhẹ: chỉ đọc cài đặt, không vẽ lại giao diện)
+  var _lanHoi = Date.now();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || Date.now() - _lanHoi < 90000) return;
+    _lanHoi = Date.now();
+    try {
+      if (typeof supa === 'undefined' || !supa) return;
+      supa.rpc('fn_get_all_settings').then(function (r) {
+        if (r && !r.error && r.data && r.data['sys.cache_version']) {
+          window.APP_SETTINGS = window.APP_SETTINGS || {};
+          window.APP_SETTINGS['sys.cache_version'] = r.data['sys.cache_version'];
+          window.nsKiemBanMoi();
+        }
+      });
+    } catch (e) {}
+  });
+})();
+
 (function() {
   if (!('serviceWorker' in navigator)) return;
   
@@ -75,10 +158,15 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (refreshing) return;
       window._nsReloadPending = true;                     // KHÔNG reload ngay — chờ thời điểm an toàn
+      // [v18.258] CẬP NHẬT NHANH: vừa mở app (≤ 12 giây, chưa ai thao tác) → nạp bản mới NGAY, khỏi chờ chuyển nền
+      if (Date.now() - _NS_MO_LUC < 12000) _nsReloadIfSafe();
     });
     // (1) App chuyển sang nền (ẩn) = lúc lý tưởng: reload ngầm, mở lại đã là bản mới (không ai thấy gián đoạn).
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') _nsReloadIfSafe();
+      if (document.visibilityState === 'hidden') {
+        _nsReloadIfSafe();
+        if (window._nsBanMoiCho && typeof window.nsKiemBanMoi === 'function') window.nsKiemBanMoi(true);  // [v18.258]
+      }
     });
     // (2) KHÔNG reload lúc camera/quét mặt vừa ĐÓNG — vì bản ghi chấm công CHƯA gửi xong (camera đóng
     //     TRƯỚC khi fn_ghi_cham_cong_v2 chạy). Reload "sau chấm công" đã do startCountdown() lo — nó CHỈ
