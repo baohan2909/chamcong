@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.251',
+  'sys.cache_version': 'v18.252',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -371,6 +371,8 @@ const PAGE_TITLES={
   'huongdan':'HƯỚNG DẪN CHẤM CÔNG',    // [v18.170]
   'hinhanh':'GỬI ẢNH CỬA HÀNG',        // [v18.232]
   'hinhanh-ql':'HÌNH ẢNH CỬA HÀNG',    // [v18.232]
+  'chiase':'CHIA SẺ BÁN HÀNG',          // [v18.252]
+  'chiase-ql':'CHIA SẺ BÁN HÀNG',       // [v18.252] quản lý
   'donhang':   '',
   'donhang-nhan': '',
   'donhang-ql': '',
@@ -512,6 +514,8 @@ function goToPage(page){
   if(page==='huongdan' && typeof hdRenderPage==='function') hdRenderPage();   // [v18.172] trang hướng dẫn render động từ app_settings
   if(page==='hinhanh' && typeof chaInitPage==='function') chaInitPage();      // [v18.232] gửi ảnh cửa hàng
   if(page==='hinhanh-ql' && typeof chqInitPage==='function') chqInitPage();   // [v18.232] hình ảnh cửa hàng (quản lý + in)
+  if(page==='chiase' && typeof csInitPage==='function') csInitPage();         // [v18.252] chia sẻ bán hàng (nhân viên)
+  if(page==='chiase-ql' && typeof csqInitPage==='function') csqInitPage();    // [v18.252] chia sẻ bán hàng (quản lý)
   if(page==='nhansu'){
     taiNhanSu();startNSPolling();
     // [v18.161] Tab "Lịch sử chấm công": gate theo quyền giocong.xem_all (ADMIN luôn có) thay vì chỉ vai trò ADMIN cứng → cấp linh hoạt
@@ -609,6 +613,12 @@ function hubRenderHeader(){
   if(haCard){
     let ok=false; try{ ok=HUB_GROUPS.hinhanh.items.some(_hubItemVisible); }catch(e){}
     haCard.style.display = ok ? '' : 'none';
+  }
+  // [v18.252] Thẻ Chia sẻ bán hàng: hiện khi có ít nhất 1 mục dùng được (công tắc chiase.bat)
+  const csCard=document.getElementById('hub-card-chiase');
+  if(csCard){
+    let ok=false; try{ ok=HUB_GROUPS.chiase.items.some(_hubItemVisible); }catch(e){}
+    csCard.style.display = ok ? '' : 'none';
   }
   const lsCard=document.getElementById('hub-card-livestream');
   if(lsCard){
@@ -747,6 +757,15 @@ const HUB_GROUPS = {
       { label:'Hình ảnh cửa hàng',  desc:'Xem · in ảnh toàn hệ thống', ic:_hubIc.img, roles:[],                      quyen:'hinhanh.quanly',   act:()=>goToPage('hinhanh-ql') },
     ]
   },
+  // [v18.252] CHIA SẺ BÁN HÀNG — nhân viên làm ca hôm qua tại cửa hàng được chọn kể nhanh bằng giọng nói;
+  //   quản lý: lấy danh sách cửa hàng đặc biệt từ app Hàng hóa, gửi thông báo, nghe lại, đọc báo cáo.
+  chiase: {
+    title: 'Chia sẻ bán hàng',
+    items: [
+      { label:'Chia sẻ bán hàng',   desc:'Kể nhanh tình hình bán hàng', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>', roles:['NV','CTV','CUA_HANG'], quyen:'chiase.gui', setting:'chiase.bat', act:()=>goToPage('chiase') },
+      { label:'Quản lý chia sẻ',    desc:'Chọn cửa hàng · nghe lại · báo cáo', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>', roles:[], quyen:'chiase.quanly', act:()=>goToPage('chiase-ql') },
+    ]
+  },
 };
 // [v18.154] Quyền THIẾT YẾU/CÁ NHÂN (gd:true trong PQ_GROUPS) — ai cũng cần: chấm công của mình,
 //   xem giờ/lịch/phiếu TN-TU của mình, bổ sung ca, xem KM, giao diện, phong độ, khuôn mặt, livestream.
@@ -755,7 +774,8 @@ const HUB_GROUPS = {
 var PQ_GD_QUYEN = ['chamcong.tu_cham','giocong.xem_minh','lichca.xem_minh','donnghi.tao','chuongtrinh.xem',
                    'giaodien.dung','phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
                    'huongdan.xem',    // [v18.170]
-                   'hinhanh.gui'];    // [v18.232]
+                   'hinhanh.gui',     // [v18.232]
+                   'chiase.gui'];     // [v18.252]
 function _hubItemVisible(it){
   if(typeof SESSION==='undefined'||!SESSION) return false;
   if(it.setting && _getSetting(it.setting, true) === false) return false; // [v17.67] tắt theo công tắc tính năng
@@ -1309,7 +1329,8 @@ function khoiDongApp(){
   }
   // [v2-role] Kiểm tra đổi vị trí CTV⇄NV → buộc đăng nhập lại (delay để không chặn khởi động)
   if (typeof _kiemTraDoiViTri === 'function') setTimeout(_kiemTraDoiViTri, 1500);
-  if (typeof _kiemTraHieuLucTaiKhoan === 'function') setTimeout(_kiemTraHieuLucTaiKhoan, 1800);  // [v18.140] đá phiên nếu mã đã chuyển (CTV→NS)
+  if (typeof _kiemTraHieuLucTaiKhoan === 'function') setTimeout(_kiemTraHieuLucTaiKhoan, 1800);
+  if (typeof csKhoiDong === 'function') setTimeout(csKhoiDong, 2600);   // [v18.252] hộp thông báo Chia sẻ bán hàng  // [v18.140] đá phiên nếu mã đã chuyển (CTV→NS)
   if (typeof _loadMaPhanQuyenSet === 'function' && typeof _laCuaHang === 'function' && _laCuaHang()) _loadMaPhanQuyenSet();  // [v18.140] nạp sớm tập mã phân quyền để ẩn khỏi màn cửa hàng
   document.getElementById('header-nv-info').textContent=SESSION.ten+' ('+SESSION.ma+')';
 
@@ -2486,6 +2507,7 @@ function _doSubmitFinal(){
     // [v16.7] ĐÃ XÁC NHẬN từ server (idempotency_key chống ghi trùng) → giờ mới báo thành công
     const realTime = res.timestamp ? res.timestamp.substring(11,19) : nowStr;
     setBtn('s-done', '✓ Đã chấm công thành công');
+    try { if (typeof csSauChamCong === 'function') setTimeout(function(){ csSauChamCong(state.loai); }, 1800); } catch(e){}  // [v18.252] nhắc Chia sẻ bán hàng sau khi vào ca
     if (res.coLoiGPS){
       rb.className = 'result-box r-warn';
       rb.innerHTML = '⚠ <strong>' + state.loai + '</strong> · Ngoài vùng (' + (res.khoangCach||preKhoangCach||'?') + 'm) · Đã cảnh báo QLNS';

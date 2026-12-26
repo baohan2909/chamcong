@@ -353,6 +353,15 @@ async function onNotifClick(id, link) {
     return;
   }
   closeNotifPanel();
+  // [v18.252] Chia sẻ bán hàng: link 'chiase:<id đợt>' → mở trang và thẳng cuộc trò chuyện của đợt đó
+  if (link && String(link).indexOf('chiase:') === 0) {
+    const dotId = Number(String(link).slice(7)) || 0;
+    setTimeout(() => {
+      try { window._csMoDot = dotId; } catch(e){}
+      goToPage('chiase');
+    }, 100);
+    return;
+  }
   if (link) {
     setTimeout(() => {
       const linkMap = {

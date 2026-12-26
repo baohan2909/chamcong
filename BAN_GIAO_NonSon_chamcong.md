@@ -915,3 +915,22 @@ Nguồn: bản rà soát của nhân viên (Notion) + phản hồi của em (Cla
 - Tài liệu phản hồi theo nguyên văn bản rà soát: Claude Doc "Phản hồi theo từng mục bản rà soát App Chấm công".
 
 **Bản version: v18.251** (đủ 5 chỗ, DB cập nhật). Audit ADMIN điện thoại/máy tính + NV = 0 lỗi JS.
+
+## ⏩ NỐI TIẾP (v18.252 · 26/12/2026 — CHIA SẺ BÁN HÀNG: nhân viên kể bằng giọng nói, AI biên tập, đẩy sang Hàng hóa)
+
+**Mục đích:** cửa hàng đặc biệt của ngày hôm qua (theo phân tích 30 ngày của app Hàng hóa) → người làm ca hôm đó trả lời 3–5 câu bằng giọng nói (ghi âm lưu lại + chuyển chữ) → Trợ lý AI soạn bản báo cáo cho nhân viên xem → gửi → tự đẩy sang app Hàng hóa để làm báo cáo khu vực.
+
+**Nhóm cửa hàng** (giống báo cáo b3 của Hàng hóa, doanh thu bán tại cửa hàng 30 ngày tới ngày số liệu): `cao_db` > 200 triệu · `thap_db` < 60 triệu (`rieng` = thấp chỉ vì doanh thu ghi cho đội sale) · `gio_cong` = 5 cửa hàng nhóm Cao/Thấp có doanh thu mỗi giờ công 7 ngày cao nhất (≥ 8 giờ công, 7 ngày không có đội sale) · `cao` 100–200 · `thap` 60–100 · `them` (chọn tay).
+
+**Luồng:**
+1. Quản lý (ADMIN hoặc quyền `chiase.quanly`) mở Trang chủ › Chia sẻ bán hàng › Quản lý chia sẻ → "Lấy cửa hàng đặc biệt" (Edge `chia-se` viec `lay_ds` → Hàng hóa `chiahang.fn_cs_dac_biet`) → bỏ chọn / thêm tay → "Gửi thông báo" (`fn_cs_admin_tao`: tạo `cs_dot`, điền số vào lời mở đầu + câu hỏi, chèn `thong_bao` loại `CHIA_SE` link `chiase:<id>` cho người có chấm công tại cửa hàng ngày đó).
+2. Nhân viên mở app → `csKhoiDong()` (2,6 giây sau khởi động) hiện hộp thông báo "Đã hiểu / Chia sẻ ngay" (`fn_cs_xac_nhan 'hieu'`). Chấm công **Vào ca** thành công mà chưa gửi → `csSauChamCong()` nhắc lại 1 lần (`'nhac'`).
+3. Trò chuyện: lời trấn an Trợ lý AI + lời khen (`cs_dot.mo_dau`, nhóm tốt) → từng câu: micro = ghi âm (MediaRecorder, iPhone audio/mp4) + chữ (Web Speech vi-VN, đã vá lỗi Safari iOS như sttGiong.js của Hàng hóa); mỗi lượt nói tải ngay lên kho riêng tư `cs-ghi-am` qua Edge `?viec=tai`; nháp chữ `fn_cs_luu`.
+4. Câu cuối → Edge `viec:'ai'` (ANTHROPIC_API_KEY, thử claude-sonnet-5-5 → 4-6 → haiku) → thẻ báo cáo → "Gửi ban quản lý" `fn_cs_gui` → `_cs_day` (pg_net) đẩy sang Hàng hóa `chiahang.fn_cs_nhan` → bảng `chiahang.cs_chia_se`. Ghi âm tải muộn sau khi gửi → `_cs_ghi_am_luu` tự đẩy lại.
+
+**Chấm công — CSDL:** bảng `cs_bo_cau` (6 bộ câu hỏi, có `mo_dau` {q, q0, them[]}, khoá {thu_hq} {dt_hq} {don_hq} {tb7} {tb30} {dt_gio7} {so_tb4} {ten_ch}), `cs_dot` (unique ngay+ma_ch, `bat`), `cs_tra_loi` (unique dot+NV, nhap/da_gui, `bao_cao`, `day_luc/day_lan`), `cs_ghi_am`, `cs_xac_nhan`. Đều revoke anon/authenticated, chỉ đi qua RPC security definer. Hạn chia sẻ: ngày số liệu + 2 ngày (`_cs_duoc`). Kiểm người: `_xac_thuc` (RPC) / `_cs_kiem` (Edge, cùng luật bat_buoc_phien). Bí mật kết nối Hàng hóa: `_bi_mat` khoá `cs.hh_url`, `cs.hh_anon`, `cs.hh_khoa` (KHÔNG đưa vào repo). Công tắc `app_settings.chiase.bat`.
+RPC: `fn_cs_cua_toi`, `fn_cs_xac_nhan`, `fn_cs_luu`, `fn_cs_gui`, `fn_cs_admin_tao`, `fn_cs_admin_bat`, `fn_cs_admin_ds`, `fn_cs_admin_bo_cau`, `fn_cs_admin_bo_cau_luu`, `fn_cs_admin_day`. Nội bộ: `_cs_hom_nay`, `_cs_duoc`, `_cs_kiem`, `_cs_ghi_am_luu`, `_cs_goi`, `_cs_day`, `_cs_dien`, `_cs_quan_ly`, `_cs_bo_sung`.
+**Edge `chia-se`** (verify_jwt=false): `tai` · `ai` (xem_thu cho quản lý) · `lay_ds` · `nghe` (URL ký 30 phút). Mã nguồn lưu ngoài repo (bộ giao).
+**Hàng hóa (yocddobdziclxseotekx):** `chiahang.cs_khoa` (khoá dùng chung, revoke), `_cs_khoa_dung`, `fn_cs_dac_biet(p_khoa, p_ngay, p_kv)`, `cs_chia_se` + `fn_cs_nhan`, `_fn_cs_ngay(p_ngay, p_ma_ch[])` để gắn vào báo cáo khu vực (CHƯA gắn — việc tiếp theo).
+**Giao diện:** js/pages/16-chiase.js + css/38-chiase.css (nhân viên, `CS.moTroChuyen(dot, {xemThu})`), js/admin/14-chiase-ql.js + css/39-chiase-ql.css (quản lý), nhóm Trang chủ `chiase`, quyền `chiase.gui` (thiết yếu) / `chiase.quanly`.
+**Còn lại:** gắn `chiahang.cs_chia_se` vào báo cáo khu vực Hàng hóa; thông báo đẩy ngoài app (Web Push) chưa có — hiện là hộp thông báo khi mở app + thông báo trong app (chuông) mỗi 45 giây.
