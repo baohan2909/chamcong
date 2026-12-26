@@ -346,7 +346,7 @@ async function taiTd(lanDau){
       rpc('fn_cs_tong_hop', { p_ma: SESSION.ma, p_ngay: ngay }).catch(() => ({ loi: true }))
     ]);
     if (ngay !== S.ngay) return;
-    S.td.th = (th && th.bc) || null; S.td.thLoi = !!(th && th.loi);
+    S.td.th = (th && th.bc) || null; S.td.thTt = (th && th.tt) || null; S.td.thLoi = !!(th && th.loi);
     S.td.ds = (d && Array.isArray(d.ds)) ? d.ds : [];
     S.td.ngayCo = (d && Array.isArray(d.ngay_co)) ? d.ngay_co : [];
     S.td.daTai = true;
@@ -470,7 +470,7 @@ function veNutBc(){
   const n = dsBc().length;
   const th = S.td.th;
   const nutTh = th ? '<button type="button" class="csq-doc-bc csq-doc-th" onclick="csqDocTh()"><span class="csq-doc-ic">' + IC.ai + '</span><span class="csq-doc-chu"><b>Báo cáo tổng hợp</b><small>' +
-      esc(th.khu_vuc) + ' ngày ' + esc(ddmm(th.ngay)) + (th.tom_tat ? ' · ' + esc(th.tom_tat) : '') + '</small></span></button>'
+      esc(th.khu_vuc) + ' ngày ' + esc(ddmm(th.ngay)) + (th.tom_tat ? ' · ' + esc(th.tom_tat) : '') + '</small></span>' + (thDangLam() ? '<span class="csq-xoay"></span>' : '') + '</button>'
     : S.td.thLoi ? '<button type="button" class="csq-doc-bc csq-doc-th" onclick="csqTaiTd()"><span class="csq-doc-ic">' + IC.tai + '</span><span class="csq-doc-chu"><b>Báo cáo tổng hợp</b><small>Chưa tải được, bấm để thử lại</small></span></button>' : '';
   el.innerHTML = nutTh + '<button type="button" class="csq-doc-bc" onclick="csqDocBc()"' + (n ? '' : ' disabled') + '><span class="csq-doc-ic">' + IC.ai + '</span><span class="csq-doc-chu"><b>Báo cáo từng nhân viên</b><small>' +
     (S.td.tai && !S.td.daTai ? 'Đang tải…' : n ? n + ' nhân viên đã gửi · ngày ' + esc(ddmm(S.ngay)) : 'Chưa có báo cáo nào ngày ' + esc(ddmm(S.ngay))) + '</small></span>' + (n ? '<span class="csq-doc-so">' + n + '</span>' : '') + '</button>';
@@ -514,8 +514,39 @@ window.csqDocTh = function(){
   const th = S.td.th; if (!th) return; const n = dsBc().length;
   moHop('<div class="bsk-mhead"><div class="nm">Báo cáo tổng hợp</div><div class="mt">' + esc(th.khu_vuc) + ' · ngày ' + esc(ddmmyyyy(th.ngay)) + ' · cập nhật ' + esc(gioPhut(th.sua_luc)) + '</div><button type="button" class="bsk-mx" aria-label="Đóng" onclick="csqDong()">×</button></div>' +
     '<div class="bsk-mbody csq-xem csq-doc"><div class="csq-th-nut"><button type="button" class="ns-nut-chinh" onclick="csqInTh()">In hoặc lưu PDF</button>' +
-      (n ? '<button type="button" class="ns-nut-phu" onclick="csqDocBc()">Xem ' + n + ' báo cáo từng nhân viên</button>' : '') + '</div>' +
+      '<button type="button" class="ns-nut-phu" id="csq-th-cn" onclick="csqCapNhatTh()"' + (thDangLam() ? ' disabled' : '') + '>' + thNhanNut() + '</button>' +
+      (n && th.ngay === S.ngay ? '<button type="button" class="ns-nut-phu" onclick="csqDocBc()">Xem ' + n + ' báo cáo từng nhân viên</button>' : '') + '</div><p class="csq-th-ghi" id="csq-th-ghi">' + thGhi() + '</p>' +
       '<article class="csq-th">' + mdHtml(th.noi_dung) + '</article></div>', 'csq-modal-xem csq-modal-th');
+};
+// [v18.268] AI tự cập nhật: lịch 10 phút ở máy chủ; nút này để cập nhật ngay
+function thDangLam(){ return !!(S.td.thTt && S.td.thTt.trang_thai === 'dang_lam'); }
+function thNhanNut(){ return thDangLam() ? 'AI đang viết, khoảng 1 phút…' : 'Cập nhật ngay bằng AI'; }
+function thGhi(){
+  const th = S.td.th || {}, moi = Number(th.moi) || 0;
+  return (moi ? 'Có ' + moi + ' bản gửi mới chưa gộp vào báo cáo. ' : 'Đã gộp hết các bản nhân viên đã gửi. ') + 'AI tự cập nhật khoảng 10 phút một lần khi có người gửi thêm.';
+}
+let _thHen = 0;
+async function thTheoDoi(ngay, cu, lan){
+  clearTimeout(_thHen);
+  let d = null; try { d = await rpc('fn_cs_tong_hop', { p_ma: SESSION.ma, p_ngay: ngay }); } catch(e){}
+  if (S.ngay !== ngay && (S.td.th || {}).ngay !== ngay) return;
+  if (d) { S.td.th = d.bc || S.td.th; S.td.thTt = d.tt || null; }
+  if (thDangLam() && lan < 60) { _thHen = setTimeout(() => thTheoDoi(ngay, cu, lan + 1), 5000); return; }
+  veNutBc();
+  const mo = document.querySelector('#csq-modal-root .csq-modal-th'); if (!mo) return;
+  if (S.td.th && S.td.th.sua_luc !== cu) csqDocTh();
+  else { const b = document.getElementById('csq-th-cn'), g = document.getElementById('csq-th-ghi'); if (b) { b.disabled = false; b.textContent = thNhanNut(); } if (g) g.textContent = 'AI chưa cập nhật được, bản cũ vẫn giữ nguyên. Anh chị bấm lại sau ít phút.'; }
+}
+window.csqCapNhatTh = async function(){
+  const th = S.td.th; if (!th || thDangLam()) return;
+  S.td.thTt = { trang_thai: 'dang_lam' };
+  const b = document.getElementById('csq-th-cn'), g = document.getElementById('csq-th-ghi'); if (b) { b.disabled = true; b.textContent = thNhanNut(); }
+  try {
+    const h = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }; if (SESSION && SESSION.phien) h['x-phien'] = SESSION.phien;
+    const q = await fetch(SUPABASE_URL + '/functions/v1/chia-se-tong', { method: 'POST', headers: h, body: JSON.stringify({ viec: 'tong_hop', ma: SESSION.ma, ngay: th.ngay }) });
+    const j = await q.json().catch(() => ({})); if (!q.ok || !j.ok) throw new Error(j.loi || 'Máy chủ báo lỗi ' + q.status + '.');
+    veNutBc(); _thHen = setTimeout(() => thTheoDoi(th.ngay, th.sua_luc, 0), 5000);
+  } catch(e){ S.td.thTt = null; if (b) { b.disabled = false; b.textContent = thNhanNut(); } if (g) g.textContent = 'Chưa cập nhật được: ' + loiText(e); veNutBc(); }
 };
 window.csqInTh = function(){
   const th = S.td.th; if (!th) return;

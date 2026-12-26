@@ -1043,3 +1043,8 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 ## ⏩ NỐI TIẾP (v18.267 · 26/12/2026 — Chia sẻ: BÁO CÁO TỔNG HỢP trong app)
 - Bảng `cs_tong_hop` (ngay, khu_vuc, tieu_de, tom_tat, noi_dung dạng chữ có dấu ##/bảng/ý), chỉ đọc qua RPC `fn_cs_tong_hop(p_ma,p_ngay)` (cần quyền quản lý; trả bản mới nhất có ngày ≤ ngày chọn). Nội dung do Claude soạn rồi ghi bằng SQL, KHÔNG để trong repo.
 - Màn quản lý: nút vàng "Báo cáo tổng hợp" (`csqDocTh`, in A4 `csqInTh`) nằm trên nút "Báo cáo từng nhân viên". Trang Chia sẻ: nút quản lý "Đọc báo cáo tổng hợp" mở thẳng bản này.
+
+## ⏩ NỐI TIẾP (v18.268 · 26/12/2026 — Chia sẻ: AI TỰ VIẾT BÁO CÁO TỔNG HỢP)
+- Máy chủ `chia-se-tong` (tách khỏi chia-se): bảng số liệu do mã tính từ `_cs_th_goi` + RPC Hàng hóa `chiahang.fn_cs_tong_so`; AI chỉ viết phân tích. Mỗi cửa hàng trong mỗi ý phải có trích lời nhân viên của chính cửa hàng đó, số phải thuộc cửa hàng được nêu; sai thì loại ý. Lỗi thì giữ bản cũ. Bản cũ lưu `cs_tong_hop_cu`.
+- `_cs_th_quet()` chạy 10 phút một lần (pg_cron `cs-tong-hop`): ngày nào có ≥ 3 bản gửi và có bản mới hơn `den_luc` thì gọi AI. Nút "Cập nhật ngay bằng AI" (`csqCapNhatTh`) cho quản lý.
+- "Máy chưa nghe rõ" tách khỏi "Không trả lời": câu 1 có ghi âm ≥ 6 giây mà chữ dưới 25 ký tự.
