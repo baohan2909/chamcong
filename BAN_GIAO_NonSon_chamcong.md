@@ -958,3 +958,9 @@ RPC: `fn_cs_cua_toi`, `fn_cs_xac_nhan`, `fn_cs_luu`, `fn_cs_gui`, `fn_cs_admin_t
 - Bộ câu: Cao đặc biệt 6 · Giờ công 6 · Thấp đặc biệt 7 (lý do bán chậm, lượng khách, sale bao lâu, đường/tấp xe/giờ đóng cửa tiệm xung quanh, hư hỏng bên ngoài, hàng hóa) · Cao 5 · Thấp 6 · Chọn thêm 5. Nhóm thấp KHÔNG gợi ý sẵn lý do (anh dặn). Chi tiết trong tài liệu "Bộ câu hỏi Chia sẻ bán hàng theo nhóm cửa hàng".
 - AI (Edge `chia-se`, Sonnet 5.5 đứng đầu chuỗi): thêm `danh_gia {nam_so_lieu: Nắm rõ|Nắm gần đúng|Chưa nắm|Không trả lời, nhan_xet}` so số nhân viên nói với `so_lieu_that` (lệch <15% rõ, <35% gần đúng) — CHỈ màn quản lý hiện (hộp xem bản gửi, `.csq-bc-dg`), nhân viên không thấy.
 - Lời trấn an thêm: "Mình nói chuyện vui vẻ, thoải mái thôi, anh chị không cần hồi hộp gì cả." Nói thử: câu 1 cũng là câu doanh thu.
+
+## ⏩ NỐI TIẾP (v18.255b · 26/12/2026 — Chia sẻ bán hàng: khoá AI riêng + bộ câu hỏi mới đã chạy)
+- Đã chạy CC_cs_04_bo_cau_moi.sql trên Supabase chấm công: 6 bộ câu mới, `_cs_tien`, `fn_cs_admin_tao` điền `{kq_hq}` + `sau`; `sys.cache_version` = v18.255.
+- Edge `chia-se` bản 6: AI trả thêm `danh_gia` (nắm số liệu, chỉ quản lý xem) dựa trên `so_lieu_that`.
+- Khoá AI riêng: `_bi_mat` `cs.fable_key` (anh tự nhập) + `cs.fable_url` = https://api.fableaiapi.com. Khoá này dù bắt đầu bằng sk-ant- nhưng là khoá cổng Fable, CHỈ được dùng `claude-opus-5-5` (đã thử: sonnet-5-5, sonnet-5-6, opus-5-6, haiku-5-5, fable-5-2 đều bị từ chối 403). Edge thử theo thứ tự opus-5-5 → sonnet-5-5 → opus-5-6; max_tokens 4000 (opus có phần suy nghĩ).
+- Thử `kiem_ai` 26/12 11:2x: RIENG · claude-opus-5-5 · đánh giá "Nắm rõ" đúng.
