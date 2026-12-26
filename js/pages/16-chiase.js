@@ -557,7 +557,7 @@
     var hq = new Date(Date.now() + 7 * 3600000 - 86400000).toISOString().slice(0, 10);
     CS.moTroChuyen({
       id: -1, ngay: hq, han: hq, ma_ch: '', ten_ch: 'Nói thử', nhom: 'them', nhom_ten: 'Nói thử', so_lieu: {},
-      mo_dau: 'Đây là lượt nói thử, không gửi đi đâu cả. Em bấm nút tròn, nói tự nhiên, nói xong bấm lại nút tròn.',
+      mo_dau: '',  // [v18.257] anh bỏ câu hướng dẫn lượt nói thử
       cau: [
         { i: 1, q: 'Hôm qua cửa hàng mình bán được khoảng bao nhiêu tiền, mấy đơn em?', goi_y: 'Em nhớ sao nói vậy, gần đúng là được', sau: 'Ở lượt thật, trả lời xong câu này hệ thống sẽ cho em biết số thật đã ghi nhận.' },
         { i: 2, q: 'Khách hỏi mẫu nào nhiều nhất?', goi_y: 'Nói tên mẫu hoặc mã hàng nếu nhớ' }
