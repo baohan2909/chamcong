@@ -1052,3 +1052,5 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 ## ⏩ NỐI TIẾP (v18.269 · 27/12/2026 — Chia sẻ: CÁCH CHỌN CỬA HÀNG MỚI + TỰ MỞ MỖI SÁNG)
 - Quy tắc Aroma 27/12: 5 doanh thu đột biến (tăng nhiều tiền nhất so với trung bình của chính cửa hàng), 5 hiệu quả giờ công trong ngày, và cửa hàng bán dưới 2 triệu mà đội sale không quá 15 triệu. Mã nhóm giữ `cao_db` / `gio_cong` / `thap_db`. Sửa ở RPC Hàng hóa `fn_cs_dac_biet`.
 - `_cs_tu_mo_chay()` (pg_cron `cs-tu-mo-sang`, 7 giờ 40 đến 7 giờ 59) tự mở bài TP.HCM cho ngày hôm qua, gửi chuông, soạn thông báo Zalo vào `cs_tu_mo.thong_bao`. Đã có người mở tay thì bỏ qua.
+
+- v18.270: doanh thu đột biến phải từ 7 triệu trở lên, so với trung bình 30 ngày trước đó.

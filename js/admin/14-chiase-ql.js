@@ -11,7 +11,7 @@
 'use strict';
 
 const NHOM = {
-  cao_db:   { ten:'Doanh thu đột biến',     mau:'cao',  mo:'5 cửa hàng hôm qua tăng nhiều nhất so với trung bình của chính mình' },
+  cao_db:   { ten:'Doanh thu đột biến',     mau:'cao',  mo:'5 cửa hàng bán từ 7 triệu trở lên, tăng nhiều nhất so với trung bình của chính mình' },
   gio_cong: { ten:'Hiệu quả giờ công cao', mau:'gio',  mo:'5 cửa hàng có doanh thu mỗi giờ công hôm qua cao nhất' },
   thap_db:  { ten:'Hôm qua bán chưa tốt',   mau:'thap', mo:'Doanh thu trong cửa hàng dưới 2 triệu, đội sale không quá 15 triệu' },
   cao:      { ten:'Cao',                   mau:'cao2', mo:'' },
