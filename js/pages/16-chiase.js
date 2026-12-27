@@ -1031,6 +1031,7 @@
                   : '<button type="button" class="cs-nut cs-nut-chinh" data-v="gui">' + IC.gui + '<span>Gửi ban quản lý</span></button></div>');
       return;
     }
+    if (che === 'dang_gui') { day.innerHTML = '<div class="cs-day-soan"><span class="cs-soan-vong"></span>Đang gửi ban quản lý, em chờ chút nhé</div>'; return; }
     if (che === 'soan') { day.innerHTML = '<div class="cs-day-soan"><span class="cs-soan-vong"></span>Trợ lý AI đang soạn báo cáo</div>'; return; }
     if (che === 'xong') { day.innerHTML = ''; return; }
     var q = cauHien(); if (!q) return;
@@ -1387,6 +1388,17 @@
     if (!coGi) { datNhac('Em chưa trả lời câu nào. Bấm nút tròn để nói giúp mình nhé.'); return; }
     T.idx = soCau(); veTien();
     var k = khoaTl();
+    // [v18.271] lượt thật: kể xong là GỬI NGAY, không chờ AI; máy chủ (chia-se-soan) soạn báo cáo ngầm
+    if (!T.xemThu && t.dot.id > 0) {
+      t.bc = baoCaoLuat(); t.bcKhoa = k;
+      var cg = themTroLy('<p>Cảm ơn em! Mình đang gửi những gì em vừa kể cho ban quản lý.</p>', 'cs-tl-soan');
+      veDay('dang_gui'); cuonCuoi();
+      var xong = await gui();
+      if (T !== t || xong) return;
+      try { cg && cg.remove(); } catch (e) {}
+      themBaoCao(t.bc); veDay('bao_cao'); cuonCuoi();
+      return;
+    }
     var cho = themTroLy('<p>Cảm ơn em! Trợ lý đang soạn bản báo cáo từ những gì em vừa kể, em chờ vài giây nhé.</p><div class="cs-soan"><i></i><i></i><i></i><i></i></div>', 'cs-tl-soan');
     veDay('soan'); cuonCuoi();
     var bc = null;
@@ -1418,7 +1430,7 @@
       '<div class="cs-bc-nhan">' + IC.tich + '<span>Đã ghi nhận</span>' +
         (daGui && T.dot.tra_loi && T.dot.tra_loi.gui_luc ? '<em>Đã gửi ' + esc(ngayGio(T.dot.tra_loi.gui_luc)) + '</em>' : '') + '</div>' +
       '<h3>Đã ghi nhận đầy đủ ' + ds.length + ' câu trả lời của em</h3>' +
-      (daGui ? '' : '<p class="cs-bc-mo">' + (T.xemThu ? 'Ở lượt thật, trợ lý AI sẽ biên tập những gì em kể thành bản báo cáo gọn gàng.' : 'Ban quản lý sẽ nghe và xem đầy đủ những gì em đã kể. Em bấm gửi là xong nha.') + '</p>') +
+      (daGui ? '' : '<p class="cs-bc-mo">' + (T.xemThu ? 'Ở lượt thật, trợ lý AI sẽ biên tập những gì em kể thành bản báo cáo gọn gàng.' : 'Mạng đang yếu nên chưa gửi được. Em bấm Gửi ban quản lý giúp nha, những gì em kể vẫn còn đủ.') + '</p>') +
       '<ol class="cs-bc-ds">' + ds.map(function (q) {
         var x = T.tl[q.i], go = String(x.goChu || '').trim();
         return '<li><p>' + esc(q.q) + '</p>' + (go ? '<span class="cs-bc-go">' + IC.phim + 'Đã gõ câu trả lời</span>' : chipThoai(q.i, x.giay || 0)) + '</li>';
@@ -1455,7 +1467,7 @@
     var qe = document.getElementById('cs-q-0'); if (qe) try { qe.scrollIntoView({ block: 'start', behavior: YEU ? 'auto' : 'smooth' }); } catch (e) {}
   }
   async function gui() {
-    if (!T || T.xemThu || T.dangGui) return;
+    if (!T || T.xemThu || T.dangGui) return false;
     var t = T;
     t.dangGui = true;
     var nut = document.querySelector('#cs-tc-day [data-v="gui"]');
@@ -1464,8 +1476,8 @@
       // đẩy hết ghi âm còn chờ (để máy chủ thấy câu trả lời chỉ có ghi âm)
       try { await Promise.race([HD.day(), new Promise(function (ok) { setTimeout(ok, 8000); })]); } catch (e) {}
       var d = await rpc('fn_cs_gui', { p_ma: maToi(), p_dot_id: t.dot.id, p_cau: goiCau(), p_bao_cao: t.bc });
-      if (T !== t) return;
       try { localStorage.removeItem(LS_NHAP(t.dot.id)); } catch (e) {}
+      if (T !== t) return true;
       t.daGui = true;
       t.dot.trang_thai = 'da_gui';
       t.dot.tra_loi = { cau: goiCau(), bao_cao: t.bc, gui_luc: (d && d.gui_luc) || new Date().toISOString() };
@@ -1473,11 +1485,13 @@
       if (x) { x.trang_thai = 'da_gui'; x.tra_loi = t.dot.tra_loi; }
       veHuyHieu();
       manCamOn();
+      return true;
     } catch (e) {
       t.dangGui = false;
       if (nut) { nut.disabled = false; nut.querySelector('span').textContent = 'Gửi ban quản lý'; }
       if (typeof nsHopLoi === 'function') nsHopLoi('Chưa gửi được', loiChu(e) + '. Câu trả lời vẫn được giữ trên máy, em bấm Gửi lại giúp nhé.', { thuLai: function () { gui(); } });
       else loiToast('Chưa gửi được: ' + loiChu(e));
+      return false;
     }
   }
   function manCamOn() {
@@ -1490,6 +1504,7 @@
       '<div class="cs-xong-vong"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="nen" cx="60" cy="60" r="52"/><circle class="chay" cx="60" cy="60" r="52"/></svg><span>' + IC.tich + '</span></div>' +
       '<h3>Đã gửi ban quản lý</h3>' +
       '<p>' + (tot ? 'Cảm ơn cả nhà ' + esc(T.dot.ten_ch) + '! Kết quả của cửa hàng rất đáng tự hào, ban quản lý ghi nhận công sức của các em.' : 'Cảm ơn em đã dành thời gian chia sẻ. Ban quản lý sẽ xem và hỗ trợ cửa hàng sớm nhất.') + '</p>' +
+      '<p>Trợ lý AI sẽ tự soạn thành báo cáo, em không cần làm gì thêm.</p>' +
       '<button type="button" class="cs-nut cs-nut-chinh" data-v="ve"><span>Hoàn tất</span>' + IC.tich + '</button>';
     than.innerHTML = '';
     than.appendChild(w);

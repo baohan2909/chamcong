@@ -1054,3 +1054,8 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - `_cs_tu_mo_chay()` (pg_cron `cs-tu-mo-sang`, 7 giờ 40 đến 7 giờ 59) tự mở bài TP.HCM cho ngày hôm qua, gửi chuông, soạn thông báo Zalo vào `cs_tu_mo.thong_bao`. Đã có người mở tay thì bỏ qua.
 
 - v18.270: doanh thu đột biến phải từ 7 triệu trở lên, so với trung bình 30 ngày trước đó.
+
+## ⏩ NỐI TIẾP (v18.271 · 27/12/2026 — Chia sẻ: KỂ XONG TỰ GỬI, AI SOẠN NGẦM)
+- Nhân viên chốt câu cuối là gửi ngay (`soanBaoCao` → `gui()`, bản `LUAT`), không chờ AI, không cần bấm gửi. Mạng lỗi thì hiện lại nút "Gửi ban quản lý". Chế độ xem thử của quản lý vẫn gọi AI như cũ.
+- `fn_cs_gui` → `_cs_soan_goi(id)` → máy chủ `chia-se-soan` soạn nền rồi ghi `bao_cao`, đẩy lại Hàng hóa. `_cs_soan_quet()` (pg_cron `cs-soan-quet`, 3 phút) gọi lại bản chưa có AI, tối đa 5 lần (`soan_lan`, `soan_luc`).
+- Người chấm vị trí đội sale không tính: view `cs_cham_cong` (loại theo `_cs_nhan_sale`), các hàm Chia sẻ đọc view này thay `cham_cong`.
