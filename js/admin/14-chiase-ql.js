@@ -11,9 +11,9 @@
 'use strict';
 
 const NHOM = {
-  cao_db:   { ten:'Cao đặc biệt',          mau:'cao',  mo:'Doanh thu 30 ngày trên 200 triệu' },
-  gio_cong: { ten:'Hiệu quả giờ công cao', mau:'gio',  mo:'Doanh thu mỗi giờ công 7 ngày cao nhất khu vực' },
-  thap_db:  { ten:'Thấp đặc biệt',         mau:'thap', mo:'Doanh thu 30 ngày dưới 60 triệu' },
+  cao_db:   { ten:'Doanh thu đột biến',     mau:'cao',  mo:'5 cửa hàng hôm qua tăng nhiều nhất so với trung bình của chính mình' },
+  gio_cong: { ten:'Hiệu quả giờ công cao', mau:'gio',  mo:'5 cửa hàng có doanh thu mỗi giờ công hôm qua cao nhất' },
+  thap_db:  { ten:'Hôm qua bán chưa tốt',   mau:'thap', mo:'Doanh thu trong cửa hàng dưới 2 triệu, đội sale không quá 15 triệu' },
   cao:      { ten:'Cao',                   mau:'cao2', mo:'' },
   thap:     { ten:'Thấp',                  mau:'thap2',mo:'' },
   them:     { ten:'Chọn thêm',             mau:'them', mo:'' },
@@ -218,7 +218,7 @@ function veChon(){
   if (!L.ngay) {
     el.innerHTML = dau('Ngày số liệu ' + esc(ddmmyyyy(S.ngay)) + ' · ' + esc((KV.find(k => k[0] === S.kv) || [0, S.kv])[1])) +
       '<div class="csq-trong"><div class="csq-trong-ic">' + IC.sao + '</div><b>Chưa lấy danh sách</b>' +
-      '<span>Bấm "Lấy cửa hàng đặc biệt" để lấy các cửa hàng Cao đặc biệt, Hiệu quả giờ công cao và Thấp đặc biệt theo phân tích của app Hàng hóa.</span></div>';
+      '<span>Bấm "Lấy cửa hàng đặc biệt" để lấy các cửa hàng Doanh thu đột biến, Hiệu quả giờ công cao và Hôm qua bán chưa tốt theo phân tích của app Hàng hóa.</span></div>';
     return;
   }
   const dem = k => L.ds.filter(x => x.nhom === k);

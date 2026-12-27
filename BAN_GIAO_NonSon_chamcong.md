@@ -1048,3 +1048,7 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - Máy chủ `chia-se-tong` (tách khỏi chia-se): bảng số liệu do mã tính từ `_cs_th_goi` + RPC Hàng hóa `chiahang.fn_cs_tong_so`; AI chỉ viết phân tích. Mỗi cửa hàng trong mỗi ý phải có trích lời nhân viên của chính cửa hàng đó, số phải thuộc cửa hàng được nêu; sai thì loại ý. Lỗi thì giữ bản cũ. Bản cũ lưu `cs_tong_hop_cu`.
 - `_cs_th_quet()` chạy 10 phút một lần (pg_cron `cs-tong-hop`): ngày nào có ≥ 3 bản gửi và có bản mới hơn `den_luc` thì gọi AI. Nút "Cập nhật ngay bằng AI" (`csqCapNhatTh`) cho quản lý.
 - "Máy chưa nghe rõ" tách khỏi "Không trả lời": câu 1 có ghi âm ≥ 6 giây mà chữ dưới 25 ký tự.
+
+## ⏩ NỐI TIẾP (v18.269 · 27/12/2026 — Chia sẻ: CÁCH CHỌN CỬA HÀNG MỚI + TỰ MỞ MỖI SÁNG)
+- Quy tắc Aroma 27/12: 5 doanh thu đột biến (tăng nhiều tiền nhất so với trung bình của chính cửa hàng), 5 hiệu quả giờ công trong ngày, và cửa hàng bán dưới 2 triệu mà đội sale không quá 15 triệu. Mã nhóm giữ `cao_db` / `gio_cong` / `thap_db`. Sửa ở RPC Hàng hóa `fn_cs_dac_biet`.
+- `_cs_tu_mo_chay()` (pg_cron `cs-tu-mo-sang`, 7 giờ 40 đến 7 giờ 59) tự mở bài TP.HCM cho ngày hôm qua, gửi chuông, soạn thông báo Zalo vào `cs_tu_mo.thong_bao`. Đã có người mở tay thì bỏ qua.
