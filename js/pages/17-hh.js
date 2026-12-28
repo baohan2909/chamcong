@@ -6,8 +6,8 @@
 const HH = { pw:null, ma:null, kyList:[], ky:null, data:null, tab:'ONLINE',
              adKy:null, adData:null, adSearch:'', adTab:'ONLINE' };
 
-const HH_KEYS=['stt','ma_bh','ho_ten','chuc_vu','cua_hang','ma_ch','khu_vuc','ngay_vao_lam',
-  'dt_chinh','dt_sale','hh_chinh','hh_sale','tong_hh','ghi_chu','ma_nv'];
+const HH_KEYS=['stt','ma_nv','ma_bh','ho_ten','chuc_vu','cua_hang','ma_ch','khu_vuc','ngay_vao_lam',
+  'dt_chinh','dt_sale','hh_chinh','hh_sale','tong_hh','ghi_chu'];
 
 function _hhEsc(s){ return String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
 function _hhNum(v){ if(v==null||v==='') return 0; const n=(typeof v==='number')?v:parseFloat(String(v).replace(/[^\d.-]/g,'')); return isNaN(n)?0:n; }
@@ -288,9 +288,9 @@ function hhAdRenderTable(){
   const hienAllEff=!!HH.adData.hienAll && (!HH.adData.hienAllDen || new Date(HH.adData.hienAllDen).getTime()>Date.now());
   let h='<table class="tn-tbl"><thead><tr><th>Nhân viên</th><th>Cửa hàng</th><th class="r">Tổng HH</th><th>Hiện</th></tr></thead><tbody>';
   list.forEach(p=>{
-    h+='<tr><td><b>'+_hhEsc(p.hoTen||p.maNV)+'</b><br><small>'+_hhEsc(p.maBH||p.maNV)+'</small></td>'+
+    h+='<tr class="hh-row-click" onclick="hhAdViewSlip(\''+_hhEsc(p.maNV)+'\')"><td><b>'+_hhEsc(p.hoTen||p.maNV)+'</b><br><small>'+_hhEsc(p.maBH||p.maNV)+'</small></td>'+
        '<td>'+_hhEsc(p.cuaHang||'—')+'</td><td class="r">'+_hhMoney(p.tongHH)+'</td>'+
-       '<td><button class="tn-tgl sm'+((p.hien||hienAllEff)?' on':'')+'" '+(hienAllEff?'disabled':'onclick="hhAdToggleOne(\''+p.maNV+'\')"')+'></button></td></tr>';
+       '<td><button class="tn-tgl sm'+((p.hien||hienAllEff)?' on':'')+'" '+(hienAllEff?'disabled':'onclick="event.stopPropagation();hhAdToggleOne(\''+p.maNV+'\')"')+'></button></td></tr>';
   });
   h+='</tbody></table>'+(list.length?'':'<div class="tn-empty" style="margin-top:8px">Chưa có phiếu.</div>');
   box.innerHTML=h;
@@ -308,6 +308,38 @@ function hhAdToggleOne(maNV){
   });
 }
 
+function hhAdViewSlip(maNV){
+  const list=HH.adData&&HH.adData.danhSach||[];
+  const p=list.find(r=>r.maNV===maNV && r.loai===HH.adTab);
+  if(!p){ if(typeof showToast==='function')showToast('Không tìm thấy phiếu.','warn'); return; }
+  const d=p.duLieu||{};
+  if(!d.ho_ten && !d.ma_nv){ if(typeof showToast==='function')showToast('Chưa có dữ liệu chi tiết — chị chạy SQL cập nhật rồi tải lại.','warn'); return; }
+  const maNvLine=(d.ma_nv||'')+((d.ma_bh&&d.ma_bh!==d.ma_nv)?' · '+d.ma_bh:'');
+  let h='<div class="hh-modal-overlay" onclick="if(event.target===this)this.remove()"><div class="hh-modal">';
+  h+='<div class="hh-modal-close" onclick="this.closest(\'.hh-modal-overlay\').remove()">&times;</div>';
+  h+='<div class="tn-slip-head" style="margin-bottom:12px"><div><div class="tn-kicker">HOA HỒNG · Kỳ '+_hhEsc((HH.adKy||'').replace('-','/'))+'</div>'+
+     '<div class="tn-slip-title">'+_hhEsc(d.ho_ten||maNV)+'</div></div></div>';
+  h+='<div class="tn-who">'+
+     _hhWho('Họ và tên', d.ho_ten)+
+     _hhWho('Mã nhân viên', maNvLine)+
+     _hhWho('Cửa hàng', (d.cua_hang||'')+(d.ma_ch?' · '+d.ma_ch:''))+
+     _hhWho('Chức vụ', d.chuc_vu)+
+     _hhWho('Ngày vào làm', _hhDate(d.ngay_vao_lam))+
+     _hhWho('Khu vực', d.khu_vuc)+
+     '</div>';
+  h+='<div class="hh-tbl-wrap"><table class="hh-tbl"><thead><tr><th>Loại hàng</th><th class="r">Doanh thu</th><th class="r">Hoa hồng</th></tr></thead><tbody>';
+  const dtC=_hhNum(d.dt_chinh), dtS=_hhNum(d.dt_sale);
+  const hhC=_hhNum(d.hh_chinh), hhS=_hhNum(d.hh_sale);
+  const tongHH=_hhNum(d.tong_hh) || (hhC+hhS);
+  if(dtC||hhC) h+='<tr><td>Hàng chính (10%)</td><td class="r">'+_hhMoney(dtC)+'</td><td class="r">'+_hhMoney(hhC)+'</td></tr>';
+  if(dtS||hhS) h+='<tr><td>Hàng sale (3%)</td><td class="r">'+_hhMoney(dtS)+'</td><td class="r">'+_hhMoney(hhS)+'</td></tr>';
+  h+='<tr class="hh-total"><td><b>Tổng</b></td><td></td><td class="r"><b>'+_hhMoney(tongHH)+'</b></td></tr>';
+  h+='</tbody></table></div>';
+  if(d.ghi_chu){ h+='<div class="hh-note"><span>Ghi chú:</span> '+_hhEsc(d.ghi_chu)+'</div>'; }
+  h+='</div></div>';
+  document.body.insertAdjacentHTML('beforeend', h);
+}
+
 /* Globals */
 window.hhInitPage=hhInitPage; window.hhVerify=hhVerify; window.hhLoadKy=hhLoadKy;
 window.hhSwitchTab=hhSwitchTab;
@@ -315,3 +347,4 @@ window.hhAdminInitPage=hhAdminInitPage; window.hhAdminVerify=hhAdminVerify;
 window.hhAdminImport=hhAdminImport; window.hhAdminLoad=hhAdminLoad;
 window.hhAdSwitchTab=hhAdSwitchTab; window.hhAdFilter=hhAdFilter;
 window.hhAdOpenAll=hhAdOpenAll; window.hhAdToggleOne=hhAdToggleOne;
+window.hhAdViewSlip=hhAdViewSlip;
