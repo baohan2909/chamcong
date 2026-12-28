@@ -1,13 +1,13 @@
 // ═══════════════════════════════════════════════════════════════════════════
 //  PHÂN HỆ HOA HỒNG  (hoa hồng cá nhân — nhạy cảm, verify mật khẩu)
 //  Dùng lại class .tn-* + .tu-* + style v18 từ TU/TN.
-//  Nguồn: sheet HOA HỒNG ONLINE (15 cột A→O). Khớp NV theo Mã NS (cột B).
+//  Nguồn: sheet HOA HỒNG ONLINE (15 cột A→O). Khớp NV theo Mã NS (cột O).
 // ═══════════════════════════════════════════════════════════════════════════
 const HH = { pw:null, ma:null, kyList:[], ky:null, data:null, tab:'ONLINE',
              adKy:null, adData:null, adSearch:'', adTab:'ONLINE' };
 
-const HH_KEYS=['stt','ma_nv','ma_bh','ho_ten','chuc_vu','cua_hang','ma_ch','khu_vuc','ngay_vao_lam',
-  'dt_chinh','dt_sale','hh_chinh','hh_sale','tong_hh','ghi_chu'];
+const HH_KEYS=['stt','ma_bh','ho_ten','chuc_vu','cua_hang','ma_ch','khu_vuc','ngay_vao_lam',
+  'dt_chinh','dt_sale','hh_chinh','hh_sale','tong_hh','ghi_chu','ma_nv'];
 
 function _hhEsc(s){ return String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
 function _hhNum(v){ if(v==null||v==='') return 0; const n=(typeof v==='number')?v:parseFloat(String(v).replace(/[^\d.-]/g,'')); return isNaN(n)?0:n; }
