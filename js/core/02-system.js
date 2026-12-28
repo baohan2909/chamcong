@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.271',
+  'sys.cache_version': 'v18.272',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -471,6 +471,7 @@ function goToPage(page){
   // [v18.34] Rời phân hệ TN → xóa mật khẩu đã xác thực (bảo mật lương: buộc nhập lại mỗi lần mở)
   if(page!=='tn' && page!=='tn-admin' && typeof TN!=='undefined' && TN){ try{ TN.pw=null; if(TN.cdTimer){clearInterval(TN.cdTimer);TN.cdTimer=null;} }catch(e){} }
   if(page!=='tu' && page!=='tu-admin' && typeof TU!=='undefined' && TU){ try{ TU.pw=null; }catch(e){} }   // [v18.65] rời Tạm ứng → xóa mật khẩu phiên
+  if(page!=='hh' && page!=='hh-admin' && page!=='tu' && page!=='tu-admin' && typeof HH!=='undefined' && HH){ try{ HH.pw=null; }catch(e){} }   // [v18.272] rời Hoa hồng → xóa mật khẩu phiên
   currentPage=page;
   // [v15.2] Rời trang → dọn thanh "chọn nhiều" của Bàn giao (thanh fixed, nếu không dọn sẽ
   // lơ lửng đè lên trang khác khiến nút bấm không ăn).
@@ -560,6 +561,8 @@ function goToPage(page){
   if(page==='tn-admin' && typeof tnAdminInitPage==='function') tnAdminInitPage(); // [v18.34] TN quản trị
   if(page==='tu' && typeof tuInitPage==='function')          tuInitPage();        // [v18.65] Tạm ứng nhân viên
   if(page==='tu-admin' && typeof tuAdminInitPage==='function') tuAdminInitPage(); // [v18.65] Tạm ứng quản trị
+  if(page==='hh' && typeof hhInitPage==='function')          hhInitPage();        // [v18.272] Hoa hồng nhân viên
+  if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.272] Hoa hồng quản trị
   if(page!=='nhansu') stopNSPolling();
   if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(page); // [v18] tô sáng mục sidebar đang mở
 }
@@ -718,6 +721,8 @@ const HUB_GROUPS = {
       { label:'Quản lý TN',         desc:'Đồng bộ · mở/ẩn · phản hồi', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>', roles:[], quyen:'tn.quanly', act:()=>goToPage('tn-admin') },
       { label:'Tạm ứng',            desc:'Phiếu tạm ứng của bạn', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>', roles:['NV','CTV','QLNS','QLBH','QLBHHCM','QLBHMD','QLBHMT','QLBHTTN','QLBHMDTTN','QLBHHNTB','ADMINBH'], quyen:'tu.xem_minh', act:()=>goToPage('tu') },   // [v18.68] TẤT CẢ cá nhân (ADMIN auto), trừ Cửa hàng
       { label:'Quản lý Tạm ứng',    desc:'Đồng bộ · mở/ẩn · phản hồi', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="17" cy="15" r="1.4"/></svg>', roles:['QLNS'], quyen:'tu.quanly', act:()=>goToPage('tu-admin') },   // [v18.68] ADMIN (auto) + QLNS
+      { label:'Hoa hồng',            desc:'Phiếu hoa hồng của bạn', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-4a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4H8"/><path d="M12 6v2m0 8v2"/></svg>', roles:['NV','CTV','QLNS','QLBH','QLBHHCM','QLBHMD','QLBHMT','QLBHTTN','QLBHMDTTN','QLBHHNTB','ADMINBH'], quyen:'hh.xem_minh', act:()=>goToPage('hh') },   // [v18.272] Hoa hồng cá nhân
+      { label:'Quản lý Hoa hồng',    desc:'Đồng bộ · mở/ẩn hoa hồng', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-4a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4H8"/><path d="M12 6v2m0 8v2"/><line x1="1" y1="1" x2="3" y2="3"/></svg>', roles:['QLNS'], quyen:'hh.quanly', act:()=>goToPage('hh-admin') },   // [v18.272] Hoa hồng quản trị
     ]
   },
   banhang: {
@@ -779,7 +784,8 @@ var PQ_GD_QUYEN = ['chamcong.tu_cham','giocong.xem_minh','lichca.xem_minh','donn
                    'giaodien.dung','phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
                    'huongdan.xem',    // [v18.170]
                    'hinhanh.gui',     // [v18.232]
-                   'chiase.gui'];     // [v18.252]
+                   'chiase.gui',      // [v18.252]
+                   'hh.xem_minh'];    // [v18.272]
 function _hubItemVisible(it){
   if(typeof SESSION==='undefined'||!SESSION) return false;
   if(it.setting && _getSetting(it.setting, true) === false) return false; // [v17.67] tắt theo công tắc tính năng

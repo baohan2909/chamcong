@@ -1,0 +1,42 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   [v18.272] PHÂN HỆ HOA HỒNG — tái dùng class .tn-* (css/25-tn-v18.css).
+   Thêm: .hh-tabs (tabs chọn loại), .hh-tbl (bảng hoa hồng)
+   ═══════════════════════════════════════════════════════════════════════ */
+#page-hh, #page-hh-admin{
+  --tn-grad:linear-gradient(135deg,#2D1B4E 0%,#5B2D8E 55%,#9B59B6 100%);
+  --tn-teal:#5B2D8E; --tn-teal2:#9B59B6; --tn-mag:#D6006C; --tn-gold:#CBA45A;
+  --tn-ink:#14213A; --tn-ink2:#4A5670; --tn-ink3:#8894A0; --tn-line:#E6E2D8;
+  --tn-surf:#FFFFFF; --tn-bg:#F5F6F4; --tn-glow:0 0 16px rgba(155,89,182,.42);
+  --tn-sh:0 1px 2px rgba(20,33,58,.05),0 10px 30px rgba(20,33,58,.07);
+  background:var(--tn-bg)!important; color:var(--tn-ink);
+  font-family:'Be Vietnam Pro',system-ui,sans-serif;
+}
+#page-hh *,#page-hh-admin *{box-sizing:border-box}
+#page-hh #hh-body{max-width:760px;margin:0 auto;padding:0 2px}
+#page-hh-admin #hh-ad-body{max-width:1040px;margin:0 auto;padding:0 2px}
+#page-hh .tn-gate,#page-hh-admin .tn-gate{
+  max-width:400px;margin:24px auto;background:var(--tn-surf);border:1px solid var(--tn-line);
+  border-radius:18px;box-shadow:var(--tn-sh);padding:30px 26px;text-align:center}
+
+/* ── Tabs Online / Cửa hàng ── */
+.hh-tabs{display:flex;gap:6px;margin:10px 0 4px;padding:0 2px}
+.hh-tab{flex:1;padding:9px 0;border:1.5px solid var(--tn-line);border-radius:10px;
+  background:var(--tn-surf);color:var(--tn-ink2);font-size:13.5px;font-weight:600;
+  cursor:pointer;transition:all .15s}
+.hh-tab.on{background:var(--tn-teal);color:#fff;border-color:var(--tn-teal);box-shadow:var(--tn-glow)}
+.hh-tab:not(.on):hover{border-color:var(--tn-teal2);color:var(--tn-teal)}
+
+/* ── Bảng hoa hồng ── */
+.hh-tbl-wrap{margin:14px 0 10px;overflow-x:auto}
+.hh-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.hh-tbl th{background:#F7F7F5;color:var(--tn-ink2);font-weight:700;text-transform:uppercase;
+  letter-spacing:.03em;padding:9px 12px;border-bottom:2px solid var(--tn-line);font-size:11.5px}
+.hh-tbl td{padding:10px 12px;border-bottom:1px solid var(--tn-line)}
+.hh-tbl .r{text-align:right}
+.hh-tbl tr.hh-total td{border-top:2px solid var(--tn-ink);border-bottom:none;padding-top:11px}
+.hh-tbl tr.hh-total b{font-size:15px;color:var(--tn-teal)}
+
+/* ── Ghi chú ── */
+.hh-note{margin:12px 0 20px;padding:12px 15px;background:#FBFCFB;border:1px solid var(--tn-line);
+  border-radius:12px;font-size:12.5px;color:var(--tn-ink2);line-height:1.6}
+.hh-note span{font-weight:700;color:var(--tn-ink)}

@@ -67,6 +67,8 @@ const PQ_GROUPS = [
     { id:'tn.quanly',   ten:'Quản lý TN (đồng bộ / mở-ẩn / phản hồi)' },
     { id:'tu.xem_minh', ten:'Xem phiếu tạm ứng của mình', gd:true },
     { id:'tu.quanly',   ten:'Quản lý Tạm ứng (đồng bộ / mở-ẩn / phản hồi)' },
+    { id:'hh.xem_minh', ten:'Xem phiếu hoa hồng của mình', gd:true },     // [v18.272]
+    { id:'hh.quanly',   ten:'Quản lý Hoa hồng (đồng bộ / mở-ẩn)' },       // [v18.272]
   ]},
   { id:'hinhanh', ten:'Hình ảnh cửa hàng', quyen:[   // [v18.232]
     { id:'hinhanh.gui',    ten:'Chụp & gửi ảnh cửa hàng', gd:true },
@@ -103,7 +105,8 @@ const PQ_DEF_NV = ['chamcong.tu_cham','giocong.xem_minh','bando.xem','lichca.xem
                    'phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
                    'huongdan.xem',    // [v18.170] hướng dẫn chấm công — bật mặc định mọi NV/CTV
                    'hinhanh.gui',     // [v18.232] gửi ảnh cửa hàng
-                   'chiase.gui'];     // [v18.252] chia sẻ bán hàng
+                   'chiase.gui',      // [v18.252] chia sẻ bán hàng
+                   'hh.xem_minh'];    // [v18.272] hoa hồng cá nhân
 const PQ_DEFAULT = {
   ADMIN: PQ_ALL_IDS.slice(),
   QLNS:  ['nhansu.xem','nhansu.quanly','lichca.quanly','lichca.hoatdong','duyetyc.duyet','giocong.xem_all',
@@ -111,6 +114,7 @@ const PQ_DEFAULT = {
           'banhang.phien','banhang.dashboard','bangiao.quanly','bangiao.muckiemtra','muanon.xem','muanon.quanly',
           // [v18.153] QLNS đang thấy hôm nay
           'khuonmat.dangky','bosung.kiemsoat','tn.xem_minh','tu.xem_minh','tu.quanly',
+          'hh.xem_minh','hh.quanly',   // [v18.272]
           'livestream.xem','livestream.kiemsoat','livestream.phanhoi','huongdan.xem'],
   QLBH:  ['banhang.phien','banhang.dashboard','bangiao.quanly','muanon.xem','muanon.quanly','donnghi.tao',
           'nhansu.giamsat','lichca.hoatdong',
