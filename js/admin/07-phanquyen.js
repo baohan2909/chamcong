@@ -62,7 +62,7 @@ const PQ_GROUPS = [
     { id:'giaodien.dung',   ten:'Giao diện cá nhân hóa', gd:true },
     { id:'khuonmat.dangky', ten:'Đăng ký khuôn mặt', gd:true },
   ]},
-  { id:'thunhap', ten:'Thu nhập & Tạm ứng', quyen:[
+  { id:'thunhap', ten:'Quản lý tài chính', quyen:[
     { id:'tn.xem_minh', ten:'Xem phiếu thu nhập (TN) của mình', gd:true },
     { id:'tn.quanly',   ten:'Quản lý TN (đồng bộ / mở-ẩn / phản hồi)' },
     { id:'tu.xem_minh', ten:'Xem phiếu tạm ứng của mình', gd:true },
@@ -120,7 +120,7 @@ const PQ_DEFAULT = {
           'nhansu.giamsat','lichca.hoatdong',
           'nhansu.xem',   // [v18.154] "Tổng quan nhân sự" đổi gate sang nhansu.xem từ v18.32 — bổ sung kẻo bật restrictive là QLBH mất tile
           // [v18.153] QLBH đang thấy hôm nay
-          'khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem','huongdan.xem'],
+          'khuonmat.dangky','tn.xem_minh','tu.xem_minh','hh.xem_minh','livestream.xem','huongdan.xem'],
   CUA_HANG: ['banhang.phien','banhang.dashboard','donhang.nhan','bangiao.ca','muanon.xem','muanon.quanly',
           // [v18.154] các tile QLNS/CUA_HANG mà cửa hàng đang thấy theo vai trò (kẻo bật restrictive là mất)
           'nhansu.xem','lichca.quanly','duyetyc.duyet','nhansu.giamsat','diem.xem',
