@@ -64,8 +64,8 @@ function hhRenderShell(){
     return;
   }
   if(!HH.ky || !HH.kyList.find(k=>k.ky===HH.ky)) HH.ky=HH.kyList[0].ky;
-  const chips=HH.kyList.map(k=>'<button class="tn-ky-chip'+(k.ky===HH.ky?' on':'')+'" onclick="hhLoadKy(\''+k.ky+'\')">'+_hhEsc(k.ten||k.ky)+'</button>').join('');
-  root.innerHTML='<div class="tn-ky-bar">'+chips+'</div>'+
+  const kySel=HH.kyList.map(k=>'<option value="'+k.ky+'"'+(k.ky===HH.ky?' selected':'')+'>'+_hhEsc(k.ten||k.ky)+'</option>').join('');
+  root.innerHTML='<div class="tn-ky-bar"><select class="tn-sel" onchange="hhLoadKy(this.value)" style="font-weight:600">'+kySel+'</select></div>'+
     '<div class="hh-tabs"><button class="hh-tab'+(HH.tab==='ONLINE'?' on':'')+'" onclick="hhSwitchTab(\'ONLINE\')">Hoa hồng online</button>'+
     '<button class="hh-tab'+(HH.tab==='CUA_HANG'?' on':'')+'" onclick="hhSwitchTab(\'CUA_HANG\')">Hoa hồng cửa hàng</button></div>'+
     '<div id="hh-slip-wrap"><div class="tn-loading">Đang tải...</div></div>';
@@ -78,7 +78,6 @@ function hhSwitchTab(tab){
 }
 function hhLoadKy(ky){
   HH.ky=ky;
-  document.querySelectorAll('#hh-body .tn-ky-chip').forEach(c=>c.classList.toggle('on', (c.getAttribute('onclick')||'').indexOf("'"+ky+"'")>=0));
   const wrap=document.getElementById('hh-slip-wrap'); if(wrap)wrap.innerHTML='<div class="tn-loading">Đang tải...</div>';
   supa.rpc('fn_hh_my_phieu',{p_ma:HH.ma,p_password:HH.pw,p_ky:ky}).then(({data,error})=>{
     if(error||!data||!data.success){ if(wrap)wrap.innerHTML='<div class="tn-empty">'+_hhEsc((data&&data.error)||'Không tải được.')+'</div>'; return; }
