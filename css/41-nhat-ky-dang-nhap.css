@@ -1,0 +1,16 @@
+/* [v18.281] Lịch sử đăng nhập (js/core/16-nhat-ky-dang-nhap.js) */
+#nk-nen{position:fixed;inset:0;z-index:2147483040;background:var(--tp-nen-phu);display:flex;align-items:flex-end;justify-content:center;overscroll-behavior:contain}
+.nk-hop{width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;background:#fff;border-radius:20px 20px 0 0;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--tp-ink)}
+.nk-dau{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--tp-line);font-size:17px}
+.nk-ds{overflow:auto;padding:4px 20px calc(20px + env(safe-area-inset-bottom))}
+.nk-dong{padding:14px 0;border-bottom:1px solid var(--tp-line)}
+.nk-dong:last-child{border-bottom:none}
+.nk-hang{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.nk-nhan{flex:0 0 auto;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#E7F6F3;color:#0F6E56}
+.nk-nhan.loi{background:#FDECEC;color:#B42318}
+.nk-nhan.cu{background:#F1F5F9;color:#475569}
+.nk-gps{display:block;margin-top:6px;font-size:14px;font-weight:600;color:#0F6E56;text-decoration:underline}
+.nk-phu{margin-top:4px;font-size:12.5px;color:#475569;word-break:break-word}
+.nk-mo{margin-top:6px;font-size:12.5px;font-weight:600;color:#0F6E56}
+.nk-trong{padding:32px 0;text-align:center;font-size:14px;color:#475569}
+@media (min-width:900px){#nk-nen{align-items:center}.nk-hop{border-radius:16px;max-height:calc(100vh - 48px)}}

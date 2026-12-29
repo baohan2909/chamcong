@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.280',
+  'sys.cache_version': 'v18.281',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -1346,6 +1346,7 @@ function khoiDongApp(){
   // [v2-role] Kiểm tra đổi vị trí CTV⇄NV → buộc đăng nhập lại (delay để không chặn khởi động)
   if (typeof _kiemTraDoiViTri === 'function') setTimeout(_kiemTraDoiViTri, 1500);
   if (typeof _kiemTraHieuLucTaiKhoan === 'function') setTimeout(_kiemTraHieuLucTaiKhoan, 1800);
+  if (typeof nkNhip === 'function') nkNhip();   // [v18.281] NS00490: kiểm phiên + ghi vị trí đăng nhập
   if (typeof tbdKhoiDong === 'function') setTimeout(tbdKhoiDong, 4200);   // [v18.260] mời bật thông báo đẩy (sau hộp Chia sẻ)
   if (typeof csKhoiDong === 'function') setTimeout(csKhoiDong, (typeof csCoMoThang === 'function' && csCoMoThang()) ? 900 : 2600);  // [v18.256] link ?mo=chiase vào nhanh   // [v18.252] hộp thông báo Chia sẻ bán hàng  // [v18.140] đá phiên nếu mã đã chuyển (CTV→NS)
   if (typeof _loadMaPhanQuyenSet === 'function' && typeof _laCuaHang === 'function' && _laCuaHang()) _loadMaPhanQuyenSet();  // [v18.140] nạp sớm tập mã phân quyền để ẩn khỏi màn cửa hàng
@@ -3554,6 +3555,7 @@ function renderTaiKhoan(){
 
   // [v16.95] Thẻ tải ứng dụng
   if (typeof tkRefreshInstallCard === 'function') tkRefreshInstallCard();
+  { const _nk = document.getElementById('menu-nhat-ky'); if (_nk) _nk.style.display = SESSION.ma === 'NS00490' ? '' : 'none'; }   // [v18.281]
   if (typeof tbdVeTaiKhoan === 'function') tbdVeTaiKhoan();   // [v18.260] công tắc thông báo đẩy
   // [v17.67] Thẻ điểm phong độ + lịch sử trừ
   if (typeof taiDiemTaiKhoan === 'function') taiDiemTaiKhoan();
