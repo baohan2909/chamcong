@@ -4,7 +4,7 @@
 //  Nguồn: sheet HOA HỒNG ONLINE (15 cột A→O). Khớp NV theo Mã NS (cột O).
 // ═══════════════════════════════════════════════════════════════════════════
 const HH = { pw:null, ma:null, kyList:[], ky:null, data:null, tab:'ONLINE',
-             adKy:null, adData:null, adSearch:'', adTab:'ONLINE' };
+             adKy:null, adData:null, adSearch:'', adCH:'', adTab:'ONLINE' };
 
 const HH_KEYS=['stt','ma_nv','ma_bh','ho_ten','chuc_vu','cua_hang','ma_ch','khu_vuc','ngay_vao_lam',
   'dt_chinh','dt_sale','hh_chinh','hh_sale','tong_hh','ghi_chu'];
@@ -269,35 +269,55 @@ function hhAdminLoad(ky){
 function hhAdminRenderMain(){
   const root=document.getElementById('hh-ad-main'); if(!root) return;
   const list=HH.adData.danhSach||[];
-  const hienAllEff=!!HH.adData.hienAll && (!HH.adData.hienAllDen || new Date(HH.adData.hienAllDen).getTime()>Date.now());
+  const den=HH.adData.hienAllDen?new Date(HH.adData.hienAllDen):null;
+  const hienAllEff=!!HH.adData.hienAll && (!den||den.getTime()>Date.now());
   const online=list.filter(p=>p.loai==='ONLINE'), cuahang=list.filter(p=>p.loai==='CUA_HANG');
+  const hienCnt=list.filter(p=>p.hien).length;
   let h='<div class="tn-stats">'+
+    '<div class="tn-stat"><div class="n">'+list.length+'</div><div class="l">Phiếu</div></div>'+
     '<div class="tn-stat"><div class="n">'+online.length+'</div><div class="l">Online</div></div>'+
-    '<div class="tn-stat"><div class="n">'+cuahang.length+'</div><div class="l">Cửa hàng</div></div></div>';
+    '<div class="tn-stat"><div class="n">'+cuahang.length+'</div><div class="l">Cửa hàng</div></div>'+
+    '<div class="tn-stat"><div class="n">'+hienCnt+'</div><div class="l">Đang hiện</div></div></div>';
   h+='<div class="tn-card"><div class="tn-openall">'+
      '<label class="tn-tgl-lbl">Mở tất cả kỳ này <button class="tn-tgl'+(hienAllEff?' on':'')+'" onclick="hhAdOpenAll('+(!hienAllEff)+')"></button></label>'+
-     '<label class="tn-tgl-lbl">Hạn hồi <input type="text" id="hh-han" class="tn-inp sm" style="min-width:180px" placeholder="12h ngày 29.12.2026" value="'+_hhEsc(HH.adData.hanHoi||'')+'" onchange="hhAdSaveConfig()"></label>'+
+     '<select id="hh-openall-dur" class="tn-sel sm" onchange="hhAdDurChange(this.value)" title="Thời hạn mở"><option value="0">Vĩnh viễn</option><option value="24">Trong 24 giờ</option><option value="72">Trong 3 ngày</option><option value="168">Trong 7 ngày</option><option value="date">Đến ngày…</option></select>'+
+     '<input id="hh-openall-date" type="datetime-local" class="tn-inp sm" style="display:none">'+
+     _hhOpenAllStatus(hienAllEff,den)+
+     '<label class="tn-tgl-lbl">Hạn hồi <input type="text" id="hh-han" class="tn-inp sm" style="min-width:150px" placeholder="12h ngày 29.12.2026" value="'+_hhEsc(HH.adData.hanHoi||'')+'" onchange="hhAdSaveConfig()"></label>'+
      '<label class="tn-tgl-lbl">Zalo <input type="text" id="hh-zalo" class="tn-inp sm" style="min-width:120px" value="'+_hhEsc(HH.adData.zalo||'')+'" placeholder="0902753345" onchange="hhAdSaveConfig()"></label>'+
      '</div></div>';
   h+='<div class="hh-tabs" style="margin:12px 0"><button class="hh-tab'+(HH.adTab==='ONLINE'?' on':'')+'" onclick="hhAdSwitchTab(\'ONLINE\')">Online ('+online.length+')</button>'+
      '<button class="hh-tab'+(HH.adTab==='CUA_HANG'?' on':'')+'" onclick="hhAdSwitchTab(\'CUA_HANG\')">Cửa hàng ('+cuahang.length+')</button></div>';
+  const chSet=[...new Set(list.map(p=>p.cuaHang||'').filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
   h+='<div class="tn-ad-tools"><div class="tn-ad-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'+
-     '<input id="hh-ad-search" type="search" placeholder="Tìm tên hoặc mã…" value="'+_hhEsc(HH.adSearch||'')+'" oninput="hhAdFilter()"></div></div>';
+     '<input id="hh-ad-search" type="search" placeholder="Tìm tên hoặc mã nhân viên…" value="'+_hhEsc(HH.adSearch||'')+'" oninput="hhAdFilter()"></div>'+
+     '<select id="hh-ad-ch" class="tn-sel sm" onchange="hhAdFilter()"><option value="">Tất cả cửa hàng ('+chSet.length+')</option>'+
+       chSet.map(ch=>'<option value="'+_hhEsc(ch)+'"'+(HH.adCH===ch?' selected':'')+'>'+_hhEsc(ch)+'</option>').join('')+'</select></div>';
   h+='<div id="hh-ad-tbl"></div>';
   root.innerHTML=h;
   hhAdRenderTable();
+}
+function hhAdDurChange(v){ const d=document.getElementById('hh-openall-date'); if(d)d.style.display=(v==='date')?'':'none'; }
+function _hhOpenAllStatus(eff,den){
+  if(!eff) return '<span class="tn-openall-st">Đang ẩn với NV</span>';
+  if(!den) return '<span class="tn-openall-st">Đang mở · vĩnh viễn</span>';
+  if(den.getTime()-Date.now()<=0) return '<span class="tn-openall-st">Đã hết hạn (ẩn)</span>';
+  const pad=n=>('0'+n).slice(-2);
+  const ms=den.getTime()-Date.now(), h=Math.floor(ms/3600000), m=Math.floor((ms%3600000)/60000);
+  return '<span class="tn-openall-st">Đang mở · còn '+h+'h'+pad(m)+'</span>';
 }
 function hhAdSwitchTab(tab){
   HH.adTab=tab;
   document.querySelectorAll('#hh-ad-main .hh-tab').forEach(b=>b.classList.toggle('on', b.textContent.indexOf(tab==='ONLINE'?'Online':'Cửa hàng')>=0));
   hhAdRenderTable();
 }
-function hhAdFilter(){ HH.adSearch=((document.getElementById('hh-ad-search')||{}).value||'').trim(); hhAdRenderTable(); }
+function hhAdFilter(){ HH.adSearch=((document.getElementById('hh-ad-search')||{}).value||'').trim(); HH.adCH=((document.getElementById('hh-ad-ch')||{}).value||''); hhAdRenderTable(); }
 function hhAdRenderTable(){
   const box=document.getElementById('hh-ad-tbl'); if(!box||!HH.adData) return;
   let list=(HH.adData.danhSach||[]).filter(p=>p.loai===HH.adTab);
   const q=(HH.adSearch||'').toLowerCase();
   if(q) list=list.filter(p=>String(p.hoTen||'').toLowerCase().indexOf(q)>=0 || String(p.maNV||'').toLowerCase().indexOf(q)>=0 || String(p.maBH||'').toLowerCase().indexOf(q)>=0);
+  if(HH.adCH) list=list.filter(p=>String(p.cuaHang||'')===HH.adCH);
   const hienAllEff=!!HH.adData.hienAll && (!HH.adData.hienAllDen || new Date(HH.adData.hienAllDen).getTime()>Date.now());
   let h='<table class="tn-tbl"><thead><tr><th>Nhân viên</th><th>Cửa hàng</th><th class="r">Tổng HH</th><th>Hiện</th></tr></thead><tbody>';
   list.forEach(p=>{
@@ -309,7 +329,13 @@ function hhAdRenderTable(){
   box.innerHTML=h;
 }
 function hhAdOpenAll(v){
-  supa.rpc('fn_hh_admin_toggle',{p_ma:HH.ma,p_password:HH.pw,p_ky:HH.adKy,p_all:!!v}).then(({data})=>{
+  let den=null;
+  if(v){
+    const dur=((document.getElementById('hh-openall-dur')||{}).value)||'0';
+    if(dur==='date'){ const dv=(document.getElementById('hh-openall-date')||{}).value; if(!dv){ if(typeof showToast==='function')showToast('Chọn ngày giờ tự tắt','warn'); return; } den=new Date(dv).toISOString(); }
+    else if(dur!=='0'){ den=new Date(Date.now()+parseInt(dur)*3600000).toISOString(); }
+  }
+  supa.rpc('fn_hh_admin_toggle',{p_ma:HH.ma,p_password:HH.pw,p_ky:HH.adKy,p_all:!!v,p_den:den}).then(({data})=>{
     if(data&&data.success){ if(typeof showToast==='function')showToast(v?'Đã mở tất cả':'Đã ẩn tất cả','ok'); hhAdminLoad(HH.adKy); }
     else if(typeof showToast==='function')showToast((data&&data.error)||'Lỗi','warn');
   });
