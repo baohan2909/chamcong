@@ -328,6 +328,10 @@ function hhAdminRenderMain(){
      '<select id="hh-ad-ch" class="tn-sel sm" onchange="hhAdFilter()"><option value="">Tất cả cửa hàng ('+chSet.length+')</option>'+
        chSet.map(ch=>'<option value="'+_hhEsc(ch)+'"'+(HH.adCH===ch?' selected':'')+'>'+_hhEsc(ch)+'</option>').join('')+'</select></div>';
   h+='<div id="hh-ad-tbl"></div>';
+  h+='<div class="tn-card tn-danger"><div class="tn-danger-t">Vùng xóa dữ liệu · kỳ '+_hhEsc(HH.adKy||'')+'</div><div class="tn-danger-row">'+
+     '<button class="tn-btn-danger" onclick="hhAdClearResponses()">↺ Xóa phản hồi NV<small>Reset "đã xem/xác nhận" + xóa ý kiến</small></button>'+
+     '<button class="tn-btn-danger solid" onclick="hhAdClearData()">Xóa toàn bộ dữ liệu kỳ<small>Xóa sạch phiếu để nạp lại</small></button>'+
+     '</div><div class="tn-danger-note">Thao tác không hoàn tác được.</div></div>';
   root.innerHTML=h;
   hhAdRenderTable();
 }
@@ -405,6 +409,21 @@ function hhAdSaveConfig(){
   });
 }
 
+function hhAdClearResponses(){
+  if(!confirm('Xóa phản hồi NV kỳ '+HH.adKy+'?\nReset "đã xem/xác nhận" + xóa ý kiến.\nKhông hoàn tác được.')) return;
+  supa.rpc('fn_hh_admin_clear_responses',{p_ma:HH.ma,p_password:HH.pw,p_ky:HH.adKy}).then(({data})=>{
+    if(data&&data.success){ if(typeof showToast==='function')showToast('Đã xóa phản hồi','ok'); hhAdminLoad(HH.adKy); }
+    else if(typeof showToast==='function')showToast((data&&data.error)||'Lỗi','warn');
+  });
+}
+function hhAdClearData(){
+  if(!confirm('XÓA TOÀN BỘ dữ liệu kỳ '+HH.adKy+'?\nXóa sạch phiếu để nạp lại.\nKhông hoàn tác được.')) return;
+  supa.rpc('fn_hh_admin_clear',{p_ma:HH.ma,p_password:HH.pw,p_ky:HH.adKy}).then(({data})=>{
+    if(data&&data.success){ if(typeof showToast==='function')showToast('Đã xóa '+((data.so_phieu)||0)+' phiếu','ok'); hhAdminLoad(HH.adKy); }
+    else if(typeof showToast==='function')showToast((data&&data.error)||'Lỗi','warn');
+  });
+}
+
 /* Globals */
 window.hhInitPage=hhInitPage; window.hhVerify=hhVerify; window.hhLoadKy=hhLoadKy;
 window.hhSwitchTab=hhSwitchTab;
@@ -413,3 +432,6 @@ window.hhAdminImport=hhAdminImport; window.hhAdminLoad=hhAdminLoad;
 window.hhAdSwitchTab=hhAdSwitchTab; window.hhAdFilter=hhAdFilter;
 window.hhAdOpenAll=hhAdOpenAll; window.hhAdToggleOne=hhAdToggleOne;
 window.hhAdViewSlip=hhAdViewSlip; window.hhAdSaveConfig=hhAdSaveConfig;
+window.hhAdClearResponses=hhAdClearResponses; window.hhAdClearData=hhAdClearData;
+window.hhConfirm=hhConfirm; window.hhSendFb=hhSendFb; window.hhToggleFb=hhToggleFb;
+window.hhAdDurChange=hhAdDurChange;
