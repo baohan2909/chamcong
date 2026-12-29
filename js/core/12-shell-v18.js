@@ -93,6 +93,7 @@
     }
     out.push({ sec: 'Hệ thống' });
     out.push({ label: 'Tài khoản', ic: _ic.acc, page: 'taikhoan', act: function () { goToPage('taikhoan'); } });
+    out.push({ label: 'Giao diện', page: 'giaodien', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14.5L20 4l1 1M7 14a3.5 3.5 0 0 0-3.500 3.500c0 1.500-1 2.500-1.500 2.500 1 1 2.700 1.500 4.500 1.500a3.800 3.800 0 0 0 4-4A3.500 3.500 0 0 0 7 14z"/></svg>', act: function () { goToPage('giaodien'); } });   // [v18.282] mọi tài khoản
     // [v18.155] Quản trị: qua coQuyen('admin.truycap') để phân quyền Riêng ẩn được (trước check vai trò ADMIN thô)
     var _canAdmin = (typeof coQuyen === 'function')
       ? coQuyen('admin.truycap')

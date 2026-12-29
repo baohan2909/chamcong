@@ -105,7 +105,50 @@
   // ── Thẻ chọn chủ đề trong màn Giao diện (#cd-root) ──
   var IC_TICK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   function CHA_ten() { try { var t = (SESSION.ten || '').trim().split(/\s+/).slice(-1)[0] || ''; return t.replace(/[<>&"']/g, ''); } catch (e) { return ''; } }
+  function _cacThe(ht) {
+    return KIEU.map(function (x) {
+      return '<button type="button" class="cd-o k-' + (x.k || 'mac_dinh') + (ht === x.id ? ' on' : '') + '" aria-pressed="' + (ht === x.id) + '" onclick="cdChon(\'' + x.id + '\')"><span class="cd-tick">' + IC_TICK + '</span>'
+        + '<div class="cd-xem"><div class="h"></div><div class="b"></div><div class="c"></div></div>'
+        + '<div class="cd-ten">' + x.ten + '</div><div class="cd-mo">' + x.mo + '</div></button>';
+    }).join('');
+  }
+
+  // ── BẢNG MỜI CHỌN GIAO DIỆN (v18.282): tự hiện 1 lần cho MỌI tài khoản (kể cả cửa hàng) trên mỗi máy ──
+  function _khoaMoi() { return (typeof SESSION !== 'undefined' && SESSION && SESSION.ma) ? 'ns_tet_moi_' + SESSION.ma : null; }
+  function _veMoi() {
+    var el = document.querySelector('#cd-moi .cd-the'); if (!el) return;
+    el.innerHTML = _cacThe(cdHienTai());
+  }
+  window.cdMoiMo = function () {
+    if (document.getElementById('cd-moi')) return;
+    var d = document.createElement('div'); d.id = 'cd-moi';
+    d.innerHTML = '<div class="cd-moi-hop" role="dialog" aria-modal="true" aria-label="Chọn giao diện Tết">'
+      + '<div class="cd-moi-dau"><div><div class="t">Chọn giao diện Tết</div><div class="s">Bấm vào kiểu thích, app đổi ngay</div></div>'
+      + '<button type="button" class="x" aria-label="Đóng" onclick="cdMoiDong()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>'
+      + '<div class="cd-moi-than"><div class="cd-the"></div></div>'
+      + '<div class="cd-moi-chan"><button type="button" class="ok" onclick="cdMoiDong()">Dùng kiểu này</button><div class="s">Đổi lại lúc nào cũng được: Trang chủ, mục Giao diện</div></div></div>';
+    d.addEventListener('click', function (e) { if (e.target === d) cdMoiDong(); });
+    document.body.appendChild(d); _veMoi();
+  };
+  window.cdMoiDong = function () {
+    var k = _khoaMoi(); if (k) _lsSet(k, '1');
+    var d = document.getElementById('cd-moi'); if (d) d.remove();
+  };
+  // Chỉ hiện khi đã đăng nhập, đang ở trang chính và KHÔNG có hộp nào khác đang mở (điểm giữa màn hình thuộc về trang)
+  setInterval(function () {
+    try {
+      var k = _khoaMoi(); if (!k || document.hidden || _ls(k) || document.getElementById('cd-moi')) return;
+      if (['home', 'chamcong', 'banhang'].indexOf(currentPage) < 0) return;
+      var ln = document.getElementById('login-screen'); if (ln && getComputedStyle(ln).display !== 'none') return;
+      var e = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      if (!e || !e.closest('.page')) return;
+      var g = document.activeElement; if (g && /^(INPUT|TEXTAREA|SELECT)$/.test(g.tagName)) return;
+      cdMoiMo();
+    } catch (e) {}
+  }, 2500);
+
   function cdVeThe() {
+    _veMoi();
     var root = document.getElementById('cd-root');
     if (!root) return;
     var ht = cdHienTai(), cn = cdCaNhan(), he = cdHeThong();
@@ -114,12 +157,7 @@
     var h = '';
     h += '<div class="gd-title">Chủ đề giao diện</div>';
     h += '<div class="gd-subtitle">' + (cn ? 'Bạn đang tự chọn chủ đề trên máy này.' : 'Đang theo chủ đề hệ thống: ' + tenHe + '.') + '</div>';
-    h += '<div class="cd-the">';
-    KIEU.forEach(function (x) {
-      h += '<button type="button" class="cd-o k-' + (x.k || 'mac_dinh') + (ht === x.id ? ' on' : '') + '" onclick="cdChon(\'' + x.id + '\')"><span class="cd-tick">' + IC_TICK + '</span>'
-        + '<div class="cd-xem"><div class="h"></div><div class="b"></div><div class="c"></div></div>'
-        + '<div class="cd-ten">' + x.ten + '</div><div class="cd-mo">' + x.mo + '</div></button>';
-    });
+    h += '<div class="cd-the">' + _cacThe(ht);
     h += '</div>';
     if (cn) h += '<div style="margin:6px 2px 0"><button type="button" class="cd-link" onclick="cdChon(null)">Dùng theo chủ đề hệ thống</button></div>';
     if (ht !== 'mac_dinh') {

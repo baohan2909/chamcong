@@ -1072,3 +1072,7 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - Lựa chọn cá nhân dùng khóa MỚI `ns_chu_de_tet` (khóa Noel cũ bỏ) → mọi người đều bắt đầu ở Tết. Máy mới / chưa có cấu hình cũng vào Tết.
 - MÀU TOÀN APP ĐI THEO CHỦ ĐỀ: các màu xanh viết cứng trong css/ đã bọc biến `var(--td-dam,#1E5F63)`, `--td-sang`, `--td-nhat`, `--td-rgb`, `--td-rgb2`, `--td-grad`, số KPI `--td-so`. Chủ đề Mặc định không đặt biến → giữ y màu cũ. Viết CSS mới thì dùng các biến này.
 - Hoa rơi (canvas `#cd-hoa`, khóa `ns_hoa_roi`) thay tuyết rơi. Trang chủ có chip `#hub-tet` đếm ngày tới 06/02/2027.
+
+## ⏩ NỐI TIẾP (v18.282 · 29/12/2026 — MỌI TÀI KHOẢN ĐỀU ĐƯỢC CHỌN GIAO DIỆN)
+- Bảng "Chọn giao diện Tết" (`#cd-moi`, `cdMoiMo/cdMoiDong` trong `13-chu-de.js`) tự hiện 1 lần/tài khoản/máy (khóa `ns_tet_moi_<mã>`), chỉ ở trang home/chamcong/banhang và khi không có hộp khác đang mở hay ô nhập đang gõ.
+- Trang chủ thêm thẻ "Giao diện", thanh menu (mục Hệ thống) thêm "Giao diện" cho mọi vai trò, gồm tài khoản cửa hàng.

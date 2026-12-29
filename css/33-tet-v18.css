@@ -527,6 +527,22 @@ html.cd-tet body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{height:1
 .cd-o.k-tu_dong .cd-xem .b{background:linear-gradient(90deg,#D9950F 0%,#FFE08A 50%,#8E0E1B 50%,#DC3A34 100%)}
 /* Biểu tượng thẻ canh trái thẳng hàng chữ, tránh đụng cành hoa góc phải */
 html.cd-tet body.ns18-shell #page-home.ns18 .hub-card .hub-ic:not(#_){justify-content:flex-start!important;margin-left:0!important}
+/* Bảng mời chọn giao diện */
+.cd-o{display:flex;flex-direction:column;justify-content:flex-start}.cd-o .cd-xem{width:100%;flex:none}
+html.cd-tet #page-home .hub-dx{flex-wrap:nowrap;gap:6px}html.cd-tet #page-home .hub-dx .t{white-space:nowrap}html.cd-tet #page-home .hub-dx button{padding:0 11px}
+#cd-moi{position:fixed;inset:0;z-index:2200;background:rgba(20,10,8,.52);display:flex;align-items:flex-end;justify-content:center;font-family:'Inter','Be Vietnam Pro',system-ui,sans-serif}
+#cd-moi .cd-moi-hop{width:100%;max-width:560px;max-height:88vh;max-height:88dvh;background:#fff;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -12px 40px rgba(40,10,6,.28);animation:cdMoiLen .22s ease}
+@keyframes cdMoiLen{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+#cd-moi .cd-moi-dau{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 16px 8px}
+#cd-moi .cd-moi-dau .t{font-size:18px;font-weight:800;color:#14213A}
+#cd-moi .s{font-size:12.5px;color:#5F6880;margin-top:3px}
+#cd-moi .x{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:#F3F1EC;color:#4A5670;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#cd-moi .cd-moi-than{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 8px}
+#cd-moi .cd-moi-chan{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #EFE9DD;text-align:center}
+#cd-moi .cd-moi-chan .s{margin-top:8px}
+#cd-moi .ok{width:100%;height:50px;border:0;border-radius:14px;font:inherit;font-size:15.5px;font-weight:800;color:#fff;background:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%));cursor:pointer}
+@media (min-width:900px){#cd-moi{align-items:center}#cd-moi .cd-moi-hop{max-width:760px;border-radius:22px}}
+@media (prefers-reduced-motion:reduce){#cd-moi .cd-moi-hop{animation:none}}
 /* Chip đếm ngày tới Tết ở băng chào trang chủ */
 .hub-tet{display:none}
 html.cd-tet body.ns18-shell #page-home.ns18 .hub-tet.co:not(#_){display:inline-flex;align-items:center;height:24px;margin-top:9px;padding:0 10px;border-radius:12px;background:rgba(0,0,0,.30);border:1px solid rgba(255,223,142,.5);font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap}
