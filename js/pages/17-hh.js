@@ -85,20 +85,12 @@ function hhLoadKy(ky){
     HH.data=data; hhRenderData();
   }).catch(()=>{ if(wrap)wrap.innerHTML='<div class="tn-empty">Lỗi kết nối.</div>'; });
 }
-function hhRenderData(){
-  const wrap=document.getElementById('hh-slip-wrap'); if(!wrap||!HH.data) return;
-  const phieuArr=HH.data.phieu||[];
-  const phieu=phieuArr.find(p=>p.loai===HH.tab);
-  if(!phieu){
-    wrap.innerHTML='<div class="tn-empty" style="margin-top:16px">'+
-      (HH.tab==='CUA_HANG'?'Chưa có dữ liệu hoa hồng cửa hàng.':'Chưa có dữ liệu hoa hồng online.')+'</div>';
-    return;
-  }
-  const d=phieu.duLieu||{};
-  let h='<div class="tn-slip">';
-  h+='<div class="tn-slip-head"><div><div class="tn-kicker">HOA HỒNG · Kỳ '+_hhEsc((HH.data.ky||'').replace('-','/'))+'</div>'+
-     '<div class="tn-slip-title">Hoa hồng '+(HH.tab==='ONLINE'?'online':'cửa hàng')+' '+_hhEsc(HH.data.kyTen||HH.data.ky)+'</div></div></div>';
+function _hhSlipHtml(d, ky, kyTen, tab, opts){
+  opts=opts||{};
   const maNvLine=(d.ma_nv||'')+((d.ma_bh&&d.ma_bh!==d.ma_nv)?' · '+d.ma_bh:'');
+  let h='<div class="tn-slip">';
+  h+='<div class="tn-slip-head"><div><div class="tn-kicker">HOA HỒNG · Kỳ '+_hhEsc((ky||'').replace('-','/'))+'</div>'+
+     '<div class="tn-slip-title">Hoa hồng '+(tab==='ONLINE'?'online':'cửa hàng')+' '+_hhEsc(kyTen||ky)+'</div></div></div>';
   h+='<div class="tn-who">'+
      _hhWho('Họ và tên', d.ho_ten)+
      _hhWho('Mã nhân viên', maNvLine)+
@@ -116,8 +108,28 @@ function hhRenderData(){
   h+='<tr class="hh-total"><td><b>Tổng</b></td><td></td><td class="r"><b>'+_hhMoney(tongHH)+'</b></td></tr>';
   h+='</tbody></table></div>';
   if(d.ghi_chu){ h+='<div class="hh-note"><span>Ghi chú:</span> '+_hhEsc(d.ghi_chu)+'</div>'; }
+  h+=_hhNoteHtml(opts.zalo, opts.hanHoi);
   h+='</div>';
-  wrap.innerHTML=h;
+  return h;
+}
+function _hhNoteHtml(zalo, hanHoi){
+  if(!zalo && !hanHoi) return '';
+  let h='<div class="tu-note" style="margin:14px 18px 8px"><div class="hd">Lưu ý:</div><ul>';
+  h+='<li>Nếu có thắc mắc, Anh/Chị liên hệ qua Zalo Nhân sự: <span class="zalo">'+_hhEsc(zalo||'')+'</span>'+(hanHoi?' (trước <b>'+_hhEsc(hanHoi)+'</b>)':'')+'</li>';
+  h+='</ul><div class="thanks">Trân trọng!</div></div>';
+  return h;
+}
+function hhRenderData(){
+  const wrap=document.getElementById('hh-slip-wrap'); if(!wrap||!HH.data) return;
+  const phieuArr=HH.data.phieu||[];
+  const phieu=phieuArr.find(p=>p.loai===HH.tab);
+  if(!phieu){
+    wrap.innerHTML='<div class="tn-empty" style="margin-top:16px">'+
+      (HH.tab==='CUA_HANG'?'Chưa có dữ liệu hoa hồng cửa hàng.':'Chưa có dữ liệu hoa hồng online.')+'</div>';
+    return;
+  }
+  wrap.innerHTML=_hhSlipHtml(phieu.duLieu||{}, HH.data.ky, HH.data.kyTen, HH.tab,
+    {zalo:HH.data.zalo, hanHoi:HH.data.hanHoi});
 }
 
 // ═══ ADMIN ═══════════════════════════════════════════════════════════════
@@ -265,6 +277,8 @@ function hhAdminRenderMain(){
     '<div class="tn-stat"><div class="n">'+cuahang.length+'</div><div class="l">Cửa hàng</div></div></div>';
   h+='<div class="tn-card"><div class="tn-openall">'+
      '<label class="tn-tgl-lbl">Mở tất cả kỳ này <button class="tn-tgl'+(hienAllEff?' on':'')+'" onclick="hhAdOpenAll('+(!hienAllEff)+')"></button></label>'+
+     '<label class="tn-tgl-lbl">Hạn hồi <input type="text" id="hh-han" class="tn-inp sm" style="min-width:180px" placeholder="12h ngày 29.12.2026" value="'+_hhEsc(HH.adData.hanHoi||'')+'" onchange="hhAdSaveConfig()"></label>'+
+     '<label class="tn-tgl-lbl">Zalo <input type="text" id="hh-zalo" class="tn-inp sm" style="min-width:120px" value="'+_hhEsc(HH.adData.zalo||'')+'" placeholder="0902753345" onchange="hhAdSaveConfig()"></label>'+
      '</div></div>';
   h+='<div class="hh-tabs" style="margin:12px 0"><button class="hh-tab'+(HH.adTab==='ONLINE'?' on':'')+'" onclick="hhAdSwitchTab(\'ONLINE\')">Online ('+online.length+')</button>'+
      '<button class="hh-tab'+(HH.adTab==='CUA_HANG'?' on':'')+'" onclick="hhAdSwitchTab(\'CUA_HANG\')">Cửa hàng ('+cuahang.length+')</button></div>';
@@ -314,30 +328,20 @@ function hhAdViewSlip(maNV){
   if(!p){ if(typeof showToast==='function')showToast('Không tìm thấy phiếu.','warn'); return; }
   const d=p.duLieu||{};
   if(!d.ho_ten && !d.ma_nv){ if(typeof showToast==='function')showToast('Chưa có dữ liệu chi tiết — chị chạy SQL cập nhật rồi tải lại.','warn'); return; }
-  const maNvLine=(d.ma_nv||'')+((d.ma_bh&&d.ma_bh!==d.ma_nv)?' · '+d.ma_bh:'');
+  const kyTen=HH.adData&&HH.adData.kyList?((HH.adData.kyList.find(k=>k.ky===HH.adKy)||{}).ten||HH.adKy):HH.adKy;
   let h='<div class="hh-modal-overlay" onclick="if(event.target===this)this.remove()"><div class="hh-modal">';
   h+='<div class="hh-modal-close" onclick="this.closest(\'.hh-modal-overlay\').remove()">&times;</div>';
-  h+='<div class="tn-slip-head" style="margin-bottom:12px"><div><div class="tn-kicker">HOA HỒNG · Kỳ '+_hhEsc((HH.adKy||'').replace('-','/'))+'</div>'+
-     '<div class="tn-slip-title">'+_hhEsc(d.ho_ten||maNV)+'</div></div></div>';
-  h+='<div class="tn-who">'+
-     _hhWho('Họ và tên', d.ho_ten)+
-     _hhWho('Mã nhân viên', maNvLine)+
-     _hhWho('Cửa hàng', (d.cua_hang||'')+(d.ma_ch?' · '+d.ma_ch:''))+
-     _hhWho('Chức vụ', d.chuc_vu)+
-     _hhWho('Ngày vào làm', _hhDate(d.ngay_vao_lam))+
-     _hhWho('Khu vực', d.khu_vuc)+
-     '</div>';
-  h+='<div class="hh-tbl-wrap"><table class="hh-tbl"><thead><tr><th>Loại hàng</th><th class="r">Doanh thu</th><th class="r">Hoa hồng</th></tr></thead><tbody>';
-  const dtC=_hhNum(d.dt_chinh), dtS=_hhNum(d.dt_sale);
-  const hhC=_hhNum(d.hh_chinh), hhS=_hhNum(d.hh_sale);
-  const tongHH=_hhNum(d.tong_hh) || (hhC+hhS);
-  if(dtC||hhC) h+='<tr><td>Hàng chính (10%)</td><td class="r">'+_hhMoney(dtC)+'</td><td class="r">'+_hhMoney(hhC)+'</td></tr>';
-  if(dtS||hhS) h+='<tr><td>Hàng sale (3%)</td><td class="r">'+_hhMoney(dtS)+'</td><td class="r">'+_hhMoney(hhS)+'</td></tr>';
-  h+='<tr class="hh-total"><td><b>Tổng</b></td><td></td><td class="r"><b>'+_hhMoney(tongHH)+'</b></td></tr>';
-  h+='</tbody></table></div>';
-  if(d.ghi_chu){ h+='<div class="hh-note"><span>Ghi chú:</span> '+_hhEsc(d.ghi_chu)+'</div>'; }
+  h+=_hhSlipHtml(d, HH.adKy, kyTen, HH.adTab, {zalo:HH.adData.zalo, hanHoi:HH.adData.hanHoi});
   h+='</div></div>';
   document.body.insertAdjacentHTML('beforeend', h);
+}
+function hhAdSaveConfig(){
+  const zalo=((document.getElementById('hh-zalo')||{}).value||'').trim()||null;
+  const han=((document.getElementById('hh-han')||{}).value||'').trim()||null;
+  supa.rpc('fn_hh_admin_config',{p_ma:HH.ma,p_password:HH.pw,p_ky:HH.adKy,p_zalo:zalo,p_han_hoi:han}).then(({data})=>{
+    if(data&&data.success){ if(typeof showToast==='function')showToast('Đã lưu','ok'); if(HH.adData){HH.adData.zalo=zalo;HH.adData.hanHoi=han;} }
+    else if(typeof showToast==='function')showToast((data&&data.error)||'Lỗi','warn');
+  });
 }
 
 /* Globals */
@@ -347,4 +351,4 @@ window.hhAdminInitPage=hhAdminInitPage; window.hhAdminVerify=hhAdminVerify;
 window.hhAdminImport=hhAdminImport; window.hhAdminLoad=hhAdminLoad;
 window.hhAdSwitchTab=hhAdSwitchTab; window.hhAdFilter=hhAdFilter;
 window.hhAdOpenAll=hhAdOpenAll; window.hhAdToggleOne=hhAdToggleOne;
-window.hhAdViewSlip=hhAdViewSlip;
+window.hhAdViewSlip=hhAdViewSlip; window.hhAdSaveConfig=hhAdSaveConfig;
