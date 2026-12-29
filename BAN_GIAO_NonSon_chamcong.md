@@ -1059,3 +1059,8 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - Nhân viên chốt câu cuối là gửi ngay (`soanBaoCao` → `gui()`, bản `LUAT`), không chờ AI, không cần bấm gửi. Mạng lỗi thì hiện lại nút "Gửi ban quản lý". Chế độ xem thử của quản lý vẫn gọi AI như cũ.
 - `fn_cs_gui` → `_cs_soan_goi(id)` → máy chủ `chia-se-soan` soạn nền rồi ghi `bao_cao`, đẩy lại Hàng hóa. `_cs_soan_quet()` (pg_cron `cs-soan-quet`, 3 phút) gọi lại bản chưa có AI, tối đa 5 lần (`soan_lan`, `soan_luc`).
 - Người chấm vị trí đội sale không tính: view `cs_cham_cong` (loại theo `_cs_nhan_sale`), các hàm Chia sẻ đọc view này thay `cham_cong`.
+
+## v18.279 — Chia sẻ bán hàng: thêm khu vực Miền Đông (29/12/2026)
+- `_cs_tu_mo_chay(p_kv, p_han)`: mặc định Hồ Chí Minh, hạn 10 giờ; `cs_tu_mo` khóa (ngay, khu_vuc). Lịch `cs-tu-mo-sang-md` chạy Đông Nam Bộ mỗi sáng 7:40, cùng tiêu chí.
+- Báo cáo tổng hợp tách theo khu vực (`p_kv` 'TP.HCM' | 'Miền Đông') ở các hàm `_cs_th_*`, `fn_cs_tong_hop`, Edge `chia-se-tong`; `_cs_th_kv` đổi sang tên khu vực của cửa hàng.
+- Màn quản lý: đổi Khu vực thì đổi luôn báo cáo tổng hợp.
