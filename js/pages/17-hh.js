@@ -88,8 +88,10 @@ function _hhSlipHtml(d, ky, kyTen, tab, opts){
   opts=opts||{};
   const maNvLine=(d.ma_nv||'')+((d.ma_bh&&d.ma_bh!==d.ma_nv)?' · '+d.ma_bh:'');
   let h='<div class="tn-slip">';
+  const daXN=!!opts.xacNhanLuc;
   h+='<div class="tn-slip-head"><div><div class="tn-kicker">HOA HỒNG · Kỳ '+_hhEsc((ky||'').replace('-','/'))+'</div>'+
-     '<div class="tn-slip-title">Hoa hồng '+(tab==='ONLINE'?'online':'cửa hàng')+' '+_hhEsc(kyTen||ky)+'</div></div></div>';
+     '<div class="tn-slip-title">Hoa hồng '+(tab==='ONLINE'?'online':'cửa hàng')+' '+_hhEsc(kyTen||ky)+'</div></div>'+
+     (opts.showChip!==false?'<span class="tn-chip '+(daXN?'ok':'live')+'"><span class="tn-dot"></span>'+(daXN?'Đã xác nhận':'Đang mở')+'</span>':'')+'</div>';
   h+='<div class="tn-who">'+
      _hhWho('Họ và tên', d.ho_ten)+
      _hhWho('Mã nhân viên', maNvLine)+
@@ -127,8 +129,42 @@ function hhRenderData(){
       (HH.tab==='CUA_HANG'?'Chưa có dữ liệu hoa hồng cửa hàng.':'Chưa có dữ liệu hoa hồng online.')+'</div>';
     return;
   }
-  wrap.innerHTML=_hhSlipHtml(phieu.duLieu||{}, HH.data.ky, HH.data.kyTen, HH.tab,
-    {zalo:HH.data.zalo, hanHoi:HH.data.hanHoi});
+  const daXN=!!phieu.xacNhanLuc;
+  let h=_hhSlipHtml(phieu.duLieu||{}, HH.data.ky, HH.data.kyTen, HH.tab,
+    {zalo:HH.data.zalo, hanHoi:HH.data.hanHoi, xacNhanLuc:phieu.xacNhanLuc});
+  h+='<div class="tn-slip-foot">';
+  if(!daXN){
+    h+='<div class="tn-actions"><button class="tn-btn-ok wide" onclick="hhConfirm('+phieu.id+')">Đã xem &amp; xác nhận</button>'+
+       '<button class="tn-btn-ghost" onclick="hhToggleFb()">Gửi ý kiến</button></div>';
+  } else {
+    h+='<div class="tn-confirmed">✓ Bạn đã xác nhận lúc '+_hhEsc(_hhDt(phieu.xacNhanLuc))+'</div>'+
+       '<button class="tn-btn-ghost" onclick="hhToggleFb()" style="margin-top:8px">Gửi ý kiến</button>';
+  }
+  h+='<div id="hh-fb" class="tn-fb" style="display:none"><textarea id="hh-fb-inp" class="tn-ta" placeholder="Nếu có sai sót hoặc thắc mắc, nhập tại đây…"></textarea><button class="tn-btn-teal" onclick="hhSendFb('+phieu.id+')">Gửi</button></div>';
+  h+=_hhThreadHtml(phieu.phanHoi)+'</div>';
+  wrap.innerHTML=h;
+}
+function _hhDt(s){ if(!s) return ''; const d=new Date(s); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function _hhThreadHtml(list){
+  if(!list||!list.length) return '';
+  let h='<div class="tn-thread"><div class="tn-thread-l">Trao đổi</div>';
+  list.forEach(m=>{ h+='<div class="tn-msg '+(m.nguoi==='NV'?'nv':'ad')+'">'+_hhEsc(m.noiDung)+'<small>'+(m.nguoi==='NV'?'Bạn':'Quản trị')+' · '+_hhEsc(_hhDt(m.luc))+'</small></div>'; });
+  return h+'</div>';
+}
+function hhToggleFb(){ const f=document.getElementById('hh-fb'); if(f){ f.style.display=f.style.display==='none'?'block':'none'; if(f.style.display==='block'){const i=document.getElementById('hh-fb-inp'); if(i)i.focus();} } }
+function hhConfirm(phieuId){
+  supa.rpc('fn_hh_confirm',{p_ma:HH.ma,p_password:HH.pw,p_phieu_id:phieuId}).then(({data})=>{
+    if(data&&data.success){ if(typeof showToast==='function')showToast('Đã xác nhận','ok'); hhLoadKy(HH.ky); }
+    else if(typeof showToast==='function') showToast((data&&data.error)||'Lỗi','warn');
+  });
+}
+function hhSendFb(phieuId){
+  const i=document.getElementById('hh-fb-inp'); const txt=i?i.value.trim():'';
+  if(!txt){ if(typeof showToast==='function')showToast('Nhập nội dung','warn'); return; }
+  supa.rpc('fn_hh_feedback',{p_ma:HH.ma,p_password:HH.pw,p_phieu_id:phieuId,p_noi_dung:txt}).then(({data})=>{
+    if(data&&data.success){ if(typeof showToast==='function')showToast('Đã gửi ý kiến','ok'); hhLoadKy(HH.ky); }
+    else if(typeof showToast==='function') showToast((data&&data.error)||'Lỗi','warn');
+  });
 }
 
 // ═══ ADMIN ═══════════════════════════════════════════════════════════════
@@ -272,12 +308,10 @@ function hhAdminRenderMain(){
   const den=HH.adData.hienAllDen?new Date(HH.adData.hienAllDen):null;
   const hienAllEff=!!HH.adData.hienAll && (!den||den.getTime()>Date.now());
   const online=list.filter(p=>p.loai==='ONLINE'), cuahang=list.filter(p=>p.loai==='CUA_HANG');
-  const hienCnt=list.filter(p=>p.hien).length;
+  const c={xem:0,xn:0,yk:0}; list.forEach(p=>{ if(p.xemLuc)c.xem++; if(p.xacNhanLuc)c.xn++; if(p.coYkien&&p.chuaTraLoi)c.yk++; });
+  function _hhStat(n,l,w){return '<div class="tn-stat'+(w?' warn':'')+'"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';}
   let h='<div class="tn-stats">'+
-    '<div class="tn-stat"><div class="n">'+list.length+'</div><div class="l">Phiếu</div></div>'+
-    '<div class="tn-stat"><div class="n">'+online.length+'</div><div class="l">Online</div></div>'+
-    '<div class="tn-stat"><div class="n">'+cuahang.length+'</div><div class="l">Cửa hàng</div></div>'+
-    '<div class="tn-stat"><div class="n">'+hienCnt+'</div><div class="l">Đang hiện</div></div></div>';
+    _hhStat(list.length,'Phiếu')+_hhStat(c.xem,'Đã xem')+_hhStat(c.xn,'Đã xác nhận')+_hhStat(c.yk,'Ý kiến chờ',c.yk>0)+'</div>';
   h+='<div class="tn-card"><div class="tn-openall">'+
      '<label class="tn-tgl-lbl">Mở tất cả kỳ này <button class="tn-tgl'+(hienAllEff?' on':'')+'" onclick="hhAdOpenAll('+(!hienAllEff)+')"></button></label>'+
      '<select id="hh-openall-dur" class="tn-sel sm" onchange="hhAdDurChange(this.value)" title="Thời hạn mở"><option value="0">Vĩnh viễn</option><option value="24">Trong 24 giờ</option><option value="72">Trong 3 ngày</option><option value="168">Trong 7 ngày</option><option value="date">Đến ngày…</option></select>'+
@@ -319,10 +353,12 @@ function hhAdRenderTable(){
   if(q) list=list.filter(p=>String(p.hoTen||'').toLowerCase().indexOf(q)>=0 || String(p.maNV||'').toLowerCase().indexOf(q)>=0 || String(p.maBH||'').toLowerCase().indexOf(q)>=0);
   if(HH.adCH) list=list.filter(p=>String(p.cuaHang||'')===HH.adCH);
   const hienAllEff=!!HH.adData.hienAll && (!HH.adData.hienAllDen || new Date(HH.adData.hienAllDen).getTime()>Date.now());
-  let h='<table class="tn-tbl"><thead><tr><th>Nhân viên</th><th>Cửa hàng</th><th class="r">Tổng HH</th><th>Hiện</th></tr></thead><tbody>';
+  let h='<table class="tn-tbl"><thead><tr><th>Nhân viên</th><th>Cửa hàng</th><th class="r">Tổng HH</th><th>Trạng thái</th><th>Hiện</th></tr></thead><tbody>';
   list.forEach(p=>{
+    const st=p.xacNhanLuc?'<span class="tn-pill p-ok">Đã xác nhận</span>':p.xemLuc?'<span class="tn-pill p-xem">Đã xem</span>':'';
     h+='<tr class="hh-row-click" onclick="hhAdViewSlip(\''+_hhEsc(p.maNV)+'\')"><td><b>'+_hhEsc(p.hoTen||p.maNV)+'</b><br><small>'+_hhEsc(p.maBH||p.maNV)+'</small></td>'+
        '<td>'+_hhEsc(p.cuaHang||'—')+'</td><td class="r">'+_hhMoney(p.tongHH)+'</td>'+
+       '<td>'+st+'</td>'+
        '<td><button class="tn-tgl sm'+((p.hien||hienAllEff)?' on':'')+'" '+(hienAllEff?'disabled':'onclick="event.stopPropagation();hhAdToggleOne(\''+p.maNV+'\')"')+'></button></td></tr>';
   });
   h+='</tbody></table>'+(list.length?'':'<div class="tn-empty" style="margin-top:8px">Chưa có phiếu.</div>');

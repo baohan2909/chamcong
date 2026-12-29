@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.276',
+  'sys.cache_version': 'v18.277',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -471,7 +471,7 @@ function goToPage(page){
   // [v18.34] Rời phân hệ TN → xóa mật khẩu đã xác thực (bảo mật lương: buộc nhập lại mỗi lần mở)
   if(page!=='tn' && page!=='tn-admin' && typeof TN!=='undefined' && TN){ try{ TN.pw=null; if(TN.cdTimer){clearInterval(TN.cdTimer);TN.cdTimer=null;} }catch(e){} }
   if(page!=='tu' && page!=='tu-admin' && typeof TU!=='undefined' && TU){ try{ TU.pw=null; }catch(e){} }   // [v18.65] rời Tạm ứng → xóa mật khẩu phiên
-  if(page!=='hh' && page!=='hh-admin' && page!=='tu' && page!=='tu-admin' && typeof HH!=='undefined' && HH){ try{ HH.pw=null; }catch(e){} }   // [v18.276] rời Hoa hồng → xóa mật khẩu phiên
+  if(page!=='hh' && page!=='hh-admin' && page!=='tu' && page!=='tu-admin' && typeof HH!=='undefined' && HH){ try{ HH.pw=null; }catch(e){} }   // [v18.277] rời Hoa hồng → xóa mật khẩu phiên
   currentPage=page;
   // [v15.2] Rời trang → dọn thanh "chọn nhiều" của Bàn giao (thanh fixed, nếu không dọn sẽ
   // lơ lửng đè lên trang khác khiến nút bấm không ăn).
@@ -561,8 +561,8 @@ function goToPage(page){
   if(page==='tn-admin' && typeof tnAdminInitPage==='function') tnAdminInitPage(); // [v18.34] TN quản trị
   if(page==='tu' && typeof tuInitPage==='function')          tuInitPage();        // [v18.65] Tạm ứng nhân viên
   if(page==='tu-admin' && typeof tuAdminInitPage==='function') tuAdminInitPage(); // [v18.65] Tạm ứng quản trị
-  if(page==='hh' && typeof hhInitPage==='function')          hhInitPage();        // [v18.276] Hoa hồng nhân viên
-  if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.276] Hoa hồng quản trị
+  if(page==='hh' && typeof hhInitPage==='function')          hhInitPage();        // [v18.277] Hoa hồng nhân viên
+  if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.277] Hoa hồng quản trị
   if(page!=='nhansu') stopNSPolling();
   if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(page); // [v18] tô sáng mục sidebar đang mở
 }
@@ -790,7 +790,7 @@ var PQ_GD_QUYEN = ['chamcong.tu_cham','giocong.xem_minh','lichca.xem_minh','donn
                    'huongdan.xem',    // [v18.170]
                    'hinhanh.gui',     // [v18.232]
                    'chiase.gui',      // [v18.252]
-                   'hh.xem_minh'];    // [v18.276]
+                   'hh.xem_minh'];    // [v18.277]
 function _hubItemVisible(it){
   if(typeof SESSION==='undefined'||!SESSION) return false;
   if(it.setting && _getSetting(it.setting, true) === false) return false; // [v17.67] tắt theo công tắc tính năng
