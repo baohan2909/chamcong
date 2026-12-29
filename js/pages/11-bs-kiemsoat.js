@@ -65,7 +65,7 @@ function _bscShowGrace(d){
     if (n <= 0){
       clearInterval(_bscCountIv); _bscCountIv = null;
       const b = document.getElementById('bsg-proceed');
-      if (b){ b.disabled=false; b.textContent='Chấm công lần này (ân hạn)'; b.style.background='linear-gradient(135deg,#0F6E56,#1D9E75)'; b.style.color='#fff'; b.style.cursor='pointer'; }
+      if (b){ b.disabled=false; b.textContent='Chấm công lần này (ân hạn)'; b.style.background='var(--td-grad,linear-gradient(135deg,#0F6E56,#1D9E75))'; b.style.color='#fff'; b.style.cursor='pointer'; }
     }
   }, 1000);
 }
@@ -136,7 +136,7 @@ function bscbbMo(loai, eventKey){
         '<div id="bsbb-err" style="display:none;color:#DC2626;font-size:12px;margin-top:8px;padding:8px;background:#FEF2F2;border-radius:6px"></div>'+
         '<div style="display:flex;gap:8px;margin-top:14px">'+
           '<button onclick="_bscDongCong()" style="flex:1;padding:12px;background:#F3F4F6;color:#374151;border:none;border-radius:8px;font-weight:400;font-size:14px;cursor:pointer">Hủy</button>'+
-          '<button id="bsbb-gui" onclick="bscbbGui()" style="flex:2;padding:12px;background:linear-gradient(135deg,#0F6E56,#1D9E75);color:#fff;border:none;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer">'+nut+'</button>'+
+          '<button id="bsbb-gui" onclick="bscbbGui()" style="flex:2;padding:12px;background:var(--td-grad,linear-gradient(135deg,#0F6E56,#1D9E75));color:#fff;border:none;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer">'+nut+'</button>'+
         '</div>'+
       '</div></div>';
   setTimeout(function(){ const t=document.getElementById('bsbb-nd'); if(t)t.focus(); }, 80);
@@ -330,7 +330,7 @@ function _bskRenderLoi(maNV, msg){
       '<div style="font-size:34px">⚠️</div>'+
       '<div style="font-weight:800;margin-top:6px;color:#B91C1C">Không tải được hồ sơ lỗi</div>'+
       '<div style="font-size:12px;color:#6B7280;margin-top:6px;line-height:1.5">'+(to?'Máy chủ quá tải (hết thời gian chờ). ĐÂY KHÔNG PHẢI nhân viên sạch lỗi — vui lòng bấm Thử lại.':'Có lỗi khi tải hồ sơ. Vui lòng thử lại.')+'</div>'+
-      '<button type="button" onclick="bskOpenNV(\''+_bscEsc(maNV)+'\')" style="margin-top:15px;padding:10px 22px;background:linear-gradient(135deg,#0F6E56,#1D9E75);color:#fff;border:none;border-radius:9px;font-weight:600;cursor:pointer">↻ Thử lại</button>'+
+      '<button type="button" onclick="bskOpenNV(\''+_bscEsc(maNV)+'\')" style="margin-top:15px;padding:10px 22px;background:var(--td-grad,linear-gradient(135deg,#0F6E56,#1D9E75));color:#fff;border:none;border-radius:9px;font-weight:600;cursor:pointer">↻ Thử lại</button>'+
     '</div>'+
   '</div></div></div>';
 }

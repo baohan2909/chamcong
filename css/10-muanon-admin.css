@@ -105,7 +105,7 @@
   padding: 10px;
   border: none;
   border-radius: 9px;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -727,7 +727,7 @@
   transition: all .15s;
 }
 .mna-cg-item.selected .mna-cg-checkbox {
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   border-color: transparent;
 }
 .mna-cg-info-block { flex: 1; min-width: 0; }
@@ -769,7 +769,7 @@
   padding: 13px 20px;
   border-radius: 99px;
   border: none;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   font-size: 13.5px;
   font-weight: 600;
@@ -1000,7 +1000,7 @@
 .mna-bulk-btn {
   padding: 7px 12px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   border: none;
   font-size: 12px;
@@ -1059,7 +1059,7 @@
   min-width: 18px;
   height: 18px;
   border-radius: 99px;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   font-size: 10px;
   font-weight: 600;
@@ -1095,7 +1095,7 @@
   transition: all .15s;
 }
 .mna-time-chip.active {
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   border-color: transparent;
   box-shadow: 0 2px 6px rgba(15,110,86,.25);
@@ -1129,7 +1129,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -1359,7 +1359,7 @@
   transition: all .15s;
 }
 .mna-fs-chip.active {
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   border-color: transparent;
   box-shadow: 0 2px 6px rgba(15,110,86,.25);
@@ -1368,7 +1368,7 @@
   width: 100%;
   padding: 12px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   border: none;
   font-size: 14px;
@@ -1555,7 +1555,7 @@
   font-family: inherit;
 }
 .mna-tq-grp-chip.active {
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   border-color: transparent;
   box-shadow: 0 2px 6px rgba(15,110,86,.25);
@@ -1847,7 +1847,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   font-size: 12px;
   font-weight: 600;
@@ -2336,7 +2336,7 @@
   gap: 8px;
   padding: 12px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   border: none;
   font-size: 13.5px;
@@ -2434,7 +2434,7 @@
 .mna-sel-all {
   padding: 7px 12px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   border: none;
   font-size: 12.5px;
@@ -2853,7 +2853,7 @@
   padding: 8px 15px;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -2896,7 +2896,7 @@
 }
 .mna-gb-chip:active { transform: scale(.96); }
 .mna-gb-chip.active {
-  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75, #0F6E56));
   border-color: transparent;
   color: #fff;
 }

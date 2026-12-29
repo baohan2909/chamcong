@@ -815,7 +815,7 @@
 }
 .lscc-avatar-fallback {
   display:flex; align-items:center; justify-content:center;
-  background:linear-gradient(135deg,#0F6E56,#10B981);
+  background:var(--td-grad,linear-gradient(135deg,#0F6E56,#10B981));
   color:#fff; font-weight:800; font-size:20px;
 }
 .lscc-card { position:relative; }
@@ -999,7 +999,7 @@ img.selfie-preview { width:44px; height:44px; border-radius:10px; object-fit:cov
 
 /* TÀI KHOẢN */
 .acc-top    { margin:14px 14px 0; background:white; border-radius:16px; padding:24px 16px; text-align:center; box-shadow:var(--shadow); position:relative; }
-.acc-avatar { width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg,#10B981,#0F6E56); border:3px solid #fff; box-shadow:0 4px 12px rgba(15,110,86,0.25); display:flex; align-items:center; justify-content:center; font-size:28px; color:#fff; font-weight:800; margin:0 auto 12px; position:relative; overflow:hidden; cursor:pointer; transition:transform .2s; }
+.acc-avatar { width:84px; height:84px; border-radius:50%; background:var(--td-grad,linear-gradient(135deg,#10B981,#0F6E56)); border:3px solid #fff; box-shadow:0 4px 12px rgba(15,110,86,0.25); display:flex; align-items:center; justify-content:center; font-size:28px; color:#fff; font-weight:800; margin:0 auto 12px; position:relative; overflow:hidden; cursor:pointer; transition:transform .2s; }
 .acc-avatar:hover, .acc-avatar:active { transform:scale(1.03); }
 .acc-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
 .acc-avatar-cam {

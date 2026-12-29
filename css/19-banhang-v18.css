@@ -27,7 +27,7 @@
 /* ─── VIEW CH: thẻ KPI (số magenta lớn + bong bóng góc) ─── */
 #page-banhang.ns18 .bh-stats{gap:10px}
 #page-banhang.ns18 .bh-stat{position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;padding:14px 12px!important;box-shadow:var(--shadow);text-align:center}
-#page-banhang.ns18 .bh-stat::after{content:"";position:absolute;right:-22px;top:-22px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.14),rgba(63,182,168,.03) 70%);pointer-events:none}
+#page-banhang.ns18 .bh-stat::after{content:"";position:absolute;right:-22px;top:-22px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.14),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
 #page-banhang.ns18 .bh-stat-num{font-size:28px!important;font-weight:800!important;color:var(--magenta)!important;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums;position:relative}
 #page-banhang.ns18 .bh-stat-label{font-size:10px!important;font-weight:600!important;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)!important;margin-top:6px!important;position:relative}
 #page-banhang.ns18 .bh-stat.red .bh-stat-num{color:var(--teal-deep)!important}
@@ -38,12 +38,12 @@
 #page-banhang.ns18 .bh-stat[style]{background:var(--surface)!important}
 #page-banhang.ns18 #bh-stat-all{color:var(--magenta)!important}
 #page-banhang.ns18 .bh-stat-label[style]{color:var(--ink-2)!important}
-#page-banhang.ns18 .bh-stat.active-filter{box-shadow:inset 0 0 0 2px var(--teal),0 0 0 3px rgba(63,182,168,.14)!important}
+#page-banhang.ns18 .bh-stat.active-filter{box-shadow:inset 0 0 0 2px var(--teal),0 0 0 3px rgba(var(--td-rgb,63,182,168),.14)!important}
 
 /* ─── VIEW CH: nút bắt đầu phiên + footer ─── */
 #page-banhang.ns18 .bh-footer{background:transparent!important;border:none!important;padding:0 0 12px!important;position:static!important}
 #page-banhang.ns18 .bh-btn-primary{background:var(--grad)!important;color:#fff!important;border-radius:12px!important;box-shadow:var(--glow)!important;font-weight:800!important}
-#page-banhang.ns18 .bh-btn-primary:hover{box-shadow:0 0 20px rgba(63,182,168,.6)!important}
+#page-banhang.ns18 .bh-btn-primary:hover{box-shadow:0 0 20px rgba(var(--td-rgb,63,182,168),.6)!important}
 #page-banhang.ns18 .bh-footer-link{color:var(--teal-deep);font-weight:600}
 
 /* ─── BXH mini: khung thẻ trắng v18, icon không hộp, LIVE badge magenta ─── */
@@ -56,7 +56,7 @@
 #page-banhang.ns18 .bxh-live-badge{background:var(--pink-card)!important;color:var(--magenta)!important}
 #page-banhang.ns18 .bxh-live-badge .dot{background:var(--magenta)!important;box-shadow:0 0 5px rgba(214,0,108,.6)!important}
 /* các hàng rank giữ tone huy chương (light luxury) — chỉ dịu nền me = teal v18 */
-#page-banhang.ns18 .bxh-mini-row.is-me{border-color:rgba(30,95,99,.5)!important;box-shadow:inset 4px 0 0 var(--teal-deep),0 2px 10px rgba(30,95,99,.15)!important}
+#page-banhang.ns18 .bxh-mini-row.is-me{border-color:rgba(var(--td-rgb2,30,95,99),.5)!important;box-shadow:inset 4px 0 0 var(--teal-deep),0 2px 10px rgba(var(--td-rgb2,30,95,99),.15)!important}
 #page-banhang.ns18 .bxh-mini-me-badge{background:var(--teal-deep)!important}
 
 /* ─── Cảnh báo (nhiều phiên) → thẻ hồng ─── */
@@ -81,7 +81,7 @@
 #page-banhang.ns18 .bh-card-sp-name{color:var(--ink)}
 #page-banhang.ns18 .bh-card-add-sp{color:var(--teal-deep)!important;border-color:var(--line)!important}
 #page-banhang.ns18 .bh-card-add-sp:hover,#page-banhang.ns18 .bh-card-add-sp:active{background:var(--teal-tint)!important;border-color:var(--teal)!important}
-#page-banhang.ns18 .bh-card-nv-row{background:var(--teal-tint)!important;border:1px solid rgba(63,182,168,.3)!important}
+#page-banhang.ns18 .bh-card-nv-row{background:var(--teal-tint)!important;border:1px solid rgba(var(--td-rgb,63,182,168),.3)!important}
 #page-banhang.ns18 .bh-card-nv-row svg{stroke:var(--teal-deep);color:var(--teal-deep)!important}
 #page-banhang.ns18 .bh-card-nv-empty{color:var(--teal-deep)!important}
 #page-banhang.ns18 .bh-card-xinxoa{background:#FCF6E9!important;border-left-color:var(--gold)!important}
@@ -116,7 +116,7 @@ body.ns18-shell .bh-modal .bh-btn.bh-btn-warning-solid{background:var(--gold)!im
 /* ─── VIEW QLBH: filter ─── */
 #page-banhang.ns18 .bh-ql-filter{background:transparent!important;padding:0 0 12px!important;gap:10px}
 #page-banhang.ns18 .bh-ql-filter select,#page-banhang.ns18 .bh-ql-filter input{border:1.5px solid var(--line)!important;border-radius:10px!important;background:#fff!important;padding:10px 12px!important}
-#page-banhang.ns18 .bh-ql-filter select:focus,#page-banhang.ns18 .bh-ql-filter input:focus{outline:none;border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)}
+#page-banhang.ns18 .bh-ql-filter select:focus,#page-banhang.ns18 .bh-ql-filter input:focus{outline:none;border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)}
 #page-banhang.ns18 .bh-ql-daterange{background:transparent!important;border-top:none!important;padding:0 0 12px!important}
 #page-banhang.ns18 .bh-ql-daterange input[type=date],#page-banhang.ns18 #bh-ql-sort{border:1.5px solid var(--line)!important;border-radius:10px!important;background:#fff!important}
 #page-banhang.ns18 .bh-ql-refresh{border:1.5px solid var(--line)!important;border-radius:10px!important;background:#fff!important;color:var(--teal-deep)}
@@ -125,7 +125,7 @@ body.ns18-shell .bh-modal .bh-btn.bh-btn-warning-solid{background:var(--gold)!im
 /* ─── VIEW QLBH: thẻ KPI (6 ô, số magenta) ─── */
 #page-banhang.ns18 .bh-ql-stats{padding:0 0 12px!important;gap:10px}
 #page-banhang.ns18 .bh-ql-stat{position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;padding:14px 10px!important;box-shadow:var(--shadow)}
-#page-banhang.ns18 .bh-ql-stat::after{content:"";position:absolute;right:-22px;top:-22px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.14),rgba(63,182,168,.03) 70%);pointer-events:none}
+#page-banhang.ns18 .bh-ql-stat::after{content:"";position:absolute;right:-22px;top:-22px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.14),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
 #page-banhang.ns18 .bh-ql-stat .n{font-size:26px!important;font-weight:800!important;color:var(--magenta)!important;letter-spacing:-1px;font-variant-numeric:tabular-nums;position:relative}
 #page-banhang.ns18 .bh-ql-stat .l{font-size:10px!important;font-weight:600!important;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)!important;margin-top:6px!important;position:relative}
 #page-banhang.ns18 .bh-ql-stat.red .n{color:var(--teal-deep)!important}
@@ -136,7 +136,7 @@ body.ns18-shell .bh-modal .bh-btn.bh-btn-warning-solid{background:var(--gold)!im
 #page-banhang.ns18 .bh-ql-stat.blue .n{color:var(--gold)!important}
 #page-banhang.ns18 .bh-ql-stat.orange{background:var(--surface)!important}
 #page-banhang.ns18 .bh-ql-stat.orange.has-yc{animation:none!important;background:#FCF6E9!important;border-color:var(--gold)!important}
-#page-banhang.ns18 .bh-ql-stat.active{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.14)!important}
+#page-banhang.ns18 .bh-ql-stat.active{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.14)!important}
 
 /* ─── VIEW QLBH: thanh xóa hàng loạt (cảnh báo) ─── */
 #page-banhang.ns18 .bh-ql-bulk-bar{background:#FCF6E9!important;border:1px solid var(--gold)!important;border-radius:var(--r)!important;margin:0 0 12px!important}
@@ -211,7 +211,7 @@ body.ns18-shell .bh-modal .bh-input-plain,
 body.ns18-shell .bh-modal .bh-textarea{background:#fff!important;border:1.5px solid var(--line)!important;border-radius:10px!important}
 body.ns18-shell .bh-modal .bh-search-input:focus,
 body.ns18-shell .bh-modal .bh-input-plain:focus,
-body.ns18-shell .bh-modal .bh-textarea:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
+body.ns18-shell .bh-modal .bh-textarea:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 body.ns18-shell .bh-modal .bh-search-icon{color:var(--ink-3)}
 body.ns18-shell .bh-modal .bh-sp-item.selected{background:var(--teal-tint)!important}
 body.ns18-shell .bh-modal .bh-cust-btn.active{background:var(--teal-tint)!important;border-color:var(--teal)!important;color:var(--teal-deep)!important}
@@ -232,12 +232,12 @@ body.ns18-shell .bh-modal .bh-chip{background:var(--teal-tint)!important;color:v
 #page-dashboard.ns18 .gcql-date-inp{border:1.5px solid var(--line)!important;border-radius:10px!important}
 #page-dashboard.ns18 .gcql-date-inp:focus{border-color:var(--teal)!important}
 #page-dashboard.ns18 .ns-search{border:1.5px solid var(--line)!important;border-radius:10px!important;box-shadow:none!important}
-#page-dashboard.ns18 .ns-search:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
+#page-dashboard.ns18 .ns-search:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 
 /* Thẻ KPI (số magenta lớn + nhãn uppercase + bong bóng) */
 #page-dashboard.ns18 .dash-kpi-grid{margin:0 0 12px!important;gap:10px}
 #page-dashboard.ns18 .dash-kpi{position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important;padding:15px 12px!important;text-align:center}
-#page-dashboard.ns18 .dash-kpi::after{content:"";position:absolute;right:-22px;top:-22px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.14),rgba(63,182,168,.03) 70%);pointer-events:none}
+#page-dashboard.ns18 .dash-kpi::after{content:"";position:absolute;right:-22px;top:-22px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.14),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
 #page-dashboard.ns18 .dash-kpi-val{font-size:28px!important;font-weight:800!important;color:var(--magenta);letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums;position:relative}
 #page-dashboard.ns18 .dash-kpi-lbl{font-size:10px!important;font-weight:600!important;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)!important;margin-top:7px!important;position:relative}
 
@@ -284,7 +284,7 @@ body.ns18-shell .bh-modal .bh-chip{background:var(--teal-tint)!important;color:v
 #page-chuongtrinh.ns18 .ct-wrap .ct-banner-sub{color:#fff!important;opacity:.9!important}
 
 /* Card giá TB 2 SP */
-#page-chuongtrinh.ns18 .ct-tb-card{background:var(--teal-tint)!important;border:1px solid rgba(63,182,168,.3)!important;border-radius:var(--r)!important}
+#page-chuongtrinh.ns18 .ct-tb-card{background:var(--teal-tint)!important;border:1px solid rgba(var(--td-rgb,63,182,168),.3)!important;border-radius:var(--r)!important}
 #page-chuongtrinh.ns18 .ct-tb-lbl{color:var(--teal-deep)!important}
 #page-chuongtrinh.ns18 .ct-tb-val{color:var(--magenta)!important}
 
@@ -317,7 +317,7 @@ body.ns18-shell .bh-modal .bh-chip{background:var(--teal-tint)!important;color:v
 #page-chuongtrinh.ns18 .ct-order-price{color:var(--ink)!important}
 #page-chuongtrinh.ns18 .ct-compare{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
 #page-chuongtrinh.ns18 .ct-compare-row.best{background:var(--teal-tint)!important}
-#page-chuongtrinh.ns18 .ct-compare-row.best .ct-compare-dot{background:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
+#page-chuongtrinh.ns18 .ct-compare-row.best .ct-compare-dot{background:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 #page-chuongtrinh.ns18 .ct-compare-row.best .ct-compare-name{color:var(--teal-deep)!important}
 #page-chuongtrinh.ns18 .ct-compare-saving,#page-chuongtrinh.ns18 .ct-grp-saving{color:var(--magenta)!important}
 
@@ -346,7 +346,7 @@ body.ns18-shell .bh-modal .bh-chip{background:var(--teal-tint)!important;color:v
 /* Thẻ KPI thống kê nhanh */
 #page-checklist-ql.ns18 .chkql-stats{gap:10px}
 #page-checklist-ql.ns18 .chkql-stat{position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important;padding:14px 8px!important}
-#page-checklist-ql.ns18 .chkql-stat::after{content:"";position:absolute;right:-20px;top:-20px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.14),rgba(63,182,168,.03) 70%);pointer-events:none}
+#page-checklist-ql.ns18 .chkql-stat::after{content:"";position:absolute;right:-20px;top:-20px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.14),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
 #page-checklist-ql.ns18 .chkql-stat-val{font-size:26px!important;font-weight:800!important;letter-spacing:-1px;font-variant-numeric:tabular-nums;position:relative}
 #page-checklist-ql.ns18 .chkql-stat-lbl{font-size:10px!important;font-weight:600!important;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)!important;position:relative}
 #page-checklist-ql.ns18 .chkql-stat.total .chkql-stat-val{color:var(--magenta)!important}
@@ -359,7 +359,7 @@ body.ns18-shell .bh-modal .bh-chip{background:var(--teal-tint)!important;color:v
 /* Bộ lọc + chip */
 #page-checklist-ql.ns18 .chkql-filters{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
 #page-checklist-ql.ns18 .chkql-inp{border:1.5px solid var(--line)!important;border-radius:10px!important}
-#page-checklist-ql.ns18 .chkql-inp:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
+#page-checklist-ql.ns18 .chkql-inp:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 #page-checklist-ql.ns18 .chkql-chip{border:1.5px solid var(--line)!important;background:#fff!important;color:var(--ink-2)!important}
 #page-checklist-ql.ns18 .chkql-chip.active{background:var(--teal-deep)!important;color:#fff!important;border-color:transparent!important}
 

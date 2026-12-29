@@ -1,0 +1,532 @@
+/* ============================================================
+   33-tet-v18.css — BỘ GIAO DIỆN TẾT ĐINH MÙI, 5 KIỂU (v18.281) — FILE SINH TỰ ĐỘNG (tools/tet_css.py)
+   Bật khi <html class="cd-tet cd-k-KIỂU"> (js/core/13-chu-de.js). KIỂU: mai · giaothua · dao · chung · son.
+   Phần CHUNG (vị trí dây lồng đèn, sóng nước, cành hoa, khoảng đệm) + phần MÀU riêng từng kiểu.
+   Hình sinh bởi tools/tet_hinh.py ở assets/tet/*.svg (pháo hoa lấp lánh bằng SMIL trong SVG).
+   ============================================================ */
+
+/* ───────── CHUNG: khung băng tiêu đề ───────── */
+html.cd-tet body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-tet body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  padding-top:34px!important;padding-bottom:26px!important;padding-right:88px!important;position:relative!important;overflow:hidden!important}
+html.cd-tet body.ns18-shell #page-home.ns18 .hub-head:not(#_){padding:44px 122px 28px 18px!important;min-height:140px;position:relative!important;overflow:hidden!important}
+@media (min-width:900px){
+  html.cd-tet body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+  html.cd-tet body.ns18-shell #page-huongdan .hd-hero:not(#_){padding-right:120px!important;padding-top:32px!important}
+}
+html.cd-tet body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::before,
+html.cd-tet body.ns18-shell #page-huongdan .hd-hero:not(#_)::before,
+html.cd-tet body.ns18-shell #page-home.ns18 .hub-head:not(#_)::before,
+html.cd-tet body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::before{
+  content:''!important;display:block!important;position:absolute!important;left:0!important;right:0!important;top:-3px!important;bottom:auto!important;
+  width:auto!important;height:40px!important;border-radius:0!important;opacity:1!important;transform:none!important;pointer-events:none;z-index:-1!important}
+html.cd-tet body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::after,
+html.cd-tet body.ns18-shell #page-huongdan .hd-hero:not(#_)::after,
+html.cd-tet body.ns18-shell #page-home.ns18 .hub-head:not(#_)::after,
+html.cd-tet body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{
+  content:''!important;display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:-1px!important;top:auto!important;
+  width:auto!important;height:16px!important;border-radius:0!important;opacity:1!important;transform:none!important;pointer-events:none;z-index:-1!important}
+/* Dây lồng đèn + sóng nước nằm SAU nội dung nhờ z-index:-1 trong khung tự cô lập (isolation).
+   KHÔNG ép con cháu position:relative — thẻ "Ca hôm nay" có hình trang trí đặt tuyệt đối,
+   ép relative thì chúng rơi vào dòng chảy → thẻ phình cao gấp 3 (lỗi v18.237–v18.239). */
+html.cd-tet body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner,.hub-head):not(#_),
+html.cd-tet body.ns18-shell #page-huongdan .hd-hero:not(#_),
+html.cd-tet body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_){isolation:isolate}
+html.cd-tet body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_){padding-top:16px!important}
+html.cd-tet body.ns18-shell .ns18 :is(.cc-hero-page-title,.hub-head-title,.ct-banner-title):not(#_),
+html.cd-tet body.ns18-shell .ns18 .lsc-hero h1:not(#_),
+html.cd-tet body.ns18-shell #page-huongdan .hd-hero h2:not(#_){text-shadow:0 1px 12px rgba(0,0,0,.25);text-wrap:balance}
+html.cd-tet body.ns18-shell .page.ns18{background:transparent!important}
+
+/* ───────── CHUNG: nút lớn có vệt sáng lướt qua ───────── */
+html.cd-tet body.ns18-shell .ns18 .btn-ai:not(#_){position:relative;overflow:hidden}
+html.cd-tet body.ns18-shell .ns18 .btn-ai:not(#_)::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.30),transparent);transform:skewX(-18deg);animation:tetAnh 5.5s ease-in-out infinite}
+@keyframes tetAnh{0%,70%{left:-60%}100%{left:130%}}
+
+/* ───────── CHUNG: điều hướng ───────── */
+html.cd-tet body.ns18-shell #main-header:not(#_){overflow:visible!important}
+html.cd-tet body.ns18-shell #main-header:not(#_)::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:6px;pointer-events:none;z-index:3}
+html.cd-tet body.ns18-shell #ns18-bnav:not(#_)::before{content:'';position:absolute;left:0;right:0;top:-5px;height:6px;pointer-events:none}
+html.cd-tet body.ns18-shell #ns18-sidebar:not(#_){padding-top:14px!important}
+html.cd-tet body.ns18-shell #ns18-sidebar:not(#_)::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;pointer-events:none}
+
+/* ───────── CHUNG: trang chủ — nhành hoa / lì xì góc thẻ ───────── */
+html.cd-tet body.ns18-shell #page-home.ns18 .hub-card:not(#_){position:relative}
+html.cd-tet body.ns18-shell #page-home.ns18 .hub-card:not(:has(.hub-bdg)):not(#_)::after{content:'';position:absolute;top:7px;right:8px;width:40px;height:33px;pointer-events:none;
+  background:center/contain no-repeat}
+
+/* ───────── CHUNG: hoa rơi + đăng nhập ───────── */
+#cd-hoa{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+html:not(.cd-tet) #cd-hoa{display:none}
+html.cd-tet #login-screen::before{content:'';position:absolute;left:0;right:0;top:-3px;height:40px;pointer-events:none}
+html.cd-tet #login-screen::after{content:'';position:absolute;left:0;right:0;bottom:0;height:40px;pointer-events:none}
+html.cd-tet #login-screen .login-title{color:#fff!important}
+html.cd-tet #login-screen .login-sub{color:rgba(255,255,255,.8)!important}
+html.cd-tet #login-screen .login-box{position:relative;z-index:1;box-shadow:0 18px 50px -12px rgba(0,0,0,.45)!important}
+@media (prefers-reduced-motion: reduce){ html.cd-tet body.ns18-shell .ns18 .btn-ai::after{animation:none;display:none} }
+
+
+/* ═════════ KIỂU: MAI VÀNG (cd-k-mai) ═════════ */
+html.cd-k-mai{--td-so:#14213A;--td-dam:#96101A;--td-sang:#E0A526;--td-rgb:224,165,38;--td-rgb2:150,16,26;--td-nhat:#FFF4EC;--td-grad:linear-gradient(135deg,#7A0C14 0%,#B3161F 55%,#DE3127 100%);--tp-teal:#E0A526;--tp-teal-deep:#96101A;--tp-tint:#FFF4EC;--tp-grad:linear-gradient(135deg,#7A0C14 0%,#B3161F 55%,#DE3127 100%);--tp-glow:0 0 10px rgba(224,165,38,.30)}
+html.cd-k-mai .ns18, html.cd-k-mai body.ns18-shell{--teal:#E0A526;--teal-deep:#96101A;--teal-tint:#FFF4EC;--grad:linear-gradient(135deg,#7A0C14 0%,#B3161F 55%,#DE3127 100%);--track:#F5EBDD;--magenta:#A3131C;--gold:#E0A526;--line:#F0E2C8;--bg:#FFF9EF;--grad-mag:linear-gradient(135deg,#7A0C14,#D3202A);--glow:0 0 12px rgba(224,165,38,.36)}
+html.cd-k-mai body.ns18-shell{background:#FFF9EF url(../assets/tet/nen-do.svg) 0 0/260px 260px repeat!important}
+html.cd-k-mai body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-mai body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/canh-mai.svg) right -8px top 6px/99px 87px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,206,92,.38),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(255,150,60,.18),transparent 55%),
+    linear-gradient(140deg,#5C0710 0%,#96101A 40%,#C41822 76%,#DE3127 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(150,16,26,.45)!important}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/canh-mai.svg) right -8px top 6px/150px 132px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,206,92,.38),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(255,150,60,.18),transparent 55%),
+    linear-gradient(140deg,#5C0710 0%,#96101A 40%,#C41822 76%,#DE3127 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(150,16,26,.45)!important}
+@media (min-width:900px){
+html.cd-k-mai body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-mai body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/canh-mai.svg) right -4px top 4px/122px 108px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,206,92,.38),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(255,150,60,.18),transparent 55%),
+    linear-gradient(140deg,#5C0710 0%,#96101A 40%,#C41822 76%,#DE3127 100%)!important}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/canh-mai.svg) right -4px top 4px/190px 168px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,206,92,.38),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(255,150,60,.18),transparent 55%),
+    linear-gradient(140deg,#5C0710 0%,#96101A 40%,#C41822 76%,#DE3127 100%)!important}
+}
+html.cd-k-mai body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_){
+  background:url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 85% -10%,rgba(255,206,92,.38),transparent 58%),radial-gradient(ellipse at -5% 110%,rgba(255,150,60,.18),transparent 55%),linear-gradient(140deg,#5C0710 0%,#96101A 40%,#C41822 76%,#DE3127 100%)!important}
+html.cd-k-mai body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::before,
+html.cd-k-mai body.ns18-shell #page-huongdan .hd-hero:not(#_)::before,
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-head:not(#_)::before,
+html.cd-k-mai body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::before,
+html.cd-k-mai #login-screen::before{background:url(../assets/tet/day-long-vang.svg) 0 0/364px 40px repeat-x!important}
+html.cd-k-mai body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::after,
+html.cd-k-mai body.ns18-shell #page-huongdan .hd-hero:not(#_)::after,
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-head:not(#_)::after,
+html.cd-k-mai body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{background:url(../assets/tet/song-vang.svg) 0 100%/80px 16px repeat-x!important}
+html.cd-k-mai #login-screen::after{background:url(../assets/tet/song-vang.svg) 0 100%/200px 40px repeat-x}
+html.cd-k-mai body.ns18-shell #main-header:not(#_)::after,
+html.cd-k-mai body.ns18-shell #ns18-sidebar:not(#_)::before,
+html.cd-k-mai body.ns18-shell #ns18-bnav:not(#_)::before{background:url(../assets/tet/vien-do.svg) 0 0/28px 6px repeat-x}
+html.cd-k-mai body.ns18-shell .ns18 .cc-hero-page-label:not(#_),
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-head-label:not(#_),
+html.cd-k-mai body.ns18-shell .ns18 .ct-banner-tag:not(#_),
+html.cd-k-mai body.ns18-shell #page-huongdan .hd-hero .hd-eye:not(#_),
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-tet:not(#_){color:#FFDF8E!important}
+html.cd-k-mai body.ns18-shell .ns18 .btn-ai:not(#_),html.cd-k-mai #login-screen .login-btn:not(#_){background:linear-gradient(135deg,#D9950F 0%,#F3C03C 52%,#FFE08A 100%)!important;color:#4A1206!important;box-shadow:0 0 10px rgba(243,192,60,.34)!important}
+html.cd-k-mai body.ns18-shell .ns18 .btn-ai:not(#_) svg{stroke:#4A1206!important}
+html.cd-k-mai body.ns18-shell .ns18 .btn-ai:not(#_):hover{box-shadow:0 0 16px rgba(243,192,60,.48)!important}
+html.cd-k-mai body.ns18-shell .ns18 .btn-ai:not(#_):active{box-shadow:0 0 8px rgba(243,192,60,.25)!important}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-avatar:not(#_){background:linear-gradient(135deg,#7A0C14,#D3202A)!important;color:#fff!important;box-shadow:0 0 10px rgba(150,16,26,.26)!important}
+html.cd-k-mai body.ns18-shell #ns18-bnav .bi.on:not(#_),
+html.cd-k-mai body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_){background:linear-gradient(135deg,#7A0C14,#D3202A)!important;color:#fff!important;box-shadow:0 0 10px rgba(150,16,26,.28)!important}
+html.cd-k-mai body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_) svg,
+html.cd-k-mai body.ns18-shell #ns18-bnav .bi.on:not(#_) svg{stroke:#fff!important}
+html.cd-k-mai body.ns18-shell #ns18-sidebar:not(#_){background:#FFFFFF url(../assets/tet/nen-do.svg) 0 0/260px 260px repeat!important}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1) .hub-ic svg{stroke:#A3131C!important}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1):not(#_)::after{background-image:url(../assets/tet/nhanh-mai.svg)}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2) .hub-ic svg{stroke:#B07A0A!important}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2):not(#_)::after{background-image:url(../assets/tet/li-xi.svg)}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n) .hub-ic svg{stroke:#2C7A46!important}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n):not(#_)::after{background-image:url(../assets/tet/nhanh-mai.svg)}
+html.cd-k-mai body.ns18-shell #page-home.ns18 .hub-bdg:not(#_){background:linear-gradient(135deg,#7A0C14,#D3202A)!important;color:#fff!important}
+html.cd-k-mai #login-screen{background:url(../assets/tet/canh-mai.svg) right -14px top 40px/211px auto no-repeat,url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 50% -10%,rgba(255,206,92,.38),transparent 60%),linear-gradient(140deg,#5C0710 0%,#96101A 40%,#C41822 76%,#DE3127 100%)!important}
+
+
+/* ═════════ KIỂU: GIAO THỪA (cd-k-giaothua) ═════════ */
+html.cd-k-giaothua{--td-so:#12305A;--td-dam:#12305A;--td-sang:#C9983A;--td-rgb:201,152,58;--td-rgb2:18,48,90;--td-nhat:#EEF3FA;--td-grad:linear-gradient(135deg,#0A1B3A 0%,#12305A 55%,#2A629F 100%);--tp-teal:#C9983A;--tp-teal-deep:#12305A;--tp-tint:#EEF3FA;--tp-grad:linear-gradient(135deg,#0A1B3A 0%,#12305A 55%,#2A629F 100%);--tp-glow:0 0 10px rgba(201,152,58,.30)}
+html.cd-k-giaothua .ns18, html.cd-k-giaothua body.ns18-shell{--teal:#C9983A;--teal-deep:#12305A;--teal-tint:#EEF3FA;--grad:linear-gradient(135deg,#0A1B3A 0%,#12305A 55%,#2A629F 100%);--track:#E6ECF3;--magenta:#B5142F;--gold:#D9A93E;--line:#DEE6F0;--bg:#F4F7FB;--grad-mag:linear-gradient(135deg,#8E0E1B,#D0252E);--glow:0 0 12px rgba(201,152,58,.36)}
+html.cd-k-giaothua body.ns18-shell{background:#F4F7FB url(../assets/tet/nen-lam.svg) 0 0/260px 260px repeat!important}
+html.cd-k-giaothua body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-giaothua body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/long-den-lon.svg) right 2px top 2px/70px 75px no-repeat,
+    url(../assets/tet/phao-hoa.svg) right -22px top 62px/139px 70px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,190,92,.30),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(90,140,220,.22),transparent 55%),
+    linear-gradient(150deg,#040B1C 0%,#0A1B3A 42%,#12305A 78%,#1D4A80 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(18,48,90,.45)!important}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/long-den-lon.svg) right 2px top 2px/106px 114px no-repeat,
+    url(../assets/tet/phao-hoa.svg) right -22px top 62px/211px 106px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,190,92,.30),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(90,140,220,.22),transparent 55%),
+    linear-gradient(150deg,#040B1C 0%,#0A1B3A 42%,#12305A 78%,#1D4A80 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(18,48,90,.45)!important}
+@media (min-width:900px){
+html.cd-k-giaothua body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-giaothua body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/long-den-lon.svg) right 14px top 2px/86px 93px no-repeat,
+    url(../assets/tet/phao-hoa.svg) right 150px top 18px/173px 86px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,190,92,.30),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(90,140,220,.22),transparent 55%),
+    linear-gradient(150deg,#040B1C 0%,#0A1B3A 42%,#12305A 78%,#1D4A80 100%)!important}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/long-den-lon.svg) right 14px top 2px/134px 144px no-repeat,
+    url(../assets/tet/phao-hoa.svg) right 150px top 18px/269px 134px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,190,92,.30),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(90,140,220,.22),transparent 55%),
+    linear-gradient(150deg,#040B1C 0%,#0A1B3A 42%,#12305A 78%,#1D4A80 100%)!important}
+}
+html.cd-k-giaothua body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_){
+  background:url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 85% -10%,rgba(255,190,92,.30),transparent 58%),radial-gradient(ellipse at -5% 110%,rgba(90,140,220,.22),transparent 55%),linear-gradient(150deg,#040B1C 0%,#0A1B3A 42%,#12305A 78%,#1D4A80 100%)!important}
+html.cd-k-giaothua body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::before,
+html.cd-k-giaothua body.ns18-shell #page-huongdan .hd-hero:not(#_)::before,
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-head:not(#_)::before,
+html.cd-k-giaothua body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::before,
+html.cd-k-giaothua #login-screen::before{background:none!important}
+html.cd-k-giaothua body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::after,
+html.cd-k-giaothua body.ns18-shell #page-huongdan .hd-hero:not(#_)::after,
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-head:not(#_)::after,
+html.cd-k-giaothua body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{background:url(../assets/tet/song-dem.svg) 0 100%/80px 16px repeat-x!important}
+html.cd-k-giaothua #login-screen::after{background:url(../assets/tet/song-dem.svg) 0 100%/200px 40px repeat-x}
+html.cd-k-giaothua body.ns18-shell #main-header:not(#_)::after,
+html.cd-k-giaothua body.ns18-shell #ns18-sidebar:not(#_)::before,
+html.cd-k-giaothua body.ns18-shell #ns18-bnav:not(#_)::before{background:url(../assets/tet/vien-lam.svg) 0 0/28px 6px repeat-x}
+html.cd-k-giaothua body.ns18-shell .ns18 .cc-hero-page-label:not(#_),
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-head-label:not(#_),
+html.cd-k-giaothua body.ns18-shell .ns18 .ct-banner-tag:not(#_),
+html.cd-k-giaothua body.ns18-shell #page-huongdan .hd-hero .hd-eye:not(#_),
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-tet:not(#_){color:#FFDF8E!important}
+html.cd-k-giaothua body.ns18-shell .ns18 .btn-ai:not(#_),html.cd-k-giaothua #login-screen .login-btn:not(#_){background:linear-gradient(135deg,#8E0E1B 0%,#B81822 52%,#DC3A34 100%)!important;color:#fff!important;box-shadow:0 0 10px rgba(208,37,46,.34)!important}
+html.cd-k-giaothua body.ns18-shell .ns18 .btn-ai:not(#_) svg{stroke:#fff!important}
+html.cd-k-giaothua body.ns18-shell .ns18 .btn-ai:not(#_):hover{box-shadow:0 0 16px rgba(208,37,46,.48)!important}
+html.cd-k-giaothua body.ns18-shell .ns18 .btn-ai:not(#_):active{box-shadow:0 0 8px rgba(208,37,46,.25)!important}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-avatar:not(#_){background:linear-gradient(135deg,#0A1B3A,#1D4A80)!important;color:#fff!important;box-shadow:0 0 10px rgba(18,48,90,.26)!important}
+html.cd-k-giaothua body.ns18-shell #ns18-bnav .bi.on:not(#_),
+html.cd-k-giaothua body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_){background:linear-gradient(135deg,#0A1B3A,#1D4A80)!important;color:#fff!important;box-shadow:0 0 10px rgba(18,48,90,.28)!important}
+html.cd-k-giaothua body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_) svg,
+html.cd-k-giaothua body.ns18-shell #ns18-bnav .bi.on:not(#_) svg{stroke:#fff!important}
+html.cd-k-giaothua body.ns18-shell #ns18-sidebar:not(#_){background:#FFFFFF url(../assets/tet/nen-lam.svg) 0 0/260px 260px repeat!important}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1) .hub-ic svg{stroke:#12305A!important}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1):not(#_)::after{background-image:url(../assets/tet/li-xi.svg)}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2) .hub-ic svg{stroke:#C41822!important}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2):not(#_)::after{background-image:url(../assets/tet/nhanh-mai.svg)}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n) .hub-ic svg{stroke:#A8770F!important}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n):not(#_)::after{background-image:url(../assets/tet/li-xi.svg)}
+html.cd-k-giaothua body.ns18-shell #page-home.ns18 .hub-bdg:not(#_){background:linear-gradient(135deg,#0A1B3A,#1D4A80)!important;color:#fff!important}
+html.cd-k-giaothua #login-screen{background:url(../assets/tet/long-den-lon.svg) right -14px top 40px/149px auto no-repeat,url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 50% -10%,rgba(255,190,92,.30),transparent 60%),linear-gradient(150deg,#040B1C 0%,#0A1B3A 42%,#12305A 78%,#1D4A80 100%)!important}
+
+
+/* ═════════ KIỂU: ĐÀO HỒNG (cd-k-dao) ═════════ */
+html.cd-k-dao{--td-so:#14213A;--td-dam:#9A2348;--td-sang:#E08AA0;--td-rgb:224,138,160;--td-rgb2:154,35,72;--td-nhat:#FDF0F2;--td-grad:linear-gradient(135deg,#7A1638 0%,#A32A50 55%,#CF5075 100%);--tp-teal:#E08AA0;--tp-teal-deep:#9A2348;--tp-tint:#FDF0F2;--tp-grad:linear-gradient(135deg,#7A1638 0%,#A32A50 55%,#CF5075 100%);--tp-glow:0 0 10px rgba(224,138,160,.30)}
+html.cd-k-dao .ns18, html.cd-k-dao body.ns18-shell{--teal:#E08AA0;--teal-deep:#9A2348;--teal-tint:#FDF0F2;--grad:linear-gradient(135deg,#7A1638 0%,#A32A50 55%,#CF5075 100%);--track:#F5E8EA;--magenta:#A32A50;--gold:#D9A93E;--line:#F5DDE0;--bg:#FFF7F6;--grad-mag:linear-gradient(135deg,#8C1D40,#C2395F);--glow:0 0 12px rgba(224,138,160,.36)}
+html.cd-k-dao body.ns18-shell{background:#FFF7F6 url(../assets/tet/nen-hong.svg) 0 0/260px 260px repeat!important}
+html.cd-k-dao body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-dao body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/canh-dao.svg) right -8px top 6px/99px 87px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,214,190,.40),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(255,170,190,.20),transparent 55%),
+    linear-gradient(140deg,#6E1233 0%,#A32A50 42%,#C8456B 78%,#DD6A86 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(154,35,72,.45)!important}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/canh-dao.svg) right -8px top 6px/150px 132px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,214,190,.40),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(255,170,190,.20),transparent 55%),
+    linear-gradient(140deg,#6E1233 0%,#A32A50 42%,#C8456B 78%,#DD6A86 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(154,35,72,.45)!important}
+@media (min-width:900px){
+html.cd-k-dao body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-dao body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/canh-dao.svg) right -4px top 4px/122px 108px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,214,190,.40),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(255,170,190,.20),transparent 55%),
+    linear-gradient(140deg,#6E1233 0%,#A32A50 42%,#C8456B 78%,#DD6A86 100%)!important}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/canh-dao.svg) right -4px top 4px/190px 168px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,214,190,.40),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(255,170,190,.20),transparent 55%),
+    linear-gradient(140deg,#6E1233 0%,#A32A50 42%,#C8456B 78%,#DD6A86 100%)!important}
+}
+html.cd-k-dao body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_){
+  background:url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 85% -10%,rgba(255,214,190,.40),transparent 58%),radial-gradient(ellipse at -5% 110%,rgba(255,170,190,.20),transparent 55%),linear-gradient(140deg,#6E1233 0%,#A32A50 42%,#C8456B 78%,#DD6A86 100%)!important}
+html.cd-k-dao body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::before,
+html.cd-k-dao body.ns18-shell #page-huongdan .hd-hero:not(#_)::before,
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-head:not(#_)::before,
+html.cd-k-dao body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::before,
+html.cd-k-dao #login-screen::before{background:url(../assets/tet/day-long-vang.svg) 0 0/364px 40px repeat-x!important}
+html.cd-k-dao body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::after,
+html.cd-k-dao body.ns18-shell #page-huongdan .hd-hero:not(#_)::after,
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-head:not(#_)::after,
+html.cd-k-dao body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{background:url(../assets/tet/song-hong.svg) 0 100%/80px 16px repeat-x!important}
+html.cd-k-dao #login-screen::after{background:url(../assets/tet/song-hong.svg) 0 100%/200px 40px repeat-x}
+html.cd-k-dao body.ns18-shell #main-header:not(#_)::after,
+html.cd-k-dao body.ns18-shell #ns18-sidebar:not(#_)::before,
+html.cd-k-dao body.ns18-shell #ns18-bnav:not(#_)::before{background:url(../assets/tet/vien-hong.svg) 0 0/28px 6px repeat-x}
+html.cd-k-dao body.ns18-shell .ns18 .cc-hero-page-label:not(#_),
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-head-label:not(#_),
+html.cd-k-dao body.ns18-shell .ns18 .ct-banner-tag:not(#_),
+html.cd-k-dao body.ns18-shell #page-huongdan .hd-hero .hd-eye:not(#_),
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-tet:not(#_){color:#FFE6B8!important}
+html.cd-k-dao body.ns18-shell .ns18 .btn-ai:not(#_),html.cd-k-dao #login-screen .login-btn:not(#_){background:linear-gradient(135deg,#0F4D3A 0%,#17694E 52%,#25835F 100%)!important;color:#fff!important;box-shadow:0 0 10px rgba(63,176,131,.34)!important}
+html.cd-k-dao body.ns18-shell .ns18 .btn-ai:not(#_) svg{stroke:#fff!important}
+html.cd-k-dao body.ns18-shell .ns18 .btn-ai:not(#_):hover{box-shadow:0 0 16px rgba(63,176,131,.48)!important}
+html.cd-k-dao body.ns18-shell .ns18 .btn-ai:not(#_):active{box-shadow:0 0 8px rgba(63,176,131,.25)!important}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-avatar:not(#_){background:linear-gradient(135deg,#8C1D40,#C2395F)!important;color:#fff!important;box-shadow:0 0 10px rgba(154,35,72,.26)!important}
+html.cd-k-dao body.ns18-shell #ns18-bnav .bi.on:not(#_),
+html.cd-k-dao body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_){background:linear-gradient(135deg,#8C1D40,#C2395F)!important;color:#fff!important;box-shadow:0 0 10px rgba(154,35,72,.28)!important}
+html.cd-k-dao body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_) svg,
+html.cd-k-dao body.ns18-shell #ns18-bnav .bi.on:not(#_) svg{stroke:#fff!important}
+html.cd-k-dao body.ns18-shell #ns18-sidebar:not(#_){background:#FFFFFF url(../assets/tet/nen-hong.svg) 0 0/260px 260px repeat!important}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1) .hub-ic svg{stroke:#A32A50!important}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1):not(#_)::after{background-image:url(../assets/tet/nhanh-dao.svg)}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2) .hub-ic svg{stroke:#1E7F5E!important}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2):not(#_)::after{background-image:url(../assets/tet/li-xi.svg)}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n) .hub-ic svg{stroke:#B07A0A!important}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n):not(#_)::after{background-image:url(../assets/tet/nhanh-dao.svg)}
+html.cd-k-dao body.ns18-shell #page-home.ns18 .hub-bdg:not(#_){background:linear-gradient(135deg,#8C1D40,#C2395F)!important;color:#fff!important}
+html.cd-k-dao #login-screen{background:url(../assets/tet/canh-dao.svg) right -14px top 40px/211px auto no-repeat,url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 50% -10%,rgba(255,214,190,.40),transparent 60%),linear-gradient(140deg,#6E1233 0%,#A32A50 42%,#C8456B 78%,#DD6A86 100%)!important}
+
+
+/* ═════════ KIỂU: BÁNH CHƯNG (cd-k-chung) ═════════ */
+html.cd-k-chung{--td-so:#14532F;--td-dam:#14532F;--td-sang:#7FAE4A;--td-rgb:127,174,74;--td-rgb2:20,83,47;--td-nhat:#F0F6EC;--td-grad:linear-gradient(135deg,#0B3520 0%,#14532F 55%,#2F8049 100%);--tp-teal:#7FAE4A;--tp-teal-deep:#14532F;--tp-tint:#F0F6EC;--tp-grad:linear-gradient(135deg,#0B3520 0%,#14532F 55%,#2F8049 100%);--tp-glow:0 0 10px rgba(127,174,74,.30)}
+html.cd-k-chung .ns18, html.cd-k-chung body.ns18-shell{--teal:#7FAE4A;--teal-deep:#14532F;--teal-tint:#F0F6EC;--grad:linear-gradient(135deg,#0B3520 0%,#14532F 55%,#2F8049 100%);--track:#E9ECDD;--magenta:#B8232B;--gold:#D9A93E;--line:#E3E6CF;--bg:#FAF9EF;--grad-mag:linear-gradient(135deg,#8E0E1B,#D0252E);--glow:0 0 12px rgba(127,174,74,.36)}
+html.cd-k-chung body.ns18-shell{background:#FAF9EF url(../assets/tet/nen-xanh.svg) 0 0/260px 260px repeat!important}
+html.cd-k-chung body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-chung body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/banh-chung.svg) right 0 bottom 14px/81px 70px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,220,120,.30),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(160,210,110,.18),transparent 55%),
+    linear-gradient(140deg,#082A17 0%,#10432A 42%,#1D6238 78%,#37874A 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(20,83,47,.45)!important}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/banh-chung.svg) right 0 bottom 14px/123px 106px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,220,120,.30),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(160,210,110,.18),transparent 55%),
+    linear-gradient(140deg,#082A17 0%,#10432A 42%,#1D6238 78%,#37874A 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(20,83,47,.45)!important}
+@media (min-width:900px){
+html.cd-k-chung body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-chung body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/banh-chung.svg) right 12px bottom 14px/101px 87px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,220,120,.30),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(160,210,110,.18),transparent 55%),
+    linear-gradient(140deg,#082A17 0%,#10432A 42%,#1D6238 78%,#37874A 100%)!important}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/banh-chung.svg) right 12px bottom 14px/157px 136px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(255,220,120,.30),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(160,210,110,.18),transparent 55%),
+    linear-gradient(140deg,#082A17 0%,#10432A 42%,#1D6238 78%,#37874A 100%)!important}
+}
+html.cd-k-chung body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_){
+  background:url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 85% -10%,rgba(255,220,120,.30),transparent 58%),radial-gradient(ellipse at -5% 110%,rgba(160,210,110,.18),transparent 55%),linear-gradient(140deg,#082A17 0%,#10432A 42%,#1D6238 78%,#37874A 100%)!important}
+html.cd-k-chung body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::before,
+html.cd-k-chung body.ns18-shell #page-huongdan .hd-hero:not(#_)::before,
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-head:not(#_)::before,
+html.cd-k-chung body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::before,
+html.cd-k-chung #login-screen::before{background:url(../assets/tet/day-long-do.svg) 0 0/364px 40px repeat-x!important}
+html.cd-k-chung body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::after,
+html.cd-k-chung body.ns18-shell #page-huongdan .hd-hero:not(#_)::after,
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-head:not(#_)::after,
+html.cd-k-chung body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{background:url(../assets/tet/song-xanh.svg) 0 100%/80px 16px repeat-x!important}
+html.cd-k-chung #login-screen::after{background:url(../assets/tet/song-xanh.svg) 0 100%/200px 40px repeat-x}
+html.cd-k-chung body.ns18-shell #main-header:not(#_)::after,
+html.cd-k-chung body.ns18-shell #ns18-sidebar:not(#_)::before,
+html.cd-k-chung body.ns18-shell #ns18-bnav:not(#_)::before{background:url(../assets/tet/vien-xanh.svg) 0 0/28px 6px repeat-x}
+html.cd-k-chung body.ns18-shell .ns18 .cc-hero-page-label:not(#_),
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-head-label:not(#_),
+html.cd-k-chung body.ns18-shell .ns18 .ct-banner-tag:not(#_),
+html.cd-k-chung body.ns18-shell #page-huongdan .hd-hero .hd-eye:not(#_),
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-tet:not(#_){color:#FFE39A!important}
+html.cd-k-chung body.ns18-shell .ns18 .btn-ai:not(#_),html.cd-k-chung #login-screen .login-btn:not(#_){background:linear-gradient(135deg,#8E0E1B 0%,#B81822 52%,#DC3A34 100%)!important;color:#fff!important;box-shadow:0 0 10px rgba(208,37,46,.34)!important}
+html.cd-k-chung body.ns18-shell .ns18 .btn-ai:not(#_) svg{stroke:#fff!important}
+html.cd-k-chung body.ns18-shell .ns18 .btn-ai:not(#_):hover{box-shadow:0 0 16px rgba(208,37,46,.48)!important}
+html.cd-k-chung body.ns18-shell .ns18 .btn-ai:not(#_):active{box-shadow:0 0 8px rgba(208,37,46,.25)!important}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-avatar:not(#_){background:linear-gradient(135deg,#0B3520,#2C7A46)!important;color:#fff!important;box-shadow:0 0 10px rgba(20,83,47,.26)!important}
+html.cd-k-chung body.ns18-shell #ns18-bnav .bi.on:not(#_),
+html.cd-k-chung body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_){background:linear-gradient(135deg,#0B3520,#2C7A46)!important;color:#fff!important;box-shadow:0 0 10px rgba(20,83,47,.28)!important}
+html.cd-k-chung body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_) svg,
+html.cd-k-chung body.ns18-shell #ns18-bnav .bi.on:not(#_) svg{stroke:#fff!important}
+html.cd-k-chung body.ns18-shell #ns18-sidebar:not(#_){background:#FFFFFF url(../assets/tet/nen-xanh.svg) 0 0/260px 260px repeat!important}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1) .hub-ic svg{stroke:#14532F!important}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1):not(#_)::after{background-image:url(../assets/tet/banh-chung-nho.svg)}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2) .hub-ic svg{stroke:#B8232B!important}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2):not(#_)::after{background-image:url(../assets/tet/nhanh-mai.svg)}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n) .hub-ic svg{stroke:#A8770F!important}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n):not(#_)::after{background-image:url(../assets/tet/li-xi.svg)}
+html.cd-k-chung body.ns18-shell #page-home.ns18 .hub-bdg:not(#_){background:linear-gradient(135deg,#0B3520,#2C7A46)!important;color:#fff!important}
+html.cd-k-chung #login-screen{background:url(../assets/tet/banh-chung.svg) right -14px top 40px/174px auto no-repeat,url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 50% -10%,rgba(255,220,120,.30),transparent 60%),linear-gradient(140deg,#082A17 0%,#10432A 42%,#1D6238 78%,#37874A 100%)!important}
+
+
+/* ═════════ KIỂU: SƠN MÀI (cd-k-son) ═════════ */
+html.cd-k-son{--td-so:#14213A;--td-dam:#5A1F17;--td-sang:#C9A24C;--td-rgb:201,162,76;--td-rgb2:90,31,23;--td-nhat:#FAF3E3;--td-grad:linear-gradient(135deg,#170B08 0%,#3A1512 55%,#7A2C20 100%);--tp-teal:#C9A24C;--tp-teal-deep:#5A1F17;--tp-tint:#FAF3E3;--tp-grad:linear-gradient(135deg,#170B08 0%,#3A1512 55%,#7A2C20 100%);--tp-glow:0 0 10px rgba(201,162,76,.30)}
+html.cd-k-son .ns18, html.cd-k-son body.ns18-shell{--teal:#C9A24C;--teal-deep:#5A1F17;--teal-tint:#FAF3E3;--grad:linear-gradient(135deg,#170B08 0%,#3A1512 55%,#7A2C20 100%);--track:#EFE7D6;--magenta:#6E1B14;--gold:#E1B84F;--line:#E9DFC8;--bg:#FBF7EE;--grad-mag:linear-gradient(135deg,#8C6A1F,#E1B84F);--glow:0 0 12px rgba(201,162,76,.36)}
+html.cd-k-son body.ns18-shell{background:#FBF7EE url(../assets/tet/nen-kim.svg) 0 0/260px 260px repeat!important}
+html.cd-k-son body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-son body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/canh-kim.svg) right -8px top 6px/99px 87px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(225,184,79,.32),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(160,40,25,.24),transparent 55%),
+    linear-gradient(140deg,#070403 0%,#170B08 42%,#2B110D 78%,#4A1A14 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(90,31,23,.45)!important}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/canh-kim.svg) right -8px top 6px/150px 132px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(225,184,79,.32),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(160,40,25,.24),transparent 55%),
+    linear-gradient(140deg,#070403 0%,#170B08 42%,#2B110D 78%,#4A1A14 100%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -10px rgba(90,31,23,.45)!important}
+@media (min-width:900px){
+html.cd-k-son body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_),
+html.cd-k-son body.ns18-shell #page-huongdan .hd-hero:not(#_){
+  background:url(../assets/tet/canh-kim.svg) right -4px top 4px/122px 108px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(225,184,79,.32),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(160,40,25,.24),transparent 55%),
+    linear-gradient(140deg,#070403 0%,#170B08 42%,#2B110D 78%,#4A1A14 100%)!important}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-head:not(#_){
+  background:url(../assets/tet/canh-kim.svg) right -4px top 4px/190px 168px no-repeat,
+    url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,
+    radial-gradient(ellipse at 82% -10%,rgba(225,184,79,.32),transparent 58%),
+    radial-gradient(ellipse at -5% 110%,rgba(160,40,25,.24),transparent 55%),
+    linear-gradient(140deg,#070403 0%,#170B08 42%,#2B110D 78%,#4A1A14 100%)!important}
+}
+html.cd-k-son body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_){
+  background:url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 85% -10%,rgba(225,184,79,.32),transparent 58%),radial-gradient(ellipse at -5% 110%,rgba(160,40,25,.24),transparent 55%),linear-gradient(140deg,#070403 0%,#170B08 42%,#2B110D 78%,#4A1A14 100%)!important}
+html.cd-k-son body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::before,
+html.cd-k-son body.ns18-shell #page-huongdan .hd-hero:not(#_)::before,
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-head:not(#_)::before,
+html.cd-k-son body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::before,
+html.cd-k-son #login-screen::before{background:url(../assets/tet/day-long-do.svg) 0 0/364px 40px repeat-x!important}
+html.cd-k-son body.ns18-shell .ns18 :is(.cc-hero-page,.lsc-hero,.ct-banner):not(#_)::after,
+html.cd-k-son body.ns18-shell #page-huongdan .hd-hero:not(#_)::after,
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-head:not(#_)::after,
+html.cd-k-son body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{background:url(../assets/tet/song-kim.svg) 0 100%/80px 16px repeat-x!important}
+html.cd-k-son #login-screen::after{background:url(../assets/tet/song-kim.svg) 0 100%/200px 40px repeat-x}
+html.cd-k-son body.ns18-shell #main-header:not(#_)::after,
+html.cd-k-son body.ns18-shell #ns18-sidebar:not(#_)::before,
+html.cd-k-son body.ns18-shell #ns18-bnav:not(#_)::before{background:url(../assets/tet/vien-kim.svg) 0 0/28px 6px repeat-x}
+html.cd-k-son body.ns18-shell .ns18 .cc-hero-page-label:not(#_),
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-head-label:not(#_),
+html.cd-k-son body.ns18-shell .ns18 .ct-banner-tag:not(#_),
+html.cd-k-son body.ns18-shell #page-huongdan .hd-hero .hd-eye:not(#_),
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-tet:not(#_){color:#EBCB72!important}
+html.cd-k-son body.ns18-shell .ns18 .btn-ai:not(#_),html.cd-k-son #login-screen .login-btn:not(#_){background:linear-gradient(135deg,#B98A24 0%,#E1B84F 50%,#F8E2A0 100%)!important;color:#1E0F0C!important;box-shadow:0 0 10px rgba(225,184,79,.34)!important}
+html.cd-k-son body.ns18-shell .ns18 .btn-ai:not(#_) svg{stroke:#1E0F0C!important}
+html.cd-k-son body.ns18-shell .ns18 .btn-ai:not(#_):hover{box-shadow:0 0 16px rgba(225,184,79,.48)!important}
+html.cd-k-son body.ns18-shell .ns18 .btn-ai:not(#_):active{box-shadow:0 0 8px rgba(225,184,79,.25)!important}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-avatar:not(#_){background:linear-gradient(135deg,#B98A24,#EBCB72)!important;color:#1E0F0C!important;box-shadow:0 0 10px rgba(90,31,23,.26)!important}
+html.cd-k-son body.ns18-shell #ns18-bnav .bi.on:not(#_),
+html.cd-k-son body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_){background:linear-gradient(135deg,#B98A24,#EBCB72)!important;color:#1E0F0C!important;box-shadow:0 0 10px rgba(90,31,23,.28)!important}
+html.cd-k-son body.ns18-shell :is(#ns18-sidebar,#ns18-drawer) .side-item.on:not(#_) svg,
+html.cd-k-son body.ns18-shell #ns18-bnav .bi.on:not(#_) svg{stroke:#1E0F0C!important}
+html.cd-k-son body.ns18-shell #ns18-sidebar:not(#_){background:#FFFFFF url(../assets/tet/nen-kim.svg) 0 0/260px 260px repeat!important}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1) .hub-ic svg{stroke:#6E1B14!important}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+1):not(#_)::after{background-image:url(../assets/tet/nhanh-kim.svg)}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2) .hub-ic svg{stroke:#8C6A1F!important}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n+2):not(#_)::after{background-image:url(../assets/tet/li-xi.svg)}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n) .hub-ic svg{stroke:#3A1512!important}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-card:nth-child(3n):not(#_)::after{background-image:url(../assets/tet/nhanh-kim.svg)}
+html.cd-k-son body.ns18-shell #page-home.ns18 .hub-bdg:not(#_){background:linear-gradient(135deg,#B98A24,#EBCB72)!important;color:#1E0F0C!important}
+html.cd-k-son #login-screen{background:url(../assets/tet/canh-kim.svg) right -14px top 40px/211px auto no-repeat,url(../assets/tet/van-bang.svg) 0 0/160px 160px repeat,radial-gradient(ellipse at 50% -10%,rgba(225,184,79,.32),transparent 60%),linear-gradient(140deg,#070403 0%,#170B08 42%,#2B110D 78%,#4A1A14 100%)!important}
+
+/* Sơn mài: tiêu đề chữ ánh kim */
+html.cd-k-son body.ns18-shell .ns18 :is(.cc-hero-page-title,.hub-head-title,.ct-banner-title):not(#_),
+html.cd-k-son body.ns18-shell .ns18 .lsc-hero h1:not(#_),
+html.cd-k-son body.ns18-shell #page-huongdan .hd-hero h2:not(#_){
+  background:linear-gradient(100deg,#B8892B 0%,#F6E3A1 38%,#D4AF37 55%,#FFF1C1 70%,#B8892B 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;animation:kimAnh 6s linear infinite}
+@keyframes kimAnh{0%{background-position:0% 0}100%{background-position:220% 0}}
+html.cd-k-son body.ns18-shell .ns18 .cc-hero-page-sub:not(#_){color:rgba(241,215,138,.78)!important}
+
+
+/* ───────── THẺ CHỌN CHỦ ĐỀ (màn Giao diện) ───────── */
+.cd-the{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 4px}
+@media (min-width:900px){.cd-the{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cd-o{position:relative;border:1.5px solid var(--line,#E6E2D8);border-radius:14px;background:#fff;padding:8px;cursor:pointer;text-align:left;font-family:inherit;
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;-webkit-appearance:none;appearance:none}
+.cd-o:hover{border-color:#3FB6A8;transform:translateY(-1px)}
+.cd-o.on{border-color:var(--teal-deep,#1E5F63);box-shadow:0 0 0 3px rgba(30,95,99,.14)}
+.cd-o .cd-xem{height:96px;border-radius:10px;overflow:hidden;position:relative;background:#F7F5F1}
+.cd-o .cd-xem .h{position:absolute;left:6px;right:6px;top:6px;height:44px;border-radius:8px;overflow:hidden}
+.cd-o .cd-xem .b{position:absolute;left:6px;width:46%;bottom:8px;height:16px;border-radius:6px}
+.cd-o .cd-xem .c{position:absolute;right:6px;width:36%;bottom:8px;height:16px;border-radius:6px;background:#fff;border:1px solid #E6E2D8}
+.cd-o .cd-xem .h::before{content:'';position:absolute;left:0;right:0;top:-2px;height:16px}
+.cd-o .cd-xem .h::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:8px}
+.cd-o.k-mac_dinh .cd-xem .h{background:linear-gradient(135deg,#182D3D,#1E5F63 50%,#3FB6A8)}
+.cd-o.k-mac_dinh .cd-xem .b{background:linear-gradient(135deg,#182D3D,#1E5F63 50%,#3FB6A8);box-shadow:0 0 8px rgba(63,182,168,.35)}
+.cd-o .cd-ten{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:13.5px;font-weight:800;color:var(--ink,#14213A)}
+.cd-o .cd-mo{margin:2px 2px 2px;font-size:11.5px;color:var(--ink-3,#8A93A5);line-height:1.35}
+.cd-o .cd-tick{position:absolute;top:14px;left:14px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--teal-deep,#1E5F63);display:none;align-items:center;justify-content:center;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.cd-o.on .cd-tick{display:flex}
+.cd-hang{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid var(--line,#E6E2D8);margin-top:10px}
+.cd-hang .t{font-size:13.5px;font-weight:600;color:var(--ink,#14213A)}
+.cd-hang .s{font-size:11.5px;color:var(--ink-3,#8A93A5);margin-top:2px}
+.cd-sw{position:relative;width:44px;height:26px;flex:none;border-radius:13px;background:#D5DBE0;border:none;cursor:pointer;transition:background .16s ease;-webkit-appearance:none;appearance:none}
+.cd-sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .16s ease}
+.cd-sw.on{background:var(--teal-deep,#1E5F63)}
+.cd-sw.on::after{left:21px}
+.cd-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.cd-chips::-webkit-scrollbar{display:none}
+.cd-chips button{flex:none;height:32px;padding:0 14px;border:1px solid var(--line,#E6E2D8);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2,#4A5670);cursor:pointer;white-space:nowrap}
+.cd-chips button.on{background:var(--teal-deep,#1E5F63);border-color:var(--teal-deep,#1E5F63);color:#fff}
+.cd-seg{display:flex;gap:4px;padding:4px;background:var(--track,#EAEEF0);border-radius:12px}
+.cd-seg button{flex:1;height:34px;border:none;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--ink-2,#4A5670);cursor:pointer;-webkit-appearance:none;appearance:none}
+.cd-seg button.on{background:var(--teal-deep,#1E5F63);color:#fff}
+/* Băng chào trang chủ: hỏi xưng hô 1 lần (nền tối → nút kính mờ chữ trắng) */
+#page-home .hub-dx{position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+#page-home .hub-dx .t{font-size:12.5px;color:rgba(255,255,255,.82);font-weight:600}
+#page-home .hub-dx button{height:32px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-appearance:none;appearance:none;transition:background .16s ease,transform .16s ease}
+#page-home .hub-dx button:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)}
+.cd-link{border:none;background:none;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--teal-deep,#1E5F63);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+
+.cd-o.k-mai .cd-xem{background:#FFF9EF url(../assets/tet/nen-do.svg) 0 0/130px 130px}
+.cd-o.k-mai .cd-xem .h{background:url(../assets/tet/canh-mai.svg) right 0 top 1px/45px 40px no-repeat,url(../assets/tet/van-bang.svg) 0 0/80px 80px,radial-gradient(ellipse at 82% -10%,rgba(255,206,92,.38),transparent 60%),linear-gradient(140deg,#5C0710 0%,#96101A 40%,#C41822 76%,#DE3127 100%)}
+.cd-o.k-mai .cd-xem .h::after{background:url(../assets/tet/song-vang.svg) 0 100%/40px 8px repeat-x}
+.cd-o.k-mai .cd-xem .b{background:linear-gradient(135deg,#D9950F 0%,#F3C03C 52%,#FFE08A 100%);box-shadow:0 0 8px rgba(243,192,60,.35)}
+
+.cd-o.k-giaothua .cd-xem{background:#F4F7FB url(../assets/tet/nen-lam.svg) 0 0/130px 130px}
+.cd-o.k-giaothua .cd-xem .h{background:url(../assets/tet/long-den-lon.svg) right 0 top 1px/37px 40px no-repeat,url(../assets/tet/van-bang.svg) 0 0/80px 80px,radial-gradient(ellipse at 82% -10%,rgba(255,190,92,.30),transparent 60%),linear-gradient(150deg,#040B1C 0%,#0A1B3A 42%,#12305A 78%,#1D4A80 100%)}
+.cd-o.k-giaothua .cd-xem .h::after{background:url(../assets/tet/song-dem.svg) 0 100%/40px 8px repeat-x}
+.cd-o.k-giaothua .cd-xem .b{background:linear-gradient(135deg,#8E0E1B 0%,#B81822 52%,#DC3A34 100%);box-shadow:0 0 8px rgba(208,37,46,.35)}
+
+.cd-o.k-dao .cd-xem{background:#FFF7F6 url(../assets/tet/nen-hong.svg) 0 0/130px 130px}
+.cd-o.k-dao .cd-xem .h{background:url(../assets/tet/canh-dao.svg) right 0 top 1px/45px 40px no-repeat,url(../assets/tet/van-bang.svg) 0 0/80px 80px,radial-gradient(ellipse at 82% -10%,rgba(255,214,190,.40),transparent 60%),linear-gradient(140deg,#6E1233 0%,#A32A50 42%,#C8456B 78%,#DD6A86 100%)}
+.cd-o.k-dao .cd-xem .h::after{background:url(../assets/tet/song-hong.svg) 0 100%/40px 8px repeat-x}
+.cd-o.k-dao .cd-xem .b{background:linear-gradient(135deg,#0F4D3A 0%,#17694E 52%,#25835F 100%);box-shadow:0 0 8px rgba(63,176,131,.35)}
+
+.cd-o.k-chung .cd-xem{background:#FAF9EF url(../assets/tet/nen-xanh.svg) 0 0/130px 130px}
+.cd-o.k-chung .cd-xem .h{background:url(../assets/tet/banh-chung.svg) right 0 top 1px/46px 40px no-repeat,url(../assets/tet/van-bang.svg) 0 0/80px 80px,radial-gradient(ellipse at 82% -10%,rgba(255,220,120,.30),transparent 60%),linear-gradient(140deg,#082A17 0%,#10432A 42%,#1D6238 78%,#37874A 100%)}
+.cd-o.k-chung .cd-xem .h::after{background:url(../assets/tet/song-xanh.svg) 0 100%/40px 8px repeat-x}
+.cd-o.k-chung .cd-xem .b{background:linear-gradient(135deg,#8E0E1B 0%,#B81822 52%,#DC3A34 100%);box-shadow:0 0 8px rgba(208,37,46,.35)}
+
+.cd-o.k-son .cd-xem{background:#FBF7EE url(../assets/tet/nen-kim.svg) 0 0/130px 130px}
+.cd-o.k-son .cd-xem .h{background:url(../assets/tet/canh-kim.svg) right 0 top 1px/45px 40px no-repeat,url(../assets/tet/van-bang.svg) 0 0/80px 80px,radial-gradient(ellipse at 82% -10%,rgba(225,184,79,.32),transparent 60%),linear-gradient(140deg,#070403 0%,#170B08 42%,#2B110D 78%,#4A1A14 100%)}
+.cd-o.k-son .cd-xem .h::after{background:url(../assets/tet/song-kim.svg) 0 100%/40px 8px repeat-x}
+.cd-o.k-son .cd-xem .b{background:linear-gradient(135deg,#B98A24 0%,#E1B84F 50%,#F8E2A0 100%);box-shadow:0 0 8px rgba(225,184,79,.35)}
+
+
+/* Thẻ Ca hôm nay: sóng nước nằm DƯỚI nội dung (không che thanh tiến độ) */
+html.cd-tet body.ns18-shell #page-chamcong.ns18 .cc-hero:not(#_)::after{height:16px!important}
+
+
+/* Ô xem trước "Ngày – đêm": nửa trái Mai vàng (ngày), nửa phải Giao thừa (tối) */
+.cd-o.k-tu_dong .cd-xem{background:linear-gradient(90deg,#FFF9EF 50%,#F4F7FB 50%)}
+.cd-o.k-tu_dong .cd-xem .h{background:url(../assets/tet/long-den-lon.svg) right 2px top 1px/37px 40px no-repeat,url(../assets/tet/canh-mai.svg) left 34% top 1px/45px 40px no-repeat,url(../assets/tet/van-bang.svg) 0 0/80px 80px,linear-gradient(90deg,#7A0C14 0%,#C41822 50%,#0A1B3A 50%,#1D4A80 100%)}
+.cd-o.k-tu_dong .cd-xem .h::after{background:url(../assets/tet/song-vang.svg) 0 100%/40px 8px repeat-x}
+.cd-o.k-tu_dong .cd-xem .b{background:linear-gradient(90deg,#D9950F 0%,#FFE08A 50%,#8E0E1B 50%,#DC3A34 100%)}
+/* Biểu tượng thẻ canh trái thẳng hàng chữ, tránh đụng cành hoa góc phải */
+html.cd-tet body.ns18-shell #page-home.ns18 .hub-card .hub-ic:not(#_){justify-content:flex-start!important;margin-left:0!important}
+/* Chip đếm ngày tới Tết ở băng chào trang chủ */
+.hub-tet{display:none}
+html.cd-tet body.ns18-shell #page-home.ns18 .hub-tet.co:not(#_){display:inline-flex;align-items:center;height:24px;margin-top:9px;padding:0 10px;border-radius:12px;background:rgba(0,0,0,.30);border:1px solid rgba(255,223,142,.5);font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap}

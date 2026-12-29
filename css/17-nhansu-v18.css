@@ -99,7 +99,7 @@
 #page-donnghi-acc.ns18 .ns-time-tab.active,
 #page-duyetyc.ns18 .ns-time-tab.active{
   background:var(--teal-deep)!important;border-color:transparent!important;color:#fff!important;
-  box-shadow:0 4px 12px -4px rgba(30,95,99,.5)!important}
+  box-shadow:0 4px 12px -4px rgba(var(--td-rgb2,30,95,99),.5)!important}
 
 /* ============================================================
    D. KV-TABS (.ns-tab) — chỉ trang nhân sự. Active = teal-deep đặc.
@@ -118,11 +118,11 @@
 #page-donnghi-acc.ns18 .gcql-date-inp,
 #page-duyetyc.ns18 .gcql-date-inp{
   background:var(--teal-tint)!important;border:none!important;
-  box-shadow:inset 0 0 0 1.5px rgba(63,182,168,.35)!important;border-radius:10px!important;
+  box-shadow:inset 0 0 0 1.5px rgba(var(--td-rgb,63,182,168),.35)!important;border-radius:10px!important;
   color:var(--ink)!important;font-family:inherit;font-weight:600}
 #page-nhansu.ns18 .gcql-date-inp:focus,
 #page-donnghi-acc.ns18 .gcql-date-inp:focus,
-#page-duyetyc.ns18 .gcql-date-inp:focus{box-shadow:inset 0 0 0 1.5px var(--teal),0 0 0 3px rgba(63,182,168,.18)!important}
+#page-duyetyc.ns18 .gcql-date-inp:focus{box-shadow:inset 0 0 0 1.5px var(--teal),0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 #page-nhansu.ns18 .gcql-date-sep,
 #page-donnghi-acc.ns18 .gcql-date-sep,
 #page-duyetyc.ns18 .gcql-date-sep{color:var(--teal-deep)!important;font-weight:800}
@@ -135,7 +135,7 @@
   background:var(--surface)!important;border:1.5px solid var(--line)!important;border-radius:12px!important;
   color:var(--ink)!important;font-family:inherit;box-shadow:var(--shadow)!important}
 #page-nhansu.ns18 .ns-search:focus,
-#page-donnghi-acc.ns18 .ns-search:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
+#page-donnghi-acc.ns18 .ns-search:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 #page-nhansu.ns18 .ns-suggest{
   background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;
   box-shadow:var(--shadow-lg)!important}
@@ -151,7 +151,7 @@
   background:var(--surface)!important;border:1.5px solid var(--line)!important;border-radius:10px!important;
   color:var(--ink)!important;font-family:inherit;font-weight:600;padding:9px 12px!important}
 #page-duyetyc.ns18 #yc-filter-tt:focus,
-#page-duyetyc.ns18 #yc-filter-q:focus{border-color:var(--teal)!important;outline:none;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
+#page-duyetyc.ns18 #yc-filter-q:focus{border-color:var(--teal)!important;outline:none;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 
 /* ============================================================
    G. NHÂN SỰ — thẻ KPI (.ns-stats-grid / .ns-stat / .ns-stat-val)
@@ -160,7 +160,7 @@
   position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line);
   border-radius:var(--r)!important;box-shadow:var(--shadow)!important;padding:13px 10px!important}
 #page-nhansu.ns18 .ns-stat::after{content:"";position:absolute;right:-24px;top:-24px;width:86px;height:86px;
-  border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.15),rgba(63,182,168,.03) 70%);pointer-events:none}
+  border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.15),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
 #page-nhansu.ns18 .ns-stat-val{
   font-size:26px!important;font-weight:800!important;letter-spacing:-.5px;position:relative;
   font-variant-numeric:tabular-nums;line-height:1}
@@ -330,7 +330,7 @@
 #page-nhansu.ns18 .lsd-inp{
   background:var(--surface)!important;border:1.5px solid var(--line)!important;border-radius:10px!important;
   color:var(--ink)!important;font-family:inherit;padding:9px 11px!important}
-#page-nhansu.ns18 .lsd-inp:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
+#page-nhansu.ns18 .lsd-inp:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 #page-nhansu.ns18 .lsd-lbl{color:var(--ink-3)!important;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 #page-nhansu.ns18 .lsd-sug{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:var(--shadow-lg)!important}
 /* nút Reset / Xuất Excel */
@@ -346,10 +346,10 @@
   border-radius:var(--r)!important;box-shadow:var(--shadow)!important;padding:12px 8px!important}
 #page-nhansu.ns18 .lsd-stat-card::before{display:none!important;content:none!important}
 #page-nhansu.ns18 .lsd-stat-card::after{content:"";position:absolute;right:-22px;top:-22px;width:78px;height:78px;
-  border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.14),rgba(63,182,168,.03) 70%);pointer-events:none}
+  border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.14),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
 #page-nhansu.ns18 .lsd-stat-card:hover{border-color:var(--teal)!important;transform:translateY(-1px)}
 #page-nhansu.ns18 .lsd-stat-card.active{border-color:var(--teal)!important;background:var(--teal-tint)!important;
-  box-shadow:0 0 0 2px rgba(63,182,168,.2)!important}
+  box-shadow:0 0 0 2px rgba(var(--td-rgb,63,182,168),.2)!important}
 #page-nhansu.ns18 .lsd-stat-num{font-size:24px!important;font-weight:800!important;letter-spacing:-.5px;position:relative;
   font-variant-numeric:tabular-nums;color:var(--ink)!important}
 #page-nhansu.ns18 .lsd-stat-lbl{color:var(--ink-2)!important;position:relative;font-weight:600;
@@ -425,7 +425,7 @@
   border:1.5px solid var(--line)!important;border-radius:10px!important;color:var(--ink)!important;font-family:inherit}
 #page-nhansu.ns18 #cdm-cu-inp:focus,
 #page-nhansu.ns18 #cdm-moi-inp:focus,
-#page-nhansu.ns18 #cdm-lydo:focus{border-color:var(--teal)!important;outline:none;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
+#page-nhansu.ns18 #cdm-lydo:focus{border-color:var(--teal)!important;outline:none;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 /* nút Chuyển đổi (inline var(--green)) → gradient teal ; nút Xóa form → ghost */
 #page-nhansu.ns18 #cdm-btn-go{
   background:var(--grad)!important;color:#fff!important;box-shadow:var(--glow)!important;border-radius:10px!important;border:none!important;font-family:inherit}

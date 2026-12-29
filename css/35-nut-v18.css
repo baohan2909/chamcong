@@ -44,21 +44,21 @@ body.ns18-shell :is(
   .bh-md-footer .bh-btn-success, .adm2-modal-foot .adm2-btn-primary, #bgql-ph-submit,
   .lc-btn-send, .tn-btn-ok, #bsc-btn-gui, #scb-btn-luu, #admin-themlog-modal button[onclick="atlConfirm()"]
 ):not(#_):not(:disabled){
-  background:var(--grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%))!important;
+  background:var(--grad,var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%)))!important;
   color:#fff!important;border:none!important;
-  box-shadow:0 0 10px rgba(63,182,168,.28)!important;
+  box-shadow:0 0 10px rgba(var(--td-rgb,63,182,168),.28)!important;
   transition:filter .16s ease,transform .16s ease,box-shadow .16s ease!important
 }
 body.ns18-shell :is(
   .don-nghi-send, .pw-btn, .gt-btn, .app-confirm-btn.confirm:not(.danger),
   .bh-md-footer .bh-btn-success, .adm2-modal-foot .adm2-btn-primary, #bgql-ph-submit,
   .lc-btn-send, .tn-btn-ok, #bsc-btn-gui, #scb-btn-luu, #admin-themlog-modal button[onclick="atlConfirm()"]
-):not(#_):not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 0 16px rgba(63,182,168,.45)!important;opacity:1!important}
+):not(#_):not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 0 16px rgba(var(--td-rgb,63,182,168),.45)!important;opacity:1!important}
 body.ns18-shell :is(
   .don-nghi-send, .pw-btn, .gt-btn, .app-confirm-btn.confirm:not(.danger),
   .bh-md-footer .bh-btn-success, .adm2-modal-foot .adm2-btn-primary, #bgql-ph-submit,
   .lc-btn-send, .tn-btn-ok, #bsc-btn-gui, #scb-btn-luu, #admin-themlog-modal button[onclick="atlConfirm()"]
-):not(#_):not(:disabled):active{transform:none;box-shadow:0 0 8px rgba(63,182,168,.25)!important}
+):not(#_):not(:disabled):active{transform:none;box-shadow:0 0 8px rgba(var(--td-rgb,63,182,168),.25)!important}
 body.ns18-shell :is(
   .don-nghi-send, .pw-btn, .gt-btn, .lc-btn-send, .tn-btn-ok, #bsc-btn-gui, #scb-btn-luu
 ):not(#_):disabled{background:#E6E9EC!important;color:#8A93A5!important;border:none!important;box-shadow:none!important;transform:none!important;cursor:not-allowed}
@@ -78,7 +78,7 @@ body.ns18-shell :is(
   .adm2-modal-foot .adm2-btn-secondary, .bgql-modal-act .bgql-act-ghost,
   #bsc-modal button[onclick="dongModalBoSungCa()"], #sua-cb-modal button[onclick="dongModalSuaCB()"],
   #admin-themlog-modal div[style^="display:flex;gap:8px"] > button[onclick="dongAdminThemLog()"]
-):not(#_):hover{border-color:#3FB6A8!important;color:#1E5F63!important;background:rgba(63,182,168,.06)!important;opacity:1!important}
+):not(#_):hover{border-color:var(--td-sang,#3FB6A8)!important;color:var(--td-dam,#1E5F63)!important;background:rgba(var(--td-rgb,63,182,168),.06)!important;opacity:1!important}
 
 /* ─── 4. HÀNG NÚT CUỐI CỬA SỔ: Hủy bên trái · nút chính bên phải ─── */
 /* Điện thoại: rộng hết, nút chính gấp đôi nút hủy */

@@ -5,10 +5,10 @@
    .tn-who .tn-grp .tn-btn .tn-apv body-level) dung lai nguyen.
    ═══════════════════════════════════════════════════════════════════════ */
 #page-tu, #page-tu-admin{
-  --tn-grad:linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%);
-  --tn-teal:#1E5F63; --tn-teal2:#3FB6A8; --tn-mag:#D6006C; --tn-gold:#CBA45A;
+  --tn-grad:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%));
+  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8); --tn-mag:#D6006C; --tn-gold:#CBA45A;
   --tn-ink:#14213A; --tn-ink2:#4A5670; --tn-ink3:#8894A0; --tn-line:#E6E2D8;
-  --tn-surf:#FFFFFF; --tn-bg:#F5F6F4; --tn-glow:0 0 16px rgba(63,182,168,.42);
+  --tn-surf:#FFFFFF; --tn-bg:#F5F6F4; --tn-glow:0 0 16px rgba(var(--td-rgb,63,182,168),.42);
   --tn-sh:0 1px 2px rgba(20,33,58,.05),0 10px 30px rgba(20,33,58,.07);
   background:var(--tn-bg)!important; color:var(--tn-ink);
   font-family:'Be Vietnam Pro',system-ui,sans-serif;
@@ -34,14 +34,14 @@
 /* ── Admin re-scope (copy TN, đổi #page-tn-admin → #page-tu-admin) ── */
 #page-tu-admin .tn-nv-open{display:block; width:100%; text-align:left; background:none; border:none;
   padding:3px 4px; margin:-3px -4px; font:inherit; cursor:pointer; border-radius:7px; transition:background .12s}
-#page-tu-admin .tn-nv-open:hover{background:#EEF6F5}
+#page-tu-admin .tn-nv-open:hover{background:var(--td-nhat,#EEF6F5)}
 #page-tu-admin .tn-nv-open b{display:block; color:var(--tn-teal2); font-size:13.5px; font-weight:600}
 #page-tu-admin .tn-nv-open small{display:block; color:var(--tn-ink3); font-size:11px; margin-top:1px}
 #page-tu-admin .tn-nv-open:hover b{text-decoration:underline}
 #page-tu-admin .tn-ad-tools{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 10px}
 #page-tu-admin .tn-ad-search{flex:1; min-width:210px; display:flex; align-items:center; gap:8px;
   background:#fff; border:1.5px solid var(--tn-line); border-radius:11px; padding:0 12px; height:40px; color:var(--tn-ink3)}
-#page-tu-admin .tn-ad-search:focus-within{border-color:var(--tn-teal2); box-shadow:0 0 0 3px rgba(63,182,168,.14); color:var(--tn-teal2)}
+#page-tu-admin .tn-ad-search:focus-within{border-color:var(--tn-teal2); box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.14); color:var(--tn-teal2)}
 #page-tu-admin .tn-ad-search input{flex:1; min-width:0; border:none; outline:none; background:none;
   font:inherit; font-size:13.5px; color:var(--tn-ink); height:100%}
 #page-tu-admin .tn-ad-tools .tn-sel{min-width:180px; height:40px}

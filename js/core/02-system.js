@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.280',
+  'sys.cache_version': 'v18.281',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -471,7 +471,7 @@ function goToPage(page){
   // [v18.34] Rời phân hệ TN → xóa mật khẩu đã xác thực (bảo mật lương: buộc nhập lại mỗi lần mở)
   if(page!=='tn' && page!=='tn-admin' && typeof TN!=='undefined' && TN){ try{ TN.pw=null; if(TN.cdTimer){clearInterval(TN.cdTimer);TN.cdTimer=null;} }catch(e){} }
   if(page!=='tu' && page!=='tu-admin' && typeof TU!=='undefined' && TU){ try{ TU.pw=null; }catch(e){} }   // [v18.65] rời Tạm ứng → xóa mật khẩu phiên
-  if(page!=='hh' && page!=='hh-admin' && page!=='tu' && page!=='tu-admin' && typeof HH!=='undefined' && HH){ try{ HH.pw=null; }catch(e){} }   // [v18.280] rời Hoa hồng → xóa mật khẩu phiên
+  if(page!=='hh' && page!=='hh-admin' && page!=='tu' && page!=='tu-admin' && typeof HH!=='undefined' && HH){ try{ HH.pw=null; }catch(e){} }   // [v18.281] rời Hoa hồng → xóa mật khẩu phiên
   currentPage=page;
   // [v15.2] Rời trang → dọn thanh "chọn nhiều" của Bàn giao (thanh fixed, nếu không dọn sẽ
   // lơ lửng đè lên trang khác khiến nút bấm không ăn).
@@ -561,8 +561,8 @@ function goToPage(page){
   if(page==='tn-admin' && typeof tnAdminInitPage==='function') tnAdminInitPage(); // [v18.34] TN quản trị
   if(page==='tu' && typeof tuInitPage==='function')          tuInitPage();        // [v18.65] Tạm ứng nhân viên
   if(page==='tu-admin' && typeof tuAdminInitPage==='function') tuAdminInitPage(); // [v18.65] Tạm ứng quản trị
-  if(page==='hh' && typeof hhInitPage==='function')          hhInitPage();        // [v18.280] Hoa hồng nhân viên
-  if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.280] Hoa hồng quản trị
+  if(page==='hh' && typeof hhInitPage==='function')          hhInitPage();        // [v18.281] Hoa hồng nhân viên
+  if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.281] Hoa hồng quản trị
   if(page!=='nhansu') stopNSPolling();
   if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(page); // [v18] tô sáng mục sidebar đang mở
 }
@@ -597,7 +597,7 @@ function hubRenderHeader(){
   if(greetEl){
     const h=new Date().getHours();
     let g = h<11 ? 'Chào buổi sáng' : h<14 ? 'Chào buổi trưa' : h<18 ? 'Chào buổi chiều' : 'Chào buổi tối';
-    // [v18.237] Chủ đề Giáng sinh: lời chào theo mùa (đến 26/12 "Giáng sinh an lành", sau đó "Chúc mừng năm mới")
+    // Chủ đề Tết: lời chào theo mùa (js/core/13-chu-de.js)
     if (typeof cdLoiChao === 'function') { const _lc = cdLoiChao(); if (_lc) g = _lc; }
     // [v18.239] Lời chào có xưng hô: "…, Anh Hân" / "…, Chị Ngân". Tài khoản cửa hàng: tên cửa hàng đầy đủ
     // (trước lấy chữ cuối → "Chào buổi sáng, 2" với "ĐNI Biên Hòa 2").
@@ -790,7 +790,7 @@ var PQ_GD_QUYEN = ['chamcong.tu_cham','giocong.xem_minh','lichca.xem_minh','donn
                    'huongdan.xem',    // [v18.170]
                    'hinhanh.gui',     // [v18.232]
                    'chiase.gui',      // [v18.252]
-                   'hh.xem_minh'];    // [v18.280]
+                   'hh.xem_minh'];    // [v18.281]
 function _hubItemVisible(it){
   if(typeof SESSION==='undefined'||!SESSION) return false;
   if(it.setting && _getSetting(it.setting, true) === false) return false; // [v17.67] tắt theo công tắc tính năng
@@ -3566,7 +3566,7 @@ function tkRefreshInstallCard() {
   if (!card) return;
   const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-  const ico = (path) => '<div class="tk-ico" style="flex-shrink:0;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#1D9E75,#0F6E56);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></div>';
+  const ico = (path) => '<div class="tk-ico" style="flex-shrink:0;width:38px;height:38px;border-radius:10px;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></div>';
   const dlIcon = ico('<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><rect x="4" y="18" width="16" height="3" rx="1"/>');
   let inner;
   if (standalone) {
@@ -3579,7 +3579,7 @@ function tkRefreshInstallCard() {
       '<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">' + dlIcon +
       '<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:600;color:#0F172A">Tải ứng dụng về máy</div>' +
       '<div style="font-size:12px;color:#94A3B8;margin-top:2px">Cài Chấm công thành ứng dụng riêng trên máy</div></div></div>' +
-      '<button onclick="tkInstallApp()" class="tk-inst-btn" style="flex-shrink:0;background:linear-gradient(135deg,#1D9E75,#0F6E56);color:#fff;border:none;padding:9px 16px;border-radius:9px;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit">Cài đặt</button></div>';
+      '<button onclick="tkInstallApp()" class="tk-inst-btn" style="flex-shrink:0;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));color:#fff;border:none;padding:9px 16px;border-radius:9px;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit">Cài đặt</button></div>';
   } else if (isIOS) {
     inner = '<div style="display:flex;align-items:flex-start;gap:12px">' +
       ico('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>') +

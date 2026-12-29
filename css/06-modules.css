@@ -2914,7 +2914,7 @@
   bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   width: 56px; height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%));
   border: none;
   color: #fff;
   display: flex; align-items: center; justify-content: center;
@@ -3101,7 +3101,7 @@
 .nvai-msg.assistant { justify-content: flex-start; }
 .nvai-avatar {
   width: 32px; height: 32px; flex-shrink: 0;
-  background: linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%));
   color: #fff;
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
@@ -3116,7 +3116,7 @@
   word-wrap: break-word;
 }
 .nvai-bubble.user {
-  background: linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%));
   color: #fff;
   border-bottom-right-radius: 4px;
   box-shadow: 0 3px 10px rgba(15,110,86,.22);
@@ -3222,7 +3222,7 @@
 }
 .nvai-send-btn {
   width: 44px; height: 44px; flex-shrink: 0;
-  background: linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%);
+  background: var(--td-grad,linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%));
   color: #fff;
   border: none; border-radius: 12px;
   cursor: pointer;

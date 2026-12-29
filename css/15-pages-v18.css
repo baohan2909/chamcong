@@ -27,7 +27,7 @@
 
 /* ===== INPUT / SELECT / DATE chung ===== */
 .ns18 input[type="text"],.ns18 input[type="search"],.ns18 input[type="number"],.ns18 input[type="date"],.ns18 select,.ns18 textarea{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
-.ns18 input:focus,.ns18 select:focus,.ns18 textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,182,168,.18)}
+.ns18 input:focus,.ns18 select:focus,.ns18 textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)}
 
 /* ===== BẢNG chung (.gc-table + generic table) ===== */
 .ns18 table{width:100%;border-collapse:collapse;font-size:13.5px}

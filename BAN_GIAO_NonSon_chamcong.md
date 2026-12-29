@@ -1064,3 +1064,11 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - `_cs_tu_mo_chay(p_kv, p_han)`: mặc định Hồ Chí Minh, hạn 10 giờ; `cs_tu_mo` khóa (ngay, khu_vuc). Lịch `cs-tu-mo-sang-md` chạy Đông Nam Bộ mỗi sáng 7:40, cùng tiêu chí.
 - Báo cáo tổng hợp tách theo khu vực (`p_kv` 'TP.HCM' | 'Miền Đông') ở các hàm `_cs_th_*`, `fn_cs_tong_hop`, Edge `chia-se-tong`; `_cs_th_kv` đổi sang tên khu vực của cửa hàng.
 - Màn quản lý: đổi Khu vực thì đổi luôn báo cáo tổng hợp.
+
+## ⏩ NỐI TIẾP (v18.281 · 29/12/2026 — BỎ HẲN NOEL, THAY BẰNG BỘ TẾT ĐINH MÙI)
+- Bản thiết kế: canvas Design "Giao diện Tết Đinh Mùi cho app Chấm Công".
+- Xóa `css/33-noel-v18.css`, `assets/noel/`, `tools/noel_css.py`. Thay: `tools/tet_hinh.py` (sinh `assets/tet/*.svg`) + `tools/tet_css.py` (sinh `css/33-tet-v18.css`). ĐỪNG sửa tay file sinh.
+- 5 kiểu: `mai` Mai vàng · `giaothua` Giao thừa · `dao` Đào hồng · `chung` Bánh chưng · `son` Sơn mài; `tet_tu_dong` = 06–18h Mai vàng, còn lại Giao thừa (mặc định hệ thống, `app_settings.ui.chu_de`). Lớp html: `cd-tet cd-k-<kiểu>`.
+- Lựa chọn cá nhân dùng khóa MỚI `ns_chu_de_tet` (khóa Noel cũ bỏ) → mọi người đều bắt đầu ở Tết. Máy mới / chưa có cấu hình cũng vào Tết.
+- MÀU TOÀN APP ĐI THEO CHỦ ĐỀ: các màu xanh viết cứng trong css/ đã bọc biến `var(--td-dam,#1E5F63)`, `--td-sang`, `--td-nhat`, `--td-rgb`, `--td-rgb2`, `--td-grad`, số KPI `--td-so`. Chủ đề Mặc định không đặt biến → giữ y màu cũ. Viết CSS mới thì dùng các biến này.
+- Hoa rơi (canvas `#cd-hoa`, khóa `ns_hoa_roi`) thay tuyết rơi. Trang chủ có chip `#hub-tet` đếm ngày tới 06/02/2027.
