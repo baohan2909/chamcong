@@ -4,7 +4,7 @@
 //  Nguồn: sheet HOA HỒNG ONLINE (15 cột A→O). Khớp NV theo Mã NS (cột O).
 // ═══════════════════════════════════════════════════════════════════════════
 const HH = { pw:null, ma:null, kyList:[], ky:null, data:null, tab:'ONLINE',
-             adKy:null, adData:null, adSearch:'', adCH:'', adTab:'ONLINE' };
+             adKy:null, adData:null, adSearch:'', adCH:'', adTab:'ONLINE', adStatFilter:'' };
 
 const HH_KEYS=['stt','ma_nv','ma_bh','ho_ten','chuc_vu','cua_hang','ma_ch','khu_vuc','ngay_vao_lam',
   'dt_chinh','dt_sale','hh_chinh','hh_sale','tong_hh','ghi_chu'];
@@ -309,9 +309,10 @@ function hhAdminRenderMain(){
   const hienAllEff=!!HH.adData.hienAll && (!den||den.getTime()>Date.now());
   const online=list.filter(p=>p.loai==='ONLINE'), cuahang=list.filter(p=>p.loai==='CUA_HANG');
   const c={xem:0,xn:0,yk:0}; list.forEach(p=>{ if(p.xemLuc)c.xem++; if(p.xacNhanLuc)c.xn++; if(p.coYkien&&p.chuaTraLoi)c.yk++; });
-  function _hhStat(n,l,w){return '<div class="tn-stat'+(w?' warn':'')+'"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';}
+  const sf=HH.adStatFilter||'';
+  function _hhStat(n,l,key,w){return '<div class="tn-stat'+(w?' warn':'')+(sf===key?' active':'')+'" onclick="hhAdStatFilter(\''+key+'\')"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';}
   let h='<div class="tn-stats">'+
-    _hhStat(list.length,'Phiếu')+_hhStat(c.xem,'Đã xem')+_hhStat(c.xn,'Đã xác nhận')+_hhStat(c.yk,'Ý kiến chờ',c.yk>0)+'</div>';
+    _hhStat(list.length,'Phiếu','all')+_hhStat(c.xem,'Đã xem','xem')+_hhStat(c.xn,'Đã xác nhận','xn')+_hhStat(c.yk,'Ý kiến chờ','yk',c.yk>0)+'</div>';
   h+='<div class="tn-card"><div class="tn-openall">'+
      '<label class="tn-tgl-lbl">Mở tất cả kỳ này <button class="tn-tgl'+(hienAllEff?' on':'')+'" onclick="hhAdOpenAll('+(!hienAllEff)+')"></button></label>'+
      '<select id="hh-openall-dur" class="tn-sel sm" onchange="hhAdDurChange(this.value)" title="Thời hạn mở"><option value="0">Vĩnh viễn</option><option value="24">Trong 24 giờ</option><option value="72">Trong 3 ngày</option><option value="168">Trong 7 ngày</option><option value="date">Đến ngày…</option></select>'+
@@ -350,16 +351,21 @@ function hhAdSwitchTab(tab){
   hhAdRenderTable();
 }
 function hhAdFilter(){ HH.adSearch=((document.getElementById('hh-ad-search')||{}).value||'').trim(); HH.adCH=((document.getElementById('hh-ad-ch')||{}).value||''); hhAdRenderTable(); }
+function hhAdStatFilter(key){ HH.adStatFilter=(HH.adStatFilter===key?'':key); hhAdminRenderMain(); }
 function hhAdRenderTable(){
   const box=document.getElementById('hh-ad-tbl'); if(!box||!HH.adData) return;
   let list=(HH.adData.danhSach||[]).filter(p=>p.loai===HH.adTab);
   const q=(HH.adSearch||'').toLowerCase();
   if(q) list=list.filter(p=>String(p.hoTen||'').toLowerCase().indexOf(q)>=0 || String(p.maNV||'').toLowerCase().indexOf(q)>=0 || String(p.maBH||'').toLowerCase().indexOf(q)>=0);
   if(HH.adCH) list=list.filter(p=>String(p.cuaHang||'')===HH.adCH);
+  const sf=HH.adStatFilter||'';
+  if(sf==='xem') list=list.filter(p=>p.xemLuc);
+  else if(sf==='xn') list=list.filter(p=>p.xacNhanLuc);
+  else if(sf==='yk') list=list.filter(p=>p.coYkien&&p.chuaTraLoi);
   const hienAllEff=!!HH.adData.hienAll && (!HH.adData.hienAllDen || new Date(HH.adData.hienAllDen).getTime()>Date.now());
   let h='<table class="tn-tbl"><thead><tr><th>Nhân viên</th><th>Cửa hàng</th><th class="r">Tổng HH</th><th>Trạng thái</th><th>Hiện</th></tr></thead><tbody>';
   list.forEach(p=>{
-    const st=p.xacNhanLuc?'<span class="tn-pill p-ok">Đã xác nhận</span>':p.xemLuc?'<span class="tn-pill p-xem">Đã xem</span>':'';
+    const st=p.xacNhanLuc?'<span class="tn-pill p-ok">Đã xác nhận</span>':p.xemLuc?'<span class="tn-pill p-xem">Đã xem</span>':'<span style="color:var(--tn-ink3);font-size:12px">Chưa xem</span>';
     h+='<tr class="hh-row-click" onclick="hhAdViewSlip(\''+_hhEsc(p.maNV)+'\')"><td><b>'+_hhEsc(p.hoTen||p.maNV)+'</b><br><small>'+_hhEsc(p.maBH||p.maNV)+'</small></td>'+
        '<td>'+_hhEsc(p.cuaHang||'—')+'</td><td class="r">'+_hhMoney(p.tongHH)+'</td>'+
        '<td>'+st+'</td>'+
@@ -434,4 +440,4 @@ window.hhAdOpenAll=hhAdOpenAll; window.hhAdToggleOne=hhAdToggleOne;
 window.hhAdViewSlip=hhAdViewSlip; window.hhAdSaveConfig=hhAdSaveConfig;
 window.hhAdClearResponses=hhAdClearResponses; window.hhAdClearData=hhAdClearData;
 window.hhConfirm=hhConfirm; window.hhSendFb=hhSendFb; window.hhToggleFb=hhToggleFb;
-window.hhAdDurChange=hhAdDurChange;
+window.hhAdDurChange=hhAdDurChange; window.hhAdStatFilter=hhAdStatFilter;
