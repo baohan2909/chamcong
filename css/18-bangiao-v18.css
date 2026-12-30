@@ -51,7 +51,7 @@
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
   box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px;position:relative;overflow:hidden}
 #page-bangiao.ns18 .chk-ch-info::after,
-#page-bangiao-ql.ns18 .chk-ch-info::after{content:"";position:absolute;right:-30px;top:-30px;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.16),rgba(63,182,168,.03) 70%);pointer-events:none}
+#page-bangiao-ql.ns18 .chk-ch-info::after{content:"";position:absolute;right:-30px;top:-30px;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.16),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
 #page-bangiao.ns18 .chk-ch-name,
 #page-bangiao-ql.ns18 .chk-ch-name{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.01em;position:relative}
 #page-bangiao.ns18 .chk-ch-sub,
@@ -65,7 +65,7 @@
 #page-bangiao.ns18 .chk-subtab,
 #page-bangiao-ql.ns18 .chk-subtab{color:var(--ink-2);font-weight:600;font-size:13px;border-radius:8px}
 #page-bangiao.ns18 .chk-subtab.active,
-#page-bangiao-ql.ns18 .chk-subtab.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(30,95,99,.28)}
+#page-bangiao-ql.ns18 .chk-subtab.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(var(--td-rgb2,30,95,99),.28)}
 #page-bangiao.ns18 .chk-subtab-count,
 #page-bangiao-ql.ns18 .chk-subtab-count{background:var(--magenta);color:#fff;font-weight:800;border-radius:9px}
 #page-bangiao.ns18 .chk-subtab.active .chk-subtab-count,
@@ -84,7 +84,7 @@
    5. BANNER BÀN GIAO ĐẦU CA (chk-handover) — giữ ngữ nghĩa, bo v18
    ══════════════════════════════════════════════════════════ */
 #page-bangiao.ns18 .chk-handover{border-radius:var(--r)}
-#page-bangiao.ns18 .chk-handover.clean{background:var(--teal-tint);border-color:rgba(63,182,168,.3);border-left-color:var(--teal)}
+#page-bangiao.ns18 .chk-handover.clean{background:var(--teal-tint);border-color:rgba(var(--td-rgb,63,182,168),.3);border-left-color:var(--teal)}
 #page-bangiao.ns18 .chk-handover.clean .chk-handover-title{color:var(--teal-deep)}
 
 /* ══════════════════════════════════════════════════════════
@@ -96,7 +96,7 @@
    7. SECTION CARD (Tiền / Hàng) — bg-section, số thứ tự teal
    ══════════════════════════════════════════════════════════ */
 #page-bangiao.ns18 .bg-section{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-#page-bangiao.ns18 .bg-section-num{background:var(--grad);color:#fff;box-shadow:0 3px 10px rgba(30,95,99,.3)}
+#page-bangiao.ns18 .bg-section-num{background:var(--grad);color:#fff;box-shadow:0 3px 10px rgba(var(--td-rgb2,30,95,99),.3)}
 #page-bangiao.ns18 .bg-section-title{color:var(--ink);font-weight:800}
 #page-bangiao.ns18 .bg-section-status{color:var(--ink-2)}
 #page-bangiao.ns18 .bg-section-arrow{color:var(--ink-3)}
@@ -111,7 +111,7 @@
    ══════════════════════════════════════════════════════════ */
 #page-bangiao.ns18 .bg-tien-row{border-bottom-color:var(--line)!important}
 #page-bangiao.ns18 .bg-tien-input{background:#fff!important;border:1.5px solid var(--line)!important;border-radius:10px!important;color:var(--ink)!important}
-#page-bangiao.ns18 .bg-tien-input:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important;outline:none}
+#page-bangiao.ns18 .bg-tien-input:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important;outline:none}
 /* Nút ghi chú tiền (JS render class .bg-note-btn, chỉ có inline) */
 #page-bangiao.ns18 .bg-note-btn{background:#fff!important;border:1.5px solid var(--line)!important;color:var(--ink-3)!important;border-radius:10px!important}
 #page-bangiao.ns18 .bg-note-btn.has{background:var(--gold)!important;border-color:transparent!important;color:#fff!important}
@@ -122,11 +122,11 @@
    9. HÀNG HÓA (bg-hang-*) — subhead teal; input/nút render inline
    (input & nút ghi chú là thẻ trần → target qua .bg-hang-row con)
    ══════════════════════════════════════════════════════════ */
-#page-bangiao.ns18 .bg-subhead{color:var(--teal-deep)!important;border-bottom-color:rgba(63,182,168,.3)}
+#page-bangiao.ns18 .bg-subhead{color:var(--teal-deep)!important;border-bottom-color:rgba(var(--td-rgb,63,182,168),.3)}
 #page-bangiao.ns18 .bg-subhead::before{background:var(--teal)}
 #page-bangiao.ns18 .bg-hang-row{border-bottom-color:var(--line)!important}
 #page-bangiao.ns18 .bg-hang-row input{background:#fff!important;border:1.5px solid var(--line)!important;border-radius:10px!important;color:var(--ink)!important}
-#page-bangiao.ns18 .bg-hang-row input:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important;outline:none}
+#page-bangiao.ns18 .bg-hang-row input:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important;outline:none}
 #page-bangiao.ns18 .bg-hang-row button{background:#fff!important;border:1.5px solid var(--line)!important;color:var(--ink-3)!important;border-radius:9px!important}
 #page-bangiao.ns18 .bg-hang-row button.has{background:var(--gold)!important;border-color:transparent!important;color:#fff!important}
 
@@ -147,7 +147,7 @@
 #page-bangiao.ns18 .chk-item{border-bottom-color:var(--line)}
 
 /* Nút tick nhanh cả nhóm */
-#page-bangiao.ns18 .chk-quick-ok{background:var(--teal-tint);border:1.5px solid rgba(63,182,168,.4);color:var(--teal-deep);border-radius:11px;box-shadow:none}
+#page-bangiao.ns18 .chk-quick-ok{background:var(--teal-tint);border:1.5px solid rgba(var(--td-rgb,63,182,168),.4);color:var(--teal-deep);border-radius:11px;box-shadow:none}
 #page-bangiao.ns18 .chk-quick-ok:active,
 #page-bangiao.ns18 .chk-quick-ok.active{background:var(--grad);color:#fff;border-color:transparent;box-shadow:var(--glow)}
 
@@ -177,7 +177,7 @@
 #page-bangiao.ns18 .chk-note-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 #page-bangiao.ns18 .chk-note-label{color:var(--ink-2)}
 #page-bangiao.ns18 .chk-note-input{border:1.5px solid var(--line);border-radius:10px}
-#page-bangiao.ns18 .chk-note-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,182,168,.18);outline:none}
+#page-bangiao.ns18 .chk-note-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18);outline:none}
 #page-bangiao.ns18 .chk-submit-btn{background:var(--grad);color:#fff;box-shadow:var(--glow);border-radius:12px}
 #page-bangiao.ns18 .chk-submit-btn:disabled{background:var(--track);color:var(--ink-3);box-shadow:none}
 
@@ -205,7 +205,7 @@
 #page-bangiao.ns18 .bg-tl-mode,
 #page-bangiao-ql.ns18 .bg-tl-mode{color:var(--ink-2)}
 #page-bangiao.ns18 .bg-tl-mode.active,
-#page-bangiao-ql.ns18 .bg-tl-mode.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(30,95,99,.28)}
+#page-bangiao-ql.ns18 .bg-tl-mode.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(var(--td-rgb2,30,95,99),.28)}
 #page-bangiao.ns18 .bg-tl-mode.active .bg-tl-mode-c,
 #page-bangiao-ql.ns18 .bg-tl-mode.active .bg-tl-mode-c{background:rgba(255,255,255,.22);color:#fff}
 #page-bangiao.ns18 .bg-tl-dropdown,
@@ -221,7 +221,7 @@
 #page-bangiao.ns18 .bg-tl-tag.khan,
 #page-bangiao-ql.ns18 .bg-tl-tag.khan{background:var(--red);color:#fff}
 #page-bangiao.ns18 .bg-tl-tag.xn-ok,
-#page-bangiao-ql.ns18 .bg-tl-tag.xn-ok{background:var(--teal-tint);color:var(--teal-deep);border:1px solid rgba(63,182,168,.35)}
+#page-bangiao-ql.ns18 .bg-tl-tag.xn-ok{background:var(--teal-tint);color:var(--teal-deep);border:1px solid rgba(var(--td-rgb,63,182,168),.35)}
 #page-bangiao.ns18 .bg-tl-tag.xn-cho,
 #page-bangiao-ql.ns18 .bg-tl-tag.xn-cho{background:rgba(203,164,90,.18);color:#8a6a1f;border:1px solid rgba(203,164,90,.4)}
 
@@ -231,7 +231,7 @@
 /* Inner tabs (Sự vụ/Tiền chi …) */
 #page-bangiao-ql.ns18 .bgql-inner-tabs{background:var(--track);border-radius:11px}
 #page-bangiao-ql.ns18 .bgql-inner-tab{color:var(--ink-2)}
-#page-bangiao-ql.ns18 .bgql-inner-tab.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(30,95,99,.28)}
+#page-bangiao-ql.ns18 .bgql-inner-tab.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(var(--td-rgb2,30,95,99),.28)}
 #page-bangiao-ql.ns18 .bgql-inner-tab.active .bgql-itab-c{background:rgba(255,255,255,.22);color:#fff}
 
 /* Filter dropdown */
@@ -246,10 +246,10 @@
 /* Tag MỨC ĐỘ: khẩn=đỏ · quan trọng=gold · cần thiết=teal */
 #page-bangiao-ql.ns18 .bgql-md-KHAN_CAP{background:rgba(198,55,60,.12);color:var(--red);border-color:rgba(198,55,60,.3)}
 #page-bangiao-ql.ns18 .bgql-md-QUAN_TRONG{background:rgba(203,164,90,.18);color:#8a6a1f;border-color:rgba(203,164,90,.4)}
-#page-bangiao-ql.ns18 .bgql-md-CAN_THIET{background:var(--teal-tint);color:var(--teal-deep);border-color:rgba(63,182,168,.35)}
+#page-bangiao-ql.ns18 .bgql-md-CAN_THIET{background:var(--teal-tint);color:var(--teal-deep);border-color:rgba(var(--td-rgb,63,182,168),.35)}
 #page-bangiao-ql.ns18 .bgql-sv-mini-md.khan{background:rgba(198,55,60,.12);color:var(--red);border-color:rgba(198,55,60,.3)}
 #page-bangiao-ql.ns18 .bgql-sv-mini-md.qt{background:rgba(203,164,90,.18);color:#8a6a1f;border-color:rgba(203,164,90,.4)}
-#page-bangiao-ql.ns18 .bgql-sv-mini-md.ct{background:var(--teal-tint);color:var(--teal-deep);border-color:rgba(63,182,168,.35)}
+#page-bangiao-ql.ns18 .bgql-sv-mini-md.ct{background:var(--teal-tint);color:var(--teal-deep);border-color:rgba(var(--td-rgb,63,182,168),.35)}
 
 /* Box phản hồi QL — teal nhạt thay sky */
 #page-bangiao-ql.ns18 .bgql-reply{background:var(--teal-tint);border-left-color:var(--teal-deep);color:var(--teal-deep)}
@@ -275,7 +275,7 @@
 #page-bangiao-ql.ns18 .bgql-ch-row{background:var(--surface);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow)}
 #page-bangiao-ql.ns18 .bgql-ch-row-name{color:var(--ink)}
 #page-bangiao-ql.ns18 .bgql-ch-row.opened .bgql-ch-chev{color:var(--teal-deep)}
-#page-bangiao-ql.ns18 .bgql-ch-badge-ok{background:var(--teal-tint);color:var(--teal-deep);border-color:rgba(63,182,168,.3)}
+#page-bangiao-ql.ns18 .bgql-ch-badge-ok{background:var(--teal-tint);color:var(--teal-deep);border-color:rgba(var(--td-rgb,63,182,168),.3)}
 #page-bangiao-ql.ns18 .bgql-sv-mini-reply{background:var(--teal-tint);color:var(--teal-deep);border-left-color:var(--teal)}
 
 /* Ô tìm cửa hàng / khu vực (bgql-stats-search) */
@@ -286,7 +286,7 @@
 /* ══════════════════════════════════════════════════════════
    17. QL — TIỀN CHI (bgql-tc-* / tienchi) : SỐ magenta
    ══════════════════════════════════════════════════════════ */
-#page-bangiao-ql.ns18 .bgql-tc-summary{background:var(--teal-tint);border:1px solid rgba(63,182,168,.3)}
+#page-bangiao-ql.ns18 .bgql-tc-summary{background:var(--teal-tint);border:1px solid rgba(var(--td-rgb,63,182,168),.3)}
 #page-bangiao-ql.ns18 .bgql-tc-summary-l{color:var(--teal-deep)}
 #page-bangiao-ql.ns18 .bgql-tc-summary-v{color:var(--magenta)}
 #page-bangiao-ql.ns18 .bgql-tc-summary-s{color:var(--teal-deep)}
@@ -300,7 +300,7 @@
    18. QL — IN ẤN (bgql-print-*) : chọn = teal
    ══════════════════════════════════════════════════════════ */
 #page-bangiao-ql.ns18 .bgql-print-card{background:var(--surface);border:2px solid transparent;border-radius:12px;box-shadow:var(--shadow)}
-#page-bangiao-ql.ns18 .bgql-print-card.selected{border-color:var(--teal);background:var(--teal-tint);box-shadow:0 4px 14px rgba(63,182,168,.2)}
+#page-bangiao-ql.ns18 .bgql-print-card.selected{border-color:var(--teal);background:var(--teal-tint);box-shadow:0 4px 14px rgba(var(--td-rgb,63,182,168),.2)}
 #page-bangiao-ql.ns18 .bgql-print-checkbox{border:2px solid var(--ink-3)}
 #page-bangiao-ql.ns18 .bgql-print-checkbox.checked{background:var(--grad);border-color:transparent}
 #page-bangiao-ql.ns18 .bgql-print-card-name{color:var(--ink)}
@@ -356,13 +356,13 @@
 }
 /* Thẻ thông tin cửa hàng */
 #page-checklist.ns18 .chk-ch-info{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px;position:relative;overflow:hidden}
-#page-checklist.ns18 .chk-ch-info::after{content:"";position:absolute;right:-30px;top:-30px;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.16),rgba(63,182,168,.03) 70%);pointer-events:none}
+#page-checklist.ns18 .chk-ch-info::after{content:"";position:absolute;right:-30px;top:-30px;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.16),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
 #page-checklist.ns18 .chk-ch-name{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.01em;position:relative}
 #page-checklist.ns18 .chk-ch-sub{font-size:12.5px;font-weight:400;color:var(--ink-2);margin-top:3px;position:relative}
 /* Subtabs */
 #page-checklist.ns18 .chk-subtabs{background:var(--track);padding:4px;border-radius:12px;gap:4px}
 #page-checklist.ns18 .chk-subtab{color:var(--ink-2);font-weight:600;font-size:13px;border-radius:8px}
-#page-checklist.ns18 .chk-subtab.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(30,95,99,.28)}
+#page-checklist.ns18 .chk-subtab.active{background:var(--teal-deep);color:#fff;box-shadow:0 2px 8px rgba(var(--td-rgb2,30,95,99),.28)}
 #page-checklist.ns18 .chk-subtab-count{background:var(--magenta);color:#fff;font-weight:800;border-radius:9px}
 #page-checklist.ns18 .chk-subtab.active .chk-subtab-count{background:rgba(255,255,255,.25);color:#fff}
 /* Progress */
@@ -373,7 +373,7 @@
 #page-checklist.ns18 .chk-progress-fill{background:var(--grad);box-shadow:var(--glow)}
 /* Handover banner */
 #page-checklist.ns18 .chk-handover{border-radius:var(--r)}
-#page-checklist.ns18 .chk-handover.clean{background:var(--teal-tint);border-color:rgba(63,182,168,.3);border-left-color:var(--teal)}
+#page-checklist.ns18 .chk-handover.clean{background:var(--teal-tint);border-color:rgba(var(--td-rgb,63,182,168),.3);border-left-color:var(--teal)}
 #page-checklist.ns18 .chk-handover.clean .chk-handover-title{color:var(--teal-deep)}
 /* Accordion 45 mục */
 #page-checklist.ns18 .chk-group{background:var(--surface);border:1.5px solid transparent;border-radius:var(--r);box-shadow:var(--shadow)}
@@ -389,7 +389,7 @@
 #page-checklist.ns18 .chk-item-name{color:var(--ink)}
 #page-checklist.ns18 .chk-item{border-bottom-color:var(--line)}
 /* Nút tick nhanh cả nhóm */
-#page-checklist.ns18 .chk-quick-ok{background:var(--teal-tint);border:1.5px solid rgba(63,182,168,.4);color:var(--teal-deep);border-radius:11px;box-shadow:none}
+#page-checklist.ns18 .chk-quick-ok{background:var(--teal-tint);border:1.5px solid rgba(var(--td-rgb,63,182,168),.4);color:var(--teal-deep);border-radius:11px;box-shadow:none}
 #page-checklist.ns18 .chk-quick-ok:active,
 #page-checklist.ns18 .chk-quick-ok.active{background:var(--grad);color:#fff;border-color:transparent;box-shadow:var(--glow)}
 /* Toggle ĐẠT/VẤN ĐỀ/KHÔNG */
@@ -411,7 +411,7 @@
 #page-checklist.ns18 .chk-note-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 #page-checklist.ns18 .chk-note-label{color:var(--ink-2)}
 #page-checklist.ns18 .chk-note-input{border:1.5px solid var(--line);border-radius:10px}
-#page-checklist.ns18 .chk-note-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,182,168,.18);outline:none}
+#page-checklist.ns18 .chk-note-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18);outline:none}
 #page-checklist.ns18 .chk-submit-btn{background:var(--grad);color:#fff;box-shadow:var(--glow);border-radius:12px}
 #page-checklist.ns18 .chk-submit-btn:disabled{background:var(--track);color:var(--ink-3);box-shadow:none}
 /* Thẻ sự vụ / bản ghi hôm nay */
@@ -428,7 +428,7 @@
    ============================================================ */
 /* chip "Người xử lý" legacy xanh dương #1D4ED8 → teal */
 #page-bangiao.ns18 .bg-sv-xl-chip,
-#page-bangiao-ql.ns18 .bg-sv-xl-chip{background:var(--teal-tint)!important;border:1px solid rgba(63,182,168,.35)!important;color:var(--teal-deep)!important}
+#page-bangiao-ql.ns18 .bg-sv-xl-chip{background:var(--teal-tint)!important;border:1px solid rgba(var(--td-rgb,63,182,168),.35)!important;color:var(--teal-deep)!important}
 /* nút "Đã xử lý"/"Đóng" gradient xanh lá → gradient teal */
 #page-bangiao.ns18 .bg-sv-btn-done,
 #page-bangiao.ns18 .bg-sv-btn-close,

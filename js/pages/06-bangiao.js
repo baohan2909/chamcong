@@ -1319,7 +1319,7 @@ function bgSuVuCardCoDong(s){
         ${bgSuVuCountChip(s)}
         <span class="chk-rec-badge ${isOpen?'issue':'ok'}" style="margin-left:auto">${stLbl}</span>
       </div>
-      <div style="font-weight:600;font-size:15.5px;line-height:1.25;margin-bottom:2px;background:linear-gradient(135deg,#1D9E75,#0F6E56);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0F6E56">${tenCH}</div>
+      <div style="font-weight:600;font-size:15.5px;line-height:1.25;margin-bottom:2px;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0F6E56">${tenCH}</div>
       <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px">
         <span style="color:#0F6E56;font-weight:600;font-size:12.5px">${bgFmtDateTimeShort(s.created_at)}</span>
         <span style="color:#CBD5E1">·</span>
@@ -1331,7 +1331,7 @@ function bgSuVuCardCoDong(s){
         ${baoLai}
       </div>`:(baoLai?`<div style="margin-bottom:9px">${baoLai}</div>`:'')}
       ${bgSuVuStepperHtml(s)}
-      ${isOpen?`<button onclick="event.stopPropagation();bgSuVuOpenDetail('${s.id}')" style="width:100%;margin-top:11px;background:linear-gradient(135deg,#1D9E75,#0F6E56);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:600;font-size:14.5px;cursor:pointer">Phản hồi / Đã xử lý</button>`:''}
+      ${isOpen?`<button onclick="event.stopPropagation();bgSuVuOpenDetail('${s.id}')" style="width:100%;margin-top:11px;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));color:#fff;border:none;padding:11px;border-radius:10px;font-weight:600;font-size:14.5px;cursor:pointer">Phản hồi / Đã xử lý</button>`:''}
     </div>
   </div>`;
 }
@@ -1554,7 +1554,7 @@ function bgSuVuDetailHtml(s){
           <input type="datetime-local" id="bgsv-ph-deadline" style="border:1px solid #CBD5E1;border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit">
         </div>
         <button id="bgsv-ph-btn" onclick="bgSuVuDetailPhanHoi('${s.id}')" style="width:100%;margin-top:10px;background:#1B4965;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer">Gửi phản hồi</button>
-        <button onclick="bgSuVuDetailHoanTat('${s.id}')" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#1D9E75,#0F6E56);color:#fff;border:none;padding:12px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer">Đã xử lý</button>
+        <button onclick="bgSuVuDetailHoanTat('${s.id}')" style="width:100%;margin-top:8px;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));color:#fff;border:none;padding:12px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer">Đã xử lý</button>
       </div>`;
   }
 

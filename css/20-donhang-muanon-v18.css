@@ -99,7 +99,7 @@
 }
 .ns18 .dh-subnav-btn.active{
   background:var(--grad)!important;color:#fff!important;border-color:transparent!important;
-  box-shadow:0 0 14px rgba(63,182,168,.4)!important;
+  box-shadow:0 0 14px rgba(var(--td-rgb,63,182,168),.4)!important;
 }
 
 /* Nhãn nhóm + field */
@@ -115,7 +115,7 @@
 .ns18 .dh-inp::placeholder{color:var(--ink-3)!important}
 .ns18 .dh-inp:focus{
   border-color:var(--teal)!important;background:#fff!important;
-  box-shadow:0 0 0 3px rgba(63,182,168,.18)!important;
+  box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important;
 }
 .ns18 .dh-sel{
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234A5670' stroke-width='2'><path d='M4 6l4 4 4-4'/></svg>")!important;
@@ -279,7 +279,7 @@
    ════════════════════════════════════════════════════════════ */
 .ns18 .dh-ql-tabs{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;margin:0 0 14px!important}
 .ns18 .dh-ql-tab{color:var(--ink-2)!important;font-family:inherit!important}
-.ns18 .dh-ql-tab.active{background:var(--grad)!important;color:#fff!important;box-shadow:0 0 14px rgba(63,182,168,.4)!important}
+.ns18 .dh-ql-tab.active{background:var(--grad)!important;color:#fff!important;box-shadow:0 0 14px rgba(var(--td-rgb,63,182,168),.4)!important}
 
 /* Chip lọc */
 .ns18 .dh-ql-chip{background:var(--surface)!important;border:1.5px solid var(--line)!important;color:var(--ink-2)!important;border-radius:20px!important}
@@ -295,7 +295,7 @@
 
 /* Badge trạng thái — giữ semantic nhưng dịu về pastel v18 */
 .ns18 .dh-tt-slate{background:#F1F3F6!important;color:var(--ink-2)!important}
-.ns18 .dh-tt-navy{background:rgba(30,95,99,.12)!important;color:var(--teal-deep)!important}
+.ns18 .dh-tt-navy{background:rgba(var(--td-rgb2,30,95,99),.12)!important;color:var(--teal-deep)!important}
 .ns18 .dh-tt-amber{background:rgba(203,164,90,.20)!important;color:#8a6a1f!important}
 .ns18 .dh-tt-teal{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
 .ns18 .dh-tt-cyan{background:var(--teal-tint)!important;color:var(--teal)!important}
@@ -383,11 +383,11 @@
 .ns18 .muanon-slot.empty{border:1.5px dashed var(--line)!important;background:#FBFAF7!important;color:var(--ink-3)!important}
 .ns18 .muanon-slot.empty:hover,.ns18 .muanon-slot.empty:active{border-color:var(--teal)!important;background:var(--teal-tint)!important;color:var(--teal-deep)!important}
 .ns18 .muanon-slot.filled{background:var(--track)!important;border:1px solid var(--line)!important}
-.ns18 .muanon-slot-tag.has-tag{background:var(--grad)!important;box-shadow:0 4px 12px -3px rgba(30,95,99,.5)!important}
+.ns18 .muanon-slot-tag.has-tag{background:var(--grad)!important;box-shadow:0 4px 12px -3px rgba(var(--td-rgb2,30,95,99),.5)!important}
 
 /* Mô tả */
 .ns18 .muanon-mota{background:#fff!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:var(--r)!important;font-family:inherit!important}
-.ns18 .muanon-mota:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.14)!important}
+.ns18 .muanon-mota:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.14)!important}
 
 /* Nút gửi */
 .ns18 .muanon-submit-btn{background:var(--grad)!important;color:#fff!important;box-shadow:var(--glow)!important;border-radius:12px!important}
@@ -406,13 +406,13 @@
 .ns18 .muanon-tag-sheet{background:#fff!important}
 .ns18 .muanon-tag-sheet-title{color:var(--ink)!important}
 .ns18 .muanon-tag-chip{background:#F4F6F8!important;border:1.5px solid transparent!important}
-.ns18 .muanon-tag-chip.active{background:var(--grad)!important;box-shadow:0 6px 18px -4px rgba(30,95,99,.45)!important}
+.ns18 .muanon-tag-chip.active{background:var(--grad)!important;box-shadow:0 6px 18px -4px rgba(var(--td-rgb2,30,95,99),.45)!important}
 .ns18 .muanon-tag-chip-check{color:var(--teal-deep)!important}
 
 /* Tab bar NV (Gửi / Timeline / Gallery) */
 .ns18 .muanon-tab-bar{background:var(--track)!important;border-radius:12px!important}
 .ns18 .muanon-tab-btn{color:var(--ink-2)!important;font-family:inherit!important}
-.ns18 .muanon-tab-btn.active{background:#fff!important;color:var(--teal-deep)!important;box-shadow:0 1px 3px rgba(30,95,99,.14)!important}
+.ns18 .muanon-tab-btn.active{background:#fff!important;color:var(--teal-deep)!important;box-shadow:0 1px 3px rgba(var(--td-rgb2,30,95,99),.14)!important}
 
 /* Timeline NV */
 .ns18 .muanon-tl-card{background:var(--surface)!important;box-shadow:var(--shadow)!important;border:1px solid var(--line)!important}
@@ -426,7 +426,7 @@
 
 /* Gallery NV */
 .ns18 .muanon-gl-chip{background:#fff!important;border:1px solid var(--line)!important;color:var(--ink-2)!important}
-.ns18 .muanon-gl-chip.active{background:var(--grad)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 2px 6px rgba(30,95,99,.25)!important}
+.ns18 .muanon-gl-chip.active{background:var(--grad)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 2px 6px rgba(var(--td-rgb2,30,95,99),.25)!important}
 .ns18 .muanon-tl-empty-title{color:var(--ink-2)!important}
 .ns18 .muanon-err{color:var(--red)!important}
 
@@ -490,7 +490,7 @@
 /* Filter sticky + search + selects */
 .ns18 .mna-filter-sticky{background:#fff!important;border-bottom:1px solid var(--line)!important}
 .ns18 .mna-filter-sel,.ns18 .mna-filter-search,.ns18 .mna-search-input,.ns18 .mna-bulk-btn-clear{background:#fff!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-family:inherit!important}
-.ns18 .mna-filter-search:focus,.ns18 .mna-search-input:focus,.ns18 .mna-filter-sel:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.14)!important}
+.ns18 .mna-filter-search:focus,.ns18 .mna-search-input:focus,.ns18 .mna-filter-sel:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.14)!important}
 .ns18 .mna-gallery-info,.ns18 .mna-cg-info{color:var(--ink-2)!important}
 .ns18 .mna-cg-info b{color:var(--teal-deep)!important}
 .ns18 .mna-bulk-btn{background:var(--grad)!important;color:#fff!important;border:none!important;box-shadow:var(--glow)!important}
@@ -533,7 +533,7 @@
 .ns18 .mna-comp-bg-low{background:linear-gradient(90deg,#E8969C,#C6373C)!important}
 .ns18 .mna-comp-stats{color:var(--ink-2)!important}
 .ns18 .mna-cpl-card{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
-.ns18 .mna-cpl-card.active{border-color:var(--teal)!important;box-shadow:0 0 0 2px rgba(63,182,168,.22)!important}
+.ns18 .mna-cpl-card.active{border-color:var(--teal)!important;box-shadow:0 0 0 2px rgba(var(--td-rgb,63,182,168),.22)!important}
 .ns18 .mna-cpl-card-value{color:var(--magenta)!important;font-variant-numeric:tabular-nums}
 .ns18 .mna-cpl-card-label{color:var(--ink-2)!important}
 .ns18 .mna-cpl-card-sub{color:var(--ink-3)!important}
@@ -541,7 +541,7 @@
 
 /* Tổng quan v11.4 — hero metric cards */
 .ns18 .mna-tq-card{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
-.ns18 .mna-tq-card.expanded{box-shadow:0 0 0 2px var(--teal),0 2px 8px rgba(63,182,168,.15)!important}
+.ns18 .mna-tq-card.expanded{box-shadow:0 0 0 2px var(--teal),0 2px 8px rgba(var(--td-rgb,63,182,168),.15)!important}
 .ns18 .mna-tq-card.a-green .mna-tq-card-icon{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
 .ns18 .mna-tq-card.a-amber .mna-tq-card-icon{background:rgba(203,164,90,.18)!important;color:#8a6a1f!important}
 .ns18 .mna-tq-card.a-blue .mna-tq-card-icon{background:var(--teal-tint)!important;color:var(--teal)!important}
@@ -554,7 +554,7 @@
 /* group chips + sort + list */
 .ns18 .mna-tq-grp-label,.ns18 .mna-tq-sort-label,.ns18 .mna-gb-label{color:var(--ink-2)!important}
 .ns18 .mna-tq-grp-chip,.ns18 .mna-gb-chip{background:#fff!important;border:1px solid var(--line)!important;color:var(--ink-2)!important;font-family:inherit!important}
-.ns18 .mna-tq-grp-chip.active,.ns18 .mna-gb-chip.active{background:var(--grad)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 2px 6px rgba(30,95,99,.25)!important}
+.ns18 .mna-tq-grp-chip.active,.ns18 .mna-gb-chip.active{background:var(--grad)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 2px 6px rgba(var(--td-rgb2,30,95,99),.25)!important}
 .ns18 .mna-tq-sort-sel{background-color:#fff!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-family:inherit!important}
 .ns18 .mna-tq-item{background:var(--surface)!important;border:1px solid var(--line)!important}
 .ns18 .mna-tq-item:active{background:var(--teal-tint)!important}
@@ -614,13 +614,13 @@
 .ns18 .mna-gallery-item.selected{outline-color:var(--teal-deep)!important}
 
 /* AI cluster (Nhóm AI) — nút AI dùng magenta gradient; tiến độ teal */
-.ns18 .mna-cluster-header{background:linear-gradient(135deg,rgba(63,182,168,.10),rgba(30,95,99,.05))!important;border:1px solid rgba(30,95,99,.12)!important}
+.ns18 .mna-cluster-header{background:linear-gradient(135deg,rgba(var(--td-rgb,63,182,168),.10),rgba(var(--td-rgb2,30,95,99),.05))!important;border:1px solid rgba(var(--td-rgb2,30,95,99),.12)!important}
 .ns18 .mna-cluster-title{color:var(--ink)!important}
 .ns18 .mna-cluster-sub{color:var(--ink-2)!important}
 .ns18 .mna-ai-trigger{background:var(--grad-mag)!important;box-shadow:0 6px 16px rgba(214,0,108,.32)!important}
-.ns18 .mna-cluster-bar{background:rgba(30,95,99,.06)!important}
+.ns18 .mna-cluster-bar{background:rgba(var(--td-rgb2,30,95,99),.06)!important}
 .ns18 .mna-scope-btn{color:var(--ink-2)!important;font-family:inherit!important}
-.ns18 .mna-scope-btn.active{background:#fff!important;color:var(--ink)!important;box-shadow:0 2px 8px rgba(30,95,99,.15)!important}
+.ns18 .mna-scope-btn.active{background:#fff!important;color:var(--ink)!important;box-shadow:0 2px 8px rgba(var(--td-rgb2,30,95,99),.15)!important}
 .ns18 .mna-cluster-card{background:var(--surface)!important;border:1px solid var(--line)!important}
 .ns18 .mna-cluster-label{color:var(--ink)!important}
 .ns18 .mna-ai-progress-pct{color:var(--teal-deep)!important}
@@ -647,13 +647,13 @@ body.ns18-shell #dh-qr-overlay .dh-qr-info{background:#FBFAF7!important}
 body.ns18-shell #dh-qr-overlay .dh-qr-info-row{color:#4A5670!important}
 body.ns18-shell #dh-qr-overlay .dh-qr-info-row b{color:#14213A!important}
 body.ns18-shell #dh-qr-overlay .dh-qr-note{color:#4A5670!important}
-body.ns18-shell #dh-qr-overlay .dh-qr-confirm{background:linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%)!important;color:#fff!important;box-shadow:0 0 16px rgba(63,182,168,.45)!important;border-radius:11px!important}
+body.ns18-shell #dh-qr-overlay .dh-qr-confirm{background:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%))!important;color:#fff!important;box-shadow:0 0 16px rgba(var(--td-rgb,63,182,168),.45)!important;border-radius:11px!important}
 /* SePay overlay (JS append body-level) */
 body.ns18-shell .dh-sepay-amt{color:#D6006C!important}
-body.ns18-shell .dh-sepay-card.paid{box-shadow:0 0 0 3px #3FB6A8,0 20px 60px rgba(20,33,58,.3)!important}
-body.ns18-shell .dh-sepay-spin{border-top-color:#1E5F63!important}
-body.ns18-shell .dh-sepay-ok{background:linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%)!important}
-body.ns18-shell .dh-sepay-count,body.ns18-shell .dh-sepay-status{color:#1E5F63!important}
+body.ns18-shell .dh-sepay-card.paid{box-shadow:0 0 0 3px var(--td-sang,#3FB6A8),0 20px 60px rgba(20,33,58,.3)!important}
+body.ns18-shell .dh-sepay-spin{border-top-color:var(--td-dam,#1E5F63)!important}
+body.ns18-shell .dh-sepay-ok{background:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%))!important}
+body.ns18-shell .dh-sepay-count,body.ns18-shell .dh-sepay-status{color:var(--td-dam,#1E5F63)!important}
 
 /* --- Popup nhận đơn (JS re-parent về body, 02-nhandon.js) --- */
 body.ns18-shell #dh-nhan-popup .dh-pop-card{background:#fff!important;border:1px solid #E6E2D8!important;color:#14213A!important}
@@ -663,28 +663,28 @@ body.ns18-shell #dh-nhan-popup .dh-pop-timer-lbl,
 body.ns18-shell #dh-nhan-popup .dh-pop-sl,
 body.ns18-shell #dh-nhan-popup .dh-pop-stat-lbl,
 body.ns18-shell #dh-nhan-popup .dh-pop-nv-lbl{color:#4A5670!important}
-body.ns18-shell #dh-nhan-popup .dh-pop-timer-box{background:#EEF6F5!important}
-body.ns18-shell #dh-nhan-popup .dh-pop-timer{color:#1E5F63!important}
+body.ns18-shell #dh-nhan-popup .dh-pop-timer-box{background:var(--td-nhat,#EEF6F5)!important}
+body.ns18-shell #dh-nhan-popup .dh-pop-timer{color:var(--td-dam,#1E5F63)!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-timer.dh-timer-red{color:#C6373C!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-body{background:#FBFAF7!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-sp,
 body.ns18-shell #dh-nhan-popup .dh-pop-pt-row,
 body.ns18-shell #dh-nhan-popup .dh-pop-diachi-row,
 body.ns18-shell #dh-nhan-popup .dh-pop-creator-row{color:#14213A!important}
-body.ns18-shell #dh-nhan-popup .dh-pop-stat:nth-child(1){background:#EEF6F5!important}
+body.ns18-shell #dh-nhan-popup .dh-pop-stat:nth-child(1){background:var(--td-nhat,#EEF6F5)!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-stat:nth-child(2){background:rgba(203,164,90,.12)!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-stat-val{color:#D6006C!important}
-body.ns18-shell #dh-nhan-popup .dh-pop-km{color:#3FB6A8!important}
+body.ns18-shell #dh-nhan-popup .dh-pop-km{color:var(--td-sang,#3FB6A8)!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-gt{color:#CBA45A!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-pt-row svg,
-body.ns18-shell #dh-nhan-popup .dh-pop-diachi-row svg{color:#1E5F63!important;stroke:#1E5F63!important}
+body.ns18-shell #dh-nhan-popup .dh-pop-diachi-row svg{color:var(--td-dam,#1E5F63)!important;stroke:var(--td-dam,#1E5F63)!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-creator-row b{color:#14213A!important}
-body.ns18-shell #dh-nhan-popup .dh-pop-btn-nhan{background:linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%)!important;color:#fff!important;box-shadow:0 0 16px rgba(63,182,168,.45)!important;border-radius:11px!important}
+body.ns18-shell #dh-nhan-popup .dh-pop-btn-nhan{background:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%))!important;color:#fff!important;box-shadow:0 0 16px rgba(var(--td-rgb,63,182,168),.45)!important;border-radius:11px!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-btn-tuchoi{color:#D6006C!important;border:1.5px solid rgba(214,0,108,.35)!important;background:transparent!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-nv-input,
 body.ns18-shell #dh-nhan-popup .dh-lydo-ta{border:1.5px solid #E6E2D8!important;font-family:inherit!important}
 body.ns18-shell #dh-nhan-popup .dh-pop-nv-dd{background:#fff!important;border:1px solid #E6E2D8!important;box-shadow:0 2px 6px rgba(20,33,58,.08),0 16px 48px rgba(20,33,58,.14)!important}
-body.ns18-shell #dh-nhan-popup .dh-pop-nv-item:active{background:#EEF6F5!important}
+body.ns18-shell #dh-nhan-popup .dh-pop-nv-item:active{background:var(--td-nhat,#EEF6F5)!important}
 body.ns18-shell #dh-nhan-popup .dh-lydo-btn{background:#FCEFF5!important;color:#D6006C!important;border:1px solid #F3D4E2!important}
 body.ns18-shell #dh-nhan-popup .dh-lydo-send{background:linear-gradient(135deg,#A80556 0%,#D6006C 100%)!important;color:#fff!important}
 
@@ -694,11 +694,11 @@ body.ns18-shell .mna-fs-title{color:#14213A!important}
 body.ns18-shell .mna-fs-clear{background:#fff!important;border:1px solid #E6E2D8!important;color:#4A5670!important}
 body.ns18-shell .mna-fs-label{color:#4A5670!important}
 body.ns18-shell .mna-fs-chip{background:#fff!important;border:1px solid #E6E2D8!important;color:#4A5670!important}
-body.ns18-shell .mna-fs-chip.active{background:linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%)!important;color:#fff!important;border-color:transparent!important}
-body.ns18-shell .mna-fs-apply{background:linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%)!important;color:#fff!important;box-shadow:0 0 16px rgba(63,182,168,.45)!important}
+body.ns18-shell .mna-fs-chip.active{background:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%))!important;color:#fff!important;border-color:transparent!important}
+body.ns18-shell .mna-fs-apply{background:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%))!important;color:#fff!important;box-shadow:0 0 16px rgba(var(--td-rgb,63,182,168),.45)!important}
 body.ns18-shell .mna-fs-date-input{background:#fff!important;border:1px solid #E6E2D8!important;color:#14213A!important}
 body.ns18-shell .mna-dl-title{color:#14213A!important}
-body.ns18-shell .mna-dl-fill{background:linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%)!important}
+body.ns18-shell .mna-dl-fill{background:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%))!important}
 
 /* ============================================================
    [v18.17-uplift] NÂNG CẤP MOBILE — Đơn hàng · Mẫu nón

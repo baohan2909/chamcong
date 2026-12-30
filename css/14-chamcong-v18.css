@@ -58,7 +58,7 @@
 
 /* ===== Ô tìm cửa hàng ===== */
 #page-chamcong.ns18 .ch-input{width:100%;font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
-#page-chamcong.ns18 .ch-input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,182,168,.18)}
+#page-chamcong.ns18 .ch-input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)}
 #page-chamcong.ns18 .suggest-list{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);margin-top:6px;overflow:hidden}
 #page-chamcong.ns18 .suggest-list .suggest-item,#page-chamcong.ns18 .suggest-list>div{padding:11px 14px;font-size:13.5px;color:var(--ink);cursor:pointer}
 #page-chamcong.ns18 .suggest-list .suggest-item:hover,#page-chamcong.ns18 .suggest-list>div:hover{background:var(--teal-tint)}
@@ -248,7 +248,7 @@
 #page-chamcong.ns18 .card .selfie-sub{color:var(--ink-2)!important}
 /* Ô tìm cửa hàng: nền trắng + viền line + focus teal (legacy ép nền be + focus xanh lá) */
 #page-chamcong.ns18 .ch-input{background:#fff!important;border:1.5px solid var(--line)!important;border-radius:10px!important;padding:12px 14px!important}
-#page-chamcong.ns18 .ch-input:focus{background:#fff!important;border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(63,182,168,.18)!important}
+#page-chamcong.ns18 .ch-input:focus{background:#fff!important;border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 
 /* ============================================================
    [v18.13] (1) FULL-WIDTH MOBILE: legacy 08-redesign ép margin 14px 2 bên

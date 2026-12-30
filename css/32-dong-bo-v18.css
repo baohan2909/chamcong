@@ -19,17 +19,17 @@ body.ns18-shell{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',
 /* Viền/khung đen khi bấm (Chrome/Windows) */
 body.ns18-shell button:focus, body.ns18-shell [role=button]:focus, body.ns18-shell a:focus{outline:none}
 body.ns18-shell button:focus-visible, body.ns18-shell a:focus-visible,
-body.ns18-shell input:focus-visible, body.ns18-shell select:focus-visible{outline:2px solid #3FB6A8;outline-offset:2px}
+body.ns18-shell input:focus-visible, body.ns18-shell select:focus-visible{outline:2px solid var(--td-sang,#3FB6A8);outline-offset:2px}
 /* Số liệu: chữ số đều nhau, không nhảy cột */
 body.ns18-shell .mono, body.ns18-shell [class*="-val"], body.ns18-shell [class*="-num"]{font-variant-numeric:tabular-nums}
 
 /* Nút LỚN gradient: nghỉ glow nhẹ · rê sáng + nhấc · nhấn dịu (chuẩn 25/09) */
 body.ns18-shell .ns18 .btn-ai:not(#_), body.ns18-shell .btn-ai.btn:not(#_){
   background:var(--grad)!important;color:#fff!important;border:none!important;
-  box-shadow:0 0 10px rgba(63,182,168,.28)!important;
+  box-shadow:0 0 10px rgba(var(--td-rgb,63,182,168),.28)!important;
   transition:filter .16s ease,transform .16s ease,box-shadow .16s ease!important;cursor:pointer}
-body.ns18-shell .ns18 .btn-ai:not(#_):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 0 16px rgba(63,182,168,.45)!important}
-body.ns18-shell .ns18 .btn-ai:not(#_):active{transform:none;box-shadow:0 0 8px rgba(63,182,168,.25)!important}
+body.ns18-shell .ns18 .btn-ai:not(#_):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 0 16px rgba(var(--td-rgb,63,182,168),.45)!important}
+body.ns18-shell .ns18 .btn-ai:not(#_):active{transform:none;box-shadow:0 0 8px rgba(var(--td-rgb,63,182,168),.25)!important}
 body.ns18-shell .ns18 .btn-ai:not(#_):disabled{filter:grayscale(.35) brightness(.98);opacity:.6;transform:none;box-shadow:none!important;cursor:not-allowed}
 
 /* ───────── B. KHUNG TRANG ───────── */
@@ -89,7 +89,7 @@ body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-ta
   color:var(--ink-2)!important;font-size:13px!important;font-weight:600!important;line-height:1!important;
   white-space:nowrap!important;letter-spacing:0!important;text-transform:none!important;position:relative;
   cursor:pointer;transition:background .16s ease,color .16s ease!important;filter:none!important;transform:none!important}
-body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-tab,.adm2-tab,.dh-subnav-btn,.dh-ql-tab,.ns-subtab,.lcnv-subtab,.lsc-seg > button,.bh-ql-tab):not(#_):hover{color:var(--teal-deep)!important;background:rgba(63,182,168,.08)!important}
+body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-tab,.adm2-tab,.dh-subnav-btn,.dh-ql-tab,.ns-subtab,.lcnv-subtab,.lsc-seg > button,.bh-ql-tab):not(#_):hover{color:var(--teal-deep)!important;background:rgba(var(--td-rgb,63,182,168),.08)!important}
 body.ns18-shell .ns18 :is(.chk-subtab.active,.chkql-subtab.active,.lcql-mode-tab.active,.gcql-mode-tab.active,.adm2-tab.active,.dh-subnav-btn.active,.dh-ql-tab.active,.ns-subtab.active,.lcnv-subtab.active,.lsc-seg > button.on,.bh-ql-tab.active):not(#_){
   background:var(--teal-deep)!important;color:#fff!important;box-shadow:none!important;border:none!important}
 body.ns18-shell .ns18 :is(.chk-subtab,.chkql-subtab,.lcql-mode-tab,.gcql-mode-tab,.adm2-tab,.dh-subnav-btn,.dh-ql-tab,.ns-subtab,.lcnv-subtab,.bh-ql-tab):not(#_)::after{display:none!important}
@@ -119,7 +119,7 @@ body.ns18-shell .ns18 :is(.ns-time-tab,.dash-time-tab,.bsk-chips > *,.chkql-chip
   border:1px solid var(--line)!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;
   color:var(--ink-2)!important;font-size:12.5px!important;font-weight:600!important;line-height:1!important;white-space:nowrap!important;
   letter-spacing:0!important;text-transform:none!important;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease!important;filter:none!important;transform:none!important}
-body.ns18-shell .ns18 :is(.ns-time-tab,.dash-time-tab,.bsk-chips > *,.chkql-chip,.lsc-fchip,.dh-ql-chip,.ns-tab):not(#_):hover{border-color:var(--teal)!important;color:var(--teal-deep)!important;background:rgba(63,182,168,.08)!important}
+body.ns18-shell .ns18 :is(.ns-time-tab,.dash-time-tab,.bsk-chips > *,.chkql-chip,.lsc-fchip,.dh-ql-chip,.ns-tab):not(#_):hover{border-color:var(--teal)!important;color:var(--teal-deep)!important;background:rgba(var(--td-rgb,63,182,168),.08)!important}
 body.ns18-shell .ns18 :is(.ns-time-tab.active,.dash-time-tab.active,.bsk-chips > .on,.chkql-chip.active,.lsc-fchip.on,.dh-ql-chip.active,.ns-tab.active):not(#_){
   background:var(--teal-deep)!important;border-color:var(--teal-deep)!important;color:#fff!important;box-shadow:none!important}
 body.ns18-shell .ns18 :is(.ns-time-tab,.dash-time-tab,.bsk-chips > *,.chkql-chip,.lsc-fchip,.dh-ql-chip,.ns-tab) :is(b,.n,.cnt,span[class*="count"]){font-weight:800}
@@ -233,18 +233,18 @@ body.ns18-shell :is(#input-ch-display,#input-sale-target-display,#lcql-search,#g
   background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A93A5' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='20' y1='20' x2='16.6' y2='16.6'/%3E%3C/svg%3E") no-repeat 13px 50%/16px!important}
 
 /* [v18.248] Thông báo nâng cấp bảo mật ở màn đăng nhập: dạng THÔNG TIN (xanh), không phải lỗi (đỏ) */
-#login-err.login-info{background:#EEF6F5!important;color:#1E5F63!important;border:1px solid rgba(63,182,168,.35)!important}
+#login-err.login-info{background:var(--td-nhat,#EEF6F5)!important;color:var(--td-dam,#1E5F63)!important;border:1px solid rgba(var(--td-rgb,63,182,168),.35)!important}
 
 /* [v18.249] Gợi ý nhanh cửa hàng chấm công: Gần nhất (GPS) + Lần trước */
 .ch-goi-y:not(#_){display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
 .cc-redesign-active #page-chamcong .ch-goi-y:not(#_){padding:0 0 10px}
 .ch-goi-y:empty:not(#_){display:none}
-.ch-chip:not(#_){-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(63,182,168,.38);background:#EEF6F5;color:#1E5F63;font:600 12.5px/1.2 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease;text-align:left}
+.ch-chip:not(#_){-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(var(--td-rgb,63,182,168),.38);background:var(--td-nhat,#EEF6F5);color:var(--td-dam,#1E5F63);font:600 12.5px/1.2 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease;text-align:left}
 .ch-chip:not(#_) svg{flex:0 0 auto}
-.ch-chip:not(#_):hover{background:rgba(63,182,168,.16);border-color:#3FB6A8}
-.ch-chip:not(#_):focus-visible{outline:2px solid #3FB6A8;outline-offset:2px}
+.ch-chip:not(#_):hover{background:rgba(var(--td-rgb,63,182,168),.16);border-color:var(--td-sang,#3FB6A8)}
+.ch-chip:not(#_):focus-visible{outline:2px solid var(--td-sang,#3FB6A8);outline-offset:2px}
 .ch-chip:not(#_):disabled{opacity:.7;cursor:default}
-.ch-chip.on:not(#_){background:#1E5F63;border-color:#1E5F63;color:#fff}
+.ch-chip.on:not(#_){background:var(--td-dam,#1E5F63);border-color:var(--td-dam,#1E5F63);color:#fff}
 .ch-chip-nhan{font-weight:600;white-space:nowrap}
 .ch-chip-ten{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-chip-phu{font-weight:400;opacity:.75;white-space:nowrap}
@@ -253,5 +253,5 @@ body.ns18-shell :is(#input-ch-display,#input-sale-target-display,#lcql-search,#g
 .cc-diem.cc-diem-bam:not(#_){cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
 .cc-diem.cc-diem-bam:not(#_):hover{transform:translateY(-1px)}
 .cc-diem.cc-diem-bam:not(#_):active{transform:translateY(0)}
-.cc-diem.cc-diem-bam:not(#_):focus-visible{outline:2px solid #3FB6A8;outline-offset:2px}
-.cc-diem-xem{display:inline-flex;align-items:center;gap:2px;margin-top:6px;font-size:12.5px;font-weight:600;color:#1E5F63}
+.cc-diem.cc-diem-bam:not(#_):focus-visible{outline:2px solid var(--td-sang,#3FB6A8);outline-offset:2px}
+.cc-diem-xem{display:inline-flex;align-items:center;gap:2px;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--td-dam,#1E5F63)}

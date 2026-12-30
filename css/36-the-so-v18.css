@@ -27,13 +27,13 @@ body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-g
 /* Thẻ bấm được (lọc) */
 body.ns18-shell :is(.lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat[onclick], .bgql-stat-c):not(#_){cursor:pointer}
 body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c):is(.lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat[onclick], .bgql-stat-c):not(#_):hover{
-  border-color:#3FB6A8!important;box-shadow:0 0 0 3px rgba(63,182,168,.10)!important;
+  border-color:var(--td-sang,#3FB6A8)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.10)!important;
 }
 
 /* ─── Số / nhãn / TB ─── */
 body.ns18-shell :is(#page-dashboard .dash-kpi-val, #page-giocong .stat-val, #page-giocong-ql .stat-val, .chkql-stat-val, .lsd-stat-num, .ns-stat-val, .bh-ql-stat > .n, .lcql-mstat-val, .bgql-stat-c-v):not(#_){
   font-weight:800!important;line-height:1!important;letter-spacing:-.02em!important;
-  color:#1E5F63!important;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0!important;
+  color:var(--td-so,#1E5F63)!important;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0!important;
   background:none!important;-webkit-text-fill-color:currentColor!important;
 }
 body.ns18-shell :is(#page-dashboard .dash-kpi-lbl, #page-giocong .stat-lbl, #page-giocong-ql .stat-lbl, .chkql-stat-lbl, .lsd-stat-lbl, .ns-stat-lbl, .bh-ql-stat > .l, .lcql-mstat-lbl, .bgql-stat-c-l):not(#_){
@@ -42,14 +42,14 @@ body.ns18-shell :is(#page-dashboard .dash-kpi-lbl, #page-giocong .stat-lbl, #pag
 }
 body.ns18-shell :is(#page-dashboard .dash-kpi-lbl, #page-giocong .stat-lbl, #page-giocong-ql .stat-lbl, .chkql-stat-lbl, .lsd-stat-lbl, .ns-stat-lbl, .bh-ql-stat > .l, .lcql-mstat-lbl, .bgql-stat-c-l):not(#_)::first-letter{text-transform:uppercase}
 .ns-tb{font-size:11.5px;font-weight:400;line-height:1.2;color:#8A93A5;white-space:nowrap}
-.ns-tb b{font-weight:600;color:#1E5F63;font-variant-numeric:tabular-nums}
+.ns-tb b{font-weight:600;color:var(--td-so,#1E5F63);font-variant-numeric:tabular-nums}
 /* phần "/tổng" nhỏ cạnh số (Bàn giao QL) */
 body.ns18-shell .bgql-stat-c-vs:not(#_){font-size:.55em!important;font-weight:600!important;color:#8A93A5!important;margin-left:1px}
 
 /* ─── Thẻ đang chọn: dải navy→teal + quầng sáng nhẹ, chữ trắng ─── */
 body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c).active:not(#_){
-  background:linear-gradient(135deg,#1E3A5F 0%,#1E5F63 55%,#3FB6A8 100%)!important;
-  border-color:transparent!important;box-shadow:0 0 10px rgba(63,182,168,.28)!important;
+  background:var(--td-grad,linear-gradient(135deg,#1E3A5F 0%,#1E5F63 55%,#3FB6A8 100%))!important;
+  border-color:transparent!important;box-shadow:0 0 10px rgba(var(--td-rgb,63,182,168),.28)!important;
 }
 body.ns18-shell :is(#page-dashboard .dash-kpi, #page-giocong .stat-card, #page-giocong-ql .stat-card, .chkql-stat, .lsd-stat-card, .ns-stat, .bh-ql-stat, .lcql-mstat, .bgql-stat-c).active:not(#_) :is(.lsd-stat-num, .lsd-stat-lbl, .n, .l, .lcql-mstat-val, .lcql-mstat-lbl, .bgql-stat-c-v, .bgql-stat-c-l, .bgql-stat-c-vs, .ns-tb, .ns-tb b){
   color:#fff!important;

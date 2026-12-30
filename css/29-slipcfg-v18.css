@@ -6,10 +6,10 @@
 
 /* ── Overlay + box ── (tự cấp token --scf-* vì nằm ngoài #page-*.ns18) */
 #slipcfg-ov{
-  --scf-grad:linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%);
-  --scf-teal:#1E5F63; --scf-teal2:#3FB6A8; --scf-mag:#D6006C; --scf-gold:#CBA45A;
+  --scf-grad:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%));
+  --scf-teal:var(--td-dam,#1E5F63); --scf-teal2:var(--td-sang,#3FB6A8); --scf-mag:#D6006C; --scf-gold:#CBA45A;
   --scf-ink:#14213A; --scf-ink2:#4A5670; --scf-ink3:#8894A0; --scf-line:#E6E2D8;
-  --scf-surf:#FFFFFF; --scf-bg:#F5F6F4; --scf-glow:0 0 16px rgba(63,182,168,.42);
+  --scf-surf:#FFFFFF; --scf-bg:#F5F6F4; --scf-glow:0 0 16px rgba(var(--td-rgb,63,182,168),.42);
   --scf-sh:0 1px 2px rgba(20,33,58,.05),0 10px 30px rgba(20,33,58,.07);
   --scf-red:#C6373C; --scf-red-lt:#FCEEEE; --scf-ok:#1D9E75;
   position:fixed;inset:0;z-index:5200;display:none;
@@ -64,7 +64,7 @@
 .scf-btn:hover{border-color:var(--scf-teal2);color:var(--scf-teal)}
 .scf-btn:active{transform:translateY(1px) scale(.985)}
 .scf-btn.pri{background:var(--scf-grad);color:#fff;border-color:transparent;box-shadow:var(--scf-glow)}
-.scf-btn.pri:hover{color:#fff;box-shadow:0 0 20px rgba(63,182,168,.55)}
+.scf-btn.pri:hover{color:#fff;box-shadow:0 0 20px rgba(var(--td-rgb,63,182,168),.55)}
 .scf-btn.warn{border-color:#F0C9A2;color:#B4600F}
 .scf-btn.warn:hover{border-color:#E89A4E;color:#B4600F}
 .scf-btn:disabled{opacity:.5;cursor:default;box-shadow:none}
@@ -92,7 +92,7 @@
 .scf-lbl-inp{border:1px solid transparent;border-radius:8px;padding:5px 8px;font:inherit;font-weight:600;
   font-size:13.5px;color:var(--scf-ink);background:transparent;width:100%}
 .scf-lbl-inp:hover{background:#F5F6F4}
-.scf-lbl-inp:focus{outline:none;border-color:var(--scf-teal2);background:#fff;box-shadow:0 0 0 3px rgba(63,182,168,.14)}
+.scf-lbl-inp:focus{outline:none;border-color:var(--scf-teal2);background:#fff;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.14)}
 .scf-key-row{display:flex;align-items:center;gap:6px}
 .scf-key{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;color:var(--scf-ink3);
   background:#F1EFE8;border-radius:6px;padding:2px 7px;font-weight:600}
@@ -150,7 +150,7 @@
 .scf-foot-acts{display:flex;gap:8px;flex:none}
 .scf-save{border:none;border-radius:11px;background:var(--scf-grad);color:#fff;font:inherit;font-weight:800;
   font-size:13px;padding:11px 20px;cursor:pointer;box-shadow:var(--scf-glow);transition:transform .1s,box-shadow .12s}
-.scf-save:hover{transform:translateY(-1px);box-shadow:0 0 20px rgba(63,182,168,.55)}
+.scf-save:hover{transform:translateY(-1px);box-shadow:0 0 20px rgba(var(--td-rgb,63,182,168),.55)}
 .scf-save:active{transform:translateY(1px) scale(.985)}
 .scf-save:disabled{opacity:.45;box-shadow:none;cursor:default}
 .scf-ghost{border:1.5px solid var(--scf-line);border-radius:11px;background:#fff;color:var(--scf-ink2);
@@ -168,10 +168,10 @@
 /* ═══ TAB GIAO DIỆN HIỂN THỊ ═══════════════════════════════════════════════ */
 /* Token --tn-* để BẢN XEM TRƯỚC (.tn-slip, dùng chung) render đúng trong overlay body-level. */
 #slipcfg-ov{
-  --tn-grad:linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%);
-  --tn-teal:#1E5F63; --tn-teal2:#3FB6A8; --tn-mag:#D6006C; --tn-gold:#CBA45A;
+  --tn-grad:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%));
+  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8); --tn-mag:#D6006C; --tn-gold:#CBA45A;
   --tn-ink:#14213A; --tn-ink2:#4A5670; --tn-ink3:#8894A0; --tn-line:#E6E2D8;
-  --tn-surf:#FFFFFF; --tn-bg:#F5F6F4; --tn-glow:0 0 16px rgba(63,182,168,.42);
+  --tn-surf:#FFFFFF; --tn-bg:#F5F6F4; --tn-glow:0 0 16px rgba(var(--td-rgb,63,182,168),.42);
   --tn-sh:0 1px 2px rgba(20,33,58,.05),0 10px 30px rgba(20,33,58,.07);
 }
 .scf-disp{display:grid;grid-template-columns:1fr 360px;gap:14px;align-items:start}
@@ -187,7 +187,7 @@
 .scf-grp-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .scf-grp-color{width:12px;height:12px;border-radius:4px;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.05)}
 .scf-grp-name{flex:1;min-width:120px;border:1px solid transparent;border-radius:8px;padding:6px 9px;font:inherit;font-weight:800;font-size:14px;color:var(--scf-ink);background:#F5F6F4}
-.scf-grp-name:focus{outline:none;border-color:var(--scf-teal2);background:#fff;box-shadow:0 0 0 3px rgba(63,182,168,.14)}
+.scf-grp-name:focus{outline:none;border-color:var(--scf-teal2);background:#fff;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.14)}
 .scf-acc{display:inline-flex;align-items:center;gap:3px}
 .scf-acc-sw{width:18px;height:18px;border-radius:5px;border:2px solid #fff;box-shadow:0 0 0 1px var(--scf-line);cursor:pointer;padding:0}
 .scf-acc-sw.on{box-shadow:0 0 0 2px var(--scf-ink)}

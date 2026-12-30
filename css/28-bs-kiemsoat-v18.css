@@ -11,8 +11,8 @@
 .ns18 .bsk-bar label{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink-2)}
 .ns18 .bsk-bar input[type="month"]{font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:#fff;
   border:1.5px solid var(--line);border-radius:10px;height:40px;padding:0 12px}
-.ns18 .bsk-bar input[type="month"]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,182,168,.18)}
-.ns18 .bsk-refresh{font-family:inherit;height:40px;padding:0 16px;background:#fff;border:1.5px solid rgba(63,182,168,.5);
+.ns18 .bsk-bar input[type="month"]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)}
+.ns18 .bsk-refresh{font-family:inherit;height:40px;padding:0 16px;background:#fff;border:1.5px solid rgba(var(--td-rgb,63,182,168),.5);
   border-radius:10px;font-size:13px;font-weight:600;color:var(--teal-deep);cursor:pointer;transition:.15s}
 .ns18 .bsk-refresh:hover{background:var(--teal-tint);border-color:var(--teal)}
 
@@ -154,7 +154,7 @@
 /* ô phản hồi/ghi chú */
 .ns18 .bsk-ev-note,.ns18 #bsk-final-note{font-family:inherit;width:100%;box-sizing:border-box;margin-top:9px;
   padding:8px 11px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px;color:var(--ink);background:#fff}
-.ns18 .bsk-ev-note:focus,.ns18 #bsk-final-note:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,182,168,.16)}
+.ns18 .bsk-ev-note:focus,.ns18 #bsk-final-note:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.16)}
 .ns18 #bsk-final-note{resize:vertical;min-height:44px}
 
 /* section chốt cuối */

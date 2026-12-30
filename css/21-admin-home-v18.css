@@ -191,7 +191,7 @@
 }
 #page-admin.ns18 .adm2-stat::after{
   content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;
-  background:radial-gradient(circle at 40% 40%,rgba(63,182,168,.15),rgba(63,182,168,.03) 70%);pointer-events:none;
+  background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.15),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none;
 }
 #page-admin.ns18 .adm2-stat:hover{border-color:var(--teal)!important;box-shadow:var(--shadow-lg)!important;transform:translateY(-2px)}
 /* icon: bỏ hộp tint, CHỈ SVG teal */
@@ -260,9 +260,9 @@
    pq-* dùng var(--green)/--green-lt/--green-m. Remap trong phạm vi pane
    → toàn bộ trạng thái active/chip/check/scope/tree đổi sang teal, KHÔNG
    đụng logic. */
-#page-admin.ns18 #adm2-pane-phanquyen{--green:#1E5F63;--green-m:#3FB6A8;--green-lt:#EEF6F5}
+#page-admin.ns18 #adm2-pane-phanquyen{--green:var(--td-dam,#1E5F63);--green-m:var(--td-sang,#3FB6A8);--green-lt:var(--td-nhat,#EEF6F5)}
 #page-admin.ns18 .pq-footer-save{background:var(--grad)!important;box-shadow:var(--glow)!important;border-radius:11px!important}
-#page-admin.ns18 .pq-footer-save:hover{box-shadow:0 0 20px rgba(63,182,168,.6)!important}
+#page-admin.ns18 .pq-footer-save:hover{box-shadow:0 0 20px rgba(var(--td-rgb,63,182,168),.6)!important}
 
 /* ---- Khẩn cấp [NHẠY CẢM — GIỮ đỏ danger; chỉ đồng bộ viền thẻ] ---- */
 #page-admin.ns18 #adm2-pane-khancap .xkc-grp:not(.danger){border-color:var(--line)!important}
