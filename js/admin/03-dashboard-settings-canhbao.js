@@ -1399,11 +1399,11 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
     modal.innerHTML = `
       <div style="background:#fff;border-radius:14px;max-width:850px;width:100%;margin:20px auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.2)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #E5E7EB">
-          <div>
+          <div style="order:0">
+            <div style="font-size:12px;color:#6B7280;margin-bottom:2px" id="adm2-sua-log-sub">--</div>
             <div style="font-size:16px;font-weight:600;color:#111827" id="adm2-sua-log-title">Sửa lịch chấm công</div>
-            <div style="font-size:12px;color:#6B7280;margin-top:2px" id="adm2-sua-log-sub">--</div>
           </div>
-          <button class="adm2-btn adm2-btn-ghost ns-hop-x" aria-label="Đóng" onclick="adm2CloseSuaLog()" style="padding:4px 8px">✕</button>
+          <button class="adm2-btn adm2-btn-ghost ns-hop-x" aria-label="Đóng" onclick="adm2CloseSuaLog()" style="padding:4px 8px;order:99;margin-left:auto">✕</button>
         </div>
         <div id="adm2-sua-log-body"><div class="adm2-empty">Đang tải...</div></div>
       </div>`;
