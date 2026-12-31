@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.283',
+  'sys.cache_version': 'v18.284',
   'chk.bat': true,
   'chk.nhac_bat': true,
   'chk.gio_nhac': '09:00',
@@ -2212,6 +2212,7 @@ function updateSubmitBtn(){
     const targetMa = document.getElementById('sel-sale-target').value;
     if (!targetMa){ setBtn('s-disabled','Chọn CH thực tế đang đến'); return; }
   }
+  if(!(document.getElementById('sel-chucvu-ca')||{}).value){setBtn('s-disabled','Chọn chức vụ trong ca');return;}
   if(!state.loai) {setBtn('s-disabled','Chọn thời điểm chấm công');return;}
   if(!state.gpsOk){setBtn('s-disabled','Cần xác nhận vị trí GPS');return;}
   if(!state.selfieOk){setBtn('s-disabled','Cần chụp ảnh xác minh');return;}
@@ -2502,7 +2503,8 @@ function _doSubmitFinal(){
           p_truong_ca: !!truongCa,
           p_idempotency_key: idemKey,
           p_device_info: _deviceInfo,
-          p_nguon: _isCoDong ? 'CO_DONG' : null
+          p_nguon: _isCoDong ? 'CO_DONG' : null,
+          p_chuc_vu_ca: (document.getElementById('sel-chucvu-ca')||{}).value || null
         });
         if (!error && data && data.success !== false){ res = data; break; }
         lastErr = (error && error.message) || (data && data.error) || 'Lỗi không xác định';
