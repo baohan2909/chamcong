@@ -1493,7 +1493,7 @@ async function adm2LoadSuaLogBody() {
     let _tcMap = {}, _autoTcById = {};
     try {
       const { data: _tcRows } = await supa.from('cham_cong')
-        .select('id, truong_ca, ghi_chu, nguon, ma_nv, ngay, ma_ch, ten_ch_snapshot, device_info')
+        .select('id, truong_ca, ghi_chu, nguon, ma_nv, ngay, ma_ch, ten_ch_snapshot, device_info, chuc_vu_ca')
         .eq('ma_nv', _suaLogState.maNV).eq('ngay', _suaLogState.ngay);
       (_tcRows || []).forEach(r => {
         _tcMap[r.id] = !!r.truong_ca;
