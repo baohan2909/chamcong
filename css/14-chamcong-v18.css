@@ -203,6 +203,7 @@
   #page-chamcong.ns18 > .card:has(#disp-ten-nv){order:4}
   #page-chamcong.ns18 > .card:has(#input-ch-display){order:5}
   #page-chamcong.ns18 > #card-sale-target{order:6}
+  #page-chamcong.ns18 > .card:has(#sel-chucvu-ca){order:6}
   #page-chamcong.ns18 > .card:has(#selfie-btn){order:7}
   #page-chamcong.ns18 > .card:has(#gps-btn){order:8}
   #page-chamcong.ns18 > .card:has(.type-grid){order:9}
