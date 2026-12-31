@@ -1509,6 +1509,7 @@ async function adm2LoadSuaLogBody() {
     } catch (e) {}
     const LOAI_OPTIONS = ['VAO_CA','RA_GIUA_CA','VAO_GIUA_CA','RA_CA'];
     const LOAI_TEXT = {'VAO_CA':'Vào ca','RA_GIUA_CA':'Ra giữa ca','VAO_GIUA_CA':'Vào giữa ca','RA_CA':'Ra ca'};
+    const CV_CA_OPT = ['Trưởng ca','Nhân viên bán hàng','Cộng tác viên','Trưởng nhóm sale','Cung ứng','Thu ngân','Quản lý bán hàng sale','Hoạt náo','Tổ trưởng giữ xe','Nhân viên giữ xe','Cơ động'];
 
     // [v18.102] Ẩn log tự chuyển khi đổi trưởng ca (không cho sửa/hiển thị trong modal Sửa lịch)
     const _logsView = logs.filter(l => !_autoTcById[l.id]);
@@ -1521,6 +1522,7 @@ async function adm2LoadSuaLogBody() {
         // [v18.90] Nhãn CH THEO TỪNG LOG: khớp log với ghi_chu/device_info của chính nó (theo id)
         //   → chỉ ca thật sự cơ động/sale mới gắn nhãn; ca thường cùng CH cùng ngày chỉ hiện tên CH.
         const _raw0 = (window._suaLogRawById && window._suaLogRawById[l.id]) || null;
+        const _cvCa0 = (_raw0 && _raw0.chuc_vu_ca) || '';
         const _team = (typeof _nhanDoiSaleLog === 'function') ? _nhanDoiSaleLog(_raw0) : null;
         let chHtml = '';
         if (l.tenCH) {
@@ -1551,10 +1553,14 @@ async function adm2LoadSuaLogBody() {
                 <input type="text" id="sua-ch-inp-${l.id}" value="${adm2Esc(initVal)}"
                   oninput="suaCHOnInput('${l.id}')" onfocus="suaCHShowSug('${l.id}')" onblur="suaCHHideSug('${l.id}')"
                   placeholder="Mã CH / Đội SALE" autocomplete="off"
-                  style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;width:240px;box-sizing:border-box">
+                  style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;width:160px;box-sizing:border-box">
                 <input type="hidden" id="sua-ch-${l.id}" value="${adm2Esc(l.maCH || '')}">
                 <div id="sua-ch-sug-${l.id}" style="display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.15);margin-top:4px;max-height:240px;overflow-y:auto;z-index:100;min-width:280px"></div>
               </div>
+              <select id="sua-cv-${l.id}" style="padding:5px 4px;border:1px solid #D1D5DB;border-radius:6px;font-size:11px;max-width:120px">
+                <option value="">— Chức vụ —</option>
+                ${CV_CA_OPT.map(o => '<option value="'+o+'" '+(o===_cvCa0?'selected':'')+'>'+o+'</option>').join('')}
+              </select>
               <label title="Đánh dấu trưởng ca" style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#0F766E;cursor:pointer;user-select:none;white-space:nowrap"><input type="checkbox" id="sua-tc-${l.id}" ${_tcMap[l.id]?'checked':''} style="width:15px;height:15px;accent-color:#0F766E;cursor:pointer">TC</label>
               <div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center">
                 <button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2SuaLog('${l.id}','${_suaLogState.ngay}')">Lưu</button>
@@ -1650,13 +1656,15 @@ async function adm2SuaLog(id, ngay) {
   const thoiGian = ngay + 'T' + gio + ':00+07:00';
   try {
     const _tcEl = document.getElementById('sua-tc-' + id);
+    const _cvEl = document.getElementById('sua-cv-' + id);
     const d = await adm2Rpc('fn_admin_sua_cham_cong', {
       p_admin: SESSION.ma, p_id: id,
       p_thoi_gian: thoiGian, p_loai: loai,
       p_ma_ch: maChFinal, p_ly_do: lyDoFinal,
       p_nguon: isCoDong ? 'CO_DONG' : null,
       p_truong_ca: _tcEl ? _tcEl.checked : null,
-      p_bo_doi_sale: boDoi || null
+      p_bo_doi_sale: boDoi || null,
+      p_chuc_vu_ca: _cvEl ? (_cvEl.value || null) : null
     });
     if (d && d.success === false) { adm2Toast(d.error || 'Lỗi', 'error'); return; }
     _suaLogState.daSuaGio = true;
