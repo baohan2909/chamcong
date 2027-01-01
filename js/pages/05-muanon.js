@@ -655,8 +655,8 @@ function muanonBulkTagApply(tagCode) {
   }, 100);
 }
 
-function muanonXoaAnh(idx) {
-  if (!confirm('Xóa ảnh này?')) return;
+async function muanonXoaAnh(idx) {
+  if (!await appConfirm('Xóa ảnh này?', { title:'Xóa ảnh', okLabel:'Xóa', danger:true })) return;
   _muanonAnhList.splice(idx, 1);
   muanonRender();
 }

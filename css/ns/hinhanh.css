@@ -4,7 +4,7 @@
 :where(#page-hinhanh,#page-hinhanh-ql,#chq-modal-root,#cha-in-root) :where([class^="cha-"],[class*=" cha-"],[class^="chq-"],[class*=" chq-"])::before,
 :where(#page-hinhanh,#page-hinhanh-ql,#chq-modal-root,#cha-in-root) :where([class^="cha-"],[class*=" cha-"],[class^="chq-"],[class*=" chq-"])::after{content:none!important}
 :where(#page-hinhanh,#page-hinhanh-ql,#chq-modal-root,#cha-in-root) :is(.nsh-o,.nsh-nut,.nsh-tab,.nsh-chip,.nsh-icon,.nsh-so){-webkit-appearance:none!important;appearance:none!important}
-#page-hinhanh .cc-hero-page,#page-hinhanh .cha-wrap,#cha-root{max-width:none!important}
+#page-hinhanh .cha-wrap,#cha-root{max-width:none!important}
 :is(#chq-modal-root,#cha-in-root) :is(button,a){font-family:inherit!important}
 :is(#page-hinhanh,#page-hinhanh-ql,#chq-modal-root,#cha-in-root) :is(.nsh-nut,.nsh-icon):not(:disabled){cursor:pointer!important}
 .chq-ov{z-index:9000!important}

@@ -170,7 +170,7 @@ async function mucBGThemMuc(khuVuc) {
 }
 
 async function mucBGXoaMuc(stt) {
-  const ok = await appConfirm('Nếu mục đã dùng trong biên bản cũ, hệ thống sẽ ẨN mục (giữ nguyên lịch sử). Biên bản cũ không ảnh hưởng.', { title: 'Xóa mục', okLabel: 'Xóa', danger: true });
+  const ok = await appConfirm('Nếu mục đã dùng trong biên bản cũ, hệ thống sẽ ẩn mục (giữ nguyên lịch sử). Biên bản cũ không ảnh hưởng.', { title: 'Xóa mục', okLabel: 'Xóa', danger: true });
   if (!ok) return;
   try {
     const { data, error } = await supa.rpc('fn_bg_muc_xoa', { p_admin: SESSION.ma, p_stt: stt });
@@ -208,7 +208,7 @@ async function mucBGThemNhom() {
 }
 
 async function mucBGXoaNhom(khuVuc) {
-  const ok = await appConfirm('Xóa nhóm này và MỌI mục tự thêm trong nhóm? Biên bản cũ không ảnh hưởng.', { title: 'Xóa nhóm', okLabel: 'Xóa nhóm', danger: true });
+  const ok = await appConfirm('Xóa nhóm này và mọi mục tự thêm trong nhóm? Biên bản cũ không ảnh hưởng.', { title: 'Xóa nhóm', okLabel: 'Xóa nhóm', danger: true });
   if (!ok) return;
   try {
     const { data, error } = await supa.rpc('fn_bg_nhom_xoa', { p_admin: SESSION.ma, p_khu_vuc: khuVuc });

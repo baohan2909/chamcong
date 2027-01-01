@@ -22,16 +22,11 @@
 #page-chamcong .cc-hero::before,#page-chamcong .cc-hero::after{display:none!important}
 #page-chamcong :is(#tc-banner,#banner-pw,#diem-card,.ccx-bieu){position:relative!important}
 @media (max-width:899px){
-  /* lặp lại khuôn tràn viền của 50-he-thong.css với độ cụ thể ID (bản chung đang bị :is(#page-huongdan …) đè); bản chung sửa xong thì bỏ được 2 luật này */
-  :is(#page-chamcong,#page-bandochidung,#page-huongdan).ns18.active > :is(.nsh-dau,.cc-hero-page):first-child{border-radius:0 0 26px 26px!important;box-shadow:0 10px 28px rgba(10,27,58,.20)!important;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='220' viewBox='0 0 420 220' fill='none'%3E%3Cg stroke='%23A9CBF2'%3E%3Ccircle cx='372' cy='24' r='46' stroke-opacity='.30'/%3E%3Ccircle cx='372' cy='24' r='84' stroke-opacity='.22'/%3E%3Ccircle cx='372' cy='24' r='126' stroke-opacity='.15'/%3E%3Ccircle cx='372' cy='24' r='172' stroke-opacity='.10'/%3E%3C/g%3E%3Cg fill='%23D6E7FB'%3E%3Ccircle cx='289' cy='37' r='2.400'/%3E%3Ccircle cx='405' cy='101' r='2.200' fill-opacity='.8'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(110% 130% at 96% 118%,rgba(72,132,206,.75) 0%,rgba(42,98,159,.35) 38%,transparent 68%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 60%,#163B6C 100%)!important;
-    background-size:420px 220px,auto,auto!important;background-position:right top,0 0,0 0!important}
-  :is(#page-bandochidung,#page-huongdan).ns18.active > :is(.nsh-dau,.cc-hero-page):first-child{margin:-14px calc(-1*var(--le)) 18px!important;padding:10px var(--le) 24px!important}
-  #main-app #page-chamcong.ns18.active > .cc-hero{margin:-14px calc(-1*var(--le)) calc(-24px - var(--cach))!important;padding:10px var(--le) 46px!important}
+  #page-chamcong.ns18.active > .cc-hero{margin:-14px calc(-1*var(--le)) calc(-24px - var(--cach))!important;padding:12px var(--le) 46px!important}
   #page-chamcong .ccx-ten b{display:none!important}
 }
 @media (min-width:900px){#page-chamcong.ns18.active > .cc-hero{margin:0!important}}
-#page-chamcong .cc-hero-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:nowrap!important}
+#page-chamcong .cc-hero-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;flex-wrap:nowrap!important}
 #page-chamcong .ccx-nguoi{min-width:0!important}
 #page-chamcong .cc-hero-label{margin:0!important;opacity:1!important;font-size:20px!important;line-height:26px!important;font-weight:800!important;letter-spacing:-.01em!important;text-transform:none!important;color:#fff!important}
 #page-chamcong .ccx-ten{display:flex!important;flex-wrap:wrap!important;gap:0 10px!important;margin:3px 0 0!important;font-size:13px!important;line-height:19px!important;color:rgba(255,255,255,.8)!important}
@@ -43,7 +38,7 @@
 #page-chamcong .cc-hero-time-sep{margin:0 8px!important;opacity:.6!important}
 #page-chamcong .cc-hero-loc{display:flex!important;align-items:flex-start!important;gap:7px!important;margin:4px 0 0!important;font-size:14px!important;line-height:20px!important;font-weight:600!important;color:rgba(255,255,255,.92)!important}
 #page-chamcong .cc-hero-loc svg{width:16px!important;height:16px!important;flex:none!important;margin-top:2px!important}
-#page-chamcong .cc-hero-status{display:inline-flex!important;align-items:center!important;gap:7px!important;flex:none!important;height:30px!important;padding:0 12px!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:var(--bo-tron)!important;background:var(--n-800)!important;backdrop-filter:none!important}
+#page-chamcong .cc-hero-status{display:inline-flex!important;margin:-2px 0 0!important;align-items:center!important;gap:7px!important;flex:none!important;height:30px!important;padding:0 12px!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:var(--bo-tron)!important;background:var(--n-800)!important;backdrop-filter:none!important}
 #page-chamcong .cc-hero-status-txt{font-size:12.5px!important;line-height:16px!important;font-weight:600!important;color:#fff!important;white-space:nowrap!important}
 #page-chamcong .cc-hero-status-dot{width:8px!important;height:8px!important;border-radius:50%!important;background:var(--n-300)!important;box-shadow:none!important}
 #page-chamcong .cc-hero[data-tt=dang] .cc-hero-status-dot{background:#5FD39A!important;box-shadow:0 0 0 3px rgba(95,211,154,.24)!important}

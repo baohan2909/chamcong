@@ -16,12 +16,6 @@
 html:has(:is(#dh-nhan-popup,#dh-ql-detail,#dh-qr-overlay,#dh-sepay-wait)[style*="flex"]){overflow:hidden!important}
 
 /* ── Băng đầu ── */
-.dh-hero.cc-hero-page{display:flex!important;align-items:center!important;gap:12px!important}
-.dh-hero-txt{flex:1 1 0!important;min-width:0!important}
-.dh-hero-back{display:flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:40px!important;height:40px!important;margin:-4px 0!important;padding:0!important;border:1px solid rgba(255,255,255,.32)!important;border-radius:var(--bo-o)!important;background:rgba(255,255,255,.14)!important;color:#fff!important;cursor:pointer!important}
-.dh-hero-back:hover{background:rgba(255,255,255,.24)!important}
-.dh-hero-back svg{width:20px!important;height:20px!important;stroke:currentColor!important}
-.dh-hero-tag{flex:none!important;padding:0 11px!important;border-radius:var(--bo-tron)!important;background:rgba(255,255,255,.18)!important;color:#fff!important;font-size:12px!important;line-height:26px!important;font-weight:700!important}
 .dh-hero-tag.dh-tag-live{background:var(--dat-nen)!important;color:var(--dat)!important}
 
 /* ── Tạo đơn: biểu mẫu trái, gợi ý cửa hàng phải ── */

@@ -29,7 +29,7 @@ window.dhNhanInit = function(){
   const tag = document.getElementById('dh-nhan-demo-tag');
   if (tag) {
     if (cheDo === 'live') { tag.textContent = 'LIVE'; tag.classList.add('dh-tag-live'); }
-    else { tag.textContent = 'DEMO'; tag.classList.remove('dh-tag-live'); }
+    else { tag.textContent = 'Demo'; tag.classList.remove('dh-tag-live'); }
   }
 
   dhNhanSeen = {};

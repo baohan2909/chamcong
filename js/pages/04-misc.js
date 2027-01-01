@@ -191,6 +191,7 @@ function renderNotifBadge() {
   }
   const hub = document.getElementById('hub-bell-dot');   // [v19] chuông ở Trang chủ cũng có số chưa xem
   if (hub) { hub.textContent = unreadCount > 0 ? txt : ''; hub.style.display = unreadCount > 0 ? 'flex' : 'none'; }
+  if (typeof nsVeNhanh === 'function') nsVeNhanh();   // [v19] dải số ở Trang chủ
 }
 
 function toggleNotifPanel() {
