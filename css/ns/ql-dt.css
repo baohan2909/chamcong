@@ -32,7 +32,7 @@ body.ns18-shell .page.ns18.active{animation:nsHien .2s ease-out!important}
 /* ───── 2. MỜ MÉP dải tab/chip dài hơn màn (lớp con-trai/con-phai do _nsdMep gắn) ───── */
 :is(.nsh-tabs,.nsh-chips):is(.con-trai,.con-phai){--mt:0px;--mp:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--mt),#000 calc(100% - var(--mp)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--mt),#000 calc(100% - var(--mp)),transparent 100%)}
 :is(.nsh-tabs,.nsh-chips).con-trai{--mt:36px}:is(.nsh-tabs,.nsh-chips).con-phai{--mp:44px}
-:is(.nsh-tab,.nsh-chip) i{font-size:12px}
+:is(.nsh-tab,.nsh-chip) i,.bgql-nhom-badge,.set-nav-count{font-size:12px!important}
 :is(.nsh-tabs,.nsh-chips){overflow-y:hidden!important}
 
 /* ───── 3. Ô SỐ: nhãn trên, số dưới, TB/ngày cuối — như mọi màn ───── */
@@ -82,7 +82,7 @@ body.ns18-shell .page.ns18.active{animation:nsHien .2s ease-out!important}
 }
 #bh-view-qlbh[data-tab="dashboard"] :is(#bh-ql-stats,#bh-ql-sort,.nsb-loc-tim){display:none!important}
 @media (max-width:899px){#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px!important}#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay > span{display:none!important}#bh-view-qlbh[data-tab="dashboard"] .nsb-tailai{grid-column:3!important;grid-row:1!important}}
-@media (min-width:900px){#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay{grid-template-columns:150px auto 150px 40px!important}}
+@media (min-width:900px){#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay{grid-template-columns:150px max-content 150px 40px!important;justify-content:start!important}}
 /* bảng xếp hạng: vạch ngăn thẳng mép với bục và dải tab */
 #bxh-modal-body > .nsb-hang-ds{margin:12px 18px!important}
 #bxh-modal-body .nsb-hang{padding-left:0!important;padding-right:0!important}

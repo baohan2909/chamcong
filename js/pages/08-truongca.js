@@ -325,7 +325,7 @@ function tcGsRender(){
   body.innerHTML='<div class="nsh-luoi pd-gs-luoi">'+list.map(s=>{
     const n=s.so_tc||0, ds=Array.isArray(s.ds_tc)?s.ds_tc:[];
     return `<div class="nsh-the pd-ch">
-      <div class="pd-hai-dau"><div class="nsh-dong-chu"><b>${escHtml(s.ten_ch||s.ma_ch)}</b><span>${escHtml(s.ma_ch)}${s.khu_vuc&&s.khu_vuc!=='—'?' · '+escHtml(s.khu_vuc):''} · ${s.so_dang_ca||0} người trong ca</span></div>
+      <div class="pd-hai-dau"><div class="nsh-dong-chu"><b>${escHtml(s.ten_ch||s.ma_ch)}</b><span>${escHtml(s.ma_ch)}${s.khu_vuc&&s.khu_vuc!=='—'?' · '+escHtml(s.khu_vuc.replace(/^Khu vực /,'')):''} · ${s.so_dang_ca||0} người trong ca</span></div>
       <span class="nsh-nhan-tt ${n>=2?'loi':n===1?'dat':'cho'}">${n?n+' TC':'Chưa có TC'}</span></div>
       ${ds.length?'<div class="pd-tc">'+ds.map(t=>`<div>${_tcSvg(TC_FLAG_SVG)}<span><b>${escHtml(t.ten||'')}</b> · vào ${escHtml(t.gio_vao||'--')}</span></div>`).join('')+'</div>':''}
     </div>`;
