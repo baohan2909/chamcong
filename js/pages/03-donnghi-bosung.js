@@ -1495,7 +1495,7 @@ function _renderYC(filterQ){
         avatar:_renderAvatar(d.maNV, d.tenNV, 40), ten:_dycEsc(d.tenNV), phu:phu(d.maNV, d.cuaHang, d.khuVuc),
         nhan:xong?_dycNhanTT(d.trangThai):`<span class="dnp-badge nsh-nhan-tt ${d.giaiTrinh?'cho':'loi'}">${d.giaiTrinh?'Đã giải trình':'Chưa giải trình'}</span>`,
         hang:[
-          ['Cảnh báo','<b>'+_dycEsc(d.loaiCB)+'</b>'],
+          ['Cảnh báo','<b>'+_dycEsc(_nsHoa(d.loaiCB))+'</b>'],
           ['Nội dung',_dycEsc(d.noiDung).replace(/\n/g,'<br>')],
           d.giaiTrinh?['Giải trình',_dycEsc(d.giaiTrinh)]:['Giải trình','NV chưa giải trình. Khuyến nghị: chờ NV giải trình trước khi duyệt','loi'],
           ['Thời gian',[_dycEsc(d.gio||''),_dycNgay(d.ngay)].filter(Boolean).join(' · ')],

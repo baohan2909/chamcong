@@ -1458,7 +1458,7 @@ async function adm2LoadSuaLogBody() {
           const tt = cb.trang_thai;
           const c  = tt==='DA_DUYET' ? 'dat' : tt==='TU_CHOI' ? 'loi' : 'cho';
           const _lan = (cb.loai_canh_bao === 'BỔ SUNG CA' && bsLanById[cb.id]) ? (' · Lần ' + bsLanById[cb.id]) : '';
-          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
+          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(_nsHoa(cb.loai_canh_bao || ''))}${_lan}</span>`;
         }).join('');
         return `
         <div class="gcx-log">

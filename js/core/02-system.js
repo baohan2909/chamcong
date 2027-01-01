@@ -2832,14 +2832,14 @@ function _renderGioCongTable(){
           let warnLabel = LY_DO_MAP[p.lyDo] || p.lyDo;
           let warnColor = 'var(--loi)';
           if (p.lyDo === 'CO_CANH_BAO') {
-            if (p.cbLoai) warnLabel = p.cbLoai;
+            if (p.cbLoai) warnLabel = _nsHoa(p.cbLoai);
             if (p.hopLe || p.cb_trang_thai === 'DA_DUYET') warnColor = 'var(--dat)';
           }
           warnTxt = `<div style="font-size:9px;color:${warnColor};line-height:1.2;margin-top:2px">${escHtml(warnLabel)}</div>`;
         }
       } else if (p.cbLoai) {
         // [v18.247] Ngày đã duyệt (ly_do đã clear): vẫn hiện tên lỗi màu xanh
-        warnTxt = `<div style="font-size:9px;color:var(--dat);line-height:1.2;margin-top:2px">${escHtml(p.cbLoai)}</div>`;
+        warnTxt = `<div style="font-size:9px;color:var(--dat);line-height:1.2;margin-top:2px">${escHtml(_nsHoa(p.cbLoai))}</div>`;
       }
       // [v8.2] Badge trạng thái xử lý (CB / bổ sung ca)
       const ttBadge = _gcBadgeTrangThai(p);
