@@ -159,7 +159,7 @@
 #page-bangiao-ql .bgn-cong-cu > .nsh-nut{min-height:38px!important;padding:0 13px!important}
 #bgql-stats-content{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:10px!important}
 #bgql-stats-content > *{flex:0 0 100%;min-width:0!important}
-#bgql-stats-content > .bgn-loc{flex:1 1 0!important}
+#bgql-stats-content > .bgn-loc{flex:1 1 0!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)!important}
 #bgql-stats-content > .bgn-cong-cu{position:static!important;flex:0 0 auto!important;margin:0 0 var(--cach)!important}#bgql-stats-content > .bgn-cong-cu > .nsh-nut{min-height:40px!important}
 #page-bangiao-ql .bgn-tabs-ql > .nsh-tab{min-width:0!important;padding:0 15px!important}
 
@@ -190,6 +190,9 @@
 #page-admin .adm2-stats{grid-template-columns:repeat(12,minmax(0,1fr))!important}
 #page-admin .adm2-stats > .adm2-stat{grid-column:span 3!important}
 #page-admin .adm2-stats > .adm2-stat:nth-child(4n+1):nth-last-child(3),#page-admin .adm2-stats > .adm2-stat:nth-child(4n+1):nth-last-child(3) ~ .adm2-stat{grid-column:span 4!important}
+#xkc-root{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:var(--cach)!important;align-items:start!important}
+#xkc-root > *{grid-column:1/-1;min-width:0!important}
+#xkc-root > .xkc-grp:not(.danger){grid-column:auto!important}
 #dh-ql-body:has(> .dh-cd-warn){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cach)!important}
 #dh-ql-body:has(> .dh-cd-warn) > *{margin:0!important}
 #dh-ql-body > .dh-cd-warn{grid-column:1/-1!important;order:-2!important}#dh-ql-body > section:nth-of-type(1),#dh-ql-body > section:nth-of-type(3){order:-1!important}

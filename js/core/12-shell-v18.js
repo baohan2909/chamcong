@@ -287,6 +287,7 @@
       if (v === 'CUA_HANG' && muc.banhang && typeof BH !== 'undefined' && BH) ds.push({ t: 'Phiên đang bán', v: so((BH.sessions || []).length), k: 'banhang' });
       if (typeof _notifList !== 'undefined') ds.push({ t: 'Thông báo chưa đọc', v: so(_notifList.filter(function (n) { return !n.daXem; }).length), k: '*' });
     } catch (e) {}
+    if (ds.length === 1 && ds[0].k === '*' && ds[0].v === '0') ds = [];   // một ô lẻ số 0 thì không vẽ
     var h = ds.slice(0, 4).map(function (x) { return '<button type="button" data-k="' + x.k + '"' + (x.cho ? ' class="cho"' : '') + '><span>' + _esc(x.t) + '</span><b>' + _esc(x.v) + (x.s ? '<small>' + _esc(x.s) + '</small>' : '') + '</b></button>'; }).join('');
     if (o._html === h) return; o._html = h; o.innerHTML = h;
     o.onclick = function (e) {
