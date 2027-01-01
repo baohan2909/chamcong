@@ -1827,7 +1827,7 @@ async function adm2DetailPhienHomNay(bodyEl) {
 
 async function adm2RenderPhienHomNay(bodyEl){
   try {
-    const today = new Date().toISOString().slice(0,10);
+    const today = nsHomNayVN();
     const { data, error } = await supa.from('phien_ban_hang')
       .select('id, stt_trong_ngay, ten_ch_snapshot, ma_ch, ten_nv_snapshot, ma_nv, gio_mo, gio_dong, ket_qua, trang_thai, thoi_luong_phut, ghi_chu, tong_gia_tri, sp_da_mua_text, yeu_cau_xoa')
       .eq('ngay', today).order('gio_mo', { ascending:false }).limit(200);
@@ -1889,11 +1889,11 @@ async function adm2EditPhien(id){
           </div>
           <div class="nsh-truong">
             <label>Giờ mở</label>
-            <input id="aep-gio-mo" type="datetime-local" value="${p.gio_mo ? new Date(p.gio_mo).toISOString().slice(0,16) : ''}" class="nsh-o">
+            <input id="aep-gio-mo" type="datetime-local" value="${nsGioNhapVN(p.gio_mo)}" class="nsh-o">
           </div>
           <div class="nsh-truong">
             <label>Giờ đóng</label>
-            <input id="aep-gio-dong" type="datetime-local" value="${p.gio_dong ? new Date(p.gio_dong).toISOString().slice(0,16) : ''}" class="nsh-o">
+            <input id="aep-gio-dong" type="datetime-local" value="${nsGioNhapVN(p.gio_dong)}" class="nsh-o">
           </div>
           <div class="nsh-truong">
             <label>Kết quả</label>

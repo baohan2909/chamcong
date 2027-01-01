@@ -11,7 +11,13 @@ window.nsBoDau = nsBoDau;
 // [v18.250] TRUNG BÌNH / NGÀY cho thẻ số liệu (anh xem số trung bình ngày là chính).
 //   nsSoNgayKy('YYYY-MM-DD','YYYY-MM-DD'): số ngày của kỳ, kỳ đang chạy thì chỉ tính đến HÔM NAY (giờ VN).
 //   nsDatTb(elSo, tong, soNgay): thêm/cập nhật dòng "TB/ngày x,y" trong thẻ chứa elSo (1 chữ số lẻ, dấu phẩy).
-function nsHomNayVN() { return new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); }
+//   nsNgayVN(luc): ngày theo giờ VN 'YYYY-MM-DD' của một thời điểm (Date | mili-giây | chuỗi ISO); nsGioNhapVN(luc): giá trị ô datetime-local.
+//   KHÔNG dùng new Date().toISOString().slice(0,10) để lấy "hôm nay": từ 0h–7h sáng ra ngày HÔM TRƯỚC.
+function _nsIsoVN(luc) { const t = luc == null || luc === '' ? NaN : new Date(luc).getTime(); return isNaN(t) ? '' : new Date(t + 7 * 3600e3).toISOString(); }
+function nsNgayVN(luc) { return _nsIsoVN(luc).slice(0, 10); }
+function nsGioNhapVN(luc) { return _nsIsoVN(luc).slice(0, 16); }
+function nsHomNayVN() { return nsNgayVN(Date.now()); }
+window.nsNgayVN = nsNgayVN; window.nsGioNhapVN = nsGioNhapVN; window.nsHomNayVN = nsHomNayVN;
 function nsSoNgayKy(tu, den) {
   if (!tu) return 0;
   const hn = nsHomNayVN();

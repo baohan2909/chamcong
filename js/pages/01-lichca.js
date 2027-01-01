@@ -52,7 +52,7 @@ function _ngayTuan(tuan){
 let lcTuan='', lcData=null, lcEdit={}, lcDaysChanged=new Set();
 function _markLCChanged(ngay){
   if(!ngay) return;
-  const today = new Date().toISOString().substring(0,10);
+  const today = nsHomNayVN();
   if (ngay > today) lcDaysChanged.add(ngay);
 }
 let _npCamB64={}; // base64 ảnh đơn theo ngày
@@ -125,12 +125,13 @@ function taiLichCa(){
     })();
     lcData = {
       lichCa: arr,
+      lich: slots,   // [v19] mảng phẳng — banner + hộp Xin đổi lịch đọc từ đây (trước thiếu → luôn "Chưa có ca", không thấy "Đang chờ duyệt")
       conHan: conHan,
       trangThaiTuan: res.trangThaiTuan || null,
       guiKhan: !!res.guiKhan,
       ngayDau: res.thuHai || res.ngayDau,
       ngayCuoi: res.chuNhat || res.ngayCuoi,
-      tuan: res.tuan
+      tuan: res.tuan || lcTuan
     };
     lcEdit={};
     lcDaysChanged = new Set();  // [v10.85] reset track changes mỗi khi load tuần mới
@@ -285,7 +286,7 @@ const _GCX_XDL={id:'xdl',preset:'xdlPreset',xoa:'xdlXoaCa',go:'xdlOnCHInput',hie
 
 // Render 1 card ngày [FIX v9 #4] — tách ra để có thể re-render từng ngày (UX mượt)
 function _renderLCDayCard({ngay,dow,ngayNum}){
-  const today=new Date().toISOString().substring(0,10);
+  const today=nsHomNayVN();
   const e=lcEdit[ngay];
   const isToday=ngay===today;
   // [v10.85] Khóa ngày ≤ hôm nay (đã qua hoặc đang trong ngày — server không cho sửa)
@@ -426,7 +427,7 @@ function _rerenderLCDay(ngay){
 
 function toggleLCEditor(ngay){
   // [v10.85] Chặn mở editor cho ngày đã qua hoặc hôm nay
-  const today=new Date().toISOString().substring(0,10);
+  const today=nsHomNayVN();
   if(ngay <= today) return;
   const el=document.getElementById('lced-'+ngay);
   if(!el)return;
@@ -435,7 +436,7 @@ function toggleLCEditor(ngay){
 
 function setLCDayType(ngay,type){
   // [v10.85] Chặn sửa cho ngày đã qua hoặc hôm nay
-  const today=new Date().toISOString().substring(0,10);
+  const today=nsHomNayVN();
   if(ngay <= today) return;
   if(!lcEdit[ngay])lcEdit[ngay]={};
   _markLCChanged(ngay);
@@ -941,8 +942,8 @@ function openXinDoiLichModal() {
         snapshot = {
           enabled: false, type: 'work',
           slots: cacCa.map(c => ({
-            maCH: c.maCh || c.ma_ch || '',
-            tenCH: c.tenCh || c.ten_ch_snapshot || '',
+            maCH: c.maCH || c.maCh || c.ma_ch || '',
+            tenCH: c.tenCH || c.tenCh || c.ten_ch_snapshot || '',
             gioBD: (c.gioBatDau || c.gio_bat_dau || '08:00').toString().slice(0,5),
             gioKT: (c.gioKetThuc || c.gio_ket_thuc || '17:00').toString().slice(0,5),
           }))
@@ -994,12 +995,12 @@ function _renderXDLDayCard(item, dowLbl){
       caCuStr = 'Nghỉ phép';
     } else if (cacCaHt.length === 1){
       const c = cacCaHt[0];
-      const tenCh = c.tenCh || c.ten_ch_snapshot || '';
+      const tenCh = c.tenCH || c.tenCh || c.ten_ch_snapshot || '';
       const gbd = (c.gioBatDau || c.gio_bat_dau || '').toString().slice(0,5);
       const gkt = (c.gioKetThuc || c.gio_ket_thuc || '').toString().slice(0,5);
       caCuStr = (tenCh || 'Đi làm') + (gbd ? ' · ' + gbd + (gkt ? '–' + gkt : '') : '');
     } else {
-      caCuStr = cacCaHt.length + ' ca · ' + cacCaHt.map(c => c.tenCh || c.ten_ch_snapshot || '?').filter(Boolean).slice(0,2).join(', ') + (cacCaHt.length > 2 ? '...' : '');
+      caCuStr = cacCaHt.length + ' ca · ' + cacCaHt.map(c => c.tenCH || c.tenCh || c.ten_ch_snapshot || '?').filter(Boolean).slice(0,2).join(', ') + (cacCaHt.length > 2 ? '...' : '');
     }
   }
   
@@ -1288,7 +1289,7 @@ async function huyDeNghiDoiLich() {
     });
     
     if (error || !res || !res.success) {
-      showToast((error && error.message) || 'Lỗi hủy.', 'err');
+      showToast((res && res.error) || (error && error.message) || 'Lỗi hủy.', 'err');
       return;
     }
     

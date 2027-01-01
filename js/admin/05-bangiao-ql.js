@@ -53,9 +53,11 @@ function bgqlInitPage(){
 //   Người chỉ có quyền mục kiểm tra (không có quyền Bàn giao quản lý) → chỉ thấy tab đó.
 function bgqlCoQuyen(quyen, roles){ return typeof _hubItemVisible === 'function' && _hubItemVisible({ roles: roles, quyen: quyen }); }
 function bgqlChiCoMuc(){ return bgqlCoQuyen('bangiao.muckiemtra', ['QLNS']) && !bgqlCoQuyen('bangiao.quanly', ['QLNS','QLBH']); }
+// [v19] AI Báo cáo: máy chủ chỉ cho ADMIN → người khác không thấy tab (trước: bấm vào mới báo "Tính năng dành cho ADMIN")
+function bgqlDungAI(){ return typeof SESSION !== 'undefined' && !!SESSION && SESSION.vaiTro === 'ADMIN'; }
 function bgqlApQuyenTab(){
   const chiMuc = bgqlChiCoMuc();
-  ['suvu','timeline','stats','aibc','print'].forEach(s => { const t = document.getElementById('bgql-subtab-'+s); if (t) t.style.display = chiMuc ? 'none' : ''; });
+  ['suvu','timeline','stats','aibc','print'].forEach(s => { const t = document.getElementById('bgql-subtab-'+s); if (t) t.style.display = (chiMuc || (s === 'aibc' && !bgqlDungAI())) ? 'none' : ''; });
   const m = document.getElementById('bgql-subtab-muc'); if (m) m.style.display = bgqlCoQuyen('bangiao.muckiemtra', ['QLNS']) ? '' : 'none';
 }
 window.bgqlInitPage = bgqlInitPage;
@@ -863,11 +865,11 @@ let bgqlTLCond = 'all';      // 'all' | 'binh_thuong' | 'co_su_vu' | 'KHAN_CAP'
 
 function bgqlTimelineGetRange(){
   const today = new Date();
-  const to = today.toISOString().slice(0,10);
+  const to = nsNgayVN(today);
   let from;
   if (bgqlTLRange === 'today') from = to;
-  else if (bgqlTLRange === '7d') { const d = new Date(today); d.setDate(d.getDate()-7); from = d.toISOString().slice(0,10); }
-  else if (bgqlTLRange === '30d') { const d = new Date(today); d.setDate(d.getDate()-30); from = d.toISOString().slice(0,10); }
+  else if (bgqlTLRange === '7d') { const d = new Date(today); d.setDate(d.getDate()-7); from = nsNgayVN(d); }
+  else if (bgqlTLRange === '30d') { const d = new Date(today); d.setDate(d.getDate()-30); from = nsNgayVN(d); }
   else if (bgqlTLRange === 'custom') {
     return { from: bgqlTLCustomFrom || to, to: bgqlTLCustomTo || to };
   }
@@ -1100,7 +1102,7 @@ async function bgqlLoadStats(){
 
 function bgqlRangeToDates(r){
   const today = new Date();
-  const to = today.toISOString().slice(0,10);
+  const to = nsNgayVN(today);
   let from;
   if (r === 'all') return { from: '2000-01-01', to };   // [v17.39] Mọi lúc
   if (r === 'today') from = to;
@@ -1113,8 +1115,8 @@ function bgqlRangeToDates(r){
     // [v13.35] Khoảng ngày tự chọn
     return { from: bgqlStatsCustomFrom || to, to: bgqlStatsCustomTo || to };
   }
-  else if (r === 'week') { const d = new Date(today); d.setDate(d.getDate()-7); from = d.toISOString().slice(0,10); }
-  else { const d = new Date(today); d.setDate(d.getDate()-30); from = d.toISOString().slice(0,10); }
+  else if (r === 'week') { const d = new Date(today); d.setDate(d.getDate()-7); from = nsNgayVN(d); }
+  else { const d = new Date(today); d.setDate(d.getDate()-30); from = nsNgayVN(d); }
   return { from, to };
 }
 
@@ -1401,11 +1403,11 @@ async function bgqlLoadPrint(){
 
 function bgqlPrintGetRange(){
   const today = new Date();
-  const to = today.toISOString().slice(0,10);
+  const to = nsNgayVN(today);
   let from;
   if (bgqlPrintRange === 'today') from = to;
-  else if (bgqlPrintRange === '7d') { const d = new Date(today); d.setDate(d.getDate()-7); from = d.toISOString().slice(0,10); }
-  else if (bgqlPrintRange === '30d') { const d = new Date(today); d.setDate(d.getDate()-30); from = d.toISOString().slice(0,10); }
+  else if (bgqlPrintRange === '7d') { const d = new Date(today); d.setDate(d.getDate()-7); from = nsNgayVN(d); }
+  else if (bgqlPrintRange === '30d') { const d = new Date(today); d.setDate(d.getDate()-30); from = nsNgayVN(d); }
   else if (bgqlPrintRange === 'custom') {
     // [v13.31] Custom range
     return { 
@@ -1791,12 +1793,12 @@ async function bgqlLoadTienChi(){
   try {
     // Derive range từ bgqlSuVuFilter.range
     const today = new Date();
-    const toStr = today.toISOString().slice(0,10);
+    const toStr = nsNgayVN(today);
     let fromStr;
     if (bgqlSuVuFilter.range === 'today') fromStr = toStr;
     else if (bgqlSuVuFilter.range === '30d') {
       const d = new Date(today); d.setDate(d.getDate()-30);
-      fromStr = d.toISOString().slice(0,10);
+      fromStr = nsNgayVN(d);
     } else if (bgqlSuVuFilter.range === 'custom') {
       // [v13.31] Custom range
       if (!bgqlSuVuFilter.customFrom || !bgqlSuVuFilter.customTo) {
@@ -1809,7 +1811,7 @@ async function bgqlLoadTienChi(){
       fromStr = bgqlSuVuFilter.customFrom;
     } else {
       const d = new Date(today); d.setDate(d.getDate()-7);
-      fromStr = d.toISOString().slice(0,10);
+      fromStr = nsNgayVN(d);
     }
     const denStr = bgqlSuVuFilter.range === 'custom' ? (bgqlSuVuFilter.customTo || toStr) : toStr;
     const { data, error } = await supa.rpc('fn_bg_tien_chi_list', {
@@ -2339,7 +2341,7 @@ window.bgqlExportSuVu = function(){
   if (arr.length === 0) { showToast('Không có dữ liệu để xuất', 'warn'); return; }
   const fmtT = t => t ? new Date(t).toLocaleString('vi-VN') : '';
   bgqlExportXlsx(
-    'su_vu_' + new Date().toISOString().slice(0,10) + '.xlsx',
+    'su_vu_' + nsHomNayVN() + '.xlsx',
     'Sự vụ',
     ['Mã sự vụ','Cửa hàng','Mã CH','Tiêu đề','Mô tả','Mức độ','Trạng thái','Người tạo','Người phụ trách','Người xử lý','Phản hồi','Deadline','Tạo lúc'],
     arr.map(s => [
@@ -2355,7 +2357,7 @@ window.bgqlExportThongKe = function(){
   const ds = (bgqlStatsData && bgqlStatsData.ds_ch) || [];
   if (ds.length === 0) { showToast('Không có dữ liệu để xuất', 'warn'); return; }
   bgqlExportXlsx(
-    'thong_ke_bg_' + new Date().toISOString().slice(0,10) + '.xlsx',
+    'thong_ke_bg_' + nsHomNayVN() + '.xlsx',
     'Thống kê',
     ['Mã CH','Tên CH','Khu vực','Đã gửi BB','Số sự vụ','Số khẩn cấp'],
     ds.map(c => [c.ma_ch||'', c.ten_ch||'', c.khu_vuc||'', c.da_gui?'Có':'Chưa', c.so_su_vu||0, c.so_su_vu_khan||0])
@@ -2589,8 +2591,7 @@ window.bgqlLoadAiBaoCao = async function(){
 function bgqlRenderAibcUI(){
   const cont = document.getElementById('bgql-aibc-content');
   if (!cont) return;
-  const isAdmin = (typeof SESSION !== 'undefined' && SESSION && SESSION.vaiTro === 'ADMIN');
-  if (!isAdmin) {
+  if (!bgqlDungAI()) {
     cont.innerHTML = '<div class="nsh-trong">Tính năng dành cho ADMIN.</div>';
     return;
   }

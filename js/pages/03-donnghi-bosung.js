@@ -1166,12 +1166,7 @@ async function duyetDonNghiById(dnId, qd){
   // Update local data
   if(_ycData){
     _ycData.donNghi=(_ycData.donNghi||[]).filter(d=>d.id!==dnId);
-    const cnt=document.getElementById('yc-bulk-count');
-    if(cnt)cnt.textContent=(_ycData.donNghi||[]).length;
-    if(!(_ycData.donNghi||[]).length){
-      const bar=document.getElementById('yc-bulk-bar');
-      if(bar)bar.style.display='none';
-    }
+    _ycDemLoat();
     _updateYCDayCounts();
     // [v12-FIX] Update badge ngay lập tức
     const remainDN = (_ycData.donNghi||[]).length;
@@ -1207,12 +1202,7 @@ async function duyetDoiLichById(lcId, qd) {
   // Update local
   if (_ycData) {
     _ycData.donNghi = (_ycData.donNghi || []).filter(d => d.id !== lcId);
-    const cnt = document.getElementById('yc-bulk-count');
-    if (cnt) cnt.textContent = (_ycData.donNghi || []).length;
-    if (!(_ycData.donNghi || []).length) {
-      const bar = document.getElementById('yc-bulk-bar');
-      if (bar) bar.style.display = 'none';
-    }
+    _ycDemLoat();
     _updateYCDayCounts();
     const remainDN = (_ycData.donNghi || []).length;
     const remainGT = (_ycData.giaiTrinh || []).length;
@@ -1265,12 +1255,7 @@ async function duyetDonNghi(maNV,ngay,tuan,qd,ghiChuQLNS,fromACC){
       // Update _ycData state NGAY
       if(_ycData){
         _ycData.donNghi = (_ycData.donNghi||[]).filter(d => !(d.maNV===maNV && d.ngay===ngay));
-        const bulkCnt = document.getElementById('yc-bulk-count');
-        if(bulkCnt) bulkCnt.textContent = (_ycData.donNghi||[]).length;
-        if(!(_ycData.donNghi||[]).length){
-          const bulkBar = document.getElementById('yc-bulk-bar');
-          if(bulkBar) bulkBar.style.display='none';
-        }
+        _ycDemLoat();
         _updateYCDayCounts();
       }
     } else if(currentPage==='donnghi-acc'){
@@ -1325,7 +1310,7 @@ function _updateYCDayCounts(){
     if(count === 0) h.style.display='none';
   });
   // [v19] Duyệt hết → hiện câu "không có…" thay vì màn trống
-  if(currentPage==='duyetyc' && _ycData && !((_ycTab==='donnghi'?_ycData.donNghi:_ycData.giaiTrinh)||[]).length) setTimeout(()=>_renderYC(),280);
+  if(currentPage==='duyetyc' && _ycData && !_ycDangHien().length) setTimeout(()=>_renderYC(),280);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1371,6 +1356,19 @@ function setYCTab(tab){
 function filterYCLocal(){
   const q = (document.getElementById('yc-filter-q')||{}).value || '';
   _renderYC(q.trim().toLowerCase());
+}
+// [v19] Đúng các yêu cầu ĐANG HIỆN trên màn (tab + ô tìm) — vẽ danh sách, đếm nút và duyệt hàng loạt đều dùng chung
+function _ycChuTim(){ return ((document.getElementById('yc-filter-q')||{}).value||'').trim(); }
+function _ycDangHien(q){
+  if(!_ycData) return [];
+  q = (q===undefined ? _ycChuTim() : q).toLowerCase();
+  const ds = (_ycTab==='donnghi' ? _ycData.donNghi : _ycData.giaiTrinh) || [];
+  return q ? ds.filter(d => (d.tenNV||'').nsCo(q) || (d.maNV||'').nsCo(q)) : ds;
+}
+function _ycDemLoat(){
+  const n=_ycDangHien().length, cnt=document.getElementById('yc-bulk-count'), bar=document.getElementById('yc-bulk-bar');
+  if(cnt) cnt.textContent=n;
+  if(bar && !n) bar.style.display='none';
 }
 
 // [v9.45] Fetch các đề nghị XIN ĐỔI LỊCH (lich_ca CHO_DUYET có tag [XIN ĐỔI LỊCH])
@@ -1522,11 +1520,7 @@ function _renderYC(filterQ){
   if(filterQ===undefined) filterQ=((document.getElementById('yc-filter-q')||{}).value||'').trim().toLowerCase();   // [v19] tải lại/đổi tab vẫn giữ chữ đang tìm
   const bulkBar=document.getElementById('yc-bulk-bar');
   const bulkCnt=document.getElementById('yc-bulk-count');
-  let ds = _ycTab==='donnghi' ? (_ycData.donNghi||[]) : (_ycData.giaiTrinh||[]);
-  // [v12-FIX] Filter local theo tên/mã NV
-  if(filterQ){
-    ds = ds.filter(d => (d.tenNV||'').nsCo(filterQ) || (d.maNV||'').nsCo(filterQ));
-  }
+  let ds = _ycDangHien(filterQ||'');   // [v12-FIX] Filter local theo tên/mã NV
   const ttFilter = (document.getElementById('yc-filter-tt')||{}).value || '';
   // Hiện/ẩn nút duyệt tất cả: chỉ khi filter = chờ duyệt
   if(bulkBar){
@@ -1613,10 +1607,10 @@ function _renderYC(filterQ){
   }
 }
 
-// [v10.85 Yc #1] Duyệt hàng loạt — confirm → batch API → toast kèm nút Hoàn tác 24h
+// [v10.85 Yc #1] Duyệt hàng loạt — confirm → batch API. [v19] CHỈ các yêu cầu đang hiện (đúng số trên nút)
 async function duyetTatCa(action){
   if(!_ycData)return;
-  const items = _ycTab==='donnghi' ? (_ycData.donNghi||[]) : (_ycData.giaiTrinh||[]);
+  const items = _ycDangHien().slice(), timQ = _ycChuTim();
   if(!items.length){showToast('Không có mục để duyệt.','err');return;}
   const loai = _ycTab==='donnghi' ? 'DON_NGHI' : 'GIAI_TRINH';
   let qd, verb;
@@ -1629,8 +1623,8 @@ async function duyetTatCa(action){
   }
   // [v11.4 NS-03b/LC-03c] App-style confirm
   const ok = await appConfirm(
-    `${verb} tất cả ${items.length} yêu cầu?\nBạn có thể Hoàn tác trong 24h.`,
-    { title: `${qd} hàng loạt`, okLabel: qd, danger: action!=='ok' }
+    `${verb.charAt(0).toUpperCase()+verb.slice(1)} ${items.length} yêu cầu đang hiện` + (timQ ? ` (đang tìm "${timQ}")?\nCác yêu cầu khác giữ nguyên.` : '?'),
+    { title: `${verb.charAt(0).toUpperCase()+verb.slice(1)} hàng loạt`, okLabel: verb.charAt(0).toUpperCase()+verb.slice(1), danger: action!=='ok' }
   );
   if(!ok) return;
   let ghiChuQLNS='';
@@ -1648,7 +1642,22 @@ async function duyetTatCa(action){
     if (loai === 'GIAI_TRINH') {
       ids = items.map(d => d.cbId).filter(Boolean);
     } else {
-      ids = items.map(d => d.id).filter(Boolean);
+      ids = items.filter(d => !d._isXinDoiLich).map(d => d.id).filter(Boolean);
+    }
+    // [v19] Yêu cầu ĐỔI LỊCH nằm ở bảng lịch ca, không phải đơn nghỉ → duyệt bằng đúng hàm của nó (như nút Duyệt từng thẻ)
+    const doiLich = loai==='DON_NGHI' ? items.filter(d => d._isXinDoiLich && d.id) : [];
+    let soDoi = 0;
+    for(const d of doiLich){
+      try {
+        const { data: r } = await supa.rpc('fn_lich_ca_duyet_dong', { p_ma: SESSION.ma, p_id: d.id, p_trang_thai: action==='ok'?'DA_DUYET':'TU_CHOI', p_ghi_chu: ghiChuQLNS || null });
+        if(r && r.success) soDoi++;
+      } catch(e){}
+    }
+    if(!ids.length && doiLich.length){
+      if(bulkBar)bulkBar.style.opacity='1';
+      showToast(`${soDoi===items.length?'✓ ':''}Đã ${verb} ${soDoi}/${items.length} yêu cầu.`, soDoi===items.length?'ok':'warn');
+      taiDuyetYC(); _silentUpdateAccBadges();
+      return;
     }
 
     if(!ids.length){
@@ -1686,67 +1695,20 @@ async function duyetTatCa(action){
     });
     if(bulkBar)bulkBar.style.opacity='1';
     if(!error && res && res.success){
-      const successMsg = `✓ Đã ${verb} ${res.count}/${items.length} yêu cầu.`;
-      showToast(successMsg, 'ok');
+      const soXong = (Number(res.count)||0) + soDoi;
+      showToast(`${soXong===items.length?'✓ ':''}Đã ${verb} ${soXong}/${items.length} yêu cầu.`, soXong===items.length?'ok':'warn');
       taiDuyetYC();
       _silentUpdateAccBadges();
     } else {
       document.querySelectorAll('#yc-content .dnp-item').forEach(el=>el.classList.remove('duyet-processing'));
       showToast((res&&res.error)||(error&&error.message)||'Lỗi batch.','err');
+      if(soDoi){ taiDuyetYC(); _silentUpdateAccBadges(); }   // phần đổi lịch đã xong → vẽ lại đúng thực tế
     }
   })().catch(()=>{
     if(bulkBar)bulkBar.style.opacity='1';
     document.querySelectorAll('#yc-content .dnp-item').forEach(el=>el.classList.remove('duyet-processing'));
     showToast('Lỗi kết nối.','err');
   });
-}
-
-// [v10.85 Yc #1 UNDO] Toast kèm nút Hoàn tác — lưu token vào localStorage 24h
-const UNDO_LS_KEY='_undoTokens';
-function _layUndoTokens(){
-  try{
-    const arr=JSON.parse(localStorage.getItem(UNDO_LS_KEY)||'[]');
-    const now=Date.now();
-    return arr.filter(t=>t.expiresAt>now);
-  } catch(e){return [];}
-}
-function _luuUndoToken(token, expiresAt, label){
-  const arr=_layUndoTokens();
-  arr.push({token, expiresAt, label, createdAt:Date.now()});
-  localStorage.setItem(UNDO_LS_KEY, JSON.stringify(arr));
-}
-function _xoaUndoToken(token){
-  const arr=_layUndoTokens().filter(t=>t.token!==token);
-  localStorage.setItem(UNDO_LS_KEY, JSON.stringify(arr));
-}
-function showToastVoiHoanTac(msg, token, expiresAt){
-  if(!token){showToast(msg,'ok');return;}
-  // Lưu token để có thể gọi lại từ menu
-  _luuUndoToken(token, expiresAt, msg);
-  // [v18.27] Aroma: tắt toast đáy màn hình (kể cả toast Hoàn tác khi duyệt) cho v18 —
-  // chỉ để ở chuông. Token ĐÃ lưu (_luuUndoToken) nên vẫn hoàn tác được qua menu.
-  try { if (document.body.classList.contains('ns18-shell')) return; } catch (e) {}
-  let t=document.getElementById('_toast_undo');
-  if(!t){
-    t=document.createElement('div');t.id='_toast_undo';
-    t.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:12px;background:var(--green,#1D9E75);color:white;font-size:13px;font-weight:600;z-index:3001;max-width:340px;box-shadow:0 4px 16px rgba(0,0,0,.2);display:flex;align-items:center;gap:12px';
-    document.body.appendChild(t);
-  }
-  t.innerHTML=`<span style="flex:1">${msg}</span><button style="background:rgba(255,255,255,.25);color:white;border:none;padding:6px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:12px" onclick="hoanTacDuyet('${token}')">↩ Hoàn tác</button>`;
-  t.style.display='flex';
-  clearTimeout(t._h);t._h=setTimeout(()=>{t.style.display='none';},15000); // hiện 15s
-}
-async function hoanTacDuyet(token){
-  // [v11.4 NS-03b] App-style confirm
-  const ok = await appConfirm(
-    'Các yêu cầu đã duyệt sẽ trở lại trạng thái chờ duyệt.',
-    { title: 'Hoàn tác duyệt?', okLabel: 'Hoàn tác', danger: true }
-  );
-  if(!ok) return;
-  // [v12-P3] Tạm thời chưa hỗ trợ undo
-  showToast('Tính năng hoàn tác chưa được hỗ trợ trong phiên bản này.', 'warn');
-  _xoaUndoToken(token);
-  const t=document.getElementById('_toast_undo');if(t)t.style.display='none';
 }
 
 function duyetGiaiTrinhYC(maNV,ngay,quyetDinh,cbId){
@@ -1757,12 +1719,7 @@ function duyetGiaiTrinhYC(maNV,ngay,quyetDinh,cbId){
   // Update _ycData state
   if(_ycData){
     _ycData.giaiTrinh = (_ycData.giaiTrinh||[]).filter(d => d.cbId !== cbId);
-    const bulkCnt = document.getElementById('yc-bulk-count');
-    if(bulkCnt) bulkCnt.textContent = (_ycData.giaiTrinh||[]).length;
-    if(!(_ycData.giaiTrinh||[]).length){
-      const bulkBar = document.getElementById('yc-bulk-bar');
-      if(bulkBar) bulkBar.style.display='none';
-    }
+    _ycDemLoat();
     _updateYCDayCounts();
     // [v12-FIX] Badge update ngay
     const rGT=(_ycData.giaiTrinh||[]).length;

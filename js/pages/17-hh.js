@@ -169,7 +169,7 @@ function _hhAdSyncCard(moSan){
     mo:'Chọn <b>tháng</b> + <b>loại</b> → tải file Excel/CSV chứa dữ liệu hoa hồng (15 cột A→O, cột O = Mã NS).',
     thay:'xóa sạch phiếu loại này tháng này trước khi nạp'});
 }
-function _hhSyncKy(){ const m=(document.getElementById('hh-sync-month')||{}).value||new Date().toISOString().slice(0,7); return {ky:m, ten:'Tháng '+parseInt(m.slice(5))+', '+m.slice(0,4)}; }
+function _hhSyncKy(){ const m=(document.getElementById('hh-sync-month')||{}).value||nsHomNayVN().slice(0,7); return {ky:m, ten:'Tháng '+parseInt(m.slice(5))+', '+m.slice(0,4)}; }
 function hhAdminImport(inp){
   const f=inp.files&&inp.files[0]; if(!f) return;
   const k=_hhSyncKy(); const loai=(document.getElementById('hh-sync-loai')||{}).value||'ONLINE';

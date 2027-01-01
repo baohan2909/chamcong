@@ -117,9 +117,9 @@ html.dang-mo #ns-cho{display:flex}
 </div>
 
 <!-- MODAL GIẢI TRÌNH -->
-<div id="gt-modal" class="nsh-nen dyc-nen" onclick="if(event.target===this)skipGiaiTrinh()">
+<div id="gt-modal" class="nsh-nen dyc-nen" onclick="if(event.target===this)gtBamNen()">
   <div class="nsh-hop">
-    <div class="nsh-hop-dau"><h3 id="gt-title">Cần giải trình</h3></div>
+    <div class="nsh-hop-dau"><h3 id="gt-title">Cần giải trình</h3><button type="button" class="nsh-icon" id="gt-x" aria-label="Đóng" onclick="closeGiaiTrinh()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
     <div class="nsh-hop-than">
       <div class="nsh-bao loi dyc-dem" id="gt-timer">
         <span>Hết giờ sẽ tự bỏ qua</span>
@@ -2904,5 +2904,6 @@ html.dang-mo #ns-cho{display:flex}
 <script src="js/core/13-chu-de.js?v=18.288"></script>
 <script src="js/core/14-thanh-phan.js?v=18.288"></script>
 <script src="js/core/15-thong-bao-day.js?v=18.288"></script>
+<script src="js/core/17-quay-lai.js?v=18.288"></script>
 </body>
 </html>

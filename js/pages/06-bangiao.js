@@ -558,12 +558,13 @@ window.bgUpdateHangNote = function(id, v){
   bgState[id].ghi_chu = v;
 };
 
+const BG_ANH_TOI_DA = 50;
 // ─── Group Ảnh biên bản giấy ───────────────────────────────────────────
 function bgRenderGroupAnh(g){
   const photos = bgPhotos.map((p,i) => 
     `<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${p.thumb||p.dataUrl||''}" alt=""><button type="button" class="chk-photo-del" aria-label="Xóa ảnh" onclick="bgDelBienBanPhoto(${i})">${BG_IC.x}</button></div>`
   ).join('');
-  const canAdd = bgPhotos.length < 6;
+  const canAdd = bgPhotos.length < BG_ANH_TOI_DA;   // [v19] trước chặn ở 6 trong khi bước thêm ảnh cho tới 50
   return `<div class="chk-photo-row" id="bg-anh-row">
     ${photos}
     ${canAdd ? `<label class="chk-photo-add">
@@ -646,7 +647,7 @@ async function _bgUploadRetry(bucket, path, blob, tries){
 window.bgAddBienBanPhoto = function(input){
   const f = input.files && input.files[0];
   if (!f) return;
-  if (bgPhotos.length >= 50) { showToast('Tối đa 50 ảnh biên bản', 'warn'); input.value=''; return; }
+  if (bgPhotos.length >= BG_ANH_TOI_DA) { showToast('Tối đa ' + BG_ANH_TOI_DA + ' ảnh biên bản', 'warn'); input.value=''; return; }
   if (typeof csOpenFromFile !== 'function') { showToast('Module xử lý ảnh chưa tải xong', 'warn'); return; }
   csOpenFromFile(f, {
     onComplete: blob => {
@@ -1662,13 +1663,13 @@ function bgRenderTimelineMode(){
   if (bgTimelineDay !== 'all') {
     const now = new Date(); now.setHours(0,0,0,0);
     let from;
-    if (bgTimelineDay === 'today') from = now.toISOString().slice(0,10);
+    if (bgTimelineDay === 'today') from = nsNgayVN(now);
     else if (bgTimelineDay === '7d') {
       const d = new Date(now); d.setDate(d.getDate()-7);
-      from = d.toISOString().slice(0,10);
+      from = nsNgayVN(d);
     } else {
       const d = new Date(now); d.setDate(d.getDate()-30);
-      from = d.toISOString().slice(0,10);
+      from = nsNgayVN(d);
     }
     arr = arr.filter(b => b.ngay_ban_giao >= from);
   }

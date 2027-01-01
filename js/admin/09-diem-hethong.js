@@ -199,7 +199,7 @@ async function _diemHubLoadCt(maNv) {
     if (error || !data || !data.success) { ve(loi('Lỗi tải chi tiết')); _diemHub.ct[maNv] = ''; return; }
     const sk = data.su_kien || [];
     if (!sk.length) { ve(chan('Không có lỗi nào trong tháng')); return; }
-    const chiXem = typeof _laCuaHang === 'function' && _laCuaHang();
+    const chiXem = !_diemDuocMien();
     ve(sk.map(e => {
       const off = e.da_mien;
       return `<div class="pd-sk${off ? ' bo' : ''}">
@@ -259,8 +259,13 @@ window.diemAvatarZoom = function (el, url) {
 };
 window.diemAvatarUnzoom = function () { const p = document.getElementById('diem-av-zoom'); if (p) p.style.display = 'none'; };
 
+// [v19] Xóa / khôi phục điểm trừ: cần quyền diem.quanly (ADMIN luôn có; QLNS có mặc định). Cửa hàng chỉ xem.
+function _diemDuocMien() {
+  if (typeof _laCuaHang === 'function' && _laCuaHang()) return false;
+  return typeof coQuyen !== 'function' || coQuyen('diem.quanly');
+}
 async function diemHubMien(maNv, loai, sourceKey, ngay) {
-  if (typeof _laCuaHang==='function' && _laCuaHang()){ if(typeof showToast==='function') showToast('Tài khoản cửa hàng chỉ được xem','warn'); return; }  // [v18.28] CH chỉ xem
+  if (!_diemDuocMien()) { showToast('Bạn chỉ được xem điểm, không được xóa điểm trừ', 'warn'); return; }
   try {
     const { data, error } = await supa.rpc('fn_toggle_mien_diem', {
       p_ma_ql: SESSION.ma, p_ma_nv: maNv, p_loai: loai,

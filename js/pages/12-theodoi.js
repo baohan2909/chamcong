@@ -50,7 +50,7 @@ function _tddGiaiTrinh(e){
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-//  [v19] KHUNG TRANG (pd*): băng đầu + tab theo quyền + nút lùi.
+//  [v19] KHUNG TRANG (pd*): băng đầu + tab theo quyền.
 //  Tab: toi (tdd*) · diem (diemHub*, js/admin/09) · gs (tcGs*, js/pages/08).
 // ═══════════════════════════════════════════════════════════════════════════
 const _pdSvg = (d, c) => '<svg class="'+(c||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
@@ -80,7 +80,7 @@ const PD_TAB = {
   diem: { ten:'Toàn hệ thống', tieu:'Điểm hệ thống', mo:'Toàn bộ nhân viên · trừ điểm theo lỗi', menu:'diem', khoi:'pd-diem', quyen:'diem.xem', nap:function(){ diemHubKhoiTao(); }, tai:function(){ diemHubLoad(); } },
   gs:   { ten:'Giám sát trưởng ca', tieu:'Trưởng ca toàn chuỗi', mo:'Hôm nay', menu:'giamsat', khoi:'pd-gs', quyen:'nhansu.giamsat', nap:function(){ tcGsKhoiTao(); }, tai:function(){ tcGsReload(); } }
 };
-const _pd = { tab:null, cho:null, nap:{}, ai:null, truoc:'home', dangMo:false, luot:0 };
+const _pd = { tab:null, cho:null, nap:{}, ai:null };
 
 // dùng đúng luật hiện mục của menu (vai trò + phân quyền), không tự đặt luật riêng
 function _pdCoQuyen(quyen){
@@ -95,7 +95,6 @@ function _pdDsTab(){
   return ds.length?ds:['toi'];
 }
 function pdMoTab(tab){ _pd.cho=tab; goToPage('theodoi'); }
-function _pdGhiLichSu(thay){ try{ history[thay?'replaceState':'pushState']({ nsPd:_pd.tab, l:_pd.luot }, ''); }catch(e){} }
 
 function _pdVe(ds){
   const T=PD_TAB[_pd.tab];
@@ -107,11 +106,11 @@ function _pdVe(ds){
 }
 function pdMoTa(tab, chu){ PD_TAB[tab].mo=chu; if(_pd.tab===tab){ const e=document.getElementById('pd-dau-mo'); if(e) e.textContent=chu; } }
 function pdTaiLai(){ PD_TAB[_pd.tab].tai(); }
-function pdChonTab(tab, khongGhi){
+function pdChonTab(tab){
   const ds=_pdDsTab(); if(ds.indexOf(tab)<0) tab=ds[0];
   if(tab===_pd.tab && _pd.nap[tab]) return;
   _pd.tab=tab; _pdVe(ds); window.scrollTo(0,0);
-  if(!khongGhi) _pdGhiLichSu();
+  if(typeof nsGhiTrang==='function') nsGhiTrang();
   if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(PD_TAB[tab].menu);
   if(!_pd.nap[tab]){ _pd.nap[tab]=true; PD_TAB[tab].nap(); }
 }
@@ -124,28 +123,17 @@ function tddInitPage(){
     _pd.ai=SESSION.ma; _diemHub.list=[]; _diemHub.tk={}; _tcGsData=null; _pd.tab=null;
     ['tdd-root','diem-hub-controls','diem-hub-body','tcgs-controls','tcgs-body'].forEach(function(id){ document.getElementById(id).innerHTML=''; });
   }
-  const ds=_pdDsTab(), moiVao=!_pd.dangMo;
+  const ds=_pdDsTab();
   const tab=(_pd.cho && ds.indexOf(_pd.cho)>=0) ? _pd.cho : ds[0];
-  const doiTab=tab!==_pd.tab;
-  _pd.cho=null; _pd.tab=tab; _pd.nap={}; _pd.dangMo=true;
-  if(moiVao) _pd.luot++;
+  _pd.cho=null; _pd.tab=tab; _pd.nap={};
   _pdVe(ds);
-  if(moiVao || doiTab) _pdGhiLichSu();
   _pd.nap[tab]=true; PD_TAB[tab].nap();
   // goToPage tô sáng mục "Theo dõi phong độ" ngay sau hàm này → tô lại đúng mục của tab
   setTimeout(function(){ if(currentPage==='theodoi' && typeof ns18SyncSidebar==='function') ns18SyncSidebar(PD_TAB[_pd.tab].menu); },0);
 }
-// Nhớ trang đang đứng trước khi vào đây (mọi điều hướng đều bắt đầu từ một lần bấm)
-['click','keydown'].forEach(function(t){ document.addEventListener(t, function(){ if(typeof currentPage!=='undefined' && currentPage && currentPage!=='theodoi'){ _pd.truoc=currentPage; _pd.dangMo=false; } }, true); });
-// Nút Quay lại / vuốt lùi: đóng hộp đang mở → về tab trước → về trang trước
-window.addEventListener('popstate', function(e){
-  if(typeof currentPage==='undefined' || currentPage!=='theodoi') return;
-  const hop=document.getElementById('diem-bulk-ov')||document.getElementById('diem-history-ov');
-  if(hop){ hop.remove(); _pdGhiLichSu(); return; }
-  const st=e.state;
-  if(st && st.nsPd && st.l===_pd.luot){ pdChonTab(st.nsPd, true); return; }
-  _pd.dangMo=false; goToPage(_pd.truoc||'home');
-});
+// Nút lùi: cơ chế chung js/core/17-quay-lai.js nhớ tab của trang này qua hai hàm dưới
+window.nsTabTrang=window.nsTabTrang||{};
+window.nsTabTrang.theodoi={ lay:function(){ return _pd.tab; }, chon:function(tab, dangO){ if(dangO) pdChonTab(tab); else _pd.cho=tab; } };
 // Bấm ra ngoài → đóng gợi ý tìm
 document.addEventListener('click', function(e){ document.querySelectorAll('#page-theodoi .pd-goi-y').forEach(function(d){ if(!d.parentElement.contains(e.target)) d.style.display='none'; }); });
 

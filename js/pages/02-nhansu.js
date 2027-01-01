@@ -1175,7 +1175,7 @@ async function adm2DuyetNhom(maNV, ngay){
 async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
   try {
     // Thiếu ra ca chỉ tính tới hôm qua (hôm nay ca chưa kết thúc)
-    const _hqua = new Date(Date.now() - 86400000).toISOString().substring(0,10);
+    const _hqua = nsNgayVN(Date.now() - 86400000);
     const denCap = den > _hqua ? _hqua : den;
     const { data, error } = await supa.rpc('fn_get_thieu_ra_ca', {
       p_tu_ngay: tu, p_den_ngay: denCap, p_ma_nv: maNV || null, p_ma_ch: maCH || null, p_limit: 5000
@@ -1226,8 +1226,8 @@ async function taiLichSuDuyet(){
   if (!listEl) return;
   _nsdTai(listEl); _nsdDemLoc('lsd-loc');   // [v19] tải lại giữ danh sách cũ
 
-  const today = new Date().toISOString().substring(0,10);
-  const ago30 = new Date(Date.now() - 30*86400000).toISOString().substring(0,10);
+  const today = nsHomNayVN();
+  const ago30 = nsNgayVN(Date.now() - 30*86400000);
   const tu  = document.getElementById('lsd-tu').value || ago30;
   const den = document.getElementById('lsd-den').value || today;
   const tt  = document.getElementById('lsd-trangthai').value || null;
@@ -1863,8 +1863,8 @@ function lsdPickND(ma, ten){
 }
 
 function lsdResetFilters(){
-  const today = new Date().toISOString().substring(0,10);
-  const ago30 = new Date(Date.now() - 30*86400000).toISOString().substring(0,10);
+  const today = nsHomNayVN();
+  const ago30 = nsNgayVN(Date.now() - 30*86400000);
   document.getElementById('lsd-tu').value = ago30;
   document.getElementById('lsd-den').value = today;
   document.getElementById('lsd-trangthai').value = '';
@@ -1909,7 +1909,7 @@ function lsdExportExcel(){
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'lich-su-duyet-' + new Date().toISOString().substring(0,10) + '.csv';
+  a.download = 'lich-su-duyet-' + nsHomNayVN() + '.csv';
   document.body.appendChild(a);
   a.click();
   setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);}, 100);
@@ -2131,7 +2131,7 @@ async function duyetTatCaCBNS(action){
   const verb = action==='ok' ? 'duyệt' : 'từ chối';
   // [v11.4 NS-03b] Thay confirm() native bằng appConfirm app-style
   const ok = await appConfirm(
-    `${verb} tất cả ${daGT.length} cảnh báo đã giải trình?\nBạn có thể Hoàn tác trong 24h.`,
+    `${verb==='duyệt'?'Duyệt':'Từ chối'} tất cả ${daGT.length} cảnh báo đã giải trình đang hiện?`,
     { title: `${qd} hàng loạt`, okLabel: qd, danger: action!=='ok' }
   );
   if(!ok) return;
@@ -2211,7 +2211,7 @@ async function duyetTatCaDonNghiNS(action){
   const verb = action==='ok' ? 'duyệt' : 'từ chối';
   // [v11.4 NS-03b]
   const ok = await appConfirm(
-    `${verb} tất cả ${items.length} đơn nghỉ phép đang chờ?\nBạn có thể Hoàn tác trong 24h.`,
+    `${verb==='duyệt'?'Duyệt':'Từ chối'} tất cả ${items.length} đơn nghỉ phép đang chờ?`,
     { title: `${action==='ok'?'Duyệt':'Từ chối'} hàng loạt`, okLabel: action==='ok'?'Duyệt':'Từ chối', danger: action!=='ok' }
   );
   if(!ok) return;

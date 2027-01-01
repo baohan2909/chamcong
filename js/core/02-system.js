@@ -562,6 +562,7 @@ function goToPage(page){
   if(page!=='nhansu') stopNSPolling();
   if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(page); // [v18] tô sáng mục sidebar đang mở
   if(typeof nsTabsVai==='function') nsTabsVai(page); // [v19] dải tab Quản lý / Của tôi (chỉ khi thấy ≥2 màn cùng chủ đề)
+  if(typeof nsGhiTrang==='function') nsGhiTrang(); // [v19] ghi lịch sử trang cho nút lùi (js/core/17-quay-lai.js)
 }
 // Tab Giờ công: NV → giocong (cá nhân); QLNS/ADMIN → giocong-ql (toàn hệ thống);
 //   CUA_HANG → giocong-ql (lọc riêng NV chấm công tại CH mình — xem taiGioCongQL)
@@ -2642,7 +2643,7 @@ function taiLichSu(){
       return;
     }
     const lbMap={'Vào ca':'lb-v','Ra ca':'lb-r','Ra giữa ca':'lb-rg','Vào giữa ca':'lb-vg'};
-    const today=new Date().toISOString().substring(0,10);
+    const today=nsHomNayVN();
     // [v10.85] Build doiMap từ cham_cong hôm nay (RPC này không trả device_info)
     try {
       const { data: ccData } = await supa.from('cham_cong')
@@ -2754,7 +2755,7 @@ function renderLog(){
 
 function moGiaiTrinhTuLog(ngay){
   openGiaiTrinh('Giải trình chấm công', 'Vui lòng chọn lý do để QLNS xem xét.', ngay);
-  document.getElementById('gt-timer').style.display='none';
+  _gtBatBuoc(false);
 }
 
 // [v7.0] State cho phần NV sửa CH/loại ca
@@ -2769,7 +2770,7 @@ function moGiaiTrinhNhieuCB(cbIdsStr, ngay, ccId, loiType, cbId){
   _gtCbId = cbId || '';
   _gtLoiType = loiType || '';
   openGiaiTrinh('Giải trình chấm công', 'Vui lòng chọn lý do để QLNS xem xét.', ngay);
-  document.getElementById('gt-timer').style.display='none';
+  _gtBatBuoc(false);
   // [v7.0] Hiện UI sửa CH / loại ca nếu là lỗi GPS/SAI CH/SAI CA
   _gtSetupSuaUI();
 }
@@ -4109,7 +4110,20 @@ function openGiaiTrinh(title,sub,ngay,ccId){
   btn.style.opacity='0.5';
   btn.textContent='Gửi giải trình';
   document.querySelectorAll('.gt-opt').forEach(el=>el.classList.remove('sel'));
+  _gtBatBuoc(true);
   document.getElementById('gt-modal').classList.add('show');
+}
+// [v19] Giải trình NGAY SAU KHI CHẤM là bắt buộc (v11.6 đã bỏ nút "Bỏ qua") → bấm ra ngoài / nút lùi không bỏ qua được nữa,
+//   chỉ hết 5 phút mới tự đóng. Mở lại từ nhật ký là tự nguyện → có nút X, bấm nền là đóng.
+function _gtBatBuoc(co){
+  const m=document.getElementById('gt-modal'), x=document.getElementById('gt-x');
+  if(co) m.setAttribute('data-bat-buoc','1'); else m.removeAttribute('data-bat-buoc');
+  if(x) x.style.display=co?'none':'';
+  document.getElementById('gt-timer').style.display=co?'flex':'none';
+}
+function gtBamNen(){
+  if(document.getElementById('gt-modal').hasAttribute('data-bat-buoc')) nsToast('Chọn lý do và mô tả rồi bấm Gửi giải trình','warn');
+  else closeGiaiTrinh();
 }
 
 function startGtTimer(giay){
@@ -4125,14 +4139,6 @@ function startGtTimer(giay){
       startCountdown(30); // hết giờ → bỏ qua, reload sau 15s
     }
   },1000);
-}
-
-function skipGiaiTrinh(){
-  clearInterval(_gtTimerInterval);
-  closeGiaiTrinh();
-  // [v8.1] Reload lịch sử để hiển thị đúng trạng thái (đừng hiện ✓ Hợp lệ nhầm)
-  if (typeof taiLichSu === 'function') taiLichSu();
-  startCountdown(30);
 }
 
 function closeGiaiTrinh(){
@@ -4585,11 +4591,11 @@ function _avatarInitial(ten){
 
 // [v18.250] Ảnh đại diện đã mất trên kho (trả 400) → nhớ lại, lần vẽ sau hiện chữ cái luôn, không gọi kho nữa
 //   (log 21/12: 1 ảnh mất bị gọi 1.105 lần/giờ do màn tự làm mới).
-window._avatarHong = (function(){ try{ const o = JSON.parse(localStorage.getItem('ns_avatar_hong')||'{}'); const hn = new Date().toISOString().slice(0,10); return new Set(o.ngay === hn ? (o.ds||[]) : []); }catch(e){ return new Set(); } })();
+window._avatarHong = (function(){ try{ const o = JSON.parse(localStorage.getItem('ns_avatar_hong')||'{}'); const hn = nsHomNayVN(); return new Set(o.ngay === hn ? (o.ds||[]) : []); }catch(e){ return new Set(); } })();
 function _avHong(img){
   try{ img.style.display='none'; if(img.nextElementSibling) img.nextElementSibling.style.display='flex'; }catch(e){}
   try{ const u = img.getAttribute('src'); if(u && !window._avatarHong.has(u)){ window._avatarHong.add(u);
-    localStorage.setItem('ns_avatar_hong', JSON.stringify({ ngay: new Date().toISOString().slice(0,10), ds: Array.from(window._avatarHong).slice(-300) })); } }catch(e){}
+    localStorage.setItem('ns_avatar_hong', JSON.stringify({ ngay: nsHomNayVN(), ds: Array.from(window._avatarHong).slice(-300) })); } }catch(e){}
 }
 window._avHong = _avHong;
 function _renderAvatar(maNV, tenNV, sizePx, urlOverride){
@@ -4950,7 +4956,7 @@ function renderNhanSu(){
 // Duyệt từng cảnh báo riêng lẻ theo cbRowIdx
 function duyetCB(event,cbRowIdx,maNV,quyetDinh,ngayParam){
   event.stopPropagation();
-  const ngay = ngayParam || new Date().toISOString().substring(0,10);
+  const ngay = ngayParam || nsHomNayVN();
   const wrap=event.target.closest('.ns-duyet-wrap');
   const btns=wrap?wrap.querySelectorAll('button'):[];
   // Phản hồi UI ngay lập tức
@@ -5012,7 +5018,7 @@ function xemCBChiTiet(cbRowIdx,maNV,tenNV,noiDung,giaiTrinh){
 let _nsdMaNV='', _nsdNgay='';
 function xemGiaiTrinhChiTiet(maNV,tenNV,giaiTrinh,xacNhan){
   _nsdMaNV=maNV;
-  _nsdNgay=new Date().toISOString().substring(0,10);
+  _nsdNgay=nsHomNayVN();
   document.getElementById('nsd-name').textContent=tenNV+' ('+maNV+')';
   document.getElementById('nsd-sub').textContent='Cần xem xét cảnh báo hôm nay';
   document.getElementById('nsd-canhbao').textContent='Chấm công không hợp lệ (GPS ngoài vùng hoặc sai thứ tự)';
@@ -5033,7 +5039,7 @@ function closeNsDetail(){document.getElementById('ns-detail-modal').classList.re
 function duyetTuModal(quyetDinh){
   closeNsDetail();
   if(_nsdCBIdx>0 || (typeof _nsdCBIdx === 'string' && _nsdCBIdx)){
-    const ngay=new Date().toISOString().substring(0,10);
+    const ngay=nsHomNayVN();
     const isUuid = String(_nsdCBIdx).match(/^[0-9a-f]{8}-[0-9a-f]{4}-/);
     // [v12-P2] Supabase RPC
     supa.rpc('fn_duyet_canh_bao', {
@@ -5062,7 +5068,7 @@ function duyetTuModal(quyetDinh){
 // Giữ lại để không phá nếu có nơi khác gọi.
 function duyetNhanSu(event,maNV,quyetDinh){
   event.stopPropagation();
-  const ngay=new Date().toISOString().substring(0,10);
+  const ngay=nsHomNayVN();
   const btns=event.target.closest('.ns-duyet-wrap').querySelectorAll('button');
   btns.forEach(b=>{b.disabled=true;});
   _duyetNVThuc(maNV,ngay,quyetDinh,btns);

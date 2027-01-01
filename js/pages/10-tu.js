@@ -185,7 +185,7 @@ function tuAdminSyncCardHtml(moSan){
     mo:'Chọn <b>tháng</b> → kéo tất cả dòng sheet <b>TU</b> vào kỳ đó. Tải Excel/CSV chạy ngay; "Đồng bộ ngay" cần GAS hỗ trợ <code>?sheet=TU</code>.',
     thay:'xóa sạch phiếu tháng này trước khi nạp'});
 }
-function _tuSyncKy(){ const m=(document.getElementById('tu-sync-month')||{}).value||new Date().toISOString().slice(0,7); return {ky:m, ten:'Tháng '+parseInt(m.slice(5))+', '+m.slice(0,4)}; }
+function _tuSyncKy(){ const m=(document.getElementById('tu-sync-month')||{}).value||nsHomNayVN().slice(0,7); return {ky:m, ten:'Tháng '+parseInt(m.slice(5))+', '+m.slice(0,4)}; }
 function tuAdminSyncNow(){
   const sec=((document.getElementById('tu-secret')||{}).value||'').trim();
   if(!sec){ if(typeof showToast==='function')showToast('Nhập secret để đồng bộ','warn'); return; }

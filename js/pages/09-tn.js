@@ -401,7 +401,7 @@ function tnAdminSyncCardHtml(moSan){
     mo:'Chọn <b>tháng</b> cần đồng bộ → kéo TẤT CẢ dòng sheet TN vào kỳ đó (đây cũng là tháng hiển thị cho NV). Secret chỉ giữ trong phiên.',
     thay:'xóa sạch phiếu của tháng này trước khi nạp (nạp mới bỏ cũ)'});
 }
-function _tnSyncKy(){ const m=(document.getElementById('tn-sync-month')||{}).value||new Date().toISOString().slice(0,7); return {ky:m, ten:'Tháng '+parseInt(m.slice(5))+', '+m.slice(0,4)}; }
+function _tnSyncKy(){ const m=(document.getElementById('tn-sync-month')||{}).value||nsHomNayVN().slice(0,7); return {ky:m, ten:'Tháng '+parseInt(m.slice(5))+', '+m.slice(0,4)}; }
 function tnAdminSyncNow(){
   const sec=((document.getElementById('tn-secret')||{}).value||'').trim();
   if(!sec){ if(typeof showToast==='function')showToast('Nhập secret để đồng bộ','warn'); const i=document.getElementById('tn-secret'); if(i)i.focus(); return; }

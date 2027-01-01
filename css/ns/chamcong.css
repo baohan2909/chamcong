@@ -374,4 +374,6 @@
 #hd-ed-ov .hd-ed-xoa{width:26px!important;height:26px!important;background:var(--loi)!important}#hd-ed-ov .hd-ed-xoa svg{width:14px!important;height:14px!important}
 #hd-ed-ov .hd-ed-move button{display:flex!important;align-items:center!important;justify-content:center!important;height:24px!important}#hd-ed-ov .hd-ed-move svg{width:16px!important;height:16px!important}
 #hd-ed-ov .hd-ed-addimg{width:84px!important;height:84px!important;border:1px dashed var(--n-600)!important;color:var(--n-800)!important;font-size:13px!important}
+/* nút Đóng ở chân hộp Khuôn mặt (quản lý): css cũ ép nền navy trong khi chữ tối → trả về nút phụ */
+body.ns18-shell .ns-fa-btn-done.nsh-nut.phu{background:var(--mat)!important;color:var(--n-800)!important;box-shadow:none!important}
 }

@@ -1382,15 +1382,26 @@ async function bhYeuCauXoaPhien(idPhien) {
 // [v11.8] CH: Hủy yêu cầu xóa
 async function bhHuyYeuCauXoa(idPhien) {
   const s = BH.sessions.find(x => x.idPhien === idPhien);
-  if (!s) return;
+  if (!s || !s.xinXoa) return;
   // Optimistic UI
+  const cu = s.xinXoa;
   s.xinXoa = null;
   bhRenderSessions();
-  bhShowToast('✓ Đã hủy yêu cầu xóa', 'success');
-  // [v12-P1] Supabase RPC
+  // [v19] supa.rpc chỉ gửi đi khi được await/then — trước đây thiếu nên máy chủ không hề nhận
+  const loi = await _bhGuiNgam('fn_bh_huy_yc_xoa', { p_phien_id: idPhien });
+  if (!loi) { bhShowToast('✓ Đã hủy yêu cầu xóa', 'success'); return; }
+  const s2 = BH.sessions.find(x => x.idPhien === idPhien);   // danh sách có thể vừa tải lại
+  if (s2) { s2.xinXoa = s2.xinXoa || cu; bhRenderSessions(); }
+  bhShowToast('Chưa hủy được yêu cầu xóa: ' + loi, null);
+}
+// [v19] Gửi lệnh ngầm, trả '' nếu xong hoặc câu lỗi. Hàm máy chủ không trả success (void) vẫn tính là xong.
+async function _bhGuiNgam(ham, thamSo) {
   try {
-    supa.rpc('fn_bh_huy_yc_xoa', { p_phien_id: idPhien });
-  } catch(e){}
+    const { data: d, error } = await supa.rpc(ham, thamSo);
+    if (error) return error.message || 'Máy chủ báo lỗi';
+    if (d && d.success === false) return d.error || 'Máy chủ từ chối';
+    return '';
+  } catch(e) { return 'Mất kết nối'; }
 }
 
 // [v18.158] CH: XÓA phiên TRỰC TIẾP (thay "Yêu cầu xóa"). Chỉ xóa phiên ĐANG DỞ DANG (DANG_MO) của cửa hàng mình.
@@ -1500,6 +1511,7 @@ function bhRenderCardContent(card, s) {
     </div>`
     }
     <!-- [v18.158] CH xóa phiên TRỰC TIẾP (chỉ phiên đang dở dang) -->
+    ${locked ? `<button type="button" class="nsh-nut phu" onclick="bhHuyYeuCauXoa('${s.idPhien}')">Hủy yêu cầu xóa</button>` : ''}
     <button type="button" class="nsb-xoa" onclick="bhXoaPhienCH('${s.idPhien}')">Xóa phiên này</button>`;
 }
 
@@ -2084,18 +2096,19 @@ function bhSelectSessNV(ma, ten) {
     bhCloseModal('sessnv');
     return;
   }
+  const cu = s.nv || null;
   s.nv = { ma, ten };
   bhRenderSessions();
   bhCloseModal('sessnv');
-  // [v12-P1] Supabase RPC ngầm
-  try {
-    supa.rpc('fn_bh_update_nv_phien', {
-      p_phien_id: s.idPhien,
-      p_ma_nv: ma,
-      p_ten_nv: ten,
-    });
-  } catch(e){}
-  bhShowToast('✓ Đã chọn ' + ten, 'success');
+  // [v19] Gửi máy chủ THẬT (trước thiếu await nên không hề gửi); lỗi → báo + trả lại nhân viên cũ
+  (async () => {
+    const id = await _bhIdThat(s.idPhien, false);   // phiên vừa mở còn mã tạm
+    const loi = id ? await _bhGuiNgam('fn_bh_update_nv_phien', { p_phien_id: id, p_ma_nv: ma, p_ten_nv: ten }) : 'Phiên đang đồng bộ, chọn lại sau giây lát';
+    if (!loi) { bhShowToast('✓ Đã chọn ' + ten, 'success'); return; }
+    const s2 = BH.sessions.find(x => x.idPhien === s.idPhien || x.idPhien === id);
+    if (s2 && s2.nv && s2.nv.ma === ma) { s2.nv = cu; bhRenderSessions(); }
+    bhShowToast('Chưa lưu được nhân viên: ' + loi, null);
+  })();
 }
 function bhUpdateSessNVConfirmBtn() {
   // [v11.7 fix] Không còn nút Xác nhận - hàm này giữ no-op để tương thích
@@ -2994,6 +3007,7 @@ async function bhQlLoadPhien() {
     document.getElementById('bh-ql-stat-rate').textContent = total > 0 ? Math.round(bought / total * 100) + '%' : '–';
     const totalCard = document.getElementById('bh-ql-stat-all');
     if (totalCard) totalCard.textContent = live.length + bought + nbought;
+    _bhQlTbNgay(BH.qlTab === 'live' ? 1 : _bhQlSoNgay(fin), { bought, notbought: nbought, all: live.length + bought + nbought });
 
     // [v11.8+] Update stat YC xóa (ycCount đã tính ở trên)
     const ycEl = document.getElementById('bh-ql-stat-yc');
@@ -3215,7 +3229,7 @@ async function bhQlXoaPhien() {
   const idPhien = BH.qlCurrentDetailId;
   if (!idPhien) return;
   // [v11.7+ fix] Dùng appConfirm thay native confirm để UI đồng nhất
-  const ok1 = await appConfirm('Hành động này KHÔNG thể hoàn tác. Phiên sẽ bị xóa hẳn khỏi Google Sheets.', {
+  const ok1 = await appConfirm('Hành động này KHÔNG thể hoàn tác. Phiên sẽ bị xóa hẳn khỏi hệ thống.', {
     title: 'Xóa phiên này?',
     okLabel: 'Xóa',
     danger: true
@@ -3276,6 +3290,18 @@ async function bhQlXoaPhien() {
   });
 }
 
+const _BH_CHUA_MUA = { CHUA_MUA: 1, TU_DONG: 1, ADMIN_DONG: 1 };   // kết quả phiên tính là CHƯA MUA (một nguồn cho Dashboard)
+// [v19] TB/ngày dưới thẻ Đã mua / Chưa mua / Tất cả khi kỳ > 1 ngày (kỳ 1 ngày thì bỏ dòng này)
+function _bhQlTbNgay(soNgay, so) {
+  const nhieu = soNgay > 1;
+  Object.keys(so).forEach(k => nsDatTb(document.getElementById('bh-ql-stat-' + k), nhieu ? so[k] : null, soNgay));
+}
+// Số ngày của kỳ đang lọc; bỏ trống 'từ ngày' → tính từ phiên cũ nhất đã tải
+function _bhQlSoNgay(ds) {
+  const tu = BH.qlFilterTuNgay || (ds || []).reduce((m, r) => (r.ngay && (!m || r.ngay < m)) ? r.ngay : m, '');
+  return nsSoNgayKy(tu, BH.qlFilterDenNgay);
+}
+
 async function bhQlLoadDashboard() {
   const el = document.getElementById('bh-ql-content-dashboard');
   if (!el.querySelector('.nsb-db')) el.innerHTML = bhTrong('Đang tải dashboard...');   // [v19] tải lại: giữ nội dung cũ tới khi có mới
@@ -3295,7 +3321,7 @@ async function bhQlLoadDashboard() {
     const PAGE = 1000;
     while (true) {
       let q = supa.from('phien_ban_hang')
-        .select('id, ma_ch, ten_ch_snapshot, khu_vuc, gio_mo, gio_dong, ngay, trang_thai, ket_qua, ly_do_khong_mua, tong_gia_tri, thoi_luong_phut, sp_quan_tam_text, sp_da_mua_text')
+        .select('id, ma_ch, ten_ch_snapshot, khu_vuc, gio_mo, gio_dong, ngay, trang_thai, ket_qua, ly_do_khong_mua, tong_gia_tri, thoi_luong_phut, sp_quan_tam_text, sp_da_mua_text, yeu_cau_xoa')
         .order('gio_mo', { ascending: false })
         .range(offset, offset + PAGE - 1);
       if (BH.qlFilterTuNgay) q = q.gte('ngay', BH.qlFilterTuNgay);
@@ -3312,7 +3338,7 @@ async function bhQlLoadDashboard() {
     }
 
     // Aggregate
-    let dangBan = 0, daMua = 0, chuaMua = 0, tongGiaTri = 0;
+    let dangBan = 0, ycXoa = 0, daMua = 0, chuaMua = 0, tongGiaTri = 0;
     let totalThoiLuong = 0, soPhienCoThoiLuong = 0;
     const sttSPQT = {};        // {maSP: count}
     const sttSPDaMua = {};     // {tenSP_or_maSP: count}
@@ -3321,11 +3347,11 @@ async function bhQlLoadDashboard() {
 
     for (const r of allPhien) {
       if (r.trang_thai === 'DANG_MO') {
-        dangBan++;
+        if (r.yeu_cau_xoa) ycXoa++; else dangBan++;   // [v19] 'Đang bán' không gồm phiên đang YC xóa (như LIVE/Lịch sử)
       } else if (r.trang_thai === 'DA_DONG') {
-        if (r.ket_qua === 'CHUA_MUA' || r.ket_qua === 'TU_DONG') {
+        if (_BH_CHUA_MUA[r.ket_qua]) {                // [v19] 'Admin đã đóng' = chưa mua, như tab Lịch sử
           chuaMua++;
-          if (r.ly_do_khong_mua) {
+          if (r.ly_do_khong_mua && r.ket_qua !== 'ADMIN_DONG') {
             sttLyDo[r.ly_do_khong_mua] = (sttLyDo[r.ly_do_khong_mua] || 0) + 1;
           }
         } else {
@@ -3356,7 +3382,7 @@ async function bhQlLoadDashboard() {
       const maCH = r.ma_ch;
       if (!sttCH[maCH]) sttCH[maCH] = { maCH, tenCH: r.ten_ch_snapshot || maCH, tong: 0, daMua: 0 };
       sttCH[maCH].tong++;
-      if (r.ket_qua && r.ket_qua !== 'CHUA_MUA' && r.ket_qua !== 'TU_DONG' && r.trang_thai === 'DA_DONG') {
+      if (r.ket_qua && !_BH_CHUA_MUA[r.ket_qua] && r.trang_thai === 'DA_DONG') {
         sttCH[maCH].daMua++;
       }
     }
@@ -3385,6 +3411,11 @@ async function bhQlLoadDashboard() {
     document.getElementById('bh-ql-stat-bought').textContent = t.daMua || 0;
     document.getElementById('bh-ql-stat-notbought').textContent = t.chuaMua || 0;
     document.getElementById('bh-ql-stat-rate').textContent = (t.tyLeChuyenDoi || 0) + '%';
+    document.getElementById('bh-ql-stat-all').textContent = tongPhien;
+    document.getElementById('bh-ql-stat-yc').textContent = ycXoa;
+    document.getElementById('bh-ql-stat-card-yc').classList.toggle('has-yc', ycXoa > 0);
+    const soNgay = _bhQlSoNgay(allPhien), coTb = soNgay > 1;
+    _bhQlTbNgay(soNgay, { bought: daMua, notbought: chuaMua, all: tongPhien });
 
     const renderBar = (items, title) => {
       if (!items || !items.length) return '<section class="nsh-the"><div class="nsh-muc-ten">' + title + '</div><div class="nsb-chua">Chưa có dữ liệu</div></section>';
@@ -3393,20 +3424,20 @@ async function bhQlLoadDashboard() {
         items.slice(0, 10).map(i => {
           const pct = Math.round(i.count / max * 100);
           const label = bhTenSP(i.key) || i.key;
-          return `<div class="nsb-cot"><span>${bhEscHtml(label)}</span><b>${i.count}</b><i><u style="width:${pct}%"></u></i></div>`;
+          return `<div class="nsb-cot"><span>${bhEscHtml(label)}</span><b>${i.count}${coTb ? ` <small>· ${nsTbNgay(i.count, soNgay)}/ngày</small>` : ''}</b><i><u style="width:${pct}%"></u></i></div>`;
         }).join('') + '</section>';
     };
 
     const renderCH = (dsCH) => {
       if (!dsCH || !dsCH.length) return '';
-      return '<section class="nsh-the"><div class="nsh-muc-ten">Top cửa hàng theo số phiên</div><table class="nsh-bang"><thead><tr><th class="trai">Cửa hàng</th><th>Phiên</th><th>Tỷ lệ</th></tr></thead><tbody>' +
-        dsCH.slice(0, 15).map(c => `<tr><td class="trai">${bhEscHtml(c.tenCH)}</td><td>${c.tong}</td><td><b>${c.tyLe}%</b></td></tr>`).join('') + '</tbody></table></section>';
+      return '<section class="nsh-the"><div class="nsh-muc-ten">Top cửa hàng theo số phiên</div><table class="nsh-bang"><thead><tr><th class="trai">Cửa hàng</th><th>Phiên</th>' + (coTb ? '<th>TB/ngày</th>' : '') + '<th>Tỷ lệ</th></tr></thead><tbody>' +
+        dsCH.slice(0, 15).map(c => `<tr><td class="trai">${bhEscHtml(c.tenCH)}</td><td>${c.tong}</td>${coTb ? `<td>${nsTbNgay(c.tong, soNgay)}</td>` : ''}<td><b>${c.tyLe}%</b></td></tr>`).join('') + '</tbody></table></section>';
     };
 
     el.innerHTML = `
       <div class="nsb-db">
         <div class="nsb-db-tong">
-          <div class="nsh-so"><span>Tổng phiên</span><b>${t.tongPhien || 0}</b></div>
+          <div class="nsh-so"><span>Tổng phiên</span><b>${t.tongPhien || 0}</b>${coTb ? `<div class="ns-tb" title="Chia cho ${soNgay} ngày">TB/ngày <b>${nsTbNgay(t.tongPhien, soNgay)}</b></div>` : ''}</div>
           <div class="nsh-so"><span>Tỷ lệ chuyển đổi</span><b>${t.tyLeChuyenDoi || 0}%</b></div>
           <div class="nsh-so"><span>Thời lượng TB</span><b>${t.thoiLuongTB || '0'} <small>phút</small></b></div>
         </div>

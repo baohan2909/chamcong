@@ -298,4 +298,11 @@ html:has(.bh-modal.show,#bxh-modal.show,#bh-can-dien-modal,#bh-dien-kq-modal){ov
 .nsb-ct > .nsb-ct-nhap{grid-column:1!important;grid-row:1!important}
 .nsb-ct > #ct-result{grid-column:2!important;grid-row:1!important}
 }
+/* [v19] dòng TB/ngày trong thẻ số, số TB nhỏ cạnh số của danh sách đứng đầu */
+:is(.nsb-so,.nsb-db-tong .nsh-so) > .ns-tb{margin:0!important;font-size:12px!important;line-height:16px!important;color:var(--chu-3)!important;text-align:left!important}
+:is(.nsb-so,.nsb-db-tong .nsh-so) > .ns-tb b{font-size:12px!important;line-height:16px!important;font-weight:700!important;color:var(--chu-2)!important}
+:is(.nsb-so,.nsb-db-tong .nsh-so) > .ns-tb{white-space:normal!important}
+.nsb-db-tong:has(.ns-tb) .nsh-so{justify-content:flex-start!important}
+@media (max-width:899px){.nsb-db-tong:has(.ns-tb) .nsh-so > span{min-height:34px!important}}
+.nsb-cot b small{font-size:12px!important;font-weight:600!important;color:var(--chu-3)!important}
 }
