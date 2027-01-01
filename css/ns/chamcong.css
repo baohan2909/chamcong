@@ -79,6 +79,10 @@
 /* 4 thao tác */
 #page-chamcong .type-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:0!important;margin:0!important}
 #page-chamcong .type-btn{display:grid!important;grid-template-columns:26px minmax(0,1fr)!important;align-items:center!important;gap:1px 9px!important;min-height:64px!important;padding:9px 10px!important;margin:0!important;text-align:left!important;border:1px solid var(--vien-2)!important;border-radius:var(--bo-o)!important;background:var(--mat)!important;box-shadow:none!important;transform:none!important;cursor:pointer!important;transition:border-color .16s ease,background-color .16s ease!important}
+/* đang hỏi cổng biên bản: nút đã sáng, vòng xoay nhỏ thay biểu tượng */
+#page-chamcong .type-btn.dang-hoi .t-icon svg{display:none!important}
+#page-chamcong .type-btn.dang-hoi .t-icon::before{content:""!important;width:20px!important;height:20px!important;margin:auto!important;box-sizing:border-box!important;border:2.5px solid rgba(255,255,255,.35)!important;border-top-color:#fff!important;border-radius:50%!important;animation:nsXoay .7s linear infinite!important}
+#page-chamcong .type-btn{touch-action:manipulation!important}
 #page-chamcong .type-btn:hover{border-color:var(--n-600)!important;background:var(--n-50)!important}
 #page-chamcong .type-btn .t-icon{grid-row:1/3!important;display:flex!important;width:26px!important;height:26px!important;margin:0!important;padding:0!important;background:none!important;color:var(--n-700)!important}
 #page-chamcong .type-btn .t-icon svg{width:26px!important;height:26px!important;stroke:currentColor!important;stroke-width:2!important;fill:none!important;color:inherit!important}

@@ -303,23 +303,11 @@
       '<button type="button" class="side-btn sb-out">Đăng xuất</button></div>' +
       '<button type="button" class="side-ver">Phiên bản ' + _esc(_phienBan()) + ' · Bấm để kiểm tra</button></div>';
   }
-  // bấm số phiên bản → hỏi máy chủ bản mới nhất; có bản mới thì tự nạp (nsKiemBanMoi), không thì báo đang dùng bản mới nhất
+  // bấm số phiên bản → hỏi máy chủ; có bản mới thì nạp luôn, không thì báo đang dùng bản mới nhất (nsKiemTraTay, 03-router.js)
   window.ns18KiemPhienBan = function (btn) {
-    var ver = _phienBan();
-    var goc = 'Phiên bản ' + ver + ' · Bấm để kiểm tra';
-    var xong = function (m) { if (!btn) return; btn.textContent = m; setTimeout(function () { btn.disabled = false; btn.textContent = goc; }, 2800); };
+    var goc = 'Phiên bản ' + _phienBan() + ' · Bấm để kiểm tra';
     if (btn) { btn.disabled = true; btn.textContent = 'Đang kiểm tra bản mới…'; }
-    try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {}); } catch (e) {}
-    if (typeof supa === 'undefined' || !supa) { xong('Chưa kiểm tra được, em thử lại sau'); return; }
-    supa.rpc('fn_get_all_settings').then(function (r) {
-      var sv = r && r.data && r.data['sys.cache_version'];
-      if (sv) {
-        window.APP_SETTINGS = window.APP_SETTINGS || {}; window.APP_SETTINGS['sys.cache_version'] = sv;
-        try { sessionStorage.removeItem('_ns_cn_' + sv); } catch (e) {}
-        if (typeof window.nsKiemBanMoi === 'function' && window.nsKiemBanMoi(true)) { if (btn) btn.textContent = 'Đang cập nhật ' + sv + '…'; return; }
-      }
-      xong('Đang dùng bản mới nhất ' + ver);
-    }, function () { xong('Chưa kiểm tra được, em thử lại sau'); });
+    window.nsKiemTraTay().then(function (co) { if (btn && !co) { btn.disabled = false; btn.textContent = goc; } });
   };
 
   // bấm một mục: trang thật thì goToPage đã tô sáng; mục mở màn phủ (Trưởng ca) tô theo trang giả; mục mở hộp thì giữ nguyên
@@ -351,7 +339,7 @@
     if (typeof SESSION === 'undefined' || !SESSION) return;
     if (!ns18Enabled()) return;                 // chỉ NS00490 (giai đoạn thử)
     NS18_PAGES.forEach(function (id) { var p = document.getElementById(id); if (p) p.classList.add('ns18'); });
-    var _mtc = document.getElementById('meta-theme-color'); if (_mtc) _mtc.setAttribute('content', '#0A1B3A'); // thanh trên cùng → teal v18
+    var _mtc = document.getElementById('meta-theme-color'); if (_mtc) _mtc.setAttribute('content', '#F4F7FB'); // đầu app nền sáng [v19.5]
     _bocHamMo();
     var items = ns18BuildItems();
     // [v19] Menu không đổi thì KHÔNG dựng lại (trước đây dựng 3 lần lúc mở app → nháy)
@@ -514,7 +502,7 @@
     window._nsShellKy = null;
     document.body.classList.remove('ns18-shell');
     var _vc = document.getElementById('ns-vai-cho'); if (_vc) _vc.textContent = '';
-    var _mtc = document.getElementById('meta-theme-color'); if (_mtc) _mtc.setAttribute('content', '#0A1B3A'); // trả màu cũ khi đăng xuất
+    var _mtc = document.getElementById('meta-theme-color'); if (_mtc) _mtc.setAttribute('content', '#F4F7FB');
     
     [SIDEBAR_ID, BNAV_ID, DRAWER_ID, DRBG_ID].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
   };

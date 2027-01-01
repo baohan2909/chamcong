@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v19.4',
+  'sys.cache_version': 'v19.5',
   // [v10.85] Lịch ca
   'lc.cho_phep_tuan_hien_tai': false
 };
@@ -441,6 +441,7 @@ function goToPage(page){
   setTimeout(() => { window.scrollTo(0, 0); }, 150);
   if(page==='giocong')    taiGioCong();
   if(page==='giocong-ql') taiGioCongQL();
+  if(page==='chamcong' && SESSION && SESSION.vaiTro!=='CUA_HANG' && typeof bscHoiSan==='function') setTimeout(bscHoiSan,300);   // [v19.5] hỏi sẵn cổng biên bản → nút Vào ca nhanh như các nút khác
   // [v19] Mẫu nón mở thẳng bằng goToPage (nút lùi, liên kết) mà chưa nạp lần nào → gọi hàm mở để nạp dữ liệu, không kẹt "Đang tải"
   if((page==='muanon'||page==='muanon-admin') && !(window._mnDaMo&&window._mnDaMo[page])){ const f=page==='muanon'?window.moPageMuanon:(typeof moPageMuanonAdmin==='function'?moPageMuanonAdmin:null); if(f) setTimeout(f,0); }
   if(page==='taikhoan'){renderTaiKhoan();if(window.dxVeTaiKhoan)dxVeTaiKhoan();_silentUpdateAccBadges();}
@@ -1538,7 +1539,7 @@ function selType(loai,btnId){
   if(state.submitted)return;
   // [v18.69 Pha 2] Cổng biên bản cho "Vào ca" khi điểm ≤6 (fail-soft: lỗi/không cần/đã nộp → tự qua)
   if(btnId==='vao' && !window._bscGateOK && typeof _bscGateVaoCa==='function'){ _bscGateVaoCa(loai,btnId); return; }
-  window._bscGateOK=false;
+  window._bscGateOK=false; window._bscLuot=(window._bscLuot||0)+1;   // chọn nút khác thì bỏ lượt hỏi cổng đang chạy
   state.loai=loai;state.btnId=btnId;
   Object.keys(TYPE_MAP).forEach(k=>{document.getElementById('btn-'+k).className='type-btn '+TYPE_MAP[k].cls+(k===btnId?' sel':'');});
   updateSubmitBtn();
@@ -4398,6 +4399,10 @@ function _silentCheckDonNghi(){
 // Nội dung y như cũ thì không vẽ lại → ảnh đại diện không chớp khi màn tự làm mới 30 giây/lần
 function _nsVeDS(el,html){ if(el._nsHtml===html) return; el._nsHtml=html; el.innerHTML=html; }
 // "THIẾU CA" → "Thiếu ca" (giữ chữ viết tắt)
+// [v19.5] SỐ GIỜ kiểu mới: chỉ số thập phân, dấu phẩy, không chữ. 7 giờ 30 phút → "7,5". Dùng ở MỌI nơi hiện số giờ (màn, bản in, Excel dạng chữ).
+//   nsGio(7.5) → "7,5" · nsGio(1234.25) → "1.234,3" · nsGio(null) → "–" · nsGioPhut(450) → "7,5"
+function nsGio(h,le){ if(h==null||h===''||isNaN(h)) return '–'; return Number(h).toLocaleString('vi-VN',{maximumFractionDigits:le==null?1:le}); }
+function nsGioPhut(p,le){ return p==null||p===''||isNaN(p)?'–':nsGio(Number(p)/60,le); }
 function _nsHoa(s){
   s=String(s==null?'':s).trim();
   if(!s||s!==s.toUpperCase()) return s;

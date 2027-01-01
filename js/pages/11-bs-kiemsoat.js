@@ -18,7 +18,40 @@ function _bscGateRoot(){
 function _bscEsc(s){ return String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
 
 // Cổng khi NV bấm "Vào ca"
+// [v19.5] Hỏi SẴN trạng thái biên bản khi mở màn Chấm công (giữ 5 phút) → bấm "Vào ca" là chọn được ngay như 3 nút kia,
+//   không phải đợi máy chủ. Chưa có sẵn thì nút vẫn sáng liền, vòng xoay nhỏ cho biết đang kiểm tra; luật cổng giữ nguyên.
+let _bscSan = null;   // {ma, luc, hua}
+window.bscHoiSan = function(){
+  try {
+    if (!SESSION || !SESSION.ma || typeof supa === 'undefined' || !supa) return null;
+    if (_bscSan && _bscSan.ma === SESSION.ma && Date.now() - _bscSan.luc < 5*60e3) return _bscSan.hua;
+    const s = _bscSan = { ma: SESSION.ma, luc: Date.now(), kq: null };
+    s.hua = _bscHoi().then(function(d){ s.kq = d; if (d == null && _bscSan === s) _bscSan = null; return d; });
+    return s.hua;
+  } catch(e){ return null; }
+};
+function _bscCanChan(d){ return !(!d || !d.ok || d.co_dong || !d.can_bien_ban || d.da_nop_bien_ban); }
 async function _bscGateVaoCa(loai, btnId){
+  // có sẵn kết quả "không vướng gì" → qua ngay
+  if (_bscSan && _bscSan.ma === SESSION.ma && _bscSan.kq && Date.now() - _bscSan.luc < 5*60e3 && !_bscCanChan(_bscSan.kq)){
+    window._bscGateOK = true; selType(loai, btnId); return;
+  }
+  const nut = document.getElementById('btn-vao'), luot = window._bscLuot = (window._bscLuot||0) + 1;
+  document.querySelectorAll('#page-chamcong .type-btn').forEach(function(b){ b.classList.remove('sel'); });
+  state.loai = null; state.btnId = null; if (typeof updateSubmitBtn === 'function') updateSubmitBtn();
+  if (nut) nut.classList.add('sel','dang-hoi');
+  const san = (_bscSan && _bscSan.kq && _bscCanChan(_bscSan.kq)) ? null : window.bscHoiSan();   // đang vướng biên bản → luôn hỏi lại mới nhất
+  const d = san ? await san : await _bscHoi();
+  if (nut) nut.classList.remove('dang-hoi');
+  if (luot !== window._bscLuot || (state.btnId && state.btnId !== 'vao')) return;   // trong lúc đợi đã chọn nút khác
+  if (!_bscCanChan(d)){ window._bscGateOK = true; try{ selType(loai, btnId); }catch(e){} return; }
+  if (nut) nut.classList.remove('sel');
+  _bscSan = null;
+  _bscPending = { loai: loai, btnId: btnId };
+  if (d.grace_used) _bscShowBlock(d);      // đã dùng ân hạn, chưa nộp → chặn hẳn
+  else _bscShowGrace(d);                     // ân hạn 30s
+}
+async function _bscHoi(){
   let d = null;
   // [v18.203] THỬ 2 LẦN × 5s (trước: 1 lần × 4s). Cache làm server nhanh, nhưng MẠNG điện thoại NV
   //   yếu hay vượt 4s → d=null → fail-OPEN → lọt cổng (NS00405 chấm được dù nợ biên bản, grace_used=false).
@@ -32,13 +65,7 @@ async function _bscGateVaoCa(loai, btnId){
       d = r && r.data;
     } catch(e){}
   }
-  // Fail-soft: lỗi / chưa chạy SQL / cơ động / không cần biên bản / đã nộp → CHO QUA (không cản chấm công)
-  if (!d || !d.ok || d.co_dong || !d.can_bien_ban || d.da_nop_bien_ban){
-    window._bscGateOK = true; try{ selType(loai, btnId); }catch(e){} return;
-  }
-  _bscPending = { loai: loai, btnId: btnId };
-  if (d.grace_used) _bscShowBlock(d);      // đã dùng ân hạn, chưa nộp → chặn hẳn
-  else _bscShowGrace(d);                     // ân hạn 30s
+  return d;   // null = lỗi/rớt mạng → cổng cho qua (không cản chấm công)
 }
 
 // Modal 30 giây ân hạn

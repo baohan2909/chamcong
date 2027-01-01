@@ -225,15 +225,25 @@
 #ns18-drawer .side-btn{flex:1 1 0!important;width:auto!important;height:44px!important;margin:0!important;padding:0 8px!important;border:1px solid var(--vien-2)!important;border-radius:var(--bo-o)!important;background:var(--mat)!important;color:var(--n-800)!important;box-shadow:none!important;font-size:13.5px!important;line-height:18px!important;font-weight:600!important}
 #ns18-drawer .side-ver{margin:4px 0 0!important;padding:14px 0!important;font-size:12px!important;line-height:16px!important;color:var(--chu-3)!important}
 
-/* ───── ĐẦU TRANG (điện thoại) — liền khối navy với băng tên trang ───── */
+/* ───── ĐẦU APP (điện thoại) [v19.5] — nền sáng, chữ navy; thẻ tên trang navy nằm dưới, có lề ───── */
 @media (max-width:899px){
-  body.ns18-shell .cc-header-name{color:#fff!important;font-size:15px!important;line-height:20px!important;font-weight:600!important}
-  body.ns18-shell .cc-header-meta{color:rgba(255,255,255,.72)!important;font-size:12.5px!important;line-height:17px!important}
-  body.ns18-shell .cc-header-meta .cc-clock-live{color:rgba(255,255,255,.72)!important;font-size:12.5px!important;font-weight:400!important}
-  body.ns18-shell #main-header :is(.cc-header-avatar,.cc-header-home-btn,.cc-header-bell-btn){width:42px!important;height:42px!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:var(--bo-o)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;box-shadow:none!important}
-  body.ns18-shell :is(.cc-header-home-btn,.cc-header-bell-btn) svg{width:20px!important;height:20px!important;color:#fff!important;stroke:#fff!important}
-  body.ns18-shell :is(.cc-header-home-btn,.cc-header-bell-btn):active{background:rgba(255,255,255,.22)!important}
-  body.ns18-shell #cc-header-bell-badge,#page-home.ns18 .hub-bell-dot{background:#E5484D!important;color:#fff!important;border:0!important;box-shadow:0 0 0 2px #0A1B3A!important}
+  body.ns18-shell .cc-header-name{color:var(--chu)!important;font-size:15px!important;line-height:20px!important;font-weight:700!important}
+  body.ns18-shell .cc-header-meta,body.ns18-shell .cc-header-meta .cc-clock-live{color:var(--chu-3)!important;font-size:12.5px!important;line-height:17px!important;font-weight:400!important}
+  body.ns18-shell #main-header :is(.cc-header-avatar,.cc-header-bell-btn){width:42px!important;height:42px!important;border-radius:var(--bo-o)!important}
+  body.ns18-shell #main-header .cc-header-avatar{border:0!important;background:var(--g-nut)!important;color:#fff!important;box-shadow:none!important}
+  body.ns18-shell #main-header .cc-header-bell-btn{border:1px solid var(--vien)!important;background:var(--mat)!important;color:var(--n-800)!important;box-shadow:0 1px 3px rgba(10,27,58,.06)!important}
+  body.ns18-shell .cc-header-bell-btn svg{width:20px!important;height:20px!important;color:var(--n-800)!important;stroke:var(--n-800)!important}
+  body.ns18-shell .cc-header-bell-btn:active{background:var(--n-100)!important}
+  body.ns18-shell #cc-header-bell-badge{background:#E5484D!important;color:#fff!important;border:0!important;box-shadow:0 0 0 2px var(--nen)!important}
+  /* đăng nhập: cùng ngôn ngữ — nền sáng, thẻ navy mang tên app, thẻ trắng nhập liệu */
+  #login-screen{background:var(--nen)!important}
+  .login-khung{gap:14px!important}
+  .login-logo-wrap{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;column-gap:14px!important;align-items:center!important;text-align:left!important;padding:18px!important;border-radius:20px!important;box-shadow:0 8px 24px rgba(10,27,58,.18)!important;
+    background:radial-gradient(90% 150% at 100% 120%,rgba(84,146,222,.72) 0%,rgba(42,98,159,.36) 42%,transparent 72%),linear-gradient(118deg,#0A1B3A 0%,#0F2A54 52%,#1A4478 100%)!important}
+  #login-screen .login-logo-icon{grid-row:1/3!important;width:56px!important;height:56px!important;margin:0!important;border-radius:14px!important;box-shadow:0 0 0 1px rgba(255,255,255,.22)!important}
+  #login-screen .login-title{align-self:end!important;font-size:20px!important;line-height:26px!important}#login-screen .login-sub{align-self:start!important;margin:2px 0 0!important;font-size:13px!important;line-height:18px!important}
+  #login-screen .login-box{border:1px solid var(--vien)!important;box-shadow:var(--bong)!important}
+  .login-ver{color:var(--chu-3)!important}
 }
 
 /* ───── CHUÔNG THÔNG BÁO ───── (transform trên điện thoại để nguyên: kéo xuống để đóng) */

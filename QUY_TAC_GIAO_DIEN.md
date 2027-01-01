@@ -16,6 +16,8 @@ Một nguồn duy nhất: `css/50-he-thong.css` (biến + thành phần `.nsh-*`
 - Chuyển sắc (`--g-dau`, `--g-nut`) chỉ ở băng đầu, nút chính, mục đang chọn trên khung. Thẻ nội dung nền trắng. Không lồng thẻ trong thẻ: bên trong thẻ dùng vạch ngăn mảnh.
 
 ## 3. Khung trang
+- [v19.5] Điện thoại: ĐẦU APP nền SÁNG đặc trùng nền trang (ảnh, tên, chuông), đứng yên khi cuộn; dưới nó là THẺ tên trang navy có lề 16, bo 18, cao 78. Không đặt mảng navy tràn lên vùng đồng hồ (iOS 26 phủ lớp mờ trắng).
+- Mục nào bên dưới nói "khối navy tràn viền" là kiểu cũ, bỏ qua.
 - Lề ngang do `.page` lo: 16px điện thoại, 28px máy tính, rộng tối đa 1440. Lớp bọc con KHÔNG thêm lề ngang → mọi khối thẳng mép trái–phải với nhau và với băng đầu.
 - Điện thoại: thanh đầu app và băng tên trang là MỘT khối navy tràn viền, bo đáy 26 — băng đầu PHẢI là con ĐẦU TIÊN của `.page`, hoặc con đầu tiên của khối bọc đầu tiên (trang dựng bằng JS). Cả trạng thái trống / không có quyền cũng phải có băng. Máy tính: thanh bên navy đậm, băng đầu là thẻ bo 16.
 - Băng đầu (`.nsh-dau`/`.cc-hero-page`) chỉ chứa con TRỰC TIẾP, không khối bọc: `.nsh-dau-ten` + 1 dòng `.nsh-dau-mo` bên trái · MỘT `.nsh-nut.kinh`/`.nsh-icon` bên phải (nhiều nút → bọc `.nsh-dau-nut`), cao 40, chữ nút nằm trong `<span>` (điện thoại tự ẩn chữ, phải có aria-label) · nhãn nhỏ `.nsh-dau-the`. Không tự đặt vị trí, cỡ, nền cho nút trong băng.
@@ -50,3 +52,17 @@ Tên trang 20 (PC 24)/800 · tên mục 16/800 · nội dung 14–14,5 · nhãn 
 ## 6. Không được có
 Vòng tròn/vòng cung/chấm trang trí trong băng đầu, màn đăng nhập, màn chờ · thẻ hay khối bên dưới trồi lên, đè lên băng đầu.
 Thanh/viền đè lên nhau · khối lệch mép · chữ bị cắt · ô cao thấp khác nhau trong một hàng · trang cuộn ngang · thanh cuộn kép · nút dính nhau (<8px) · nội dung chui dưới thanh dưới · vùng trống lớn vô nghĩa · nhấp nháy khi vẽ lại (giữ nội dung cũ tới khi có mới).
+
+## 7. MÁY TÍNH = PHẦN MỀM QUẢN TRỊ [v19.5] (css/51-quan-tri.css)
+Chủ app rất quan tâm phần này: phải gọn, đẹp, nhìn một màn được nhiều dòng, như phần mềm quản trị hàng đầu.
+- Danh sách từ 5 dòng trở lên trên máy tính = BẢNG: `.nsq-ds` (đặt `--cot` ở style) > `.nsq-dau` (tên cột) + `.nsq-nhom` (nhóm ngày/khu vực) + `.nsq-dong` (mỗi dòng cao ~54). CÙNG một HTML: điện thoại tự thành thẻ/dòng do tệp phân hệ xếp lại. KHÔNG bày thẻ to 2–3 cột cho dữ liệu dạng danh sách.
+- Nút trong dòng: `.nsq-nut` cao 32, rộng theo chữ, nằm cột cuối bên phải (`.nsq-viec`): Duyệt = `.chinh`, Từ chối/Xóa = `.do`, việc phụ chỉ hình = `.hinh` + title. TUYỆT ĐỐI không nút kéo giãn hết thẻ/hết màn.
+- Một hàng công cụ `.nsq-cu`: ô tìm (≤360) · ô lọc · nhóm thời gian · số kết quả `.nsq-dem` · nút chính sát phải. Không quá 2 hàng trước khi tới dữ liệu. Ô nhập không kéo hết màn.
+- Số liệu tóm tắt: `.nsq-so-dai` (một thẻ, các ô ngăn bằng vạch, cao ~70) thay cho hàng thẻ to; ô bấm được để lọc là `<button>`.
+- Chọn nhiều dòng: ô đánh dấu cột đầu + thanh `.nsq-loat`. Chi tiết: ngăn bên phải `.nsh-hop.ngan` hoặc hai khung `.nsq-doi`; không nhảy trang, giữ vị trí cuộn.
+- Biểu mẫu trên máy tính: rộng tối đa 760, 2 cột, nút ở góc phải dưới, rộng theo chữ.
+- Nội dung ít thì để gọn bên trái hoặc 2 cột, không kéo một dòng chữ ra 1400px.
+- Màn thử: 1280×800, 1440×900, 1920×1080.
+
+## 8. SỐ GIỜ [v19.5]
+Chỉ hiện SỐ thập phân, dấu phẩy, tối đa 1 số lẻ: `nsGio(7.5)` → "7,5"; `nsGioPhut(450)` → "7,5"; nghìn có dấu chấm "1.234,5". KHÔNG chữ "giờ/g/h/phút" cạnh số, KHÔNG dạng "7h30", "7g 30p". Đơn vị chỉ ghi MỘT lần ở tên cột/nhãn ("Tổng giờ", "Số giờ"). Giờ trong ngày (07:32) vẫn giữ dạng giờ:phút.

@@ -1,258 +1,123 @@
 // ════════════════════════════════════════════════════════════════════════
-// PWA Service Worker registration + update flow
+// [v19.5] CẬP NHẬT BẢN MỚI — MỘT ĐƯỜNG DUY NHẤT
+//   Trước: có 3 cơ chế chồng nhau; bảng "Có bản mới" hiện SAU khi tệp chạy nền đã tự kích hoạt → bấm Cập nhật là
+//   gửi lệnh vào chỗ trống, đơ mãi; và bảng vẫn hiện dù trang đã là bản mới.
+//   Nay: luôn so BẢN ĐANG CHẠY (APP_SETTINGS_DEFAULTS['sys.cache_version']) với bản mới nhất biết được
+//   (cài đặt trên máy chủ, hoặc tệp chạy nền sw.js). Chỉ khi MỚI HƠN THẬT mới làm gì:
+//     • vừa mở app / vừa quay lại app, không dở việc → nạp bản mới ngay sau màn chờ navy
+//     • app đang ẩn → nạp ngầm
+//     • đang làm dở (gõ chữ, hộp đang mở, quét mặt, trò chuyện) → hiện thẻ nhỏ "Có bản mới", bấm là nạp lại NGAY
+//   Cùng một bản tự nạp tối đa 2 lần trong 10 phút; nạp rồi mà vẫn bản cũ (mạng chưa kịp) thì thôi, không hiện lại liên tục.
 // ════════════════════════════════════════════════════════════════════════
-var _NS_MO_LUC = Date.now();   // [v18.258] thời điểm trang vừa tải
-
-// ════════════════════════════════════════════════════════════════════════
-// [v18.258] CẬP NHẬT NHANH — so bản ĐANG CHẠY (APP_SETTINGS_DEFAULTS['sys.cache_version'], nâng mỗi lần
-//   phát hành) với bản trên MÁY CHỦ (app_settings 'sys.cache_version', chỉ đặt SAU KHI web đã triển khai xong).
-//   Máy chủ mới hơn → xoá bộ nhớ đệm app (giữ model khuôn mặt) + tải lại bằng địa chỉ có ?cn=<bản> để
-//   vượt bộ nhớ đệm trình duyệt/CDN → mở app là lên bản mới trong vài giây.
-//   An toàn: đang quét mặt / đang mở camera / đang trò chuyện Chia sẻ → HOÃN tới lúc app chuyển nền.
-//   Chống lặp: mỗi bản thử tối đa 2 lần trong một phiên (web chưa kịp trả bản mới thì thôi, để cơ chế cũ lo).
-//   Kiểm khi: nạp cài đặt lúc khởi động (_applySettingsToRuntime) + mỗi lần mở lại app (cách nhau ≥ 90 giây).
-// ════════════════════════════════════════════════════════════════════════
+var _NS_MO_LUC = Date.now();   // lúc trang vừa tải
 (function () {
-  // bỏ tham số ?cn=… khỏi thanh địa chỉ sau khi đã tải lại
+  // bỏ tham số ?cn=… khỏi thanh địa chỉ sau khi đã nạp lại
   try {
     var u = new URL(location.href);
     if (u.searchParams.has('cn')) { u.searchParams.delete('cn'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
   } catch (e) {}
   function soBan(v) { var m = String(v || '').match(/(\d+)\.(\d+)/); return m ? [Number(m[1]), Number(m[2])] : null; }
   function moiHon(a, b) { return !!(a && b && (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]))); }
-  function dangBan() {
+  function dangChay() { return String((window.APP_SETTINGS_DEFAULTS || {})['sys.cache_version'] || ''); }
+  function the() { return document.getElementById('pwa-update-banner'); }
+  function giauThe() { var b = the(); if (b) b.classList.remove('show'); }
+
+  // ── đang dở việc? ──
+  var goLuc = 0, moLai = Date.now(), dangNap = false, banCho = null, dong = {};
+  document.addEventListener('input', function (e) { if (e.isTrusted && !(e.target && e.target.type === 'search')) goLuc = Date.now(); }, true);
+  function dangDo() {
     try {
       if (window._nsBusy) return true;
       if (document.querySelector('.ns-face-modal')) return true;
-      if (document.getElementById('cs-tc')) return true;      // đang trò chuyện Chia sẻ bán hàng
-      var _lm = document.getElementById('ln-ma'), _lp = document.getElementById('ln-pw');   // [v19] đang gõ đăng nhập → không nạp lại
-      if (typeof SESSION !== 'undefined' && !SESSION && ((_lm && _lm.value) || (_lp && _lp.value))) return true;
+      if (document.getElementById('cs-tc')) return true;                                   // đang trò chuyện Chia sẻ bán hàng
+      if (Date.now() - goLuc < 10 * 60e3) return true;                                     // vừa gõ trong 10 phút qua
+      var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+      if (Array.prototype.some.call(document.querySelectorAll('.nsh-nen,.modal-overlay.show,.app-confirm-overlay.show'), function (x) { return x.getClientRects().length; })) return true;
+      if (typeof state !== 'undefined' && state && state.loai && !state.submitted) return true;   // đang chấm công dở
     } catch (e) {}
     return false;
   }
-  function hienBao() {
-    try {
-      if (document.visibilityState === 'hidden') return;
-      var t = document.createElement('div');
-      t.id = '_ns-cap-nhat';
-      t.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:99999;' +
-        'background:linear-gradient(135deg,#0A1B3A,#1D4A80);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:600;' +
-        'box-shadow:0 10px 30px rgba(10,27,58,.35),0 0 0 1px rgba(157,191,227,.35);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;white-space:nowrap';
-      t.textContent = 'Đang cập nhật bản mới…';
-      document.body.appendChild(t);
-    } catch (e) {}
-  }
-  var _dangCN = false;
-  window.nsKiemBanMoi = function (boQuaBan) {
-    try {
-      var sv = (window.APP_SETTINGS || {})['sys.cache_version'];
-      var cur = (window.APP_SETTINGS_DEFAULTS || {})['sys.cache_version'];
-      if (!moiHon(soBan(sv), soBan(cur))) { window._nsBanMoiCho = null; return false; }
-      var k = '_ns_cn_' + sv, n = 0;
-      try { n = Number(sessionStorage.getItem(k)) || 0; } catch (e) {}
-      if (n >= 2) return false;
-      if (!boQuaBan && dangBan()) { window._nsBanMoiCho = sv; return false; }
-      if (boQuaBan && dangBan() && document.visibilityState !== 'hidden') return false;
-      if (_dangCN) return true;
-      _dangCN = true;
-      try { sessionStorage.setItem(k, String(n + 1)); } catch (e) {}
-      if (typeof nsMoManCho === 'function' && Date.now() - _NS_MO_LUC < 15000) nsMoManCho(); else hienBao();
-      var tai = function () {
-        try { location.replace(location.pathname + '?cn=' + encodeURIComponent(sv) + location.hash); }
-        catch (e) { location.reload(); }
-      };
-      var p = [];
-      try { if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (x) { return x.indexOf('nonson-cache-') === 0; }).map(function (x) { return caches.delete(x); })); })); } catch (e) {}
-      try { if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); })); } catch (e) {}
-      Promise.race([Promise.all(p).catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })]).then(tai, tai);
-      return true;
-    } catch (e) { return false; }
-  };
-  // mỗi lần mở lại app (từ nền) → hỏi máy chủ bản mới nhất (nhẹ: chỉ đọc cài đặt, không vẽ lại giao diện)
-  var _lanHoi = Date.now();
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible' || Date.now() - _lanHoi < 90000) return;
-    _lanHoi = Date.now();
-    try {
-      if (typeof supa === 'undefined' || !supa) return;
-      supa.rpc('fn_get_all_settings').then(function (r) {
-        if (r && !r.error && r.data && r.data['sys.cache_version']) {
-          window.APP_SETTINGS = window.APP_SETTINGS || {};
-          window.APP_SETTINGS['sys.cache_version'] = r.data['sys.cache_version'];
-          window.nsKiemBanMoi();
-        }
-      });
-    } catch (e) {}
-  });
-})();
+  function soLan(v) { try { var o = JSON.parse(localStorage.getItem('_ns_cn') || '{}'); return o.v === v && Date.now() - o.luc < 10 * 60e3 ? o.n : 0; } catch (e) { return 0; } }
+  function ghiLan(v) { try { localStorage.setItem('_ns_cn', JSON.stringify({ v: v, n: soLan(v) + 1, luc: Date.now() })); } catch (e) {} }
 
-(function() {
-  if (!('serviceWorker' in navigator)) return;
-  
-  let _newWorker = null;
-  let _swReg = null;
-  
-  // Helper: trigger check update
-  function _checkForUpdate() {
-    if (_swReg && _swReg.update) {
-      _swReg.update().catch(()=>{});
-    }
+  // ── nạp bản mới: xoá bộ nhớ đệm app (giữ dữ liệu khuôn mặt) rồi mở lại; không bao giờ treo ──
+  function nap(v) {
+    if (dangNap) return; dangNap = true; ghiLan(v); giauThe();
+    if (document.visibilityState !== 'hidden' && typeof nsMoManCho === 'function') nsMoManCho();
+    var di = false;
+    function mo() { if (di) return; di = true; try { location.replace(location.pathname + '?cn=' + encodeURIComponent(v) + location.hash); } catch (e) { location.reload(); } }
+    var viec = [];
+    try { if (window.caches) viec.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (x) { return x.indexOf('nonson-cache-') === 0; }).map(function (x) { return caches.delete(x); })); })); } catch (e) {}
+    Promise.all(viec).then(mo, mo);
+    setTimeout(mo, 1200);
+    setTimeout(function () { location.reload(); }, 6000);   // lưới cuối: trình duyệt bỏ qua lệnh trên
   }
-  
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js', { scope: './' })
-      .then(reg => {
-        _swReg = reg;
-        console.log('[PWA] SW registered');
-        
-        // Check update mỗi 30 phút (background) + có nút manual check ở tab Tài khoản
-        setInterval(_checkForUpdate, 30 * 60 * 1000);
-        
-        // Check update khi tab quay lại visible (user mở lại app)
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) {
-            console.log('[PWA] Tab visible — checking update');
-            _checkForUpdate();
-          }
-        });
-        
-        // Check update khi mạng quay lại online
-        window.addEventListener('online', () => {
-          console.log('[PWA] Network online — checking update');
-          _checkForUpdate();
-        });
-        
-        // Check update khi focus vào window
-        window.addEventListener('focus', _checkForUpdate);
-        
-        // Listen cho SW mới
-        reg.addEventListener('updatefound', () => {
-          _newWorker = reg.installing;
-          if (!_newWorker) return;
-          
-          _newWorker.addEventListener('statechange', () => {
-            // CHỈ hiện banner khi:
-            // 1. SW state = installed
-            // 2. CÓ controller cũ (= không phải lần install đầu tiên)
-            if (_newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              setTimeout(() => {
-                const b = document.getElementById('pwa-update-banner');
-                if (b) b.classList.add('show');
-              }, 1500);
-            }
-          });
-        });
-      })
-      .catch(err => console.warn('[PWA] SW register failed:', err));
-    
-    let refreshing = false;
-    const _coChuTruoc = !!navigator.serviceWorker.controller;   // [v19] lần cài đầu tiên cũng bắn controllerchange → KHÔNG phải bản mới
-    function _nsReloadNow() { if (refreshing) return; refreshing = true; window.location.reload(); }
-    // [v18.177] TỰ CẬP NHẬT nhưng CHỌN THỜI ĐIỂM AN TOÀN để reload (NV không phải bấm banner,
-    //   cũng KHÔNG bị văng giữa lúc chấm công / quét khuôn mặt). SW mới activate nền → chỉ ĐÁNH DẤU
-    //   chờ; reload vào lúc: (1) app chuyển sang nền/ẩn (user không nhìn), (2) camera/quét mặt vừa đóng.
-    function _nsReloadIfSafe() {
-      if (!window._nsReloadPending || refreshing) return;
-      if (window._nsBusy) return;                         // đang mở camera / quét mặt → chờ
-      if (document.querySelector('.ns-face-modal')) return; // modal quét mặt đang mở → chờ
-      _nsReloadNow();
-    }
-    window._nsReloadIfSafe = _nsReloadIfSafe;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing || !_coChuTruoc) return;
-      // [v19] Trang đang chạy đã đúng bản của bộ nhớ đệm mới → không cần nạp lại (trước đây nạp thêm 1 lần → giật)
-      const c = navigator.serviceWorker.controller, cur = String((window.APP_SETTINGS_DEFAULTS || {})['sys.cache_version'] || '').replace(/^v/, '');
-      if (c && cur && !c._nsHoi) { const k = new MessageChannel(); let xong = false;
-        k.port1.onmessage = (e) => { if (xong) return; xong = true; const v = String((e.data && e.data.version) || ''); if (v && v.replace(/^nonson-v/, '') !== cur) _nsDanhDauCho(); };
-        setTimeout(() => { if (!xong) { xong = true; _nsDanhDauCho(); } }, 1500);
-        c.postMessage({ action: 'getVersion' }, [k.port2]); return; }
-      _nsDanhDauCho();
-    });
-    function _nsDanhDauCho() {
-      window._nsReloadPending = true;                     // KHÔNG reload ngay — chờ thời điểm an toàn
-      // [v18.258] CẬP NHẬT NHANH: vừa mở app (≤ 12 giây, chưa ai thao tác) → nạp bản mới NGAY, khỏi chờ chuyển nền
-      if (Date.now() - _NS_MO_LUC < 12000 && typeof SESSION !== 'undefined' && SESSION) { if (typeof nsMoManCho === 'function') nsMoManCho(); _nsReloadIfSafe(); }
-    }
-    // (1) App chuyển sang nền (ẩn) = lúc lý tưởng: reload ngầm, mở lại đã là bản mới (không ai thấy gián đoạn).
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') {
-        _nsReloadIfSafe();
-        if (window._nsBanMoiCho && typeof window.nsKiemBanMoi === 'function') window.nsKiemBanMoi(true);  // [v18.258]
-      }
-    });
-    // (2) KHÔNG reload lúc camera/quét mặt vừa ĐÓNG — vì bản ghi chấm công CHƯA gửi xong (camera đóng
-    //     TRƯỚC khi fn_ghi_cham_cong_v2 chạy). Reload "sau chấm công" đã do startCountdown() lo — nó CHỈ
-    //     chạy KHI SERVER XÁC NHẬN ghi công thành công (giờ công đã vào tab Giờ công). Giữ hàm no-op để
-    //     face engine gọi không lỗi. Trường hợp còn lại (giải trình, chỉ xem) → reload khi app chuyển nền.
-    window.nsReloadIfPending = function () { /* no-op: chờ app chuyển nền, hoặc startCountdown sau khi ghi công */ };
+
+  function coBan(v) {
+    if (dangNap) return true;
+    if (!moiHon(soBan(v), soBan(dangChay()))) { banCho = null; giauThe(); return false; }
+    banCho = v;
+    var conLuot = soLan(v) < 2;
+    if (document.visibilityState === 'hidden') { if (conLuot && !dangDo()) nap(v); return true; }
+    var vuaMo = Date.now() - _NS_MO_LUC < 12000 || Date.now() - moLai < 6000;
+    if (conLuot && vuaMo && !dangDo()) { nap(v); return true; }
+    if (conLuot && !dong[v]) { var b = the(); if (b) b.classList.add('show'); }
+    return true;
+  }
+  window.nsKiemBanMoi = function () { return coBan((window.APP_SETTINGS || {})['sys.cache_version']); };
+  window.pwaApplyUpdate = function () { nap(banCho || (window.APP_SETTINGS || {})['sys.cache_version'] || dangChay()); };
+  window.pwaDongCapNhat = function () { if (banCho) dong[banCho] = 1; giauThe(); };
+
+  function hoiMayChu() {
+    if (typeof supa === 'undefined' || !supa) return Promise.resolve(null);
+    return supa.rpc('fn_get_all_settings').then(function (r) {
+      var v = r && !r.error && r.data && r.data['sys.cache_version'];
+      if (v) { window.APP_SETTINGS = window.APP_SETTINGS || {}; window.APP_SETTINGS['sys.cache_version'] = v; coBan(v); }
+      return v || null;
+    }, function () { return null; });
+  }
+  var lanHoi = Date.now();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { if (banCho && soLan(banCho) < 2 && !dangDo()) nap(banCho); return; }
+    moLai = Date.now();
+    if (Date.now() - lanHoi >= 90000) { lanHoi = Date.now(); hoiMayChu(); }
   });
-  
-  window.pwaApplyUpdate = function() {
-    const b = document.getElementById('pwa-update-banner');
-    if (b) {
-      b.querySelector('.pwa-title').textContent = 'Đang cập nhật...';
-      b.querySelector('.pwa-sub').textContent = 'App sẽ tự khởi động lại';
-      const btn = b.querySelector('.pwa-action');
-      if (btn) btn.style.display = 'none';
-    }
-    if (_newWorker) {
-      _newWorker.postMessage({ action: 'skipWaiting' });
-    } else {
-      window.location.reload();
-    }
+
+  // ── tệp chạy nền (sw.js): chỉ dùng để giữ tệp trong máy + báo "có bản khác", không tự ý nạp lại trang ──
+  if ('serviceWorker' in navigator) {
+    var dangKy = null, coTruoc = !!navigator.serviceWorker.controller;
+    var kiem = function () { if (dangKy) dangKy.update().catch(function () {}); };
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
+        dangKy = reg; setInterval(kiem, 30 * 60 * 1000);
+        window.addEventListener('online', kiem);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) kiem(); });
+      }).catch(function (err) { console.warn('[PWA] SW register failed:', err); });
+      navigator.serviceWorker.addEventListener && navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!coTruoc) { coTruoc = true; return; }   // lần cài đầu tiên
+        var c = navigator.serviceWorker.controller; if (!c) return;
+        var k = new MessageChannel();
+        k.port1.onmessage = function (e) { coBan(e.data && e.data.version); };
+        c.postMessage({ action: 'getVersion' }, [k.port2]);
+      });
+    });
+  }
+
+  // Nút "Kiểm tra cập nhật" (Tài khoản, chân thanh bên): hỏi thẳng máy chủ, có bản mới thì nạp luôn
+  window.nsKiemTraTay = function () {
+    return hoiMayChu().then(function (v) {
+      if (v === null) { if (typeof nsToast === 'function') nsToast('Chưa kiểm tra được, xem lại mạng rồi thử lại.', 'error'); return false; }
+      if (moiHon(soBan(v), soBan(dangChay()))) { nap(v); return true; }
+      if (typeof nsToast === 'function') nsToast('Bạn đang dùng bản mới nhất (' + dangChay() + ').', 'success');
+      return false;
+    });
   };
-  
-  // [v9.45] Manual check update — gọi từ nút "Kiểm tra" ở tab Tài khoản
-  window.pwaManualCheckUpdate = async function() {
-    const btn = document.getElementById('btn-check-update');
-    if (!btn) return;
-    
-    // UI: disable + đổi text
-    const originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = 'Đang kiểm tra...';
-    
-    if (!_swReg) {
-      _showCheckToast('Không thể kiểm tra, vui lòng tải lại trang', 'error');
-      btn.disabled = false;
-      btn.textContent = originalText;
-      return;
-    }
-    
-    try {
-      // Snapshot SW hiện tại để compare sau update()
-      const hadWaitingBefore = !!_swReg.waiting;
-      const hadInstallingBefore = !!_swReg.installing;
-      
-      // Force check
-      await _swReg.update();
-      
-      // Đợi browser process update event (1.5s đủ để statechange fire nếu có bản mới)
-      await new Promise(r => setTimeout(r, 1500));
-      
-      // Check: có SW mới (installing/waiting/banner đã show) không?
-      const banner = document.getElementById('pwa-update-banner');
-      const bannerShown = banner && banner.classList.contains('show');
-      const hasNewSW = !!(_swReg.waiting || _swReg.installing || bannerShown);
-      
-      if (hasNewSW) {
-        _showCheckToast('Đã tìm thấy bản mới! Bấm "Cập nhật" trên banner', 'success');
-        // Show banner nếu chưa
-        if (banner && !bannerShown) banner.classList.add('show');
-      } else {
-        _showCheckToast('✓ Bạn đang dùng bản mới nhất', 'info');
-      }
-    } catch (err) {
-      console.warn('[PWA] Manual check failed:', err);
-      _showCheckToast('Không thể kiểm tra. Vui lòng thử lại sau', 'error');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = originalText;
-    }
+  window.pwaManualCheckUpdate = function () {
+    var b = document.getElementById('btn-check-update'), t = b && b.textContent;
+    if (b) { b.disabled = true; b.textContent = 'Đang kiểm tra…'; }
+    return window.nsKiemTraTay().then(function (co) { if (b && !co) { b.disabled = false; b.textContent = t; } });
   };
-  
-  // Toast nhỏ feedback — dùng chung nsToast
-  function _showCheckToast(msg, type) { if (typeof nsToast === 'function') nsToast(msg, type); }
+  window.nsReloadIfPending = function () {};   // tệp quét mặt còn gọi
 })();
 
 // ════════════════════════════════════════════════════════════════════════
