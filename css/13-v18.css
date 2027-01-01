@@ -13,19 +13,10 @@
   --ink:#14213A; --ink-2:#4A5670; --ink-3:#8A93A5;
   --line:#E6E2D8;
   --teal:var(--td-sang,#3FB6A8); --teal-deep:var(--td-dam,#1E5F63); --gold:#CBA45A;
-  --magenta:#D6006C; --red:#C6373C; --green:#2E8B57;
+  --magenta:#D6006C;
   --teal-tint:var(--td-nhat,#EEF6F5); --track:#EAEEF0;
-  --pink-card:#FCEFF5; --pink-line:#F3D4E2;
-  /* [v18.09] VÁ TOKEN TREO: các tên dưới KHÔNG được .ns18 định nghĩa lại nên rơi về
-     :root legacy (00-tokens) = xanh lá #1D9E75/#E1F5EE, xanh dương #185FA5, mù tạt #BA7517
-     → rò rỉ off-brand ở KPI/badge/note dùng var(--green-m/--blue/--amber/--green-lt/...).
-     Remap về on-brand, CHỈ trong .ns18 (539 người legacy giữ nguyên :root). */
-  --surface-2:#FBFAF7; --gold-d:#A9863F;
-  --green-m:#2E8B57; --green-lt:#E9F3ED; --green-bd:#BFE3D0;
-  --blue:var(--td-dam,#1E5F63); --blue-m:var(--td-sang,#3FB6A8); --blue-lt:var(--td-nhat,#EEF6F5); --blue-bd:rgba(var(--td-rgb,63,182,168),.35);
-  --amber:#A9863F; --amber-m:#CBA45A; --amber-lt:#FCF6E9; --amber-bd:rgba(203,164,90,.4);
+  --pink-card:#FCEFF5; --pink-line:#F3D4E2; --gold-d:#A9863F;
   --grad:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%));
-  --grad-mag:linear-gradient(135deg,#A80556 0%,#D6006C 100%);
   --shadow:0 1px 2px rgba(20,33,58,.06),0 8px 24px rgba(20,33,58,.08);
   --shadow-lg:0 2px 6px rgba(20,33,58,.08),0 16px 48px rgba(20,33,58,.14);
   --glow:0 0 16px rgba(var(--td-rgb,63,182,168),.45);
@@ -48,39 +39,21 @@
 .ns18 .btn-teal{background:var(--teal);color:#fff}
 .ns18 .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .ns18 .btn-ghost:hover{border-color:var(--teal);color:var(--teal-deep)}
-.ns18 .btn-primary{background:var(--ink);color:#fff}
+
 .ns18 .btn-mini{background:#fff;color:var(--teal-deep);border:1.5px solid var(--teal);border-radius:7px;padding:6px 11px;font-size:12.5px}
 .ns18 .btn-danger{background:transparent;color:var(--magenta);border:1.5px solid rgba(214,0,108,.35)}
 /* nút trong header (nền tối) */
 .ns18 .btn-hd{height:36px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.34);backdrop-filter:blur(6px);padding:0 16px;font-size:13px;border-radius:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-family:inherit}
 .ns18 .btn-hd svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
-/* btn-ai trong header giảm glow chói */
-.ns18 .cmdbar .btn-ai{box-shadow:0 4px 14px rgba(20,33,58,.25)}
-
-/* ===== THẺ CHỌN LỚN (.the-g) — active grad + glow ===== */
-.ns18 .the-g{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:13px 10px;text-align:center;cursor:pointer;transition:.15s}
-.ns18 .the-g-n{font-size:28px;font-weight:800;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
-.ns18 .the-g-t{font-size:11.5px;color:var(--ink-2);margin-top:5px;font-weight:600}
-.ns18 .the-g-t small{display:block;font-weight:400;color:var(--ink-3);font-size:10.5px}
-.ns18 .the-g.on{background:var(--grad);border-color:transparent;box-shadow:var(--glow)}
-.ns18 .the-g.on .the-g-n,.ns18 .the-g.on .the-g-t{color:#fff}
-.ns18 .the-g.on .the-g-t small{color:rgba(255,255,255,.8)}
-
-/* ===== SEGMENTED NHỎ — active teal-deep ĐẶC (không grad/glow) ===== */
-.ns18 .segbar{display:inline-flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
-.ns18 .segbar button{font-family:inherit;appearance:none;border:none;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2);padding:7px 15px;border-radius:7px}
-.ns18 .segbar button.on{background:var(--teal-deep);color:#fff}
 
 /* ===== CHIP (mục 12) ===== */
 .ns18 .chip{font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:20px;background:var(--teal-tint);color:var(--teal-deep);cursor:pointer;border:none}
 .ns18 .chip.on{background:var(--teal-deep);color:#fff}
-.ns18 .chip.mag{background:var(--pink-card);color:var(--magenta)}
-.ns18 .chip.mag.on{background:var(--magenta);color:#fff}
 
 /* ===== SEL / DATEBOX (mục 11) ===== */
 .ns18 .field{display:flex;flex-direction:column;gap:6px;min-width:150px}
 .ns18 .field>label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
-.ns18 .sel-btn{appearance:none;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;height:40px;padding:0 34px 0 13px;cursor:pointer;
+.ns18 .sel-btn{appearance:none;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--line);height:40px;padding:0 34px 0 13px;cursor:pointer;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234A5670' stroke-width='2'><path d='M4 6l4 4 4-4'/></svg>");background-repeat:no-repeat;background-position:right 11px center}
 .ns18 .sel-btn:hover{border-color:var(--teal)}
 .ns18 .sel-btn:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)}
@@ -91,7 +64,7 @@
 .ns18 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;box-shadow:var(--shadow)}
 .ns18 .search{flex:1;min-width:160px;position:relative}
 .ns18 .search input{width:100%;font-family:inherit;font-size:13.5px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;height:40px;padding:0 12px 0 36px}
-.ns18 .search input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)}
+.ns18 .search input:focus{outline:none;}
 .ns18 .search>svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--ink-3);fill:none;stroke-width:2}
 
 /* ===== THANH TIẾN ĐỘ (.kt-* — mục 10) ===== */
@@ -102,58 +75,13 @@
 .ns18 .kt-song{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);width:40%;transform:translateX(30%)}
 .ns18 .kt-pct{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#fff;font-size:11px;font-weight:800}
 
-/* ===== THẺ SỐ LỚN (.tq-lon-so — mục 9) + KPI card ===== */
-.ns18 .kpi{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
-.ns18 .kpi::after{content:"";position:absolute;right:-34px;top:-34px;width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.16),rgba(var(--td-rgb,63,182,168),.04) 70%)}
-.ns18 .kpi.alert{background:var(--pink-card);border-color:var(--pink-line)}
-.ns18 .kpi.alert::after{background:radial-gradient(circle at 40% 40%,rgba(214,0,108,.14),rgba(214,0,108,.03) 70%)}
-.ns18 .k-lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);position:relative}
-.ns18 .tq-lon-so{font-size:42px;font-weight:800;line-height:1;margin-top:10px;color:var(--magenta);position:relative;letter-spacing:-1px;font-variant-numeric:tabular-nums}
-.ns18 .tq-lon-so small{font-size:15px;font-weight:600;color:var(--ink-3);letter-spacing:0;margin-left:4px}
-.ns18 .kpi.teal .tq-lon-so{color:var(--teal-deep)}
-.ns18 .k-sub{font-size:12px;margin-top:9px;position:relative;color:var(--ink-2)}
-.ns18 .k-up{color:var(--green);font-weight:600}
-.ns18 .k-dn{color:var(--red);font-weight:600}
-
-/* ===== BẢNG SỐ LIỆU (mục 13) ===== */
-.ns18 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
-.ns18 table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
-.ns18 .tbl th{text-align:center;vertical-align:middle;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);padding:12px 13px;background:#FBFAF7;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
-.ns18 .tbl th:first-child{text-align:left}
-.ns18 .tbl th .ar{color:var(--teal);margin-left:3px}
-.ns18 .tbl td{padding:11px 13px;text-align:center;vertical-align:middle;white-space:nowrap;border-bottom:1px solid var(--line)}
-.ns18 .tbl td:first-child{text-align:left;font-weight:600}
-.ns18 .tbl td.price{text-align:right;font-weight:600}
-.ns18 .tbl tr:last-child td{border-bottom:none}
-.ns18 .tbl tr.total td{background:#FBFAF7;font-weight:800;border-top:2px solid var(--line)}
-.ns18 .pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
-.ns18 .pill-ok{background:rgba(46,139,87,.14);color:var(--green)}
-.ns18 .pill-warn{background:rgba(203,164,90,.2);color:#8a6a1f}
-.ns18 .pill-dn{background:rgba(198,55,60,.13);color:var(--red)}
-
-/* ===== CARD / PANEL ===== */
-.ns18 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
-.ns18 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:17px;box-shadow:var(--shadow)}
-.ns18 .panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.ns18 .panel-h>b{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
-
-/* ===== CMDBAR (header — mục 4) — bong bóng CHÌM trong nền ===== */
-.ns18 .cmdbar{position:relative;color:#fff;border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow-lg);
-  background:
-    radial-gradient(circle at calc(100% - 119px) 60px, rgba(255,255,255,.09) 0 78px, transparent 79px),
-    radial-gradient(circle at calc(100% - 205px) calc(100% - 40px), rgba(203,164,90,.22) 0 48px, transparent 49px),
-    var(--grad)}
-.ns18 .cmdbar h1,.ns18 .cmdbar h2,.ns18 .cmdbar h3,.ns18 .cmdbar .cmdbar-title{color:#fff;font-size:20px;font-weight:800}
-.ns18 .cmdbar p,.ns18 .cmdbar .cmdbar-sub{color:rgba(255,255,255,.82);font-size:13px;margin:5px 0 0}
-.ns18 .cmdbar-row{display:flex;align-items:center;gap:12px;margin-top:15px;flex-wrap:wrap}
-
 /* ===== APP SHELL — sidebar desktop cố định (mục 7) ===== */
-#ns18-sidebar{display:none;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:246px;z-index:60;background:var(--surface);border-right:1px solid var(--line);padding:16px 13px;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink)}
-#ns18-sidebar .brand{display:flex;align-items:flex-start;gap:10px;padding:4px 6px 12px}
-#ns18-sidebar .brand .lg{width:34px;height:34px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;box-shadow:var(--glow);flex-shrink:0}
-#ns18-sidebar .brand b{color:var(--ink);font-size:14.5px;font-weight:800;display:block;line-height:1.15}
-#ns18-sidebar .brand small{color:var(--ink-3);font-size:10.5px;display:block;margin-top:2px}
-#ns18-sidebar .side-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin:0 -3px;padding:0 3px}
+#ns18-sidebar{display:none;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:246px;z-index:60;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink)}
+#ns18-sidebar .brand{display:flex;}
+#ns18-sidebar .brand .lg{display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#ns18-sidebar .brand b{font-weight:800;display:block;}
+#ns18-sidebar .brand small{display:block;}
+#ns18-sidebar .side-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
 #ns18-sidebar .spacer{height:4px}
 
 /* menu dùng chung sidebar + drawer */
@@ -166,10 +94,10 @@
 .ns18-nav .side-item.on{background:var(--grad);color:#fff;box-shadow:0 0 14px rgba(var(--td-rgb,63,182,168),.4)}
 
 /* khối user + nút — dùng chung sidebar + drawer */
-#ns18-sidebar .who,#ns18-drawer .who{border-top:1px solid var(--line);margin-top:8px;padding:12px 8px 2px}
-#ns18-sidebar .who b,#ns18-drawer .who b{font-size:13px;font-weight:800;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#ns18-sidebar .who small,#ns18-drawer .who small{font-size:11px;color:var(--ink-3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#ns18-sidebar .side-btn,#ns18-drawer .side-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:9px;padding:11px;border-radius:11px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit}
+
+#ns18-sidebar .who b,#ns18-drawer .who b{font-weight:800;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ns18-sidebar .who small,#ns18-drawer .who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ns18-sidebar .side-btn,#ns18-drawer .side-btn{display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit}
 #ns18-sidebar .side-btn svg,#ns18-drawer .side-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
 #ns18-sidebar .sb-dl,#ns18-drawer .sb-dl{background:var(--grad);color:#fff;box-shadow:var(--glow)}
 #ns18-sidebar .sb-out,#ns18-drawer .sb-out{background:transparent;color:var(--ink-2);border:1.5px solid var(--line);margin-top:8px}
@@ -190,22 +118,21 @@
 #ns18-bnav .bi{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--ink-3);background:none;border:none;font-family:inherit;cursor:pointer;padding:5px 2px;border-radius:12px;min-width:0}
 #ns18-bnav .bi svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 #ns18-bnav .bi span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#ns18-bnav .bi.on{color:#fff;background:var(--grad);box-shadow:0 4px 12px -2px rgba(var(--td-rgb2,30,95,99),.5)}
+
 /* [v18.256] mục "Chia sẻ" có chấm đếm; khi đủ 6 mục (.bn6) thu nhỏ chữ/biểu tượng để vừa 320–430px — 5 mục giữ nguyên */
 #ns18-bnav .bi{position:relative}
 #ns18-bnav .bi-dem{position:absolute;top:1px;left:calc(50% + 4px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--magenta,#D6006C);color:#fff;font:800 10px/16px 'Be Vietnam Pro',system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff,0 0 10px rgba(214,0,108,.45);pointer-events:none;box-sizing:border-box}
-#ns18-bnav .bi-dem[hidden]{display:none}
 
 /* ===== DRAWER điện thoại (menu đầy đủ) ===== */
-#ns18-drawer-bg{position:fixed;inset:0;z-index:70;background:rgba(20,33,58,.42);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+#ns18-drawer-bg{position:fixed;inset:0;z-index:70;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
 #ns18-drawer-bg.open{opacity:1;visibility:visible}
-#ns18-drawer{position:fixed;left:0;right:0;bottom:0;z-index:71;background:var(--surface);border-radius:20px 20px 0 0;max-height:84vh;overflow-y:auto;transform:translateY(101%);transition:transform .28s cubic-bezier(.22,.61,.36,1);padding:8px 14px calc(18px + env(safe-area-inset-bottom));font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;color:var(--ink)}
+#ns18-drawer{position:fixed;left:0;right:0;bottom:0;z-index:71;max-height:84vh;overflow-y:auto;transform:translateY(101%);padding:8px 14px calc(18px + env(safe-area-inset-bottom));font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;color:var(--ink)}
 #ns18-drawer.open{transform:translateY(0)}
-#ns18-drawer .grip{width:40px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 12px}
+
 /* [v18.20] SKELETON LOADING — khối shimmer thay chữ "Đang tải..." (JS 12-shell swap) */
-.ns18-skel{display:flex;flex-direction:column;gap:12px;padding:6px 2px}
-.ns18-skel .sk-card{background:var(--surface,#fff);border:1px solid var(--line,#E6E2D8);border-radius:var(--r,14px);padding:14px;display:flex;flex-direction:column;gap:9px}
-.ns18-skel .sk-bar{height:13px;border-radius:7px;background:linear-gradient(90deg,var(--track,#EAEEF0) 25%,#F5F3EE 37%,var(--track,#EAEEF0) 63%);background-size:400% 100%;animation:ns18Shimmer 1.15s linear infinite}
+
+.ns18-skel .sk-card{display:flex;flex-direction:column;gap:9px}
+.ns18-skel .sk-bar{height:13px;border-radius:7px;animation:ns18Shimmer 1.15s linear infinite}
 .ns18-skel .w70{width:70%}
 .ns18-skel .w45{width:45%}
 @keyframes ns18Shimmer{from{background-position:100% 0}to{background-position:0 0}}
@@ -216,14 +143,10 @@
 /* [v18.14] LÀM MỚI drawer "Thêm" (Aroma: dòng dài nhìn không pro) →
    LƯỚI TILE 3 CỘT theo nhóm: nhãn nhóm uppercase, tile trắng ngà bo 12,
    icon teal trần + nhãn gọn; active = gradient. */
-#ns18-drawer .ns18-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 2px}
-#ns18-drawer .nav-sec{grid-column:1/-1;padding:13px 4px 3px}
+
 #ns18-drawer .side-item{flex-direction:column;align-items:center;justify-content:center;gap:7px;background:#FBFAF7;border:1px solid var(--line);border-radius:12px;padding:13px 6px;font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;min-height:74px}
-#ns18-drawer .side-item svg{width:22px;height:22px;stroke:var(--teal-deep)}
-#ns18-drawer .side-item span{flex:none;max-width:100%;white-space:normal;overflow-wrap:break-word;word-break:break-word;line-height:1.2}
+
 #ns18-drawer .side-item:hover{background:var(--teal-tint);color:var(--teal-deep)}
-#ns18-drawer .side-item.on{background:var(--grad);color:#fff;box-shadow:0 0 14px rgba(var(--td-rgb,63,182,168),.4)}
-#ns18-drawer .side-item.on svg{stroke:#fff}
 
 /* ============================================================
    BẬT SHELL — laptop (>=900px): sidebar + dời 246px, ẩn bottom-nav.
@@ -242,8 +165,8 @@
 }
 /* Chuông thông báo trong sidebar (thay cho header đã ẩn) */
 #ns18-sidebar .brand{justify-content:space-between}
-#ns18-sidebar .ns18-bell{position:relative;flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-2)}
-#ns18-sidebar .ns18-bell:hover{background:var(--teal-tint);color:var(--teal-deep)}
+#ns18-sidebar .ns18-bell{position:relative;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+
 #ns18-sidebar .ns18-bell svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 #ns18-sidebar .ns18-bell-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--magenta);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
 /* Topbar cũ nền trắng v18 khi shell bật (cả 2 khổ) */
@@ -259,20 +182,13 @@ body.ns18-shell #main-header{background:var(--surface);border-bottom:1px solid v
      translucent + saturate, viền trên mảnh, bóng hắt lên nhẹ. */
   body.ns18-shell #ns18-bnav{
     left:0;right:0;bottom:0;
-    border:none;border-top:1px solid rgba(230,226,216,.6);
-    border-radius:18px 18px 0 0;
     padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));
-    background:rgba(255,255,255,.80);
-    -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
-    box-shadow:0 -6px 24px rgba(20,33,58,.08);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);
   }
-  body.ns18-shell #ns18-bnav .bi{border-radius:14px;padding:6px 2px}
-  body.ns18-shell #ns18-bnav .bi.on{box-shadow:0 0 14px rgba(var(--td-rgb,63,182,168),.4)}  /* glow đều thay bóng lệch */
+
+    /* glow đều thay bóng lệch */
   body.ns18-shell #ns18-bnav.bn6{padding-left:4px;padding-right:4px}
-  body.ns18-shell #ns18-bnav.bn6 .bi{font-size:9.5px;gap:3px;padding:6px 0;min-height:48px;letter-spacing:-.1px}
-  body.ns18-shell #ns18-bnav.bn6 .bi svg{width:20px;height:20px}
-  /* toast nổi trên thanh */
-  body.ns18-shell .bh-toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
+
   /* [v18.24] NVAI (chat AI): ẩn thanh dưới (dock v18 KHÁC #bottom-nav legacy nên
      trước đây vẫn hiện, ĐÈ ô chat) + bỏ chừa chỗ đáy để chat kín màn. */
   body.nvai-active #ns18-bnav{display:none!important}
@@ -280,15 +196,14 @@ body.ns18-shell #main-header{background:var(--surface);border-bottom:1px solid v
 }
 @media (max-width:359px){
   body.ns18-shell #ns18-bnav.bn6{padding-left:2px;padding-right:2px}
-  body.ns18-shell #ns18-bnav.bn6 .bi{font-size:9px;letter-spacing:-.2px}
-  body.ns18-shell #ns18-bnav.bn6 .bi svg{width:19px;height:19px}
+
 }
 
 /* [v18.262] SỐ PHIÊN BẢN: chữ nhỏ dưới thanh menu (trong khoảng an toàn đáy iPhone, không chiếm chỗ bấm) + cuối ngăn Thêm / thanh bên PC */
-#ns18-bnav .bn-ver{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) * .45 + 1px);font:500 9px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(90,104,120,.62);pointer-events:none;white-space:nowrap}
+
 @media (max-width:899px){
   body.ns18-shell #ns18-bnav{padding-bottom:calc(11px + env(safe-area-inset-bottom,0px))}
 }
-#ns18-sidebar .side-ver,#ns18-drawer .side-ver{display:block;width:100%;margin-top:8px;padding:6px 4px;border:none;background:none;font:500 11px/1.3 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink-3);text-align:center;cursor:pointer;border-radius:8px}
-#ns18-sidebar .side-ver:hover,#ns18-drawer .side-ver:hover{color:var(--ink-2,#33465C);background:rgba(var(--td-rgb,63,182,168),.08)}
+#ns18-sidebar .side-ver,#ns18-drawer .side-ver{display:block;width:100%;border:none;background:none;font:500 11px/1.3 'Be Vietnam Pro',system-ui,sans-serif;text-align:center;cursor:pointer;border-radius:8px}
+#ns18-drawer .side-ver:hover{background:rgba(var(--td-rgb,63,182,168),.08)}
 #ns18-sidebar .side-ver:disabled,#ns18-drawer .side-ver:disabled{opacity:.75;cursor:default}

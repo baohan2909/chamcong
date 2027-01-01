@@ -17,7 +17,6 @@
 let bgqlSub = 'suvu';
 let bgqlInnerTab = 'suvu';  // [v13.28] 'suvu' | 'tienchi'
 let bgqlSuVuCache = null;
-let bgqlTienChiCache = null;
 let bgqlSuVuFilter = { trang_thai:[], muc_do:'all', khu_vuc:'all', ma_ch:null, nguoi_xu_ly:'all', nhom:[], muc_con:[], range:'7d', customFrom:null, customTo:null };
 let bgqlDanhMucTS = null;          // [v13.71] danh mục tài sản — cho lọc hạng mục 2 cấp
 let bgqlHmExpanded = {};           // [v13.71] {key:true} nhóm đang xổ con
@@ -145,7 +144,7 @@ function bgqlRenderSuVuFilters(){
   const xlList = [...new Map(allRaw.filter(s=>s.nguoi_xu_ly_ma).map(s=>[s.nguoi_xu_ly_ma, s.nguoi_xu_ly_ten||s.nguoi_xu_ly_ma])).entries()].sort((a,b)=>(a[1]||'').localeCompare(b[1]||'','vi'));
   // [v13.91] Nút Chọn nhiều — mọi quản lý (ADMIN/QLNS/QLBH), chỉ tab "suvu"
   const isAdmin = (typeof SESSION !== 'undefined' && SESSION && ['ADMIN','QLNS','QLBH'].includes(SESSION.vaiTro));
-  const multiBtn = (isAdmin && bgqlInnerTab === 'suvu') ?
+  const multiBtn = isAdmin ?
     `<button class="nsh-nut phu nho${bgqlMultiSelectMode?' dang':''}" onclick="bgqlToggleMultiSelect()">${_bgSvg('<path d="M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M4 20l1.500 1.500L8 19M12 6h8M12 13h8M12 20h8"/>')}${bgqlMultiSelectMode?'Đóng chọn':'Chọn nhiều'}</button>` : '';
 
   if (bgqlInnerTab === 'suvu') {
@@ -198,34 +197,6 @@ function bgqlRenderSuVuFilters(){
         <button class="nsh-nut phu nho" onclick="bgqlExportSuVu()">${_bgSvg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}Xuất Excel</button>
       </div>
     `;
-  } else if (bgqlInnerTab === 'tienchi') {
-    const tc = bgqlTienChiCache || [];
-    const tcChList = [...new Map(tc.map(t => [t.ma_ch, t.ten_ch_snapshot||t.ma_ch])).entries()];
-    const tcKhuVucs = [...new Set(tc.map(t => t.khu_vuc).filter(k=>k))].sort();
-    cont.innerHTML = `
-      <div class="bgql-flt-row">
-        <select class="bg-tl-dropdown" onchange="bgqlSetFilterDD('range', this.value)">
-          <option value="today"${bgqlSuVuFilter.range==='today'?' selected':''}>Hôm nay</option>
-          <option value="7d"${bgqlSuVuFilter.range==='7d'?' selected':''}>7 ngày qua</option>
-          <option value="30d"${bgqlSuVuFilter.range==='30d'?' selected':''}>30 ngày qua</option>
-          <option value="custom"${bgqlSuVuFilter.range==='custom'?' selected':''}>Tự chọn khoảng…</option>
-        </select>
-        ${tcKhuVucs.length>1 ? `<select class="bg-tl-dropdown" onchange="bgqlSetFilterDD('khu_vuc', this.value)">
-          <option value="all"${bgqlSuVuFilter.khu_vuc==='all'?' selected':''}>Mọi khu vực</option>
-          ${tcKhuVucs.map(k=>`<option value="${escHtml(k)}"${bgqlSuVuFilter.khu_vuc===k?' selected':''}>${escHtml(k)}</option>`).join('')}
-        </select>` : ''}
-      </div>
-      ${bgqlSuVuFilter.range === 'custom' ? `<div class="bgql-flt-row">
-        <input type="date" class="bg-tl-dropdown" value="${bgqlSuVuFilter.customFrom||''}" onchange="bgqlSetTcCustomFrom(this.value)">
-        <input type="date" class="bg-tl-dropdown" value="${bgqlSuVuFilter.customTo||''}" onchange="bgqlSetTcCustomTo(this.value)">
-      </div>` : ''}
-      ${tcChList.length>5 ? `<div class="bgql-flt-row">
-        <select class="bg-tl-dropdown" onchange="bgqlSetFilterDD('ma_ch', this.value)">
-          <option value="">Mọi cửa hàng</option>
-          ${tcChList.map(([k,v])=>`<option value="${escHtml(k)}"${bgqlSuVuFilter.ma_ch===k?' selected':''}>${escHtml(v)}</option>`).join('')}
-        </select>
-      </div>` : ''}
-    `;
   }
 
   const itabSV = document.getElementById('bgql-itab-suvu-c');
@@ -247,14 +218,9 @@ window.bgqlSetFilterDD = function(key, value){
   else if (key === 'ma_ch') bgqlSuVuFilter.ma_ch = value || null;
   else if (key === 'range') {
     bgqlSuVuFilter.range = value;
-    bgqlTienChiCache = null;
-    if (value !== 'custom') bgqlLoadTienChi();
-    else bgqlRenderSuVuFilters();  // Hiện datepicker
-    return;
   }
   bgqlRenderSuVuFilters();
-  if (bgqlInnerTab === 'suvu') bgqlRenderSuVuList();
-  else bgqlRenderTienChiList();
+  bgqlRenderSuVuList();
 };
 
 // [v13.72] Ô tìm cửa hàng / khu vực + sắp xếp
@@ -313,42 +279,6 @@ window.bgqlSetSvCustomFrom = function(v){ bgqlSvCustomFrom = v; if (bgqlSvCustom
 window.bgqlSetSvCustomTo = function(v){ bgqlSvCustomTo = v; if (bgqlSvCustomFrom) bgqlRenderSuVuList(); };
 window.bgqlSetSort = function(v){ bgqlSuVuSort = v || 'muc_do'; bgqlRenderSuVuList(); };
 window.bgqlSetNguoiXuLy = function(v){ bgqlSuVuFilter.nguoi_xu_ly = v || 'all'; bgqlRenderSuVuFilters(); bgqlRenderSuVuList(); };
-
-// [v13.31] Datepicker custom cho Tiền chi
-window.bgqlSetTcCustomFrom = function(v){ 
-  bgqlSuVuFilter.customFrom = v; 
-  if (bgqlSuVuFilter.customTo) bgqlLoadTienChi();
-};
-window.bgqlSetTcCustomTo = function(v){ 
-  bgqlSuVuFilter.customTo = v; 
-  if (bgqlSuVuFilter.customFrom) bgqlLoadTienChi();
-};
-
-window.bgqlSwitchInnerTab = function(t){
-  bgqlInnerTab = t;
-  document.getElementById('bgql-itab-suvu').classList.toggle('active', t==='suvu');
-  document.getElementById('bgql-itab-tienchi').classList.toggle('active', t==='tienchi');
-  document.getElementById('bgql-inner-suvu').style.display = t==='suvu' ? '' : 'none';
-  document.getElementById('bgql-inner-tienchi').style.display = t==='tienchi' ? '' : 'none';
-  bgqlRenderSuVuFilters();
-  if (t === 'suvu') bgqlRenderSuVuList();
-  else {
-    if (bgqlTienChiCache === null) bgqlLoadTienChi();
-    else bgqlRenderTienChiList();
-  }
-};
-
-// Legacy compat (cho code khác có thể gọi)
-window.bgqlSetFilter = function(k, v){
-  if (k === 'reset') bgqlSuVuFilter = { trang_thai:[], muc_do:'all', khu_vuc:'all', ma_ch:null, nhom:[], muc_con:[], range:'7d' };
-  else if (k === 'trang_thai') bgqlSuVuFilter.trang_thai = bgqlSuVuFilter.trang_thai === v ? 'all' : v;
-  else if (k === 'muc_do') bgqlSuVuFilter.muc_do = bgqlSuVuFilter.muc_do === v ? 'all' : v;
-  else if (k === 'khu_vuc') bgqlSuVuFilter.khu_vuc = v || 'all';
-  else if (k === 'ma_ch') bgqlSuVuFilter.ma_ch = v || null;
-  bgqlRenderSuVuFilters();
-  bgqlRenderSuVuList();
-};
-
 
 // [v17.45] Khớp 1 lựa chọn trạng thái (gồm cả mục tính toán trễ/sắp hết hạn) — dùng cho chọn nhiều
 function bgqlMatchStatusOpt(s, opt){
@@ -597,31 +527,6 @@ function bgqlFmtTimeShort(s){
 // ═════════════════════════════════════════════════════════════════════════
 //  ACTIONS — Tiếp nhận, Bắt đầu, Hoàn tất, Hủy
 // ═════════════════════════════════════════════════════════════════════════
-window.bgqlTiepNhan = async function(id){
-  if (!await bgHoi('Tiếp nhận sự vụ này?', 'Tiếp nhận sự vụ', 'Tiếp nhận')) return;
-  if (window._svActing) return; window._svActing = true;
-  try {
-    const { data, error } = await supa.rpc('fn_su_vu_tiep_nhan', {
-      p_id: id, p_ma_nv: SESSION.ma, p_ten_nv: SESSION.ten||SESSION.hoTen, p_vai_tro: SESSION.vaiTro
-    });
-    if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
-    showToast('✓ Đã tiếp nhận', 'ok');
-    bgqlLoadSuVu();
-  } catch(e){ showToast('⚠ '+e.message, 'warn'); }
-  finally { window._svActing = false; }
-};
-window.bgqlBatDau = async function(id){
-  if (window._svActing) return; window._svActing = true;
-  try {
-    const { data, error } = await supa.rpc('fn_su_vu_bat_dau_xu_ly', {
-      p_id: id, p_ma_nv: SESSION.ma, p_ten_nv: SESSION.ten||SESSION.hoTen, p_vai_tro: SESSION.vaiTro
-    });
-    if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
-    showToast('✓ Bắt đầu xử lý', 'ok');
-    bgqlLoadSuVu();
-  } catch(e){ showToast('⚠ '+e.message, 'warn'); }
-  finally { window._svActing = false; }
-};
 window.bgqlHoanTat = async function(id){
   if (typeof _laCuaHang==='function' && _laCuaHang()){ if(typeof showToast==='function') showToast('Tài khoản cửa hàng chỉ được xem','warn'); return; }  // [v18.28]
   const note = await _mucBGPrompt('Ghi chú đóng sự vụ (tùy chọn):', '', 'Hoàn tất');
@@ -928,8 +833,6 @@ window.bgqlSetTLRange = function(r){
 };
 window.bgqlSetTLCustomFrom = function(v){ bgqlTLCustomFrom = v; if (bgqlTLCustomTo) bgqlLoadTimeline(); };
 window.bgqlSetTLCustomTo = function(v){ bgqlTLCustomTo = v; if (bgqlTLCustomFrom) bgqlLoadTimeline(); };
-window.bgqlSetTLKV = function(v){ bgqlTimelineFilter.khu_vuc = v || 'all'; bgqlRenderTimeline(); };
-window.bgqlSetTLCh = function(v){ bgqlTimelineFilter.ma_ch = v || null; bgqlRenderTimeline(); };
 
 // [v17.62] Typeahead CH/khu vực cho Timeline — y chang tab Sự vụ
 let bgqlTlSearchTimer;
@@ -1178,8 +1081,6 @@ window.bgqlSetStatsRange = function(r){
 window.bgqlSetStatsDay = function(v){ bgqlStatsDay = v; if (v) bgqlLoadStats(); };
 window.bgqlSetStatsCustomFrom = function(v){ bgqlStatsCustomFrom = v; if (bgqlStatsCustomTo) bgqlLoadStats(); };
 window.bgqlSetStatsCustomTo = function(v){ bgqlStatsCustomTo = v; if (bgqlStatsCustomFrom) bgqlLoadStats(); };
-window.bgqlSetStatsKV = function(v){ bgqlStatsKhuVuc = v || null; bgqlLoadStats(); };
-window.bgqlSetStatsCh = function(v){ bgqlStatsMaCh = v || null; bgqlLoadStats(); };
 
 // Autocomplete tìm KV + CH gộp
 let bgqlStatsSearchTimer = null;
@@ -1585,51 +1486,7 @@ window.bgqlPrintOpenGallery = function(ma_ch, startIdx){
   if (imgs.length === 0) return;
   startIdx = Math.max(0, Math.min(startIdx||0, imgs.length-1));
   // [v18.249] Bộ xem ảnh chung
-  if (typeof nsXemAnh === 'function') { nsXemAnh(imgs.map(u => ({ src: u, ten: ch.ten_ch || ch.ma_ch })), startIdx); return; }
-
-  let ov = document.getElementById('bgql-gal-overlay');
-  if (ov) ov.remove();
-  ov = document.createElement('div');
-  ov.id = 'bgql-gal-overlay';
-  ov.className = 'bgql-gal-overlay';
-  ov.innerHTML = `
-    <div class="bgql-gal-top">
-      <div class="bgql-gal-title">${escHtml(ch.ten_ch||ch.ma_ch)}</div>
-      <button class="bgql-gal-close" onclick="bgqlPrintCloseGallery()">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div class="bgql-gal-scroll" id="bgql-gal-scroll">
-      ${imgs.map(u => `<div class="bgql-gal-slide"><img src="${u}"></div>`).join('')}
-    </div>
-    <button class="bgql-gal-nav bgql-gal-prev" onclick="bgqlPrintGalNav(-1)" aria-label="Trước">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-    </button>
-    <button class="bgql-gal-nav bgql-gal-next" onclick="bgqlPrintGalNav(1)" aria-label="Sau">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-    </button>
-    <div class="bgql-gal-counter"><span id="bgql-gal-cur">${startIdx+1}</span> / ${imgs.length}</div>
-  `;
-  document.body.appendChild(ov);
-  const scroll = document.getElementById('bgql-gal-scroll');
-  requestAnimationFrame(() => { scroll.scrollLeft = startIdx * scroll.clientWidth; });
-  scroll.addEventListener('scroll', () => {
-    const idx = Math.round(scroll.scrollLeft / Math.max(1, scroll.clientWidth));
-    const cur = document.getElementById('bgql-gal-cur');
-    if (cur) cur.textContent = Math.min(idx+1, imgs.length);
-  }, { passive: true });
-  ov.addEventListener('click', (e) => { if (e.target === ov) bgqlPrintCloseGallery(); });
-};
-window.bgqlPrintGalNav = function(dir){
-  const scroll = document.getElementById('bgql-gal-scroll');
-  if (!scroll) return;
-  const w = scroll.clientWidth;
-  const idx = Math.round(scroll.scrollLeft / Math.max(1, w));
-  scroll.scrollTo({ left: (idx + dir) * w, behavior: 'smooth' });
-};
-window.bgqlPrintCloseGallery = function(){
-  const ov = document.getElementById('bgql-gal-overlay');
-  if (ov) ov.remove();
+  nsXemAnh(imgs.map(u => ({ src: u, ten: ch.ten_ch || ch.ma_ch })), startIdx);
 };
 
 // ─── DO PRINT — render print HTML letterhead + đợi ảnh load + window.print() ──
@@ -1786,116 +1643,6 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
 //  [v13.28] TIỀN CHI — inner tab thứ 2 trong tab "Sự vụ" QL
 //  RPC fn_bg_tien_chi_list — cross-CH, WHERE tien_chi > 0
 // ═════════════════════════════════════════════════════════════════════════
-async function bgqlLoadTienChi(){
-  const list = document.getElementById('bgql-tienchi-list');
-  if (!list) return;
-  list.innerHTML = '<div class="ns-empty">Đang tải tiền chi...</div>';
-  try {
-    // Derive range từ bgqlSuVuFilter.range
-    const today = new Date();
-    const toStr = nsNgayVN(today);
-    let fromStr;
-    if (bgqlSuVuFilter.range === 'today') fromStr = toStr;
-    else if (bgqlSuVuFilter.range === '30d') {
-      const d = new Date(today); d.setDate(d.getDate()-30);
-      fromStr = nsNgayVN(d);
-    } else if (bgqlSuVuFilter.range === 'custom') {
-      // [v13.31] Custom range
-      if (!bgqlSuVuFilter.customFrom || !bgqlSuVuFilter.customTo) {
-        // Chưa chọn ngày → return empty
-        bgqlTienChiCache = [];
-        bgqlRenderSuVuFilters();
-        bgqlRenderTienChiList();
-        return;
-      }
-      fromStr = bgqlSuVuFilter.customFrom;
-    } else {
-      const d = new Date(today); d.setDate(d.getDate()-7);
-      fromStr = nsNgayVN(d);
-    }
-    const denStr = bgqlSuVuFilter.range === 'custom' ? (bgqlSuVuFilter.customTo || toStr) : toStr;
-    const { data, error } = await supa.rpc('fn_bg_tien_chi_list', {
-      p_tu_ngay: fromStr,
-      p_den_ngay: denStr,
-      p_ma_ch: bgqlSuVuFilter.ma_ch || null,
-      p_khu_vuc: (bgqlSuVuFilter.khu_vuc && bgqlSuVuFilter.khu_vuc !== 'all') ? bgqlSuVuFilter.khu_vuc : null,
-      p_limit: 1000000
-    });
-    if (error) throw error;
-    bgqlTienChiCache = Array.isArray(data) ? data : [];
-    bgqlRenderSuVuFilters();  // Refresh filters với cache mới
-    bgqlRenderTienChiList();
-  } catch(e){
-    list.innerHTML = nsLoiHtml(e.message, 'bgqlLoadTienChi()');
-  }
-}
-
-function bgqlRenderTienChiList(){
-  const list = document.getElementById('bgql-tienchi-list');
-  if (!list) return;
-  let arr = bgqlTienChiCache || [];
-  // Client-side filter cho khu_vuc + ma_ch (RPC đã filter, đây là double-safe)
-  if (bgqlSuVuFilter.khu_vuc && bgqlSuVuFilter.khu_vuc !== 'all') arr = arr.filter(t => t.khu_vuc === bgqlSuVuFilter.khu_vuc);
-  if (bgqlSuVuFilter.ma_ch) arr = arr.filter(t => t.ma_ch === bgqlSuVuFilter.ma_ch);
-
-  // Update badge inner tab Tiền chi
-  const itabTC = document.getElementById('bgql-itab-tienchi-c');
-  if (itabTC) {
-    if (arr.length > 0) { itabTC.style.display = ''; itabTC.textContent = arr.length; }
-    else itabTC.style.display = 'none';
-  }
-
-  if (arr.length === 0){
-    list.innerHTML = '<div class="nsh-trong">Không có khoản chi trong khoảng thời gian này.</div>';
-    return;
-  }
-  // Tổng tiền chi
-  const tongChi = arr.reduce((s, t) => s + (Number(t.tien_chi)||0), 0);
-
-  const groupByDay = {};
-  arr.forEach(t => {
-    const d = t.ngay_ban_giao;
-    if (!groupByDay[d]) groupByDay[d] = [];
-    groupByDay[d].push(t);
-  });
-  const days = Object.keys(groupByDay).sort((a,b)=>b.localeCompare(a));
-
-  list.innerHTML = `
-    <div class="bgql-tc-summary">
-      <div class="bgql-tc-summary-l">Tổng chi</div>
-      <div class="bgql-tc-summary-v">${bgFmtVN(tongChi)}<span style="font-size:13px;font-weight:600;opacity:.7"> đ</span></div>
-      <div class="bgql-tc-summary-s">${arr.length} khoản</div>
-    </div>
-    ${days.map(d => `
-      <div class="bg-tl-daysep">${bgqlFmtDayVN(d)} · ${groupByDay[d].length} khoản</div>
-      ${groupByDay[d].map(bgqlTienChiCardHtml).join('')}
-    `).join('')}
-  `;
-}
-
-function bgqlTienChiCardHtml(t){
-  const time = t.gio_ban_giao ? String(t.gio_ban_giao).slice(0,5) : '';
-  const tienChi = bgFmtVN(t.tien_chi || 0);
-  const ghiChu = t.tien_chi_ghi_chu || '';
-  return `
-    <div class="bgql-tienchi-card" onclick="bgOpenBanGiaoDetail('${t.id}')">
-      <div class="bgql-tc-head">
-        <span class="bgql-tienchi-tag">Chi phí</span>
-        <div class="bgql-tc-ch">${escHtml(t.ten_ch_snapshot || t.ma_ch)}</div>
-        <div class="bgql-tc-time">${time}</div>
-      </div>
-      <div class="bgql-tienchi-amount">
-        ${tienChi}<span class="bgql-tc-amount-dvi">đ</span>
-      </div>
-      ${ghiChu ? `<div class="bgql-tc-note">${escHtml(ghiChu)}</div>` : '<div class="bgql-tc-note bgql-tc-note-empty">(không có ghi chú)</div>'}
-      <div class="bgql-tc-foot">
-        <span>${escHtml(t.nguoi_ban_giao_ten || '')}${t.nguoi_ban_giao_chuc_vu ? ' · ' + escHtml(t.nguoi_ban_giao_chuc_vu) : ''}</span>
-        ${t.khu_vuc ? `<span class="bgql-tc-kv">${escHtml(t.khu_vuc)}</span>` : ''}
-      </div>
-    </div>
-  `;
-}
-
 
 // ═════════════════════════════════════════════════════════════════════════
 //  [v13.32] MODAL CHI TIẾT SỰ VỤ — universal drill-down
@@ -2293,20 +2040,6 @@ window.bgqlOpenThietBi = async function(ma_ch, ten_ch){
 // ═════════════════════════════════════════════════════════════════════════
 //  [v13.38] EXPORT CSV (Excel mở được) — sự vụ + thống kê
 // ═════════════════════════════════════════════════════════════════════════
-function bgqlExportCsv(filename, headers, rows){
-  const esc = v => {
-    const s = String(v == null ? '' : v);
-    return (s.includes(',')||s.includes('"')||s.includes('\n')) ? '"'+s.replace(/"/g,'""')+'"' : s;
-  };
-  // BOM UTF-8 để Excel hiển thị đúng tiếng Việt
-  const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
-}
 
 // [v13.74] Xuất Excel thật (.xlsx) qua SheetJS
 function _bgqlLoadSheetJS(){
@@ -2369,69 +2102,6 @@ window.bgqlExportThongKe = function(){
 //  [v13.38] WEB PUSH SUBSCRIBE — QL bật thông báo đẩy
 //  VAPID public key đọc từ app_settings key 'push.vapid_public'
 // ═════════════════════════════════════════════════════════════════════════
-function bgqlUrlB64ToUint8(base64String){
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const raw = atob(base64);
-  return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
-}
-
-window.bgqlEnablePush = async function(btn){
-  // [v18.260] dùng hệ thống thông báo đẩy mới (js/core/15-thong-bao-day.js · máy chủ day-thong-bao)
-  if (typeof window.tbdBat === 'function') {
-    if (btn) { btn.disabled = true; btn.textContent = 'Đang bật...'; }
-    try { await window.tbdBat(); showToast('✓ Đã bật thông báo đẩy trên thiết bị này', 'ok'); if (btn) btn.textContent = '✓ Đã bật thông báo'; }
-    catch (e) { showToast('⚠ Chưa bật được thông báo: ' + String((e && e.message) || e).slice(0, 120), 'warn'); if (btn) { btn.disabled = false; btn.textContent = 'Bật thông báo đẩy'; } }
-    return;
-  }
-  try {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      showToast('Thiết bị không hỗ trợ thông báo đẩy. iPhone: cần cài app vào màn hình chính (iOS 16.4+)', 'warn');
-      return;
-    }
-    if (btn) { btn.disabled = true; btn.textContent = 'Đang bật...'; }
-    
-    const perm = await Notification.requestPermission();
-    if (perm !== 'granted') {
-      showToast('Bạn đã từ chối quyền thông báo', 'warn');
-      if (btn) { btn.disabled = false; btn.textContent = 'Bật thông báo đẩy'; }
-      return;
-    }
-    
-    // Lấy VAPID public key từ app_settings
-    const { data: vapidRow, error: ve } = await supa.from('app_settings')
-      .select('value').eq('key', 'push.vapid_public').single();
-    if (ve || !vapidRow || !vapidRow.value) {
-      showToast('Hệ thống chưa cấu hình VAPID key (admin cần setup Edge Function)', 'warn');
-      if (btn) { btn.disabled = false; btn.textContent = 'Bật thông báo đẩy'; }
-      return;
-    }
-    const vapidKey = typeof vapidRow.value === 'string' ? vapidRow.value.replace(/"/g,'') : vapidRow.value;
-    
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: bgqlUrlB64ToUint8(vapidKey)
-    });
-    
-    const raw = sub.toJSON();
-    const { data, error } = await supa.rpc('fn_push_subscribe', {
-      p_ma_nv: SESSION.ma,
-      p_endpoint: raw.endpoint,
-      p_p256dh: raw.keys.p256dh,
-      p_auth: raw.keys.auth,
-      p_ua: navigator.userAgent.slice(0, 200)
-    });
-    if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
-    
-    showToast('✓ Đã bật thông báo đẩy trên thiết bị này', 'ok');
-    if (btn) { btn.textContent = '✓ Đã bật thông báo'; }
-  } catch(e){
-    showToast('⚠ ' + e.message, 'warn');
-    if (btn) { btn.disabled = false; btn.textContent = 'Bật thông báo đẩy'; }
-  }
-};
-
 
 // ═════════════════════════════════════════════════════════════════════════
 //  [v13.39] CẤU HÌNH AI TỔNG HỢP SÁNG — quản lý người nhận (ADMIN)

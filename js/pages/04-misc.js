@@ -266,7 +266,7 @@ function closeNotifPanel() {
   }
   
   // Đợi DOM ready
-  if (document.readyState === 'loading') {
+  if (document.readyState !== 'complete') {
     document.addEventListener('DOMContentLoaded', _attachDrag);
   } else {
     _attachDrag();

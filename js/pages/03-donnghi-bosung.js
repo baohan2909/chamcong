@@ -82,7 +82,6 @@ window.dycHoiLyDo=dycHoiLyDo;
 // ═══════════════════════════════════════════════════════════
 let _lcnvSubTab='lich'; // 'lich' | 'nghi'
 let _donCuaToi=null;
-let _dnAnhB64=null; // base64 ảnh đơn đang soạn
 
 function setLCNVSubTab(tab){
   _lcnvSubTab=tab;
@@ -196,109 +195,6 @@ function renderDonNghiCuaToi(){
       anh:linkAnh, anhChu:'Xem ảnh đơn đã gửi'
     });
   })).join('')+'</div>');
-}
-
-// ── Modal tạo đơn nghỉ phép mới ──
-function moFormTaoDonNghi(){
-  // Reset
-  _dnAnhB64=null;
-  const today=new Date();
-  document.getElementById('dn-ngay').value=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
-  document.getElementById('dn-lydo').value='';
-  document.getElementById('dn-anh-ico').innerHTML=DYC_IC.anh;
-  document.getElementById('dn-anh-txt').textContent='Chụp / chọn ảnh đơn';
-  document.getElementById('dn-anh-sub').textContent='Bắt buộc để QLNS đối soát';
-  document.getElementById('dn-anh-btn').classList.remove('done');
-  document.getElementById('dn-anh-file').value='';
-  document.getElementById('don-nghi-modal').classList.add('show');
-}
-function dongFormDonNghi(){
-  document.getElementById('don-nghi-modal').classList.remove('show');
-}
-
-function xuLyAnhDonNghi(input){
-  if(!input.files||!input.files[0])return;
-  const file=input.files[0];
-  const reader=new FileReader();
-  reader.onload=e=>{
-    const img=new Image();
-    img.onload=()=>{
-      const MAX=900;
-      const scale=Math.min(1,MAX/Math.max(img.width,img.height));
-      const canvas=document.createElement('canvas');
-      canvas.width=Math.round(img.width*scale);
-      canvas.height=Math.round(img.height*scale);
-      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-      _dnAnhB64=canvas.toDataURL('image/jpeg',0.78);
-      document.getElementById('dn-anh-ico').innerHTML=DYC_IC.tick;
-      document.getElementById('dn-anh-txt').textContent='Đã đính kèm đơn';
-      document.getElementById('dn-anh-sub').textContent='Bấm để chụp lại';
-      document.getElementById('dn-anh-btn').classList.add('done');
-    };
-    img.src=e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function guiDonNghiMoi(){
-  const ngay=document.getElementById('dn-ngay').value;
-  const lyDo=document.getElementById('dn-lydo').value.trim();
-  if(!ngay){showToast('Chọn ngày xin nghỉ.','err');return;}
-  if(!lyDo){showToast('Nhập lý do nghỉ.','err');return;}
-  // [v10.85] Setting bắt buộc ảnh + tối thiểu trước N ngày
-  const batBuocAnh = _getSetting('np.bat_buoc_anh', true);
-  if((batBuocAnh === true || batBuocAnh === 'true') && !_dnAnhB64){
-    showToast('Đơn nghỉ phép bắt buộc có ảnh đính kèm.','err');return;
-  }
-  const minTruoc = Number(_getSetting('np.toi_thieu_truoc_ngay', 0));
-  if(minTruoc > 0){
-    const now = new Date(); now.setHours(0,0,0,0);
-    const ngayXin = new Date(ngay + 'T00:00:00');
-    const diff = Math.floor((ngayXin - now) / (1000*60*60*24));
-    if(diff < minTruoc){
-      showToast('Phải xin nghỉ trước tối thiểu ' + minTruoc + ' ngày (hiện cách ' + diff + ' ngày).','err');return;
-    }
-  }
-  const btn=document.getElementById('dn-btn-send');
-  btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Đang gửi...';
-
-  // [v12-P3] Upload ảnh lên Storage trước, rồi gọi RPC
-  (async () => {
-    let anhUrl = '', anhPath = '';
-    if (_dnAnhB64) {
-      try {
-        const b64 = String(_dnAnhB64).replace(/^data:image\/\w+;base64,/, '');
-        const byteChars = atob(b64);
-        const bytes = new Uint8Array(byteChars.length);
-        for (let i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i);
-        const blob = new Blob([bytes], { type: 'image/jpeg' });
-        anhPath = ngay + '/' + SESSION.ma + '_' + Date.now() + '.jpg';
-        const { error: upErr } = await supa.storage.from('don-nghi-anh').upload(anhPath, blob, { contentType: 'image/jpeg' });
-        if (upErr) { showToast('Upload ảnh lỗi: ' + upErr.message, 'err'); btn.disabled=false; btn.textContent='Gửi đơn'; return; }
-        const { data: urlData } = supa.storage.from('don-nghi-anh').getPublicUrl(anhPath);
-        anhUrl = urlData ? urlData.publicUrl : '';
-      } catch(e) {
-        showToast('Upload ảnh lỗi.', 'err'); btn.disabled=false; btn.textContent='Gửi đơn'; return;
-      }
-    }
-    const { data: res, error } = await supa.rpc('fn_gui_don_nghi_phep', {
-      p_ma_nv: SESSION.ma,
-      p_ten_nv: SESSION.ten,
-      p_ngay_nghi: ngay,
-      p_ly_do: lyDo,
-      p_loai_nghi: 'Có lương',
-      p_anh_url: anhUrl,
-      p_anh_path: anhPath
-    });
-    btn.disabled=false;btn.textContent='Gửi đơn';
-    if(error || !res || !res.success){
-      showToast((res && res.error) || (error && error.message) || 'Lỗi gửi đơn.','err');
-      return;
-    }
-    showToast('✓ Đã gửi đơn nghỉ phép','ok');
-    dongFormDonNghi();
-    taiDonNghiCuaToi();
-  })().catch(()=>{btn.disabled=false;btn.textContent='Gửi đơn';showToast('Lỗi kết nối.','err');});
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -463,38 +359,6 @@ function _renderTCDash(list){
     html+=thieu.slice(0,10).map(c=>_dashDong(_dashEsc(c.ten_ch||c.ma_ch),'',(c.so_dang_ca||0)+' đang trong ca','nhat')).join('');
   } else html+=_dashTrong('Cửa hàng nào cũng có trưởng ca');
   box.innerHTML=html;
-}
-
-function _renderRankCH(ch){
-  const el=document.getElementById('dash-rank-ch');
-  if(!ch||!ch.length){el.innerHTML='<div class="dash-alert-empty">Không có dữ liệu</div>';return;}
-  el.innerHTML=ch.slice(0,10).map((c,i)=>`
-    <div class="dash-rank-item">
-      <div class="dash-rank-idx">${i+1}</div>
-      <div class="dash-rank-info">
-        <div class="dash-rank-name">${c.tenCH}</div>
-        <div class="dash-rank-sub">${c.khuVuc} · ${c.diLam}/${c.tongNV} NV · ${c.gioTT}</div>
-      </div>
-      <div class="dash-rank-val" style="color:${c.khongHD>0?'var(--red)':'var(--green)'}">${c.tyLeDiLam}</div>
-    </div>`).join('');
-}
-
-function _renderDashAlerts(alerts){
-  const el=document.getElementById('dash-alerts');
-  if(!alerts||!alerts.length){el.innerHTML='<div class="dash-alert-empty">Không có cảnh báo nào</div>';return;}
-  const iconMap={
-    CO_LICH_KHONG_TT:{cls:'warn',ico:nsIc('gio')},
-    KHONG_HOAT_DONG: {cls:'err', ico:nsIc('canh')},
-    DON_CHO_DUYET:   {cls:'info',ico:nsIc('bang')},
-    CH_THIEU_NHAN_SU:{cls:'err', ico:nsIc('cuaHang')},
-  };
-  el.innerHTML=alerts.slice(0,15).map(a=>{
-    const info=iconMap[a.loai]||{cls:'info',ico:nsIc('tin')};
-    return `<div class="dash-alert-item">
-      <div class="dash-alert-ico ${info.cls}">${info.ico}</div>
-      <div class="dash-alert-txt">${a.noiDung}</div>
-    </div>`;
-  }).join('');
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -882,11 +746,6 @@ async function guiBoSungCa(){
   }
 }
 
-function moDonNghiPhep(){
-  if(!SESSION)return;
-  goToPage('donnghi-acc');
-}
-
 function _getACCDNPRange(){
   if(_accDnpRange==='thangnay')  return _thangNay();
   if(_accDnpRange==='thangtruoc')return _thangTruoc();
@@ -1020,13 +879,6 @@ function _renderACCDnpNV(tu,den){
   }))).join('')+'</div>');
 }
 
-// [v18.100] HTML "Gửi đơn: ngày giờ" (thời điểm NV tạo/gửi đơn lên hệ thống)
-function _dnpNgayGui(createdAt){
-  if(!createdAt) return '';
-  try{ const _d=new Date(createdAt); if(isNaN(_d)) return '';
-    return '<div style="font-size:11px;color:var(--text-m);margin-top:4px">Gửi đơn: '+pad(_d.getDate())+'/'+pad(_d.getMonth()+1)+'/'+_d.getFullYear()+' '+pad(_d.getHours())+':'+pad(_d.getMinutes())+'</div>';
-  }catch(e){ return ''; }
-}
 function _renderACCDnpQL(){
   // Dùng lại logic renderDonNghiPhep nhưng đổi container
   const listEl=document.getElementById('accdnp-list');
@@ -1130,66 +982,6 @@ async function duyetDoiLichById(lcId, qd) {
     console.error('[Duyệt XDL] Catch:', e);
     showToast('Mất kết nối', 'warn');
   }
-}
-
-// Hàm duyệt đơn — dùng chung cho cả QLNS page Nhân sự và page Duyệt YC
-// [v11.6 Item 1] Fire-and-forget: fade out NGAY, server xử lý ngầm
-async function duyetDonNghi(maNV,ngay,tuan,qd,ghiChuQLNS,fromACC){
-  if(qd==='Từ chối' && !ghiChuQLNS){
-    ghiChuQLNS=await dycHoiLyDo('Lý do từ chối đơn này?');
-    if(!ghiChuQLNS)return;
-  }
-  const itemEl=document.querySelector(`[data-dnitem="${maNV}_${ngay}"]`);
-
-  // [v11.6 Item 1] Fade out / update NGAY trước khi gửi
-  if(itemEl){
-    if(currentPage==='duyetyc' || currentPage==='nhansu'){
-      // Fade out + remove
-      itemEl.style.transition='opacity .25s, max-height .25s, margin .25s';
-      itemEl.style.opacity='0';
-      itemEl.style.maxHeight='0';
-      itemEl.style.margin='0';
-      setTimeout(() => { try { itemEl.remove(); } catch(e){} }, 260);
-      // Update _ycData state NGAY
-      if(_ycData){
-        _ycData.donNghi = (_ycData.donNghi||[]).filter(d => !(d.maNV===maNV && d.ngay===ngay));
-        _ycDemLoat();
-        _updateYCDayCounts();
-      }
-    } else if(currentPage==='donnghi-acc'){
-      // Update trạng thái tại chỗ
-      const badge=itemEl.querySelector('.dnp-badge');
-      if(badge){
-        badge.classList.remove('dnpb-cho');
-        badge.classList.add(qd==='Đã duyệt' ? 'dnpb-ok' : 'dnpb-no');
-        badge.textContent = qd==='Đã duyệt' ? '✓ Đã duyệt' : '✗ Từ chối';
-      }
-      const dwrap = itemEl.querySelector('.ns-duyet-wrap');
-      if(dwrap) dwrap.style.display='none';
-    }
-  }
-  showToast((qd==='Đã duyệt'?'✓ Đã duyệt':'✗ Đã từ chối'), 'ok');
-
-  // [v12-P3] Supabase RPC
-  (async () => {
-    const { data: dn, error: e1 } = await supa.from('don_nghi')
-      .select('id').eq('ma_nv', maNV).eq('ngay_nghi', ngay)
-      .limit(1).maybeSingle();
-    if (e1 || !dn) { showToast('Không tìm thấy đơn để duyệt', 'warn'); return; }
-    const { data: res, error } = await supa.rpc('fn_duyet_don_nghi', {
-      p_id: dn.id,
-      p_quyet_dinh: qd,
-      p_ma_nguoi_duyet: SESSION.ma,
-      p_ghi_chu: ghiChuQLNS || null
-    });
-    if(error || !res || !res.success){
-      showToast('⚠ ' + ((res && res.error) || (error && error.message) || 'Server lỗi'), 'warn');
-    } else {
-      _silentUpdateAccBadges();
-    }
-  })().catch(()=>{
-    showToast('Mất kết nối - đang đồng bộ', 'warn');
-  });
 }
 
 // [v11.4 NS-01 + NS-03a] Cập nhật count trong day-header sau khi remove item

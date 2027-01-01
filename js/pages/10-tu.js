@@ -124,7 +124,6 @@ function tuRenderPhieu(){
       goi:'Nếu có sai sót hoặc thắc mắc, nhập tại đây gửi quản trị...',td:tuThreadHtml(p.phanHoi)})+'</div>';
 }
 function tuThreadHtml(list){ return TC.traoDoi(list,_tuDt); }
-function tuTg(btn){ TC.gap(btn); }
 function tuToggleFb(){ const f=document.getElementById('tu-fb'); if(f){ f.style.display=f.style.display==='none'?'block':'none'; if(f.style.display==='block'){const i=document.getElementById('tu-fb-inp'); if(i)i.focus();} } }
 function tuConfirm(){
   if(!TU.phieu) return;
@@ -443,7 +442,7 @@ function tuAdReply(id){
 
 /* Globals */
 window.tuInitPage=tuInitPage; window.tuVerify=tuVerify; window.tuLoadKy=tuLoadKy;
-window.tuTg=tuTg; window.tuToggleFb=tuToggleFb; window.tuConfirm=tuConfirm; window.tuSendFb=tuSendFb;
+window.tuToggleFb=tuToggleFb; window.tuConfirm=tuConfirm; window.tuSendFb=tuSendFb;
 window.tuAdminInitPage=tuAdminInitPage; window.tuAdminVerify=tuAdminVerify;
 window.tuAdminSyncNow=tuAdminSyncNow; window.tuAdminImportData=tuAdminImportData; window.tuAdminLoad=tuAdminLoad;
 window.tuAdOpenAll=tuAdOpenAll; window.tuAdminToggleOne=tuAdminToggleOne; window.tuAdSetNgayNhan=tuAdSetNgayNhan;

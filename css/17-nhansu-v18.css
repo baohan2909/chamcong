@@ -22,25 +22,19 @@
   body.ns18-shell #page-donnghi-acc.ns18.active,
   body.ns18-shell #page-duyetyc.ns18.active{
     max-width:none!important;min-width:0!important;width:auto!important;
-    margin:0!important;padding:20px 26px 72px!important;display:block}
+    margin:0!important;display:block}
   /* Bung sát 2 mép: bỏ gutter 14px của các khối con trên desktop */
   #page-nhansu.ns18 .ns-subtabs,
-  #page-nhansu.ns18 .ns-filter,
-  #page-nhansu.ns18 .ns-time-row,
-  #page-nhansu.ns18 .ns-tabs,
-  #page-nhansu.ns18 .ns-stats-grid,
-  #page-nhansu.ns18 .ns-list,
-  #page-nhansu.ns18 .ns-updated,
-  #page-nhansu.ns18 .dnp-list,
-  #page-nhansu.ns18 .dnp-filter-row,
-  #page-nhansu.ns18 #dnp-bulk-bar,
-  #page-nhansu.ns18 .yc-bulk-bar,
-  #page-donnghi-acc.ns18 .ns-time-row,
-  #page-donnghi-acc.ns18 .dnp-filter-row,
-  #page-donnghi-acc.ns18 .dnp-list,
-  #page-duyetyc.ns18 .ns-time-row,
-  #page-duyetyc.ns18 .ns-subtabs,
-  #page-duyetyc.ns18 .yc-bulk-bar{margin-left:0!important;margin-right:0!important}
+#page-nhansu.ns18 .ns-time-row,
+#page-nhansu.ns18 .ns-updated,
+#page-nhansu.ns18 .dnp-list,
+#page-nhansu.ns18 #dnp-bulk-bar,
+#page-nhansu.ns18 .yc-bulk-bar,
+#page-donnghi-acc.ns18 .ns-time-row,
+#page-donnghi-acc.ns18 .dnp-list,
+#page-duyetyc.ns18 .ns-time-row,
+#page-duyetyc.ns18 .ns-subtabs,
+#page-duyetyc.ns18 .yc-bulk-bar{margin-left:0!important;margin-right:0!important}
   /* các subpanel: bỏ padding ngang cũ */
   #page-nhansu.ns18 #ns-sub-lichsu,
   #page-nhansu.ns18 #ns-sub-lichsucc,
@@ -64,20 +58,7 @@
   padding:5px;gap:5px;box-shadow:var(--shadow);flex-wrap:wrap}
 #page-nhansu.ns18 .ns-subtabs::-webkit-scrollbar,
 #page-duyetyc.ns18 .ns-subtabs::-webkit-scrollbar{display:none}
-#page-nhansu.ns18 .ns-subtab,
-#page-duyetyc.ns18 .ns-subtab{
-  flex:1 0 auto;background:transparent!important;border:none!important;box-shadow:none!important;
-  color:var(--ink-2)!important;font-family:inherit;font-weight:600!important;font-size:12.5px;
-  padding:9px 14px!important;border-radius:9px!important;cursor:pointer;position:relative;
-  white-space:nowrap;transition:.15s}
-#page-nhansu.ns18 .ns-subtab:hover,
-#page-duyetyc.ns18 .ns-subtab:hover{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
-#page-nhansu.ns18 .ns-subtab.active,
-#page-duyetyc.ns18 .ns-subtab.active{
-  background:var(--grad)!important;color:#fff!important;border:none!important;
-  box-shadow:var(--glow)!important;overflow:visible}
-#page-nhansu.ns18 .ns-subtab.active::before,
-#page-duyetyc.ns18 .ns-subtab.active::before{display:none!important;content:none!important}
+
 /* badge trên subtab → magenta */
 #page-nhansu.ns18 .ns-subtab-badge,
 #page-duyetyc.ns18 .ns-subtab-badge{background:var(--magenta)!important;color:#fff!important;
@@ -125,7 +106,7 @@
 #page-duyetyc.ns18 .gcql-date-inp:focus{box-shadow:inset 0 0 0 1.5px var(--teal),0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 #page-nhansu.ns18 .gcql-date-sep,
 #page-donnghi-acc.ns18 .gcql-date-sep,
-#page-duyetyc.ns18 .gcql-date-sep{color:var(--teal-deep)!important;font-weight:800}
+#page-duyetyc.ns18 .gcql-date-sep{font-weight:800}
 
 /* ============================================================
    F. SEARCH / FILTER (.ns-search .ns-suggest .dnp-filter-sel + yc filters)
@@ -139,12 +120,7 @@
 #page-nhansu.ns18 .ns-suggest{
   background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;
   box-shadow:var(--shadow-lg)!important}
-#page-nhansu.ns18 .dnp-filter-sel,
-#page-donnghi-acc.ns18 .dnp-filter-sel{
-  background:var(--surface)!important;border:1.5px solid var(--line)!important;border-radius:10px!important;
-  color:var(--ink)!important;font-family:inherit;font-weight:600}
-#page-nhansu.ns18 .dnp-filter-sel:focus,
-#page-donnghi-acc.ns18 .dnp-filter-sel:focus{border-color:var(--teal)!important}
+
 /* filter select/input của duyệt yêu cầu (inline border) */
 #page-duyetyc.ns18 #yc-filter-tt,
 #page-duyetyc.ns18 #yc-filter-q{
@@ -153,24 +129,8 @@
 #page-duyetyc.ns18 #yc-filter-tt:focus,
 #page-duyetyc.ns18 #yc-filter-q:focus{border-color:var(--teal)!important;outline:none;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 
-/* ============================================================
-   G. NHÂN SỰ — thẻ KPI (.ns-stats-grid / .ns-stat / .ns-stat-val)
-   ============================================================ */
-#page-nhansu.ns18 .ns-stat{
-  position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line);
-  border-radius:var(--r)!important;box-shadow:var(--shadow)!important;padding:13px 10px!important}
-#page-nhansu.ns18 .ns-stat::after{content:"";position:absolute;right:-24px;top:-24px;width:86px;height:86px;
-  border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.15),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
-#page-nhansu.ns18 .ns-stat-val{
-  font-size:26px!important;font-weight:800!important;letter-spacing:-.5px;position:relative;
-  font-variant-numeric:tabular-nums;line-height:1}
-#page-nhansu.ns18 .ns-stat-lbl{font-size:10.5px!important;color:var(--ink-2)!important;font-weight:600;position:relative;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* remap màu số về palette v18 (giữ ngữ nghĩa) — đè cả class lẫn inline */
-#page-nhansu.ns18 .ns-stat-val.ns-v-green{color:var(--green)!important}
-#page-nhansu.ns18 .ns-stat-val.ns-v-amber{color:#A9863F!important}
-#page-nhansu.ns18 .ns-stat-val.ns-v-blue{color:var(--teal-deep)!important}
-#page-nhansu.ns18 .ns-stat-val.ns-v-red{color:var(--red)!important}
+
 #page-nhansu.ns18 #ns-s-nghi{color:var(--magenta)!important}   /* Nghỉ phép (inline #C2185B) */
 #page-nhansu.ns18 #ns-s-tong{color:var(--ink)!important}       /* Tất cả */
 
@@ -180,25 +140,10 @@
 #page-nhansu.ns18 .ns-list{
   background:var(--surface)!important;border:1px solid var(--line);border-radius:var(--r)!important;
   box-shadow:var(--shadow)!important;overflow:hidden}
-#page-nhansu.ns18 .ns-item{border-bottom:1px solid var(--line)!important}
-#page-nhansu.ns18 .ns-ten{color:var(--ink)!important;font-weight:600}
+
 #page-nhansu.ns18 .ns-sub{color:var(--ink-2)!important}
 #page-nhansu.ns18 .ns-group-sep{
   background:var(--bg)!important;color:var(--ink-3)!important;border-bottom:1px solid var(--line)!important}
-#page-nhansu.ns18 .ns-group-dot{background:var(--teal)!important}
-/* pill trạng thái NV — v18 palette */
-#page-nhansu.ns18 .ns-badge{border-radius:999px;font-weight:600;white-space:nowrap}
-#page-nhansu.ns18 .nsb-dang{background:rgba(46,139,87,.14)!important;color:var(--green)!important}
-#page-nhansu.ns18 .nsb-ra{background:rgba(203,164,90,.20)!important;color:#8a6a1f!important}
-#page-nhansu.ns18 .nsb-ket{background:#EEF1F4!important;color:var(--ink-2)!important}
-#page-nhansu.ns18 .nsb-chua{background:var(--pink-card)!important;color:var(--magenta)!important}
-#page-nhansu.ns18 .nsb-loi{background:rgba(198,55,60,.13)!important;color:var(--red)!important}
-/* avatar theo trạng thái (fallback chữ) */
-#page-nhansu.ns18 .ns-av-dang{background:rgba(46,139,87,.14)!important;color:var(--green)!important}
-#page-nhansu.ns18 .ns-av-ra{background:rgba(203,164,90,.20)!important;color:#8a6a1f!important}
-#page-nhansu.ns18 .ns-av-ket{background:#EEF1F4!important;color:var(--ink-2)!important}
-#page-nhansu.ns18 .ns-av-chua{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
-#page-nhansu.ns18 .ns-av-loi{background:rgba(198,55,60,.13)!important;color:var(--red)!important}
 
 /* Nút duyệt/từ chối cảnh báo trong list (ns-btn-ok/no) + wrap */
 #page-nhansu.ns18 .ns-btn-ok{
@@ -224,7 +169,7 @@
 #page-donnghi-acc.ns18 .ns-btn-ok::before,#page-donnghi-acc.ns18 .ns-btn-no::before{display:none!important;content:none!important}
 
 /* FAB làm mới + dòng cập nhật */
-#page-nhansu.ns18 .ns-refresh{background:var(--grad)!important;box-shadow:var(--glow)!important;color:#fff!important}
+
 #page-nhansu.ns18 .ns-updated{color:var(--ink-3)!important}
 #page-nhansu.ns18 .ns-empty,
 #page-donnghi-acc.ns18 .dnp-empty,
@@ -234,94 +179,24 @@
    I. ĐƠN NGHỈ + DUYỆT YC — thẻ ngày/đơn (.dnp-* / .yc-day-*)
    Dùng chung 3 trang. Reskin card + badge + phụ kiện.
    ============================================================ */
-#page-nhansu.ns18 .dnp-day-head,
-#page-donnghi-acc.ns18 .dnp-day-head,
 #page-duyetyc.ns18 .yc-day-header{color:var(--ink)!important;font-weight:600}
-#page-nhansu.ns18 .dnp-day-cnt,
-#page-donnghi-acc.ns18 .dnp-day-cnt{background:var(--pink-card)!important;color:var(--magenta)!important}
+
 #page-duyetyc.ns18 .yc-day-count{background:var(--magenta)!important;color:#fff!important}
-/* card ngày (bọc rows ở trang ACC) */
-#page-nhansu.ns18 .dnp-card,
-#page-donnghi-acc.ns18 .dnp-card,
-#page-duyetyc.ns18 .dnp-card{
-  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;
-  box-shadow:var(--shadow)!important;overflow:hidden}
+
 /* item */
 #page-nhansu.ns18 .dnp-item,
 #page-donnghi-acc.ns18 .dnp-item,
 #page-duyetyc.ns18 .dnp-item{border-bottom-color:var(--line)!important}
-#page-nhansu.ns18 .dnp-name,
-#page-donnghi-acc.ns18 .dnp-name,
-#page-duyetyc.ns18 .dnp-name{color:var(--ink)!important;font-weight:600}
-#page-nhansu.ns18 .dnp-sub,
-#page-donnghi-acc.ns18 .dnp-sub,
-#page-duyetyc.ns18 .dnp-sub{color:var(--ink-2)!important}
-#page-nhansu.ns18 .dnp-av,
-#page-donnghi-acc.ns18 .dnp-av,
-#page-duyetyc.ns18 .dnp-av{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
+
 /* pill trạng thái đơn */
 #page-nhansu.ns18 .dnp-badge,
 #page-donnghi-acc.ns18 .dnp-badge,
 #page-duyetyc.ns18 .dnp-badge{border-radius:999px;font-weight:600;white-space:nowrap}
-#page-nhansu.ns18 .dnpb-cho,
-#page-donnghi-acc.ns18 .dnpb-cho,
-#page-duyetyc.ns18 .dnpb-cho{background:rgba(203,164,90,.20)!important;color:#8a6a1f!important}
-#page-nhansu.ns18 .dnpb-da,#page-nhansu.ns18 .dnpb-dd,
-#page-donnghi-acc.ns18 .dnpb-da,#page-donnghi-acc.ns18 .dnpb-dd,
-#page-duyetyc.ns18 .dnpb-da,#page-duyetyc.ns18 .dnpb-dd{background:rgba(46,139,87,.14)!important;color:var(--green)!important}
-#page-nhansu.ns18 .dnpb-tc,
-#page-donnghi-acc.ns18 .dnpb-tc,
-#page-duyetyc.ns18 .dnpb-tc{background:rgba(198,55,60,.13)!important;color:var(--red)!important}
-/* lý do + phụ kiện */
-#page-nhansu.ns18 .dnp-lydo,
-#page-donnghi-acc.ns18 .dnp-lydo,
-#page-duyetyc.ns18 .dnp-lydo{background:var(--teal-tint)!important;color:var(--ink-2)!important;border-radius:10px!important}
-#page-nhansu.ns18 .dnp-lydo-lbl,
-#page-donnghi-acc.ns18 .dnp-lydo-lbl,
-#page-duyetyc.ns18 .dnp-lydo-lbl{color:var(--teal-deep)!important}
-#page-nhansu.ns18 .dnp-anh-btn,
-#page-donnghi-acc.ns18 .dnp-anh-btn,
-#page-duyetyc.ns18 .dnp-anh-btn{color:var(--teal-deep)!important}
-#page-nhansu.ns18 .dnp-qlns-note,
-#page-donnghi-acc.ns18 .dnp-qlns-note,
-#page-duyetyc.ns18 .dnp-qlns-note{color:var(--teal-deep)!important}
-/* nút duyệt/từ chối đơn */
-#page-nhansu.ns18 .dnp-btn-ok,
-#page-donnghi-acc.ns18 .dnp-btn-ok,
-#page-duyetyc.ns18 .dnp-btn-ok{
-  background:var(--grad)!important;color:#fff!important;border:none!important;
-  box-shadow:var(--glow)!important;border-radius:10px!important;font-family:inherit}
-#page-nhansu.ns18 .dnp-btn-no,
-#page-donnghi-acc.ns18 .dnp-btn-no,
-#page-duyetyc.ns18 .dnp-btn-no{
-  background:transparent!important;color:var(--red)!important;border:1.5px solid rgba(198,55,60,.35)!important;
-  border-radius:10px!important;font-family:inherit}
-#page-nhansu.ns18 .dnp-btn-ok::before,#page-nhansu.ns18 .dnp-btn-no::before,
-#page-donnghi-acc.ns18 .dnp-btn-ok::before,#page-donnghi-acc.ns18 .dnp-btn-no::before,
-#page-duyetyc.ns18 .dnp-btn-ok::before,#page-duyetyc.ns18 .dnp-btn-no::before{display:none!important;content:none!important}
-/* mục "xin đổi lịch" (viền cam inline) → teal (2 id để thắng rule thẻ #yc-content) */
-#page-duyetyc.ns18 #yc-content > .dnp-item.xdl-item,
-#page-duyetyc.ns18 .dnp-item.xdl-item{
-  border:1px solid color-mix(in srgb,var(--teal) 32%,transparent)!important;background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent))!important;
-  background:linear-gradient(to right,var(--teal-tint) 0%,var(--surface) 55%)!important}
+
 /* yc-content: item không có card bọc → cho dáng thẻ v18 */
 #page-duyetyc.ns18 #yc-content > .dnp-item{
   background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;
   box-shadow:var(--shadow)!important;padding:12px 14px!important;margin-bottom:8px!important}
-
-/* ============================================================
-   J. BULK BAR (.yc-bulk-bar / .yc-bulk-btn) — cả nhansu + duyetyc
-   ============================================================ */
-#page-nhansu.ns18 .yc-bulk-ok,
-#page-duyetyc.ns18 .yc-bulk-ok{
-  background:var(--grad)!important;color:#fff!important;border:none!important;
-  box-shadow:var(--glow)!important;border-radius:10px!important;font-family:inherit;font-weight:600}
-#page-nhansu.ns18 .yc-bulk-no,
-#page-duyetyc.ns18 .yc-bulk-no{
-  background:var(--surface)!important;color:var(--red)!important;border:1.5px solid rgba(198,55,60,.35)!important;
-  border-radius:10px!important;font-family:inherit;font-weight:600}
-#page-nhansu.ns18 .yc-bulk-ok::before,#page-nhansu.ns18 .yc-bulk-no::before,
-#page-duyetyc.ns18 .yc-bulk-ok::before,#page-duyetyc.ns18 .yc-bulk-no::before{display:none!important;content:none!important}
 
 /* ============================================================
    K. LỊCH SỬ DUYỆT (#ns-sub-lichsu) — filter, KPI, card
@@ -331,29 +206,7 @@
   background:var(--surface)!important;border:1.5px solid var(--line)!important;border-radius:10px!important;
   color:var(--ink)!important;font-family:inherit;padding:9px 11px!important}
 #page-nhansu.ns18 .lsd-inp:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
-#page-nhansu.ns18 .lsd-lbl{color:var(--ink-3)!important;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-#page-nhansu.ns18 .lsd-sug{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:var(--shadow-lg)!important}
-/* nút Reset / Xuất Excel */
-#page-nhansu.ns18 .lsd-action-primary{
-  background:var(--grad)!important;color:#fff!important;border:none!important;box-shadow:var(--glow)!important;border-radius:10px!important}
-#page-nhansu.ns18 .lsd-action-secondary{
-  background:var(--surface)!important;border:1.5px solid var(--line)!important;color:var(--ink-2)!important;border-radius:10px!important}
-#page-nhansu.ns18 .lsd-action-primary::before,
-#page-nhansu.ns18 .lsd-action-secondary::before{display:none!important;content:none!important}
-/* thẻ KPI thống kê (dùng cho cả lịch sử chấm công) */
-#page-nhansu.ns18 .lsd-stat-card{
-  position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line)!important;
-  border-radius:var(--r)!important;box-shadow:var(--shadow)!important;padding:12px 8px!important}
-#page-nhansu.ns18 .lsd-stat-card::before{display:none!important;content:none!important}
-#page-nhansu.ns18 .lsd-stat-card::after{content:"";position:absolute;right:-22px;top:-22px;width:78px;height:78px;
-  border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.14),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
-#page-nhansu.ns18 .lsd-stat-card:hover{border-color:var(--teal)!important;transform:translateY(-1px)}
-#page-nhansu.ns18 .lsd-stat-card.active{border-color:var(--teal)!important;background:var(--teal-tint)!important;
-  box-shadow:0 0 0 2px rgba(var(--td-rgb,63,182,168),.2)!important}
-#page-nhansu.ns18 .lsd-stat-num{font-size:24px!important;font-weight:800!important;letter-spacing:-.5px;position:relative;
-  font-variant-numeric:tabular-nums;color:var(--ink)!important}
-#page-nhansu.ns18 .lsd-stat-lbl{color:var(--ink-2)!important;position:relative;font-weight:600;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* remap màu số (đè inline) — giữ ngữ nghĩa trạng thái */
 #page-nhansu.ns18 #lsd-stat-tong,#page-nhansu.ns18 #lscc-stat-tong{color:var(--ink)!important}
 #page-nhansu.ns18 #lsd-stat-chodet{color:#A9863F!important}
@@ -361,44 +214,7 @@
 #page-nhansu.ns18 #lsd-stat-duyet,#page-nhansu.ns18 #lscc-stat-hl{color:var(--green)!important}
 #page-nhansu.ns18 #lsd-stat-tuchoi,#page-nhansu.ns18 #lscc-stat-khl{color:var(--red)!important}
 #page-nhansu.ns18 #lscc-stat-auto{color:var(--teal-deep)!important}
-/* card từng dòng lịch sử duyệt */
-#page-nhansu.ns18 .lsd-card{
-  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
-#page-nhansu.ns18 .lsd-card::before{display:none!important;content:none!important}
-#page-nhansu.ns18 .lsd-card:hover{border-color:var(--teal)!important}
-#page-nhansu.ns18 .lsd-card-name{color:var(--ink)!important;font-weight:600}
-#page-nhansu.ns18 .lsd-card-meta{color:var(--ink-2)!important}
-#page-nhansu.ns18 .lsd-card-noidung{color:var(--ink-2)!important}
-#page-nhansu.ns18 .lsd-card-foot{color:var(--ink-3)!important}
-/* badge trạng thái lịch sử duyệt */
-#page-nhansu.ns18 .lsd-badge-ok{background:rgba(46,139,87,.14)!important;color:var(--green)!important}
-#page-nhansu.ns18 .lsd-badge-no{background:rgba(198,55,60,.13)!important;color:var(--red)!important}
-#page-nhansu.ns18 .lsd-badge-wait{background:rgba(203,164,90,.20)!important;color:#8a6a1f!important}
-#page-nhansu.ns18 .lsd-badge-fix{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
-/* trích dẫn giải trình/ghi chú */
-#page-nhansu.ns18 .lsd-quote-giai{background:#FCF6E9!important;border-left-color:var(--gold)!important}
-#page-nhansu.ns18 .lsd-quote-ghi{background:var(--bg)!important;border-left-color:var(--ink-3)!important}
-/* nút mini duyệt/từ chối/sửa */
-#page-nhansu.ns18 .lsd-btn-duyet{
-  background:var(--grad)!important;color:#fff!important;border:none!important;box-shadow:var(--glow)!important;font-family:inherit}
-#page-nhansu.ns18 .lsd-btn-duyet::before{display:none!important;content:none!important}
-#page-nhansu.ns18 .lsd-btn-tuchoi{
-  background:var(--surface)!important;color:var(--red)!important;border:1.5px solid rgba(198,55,60,.35)!important;font-family:inherit}
-#page-nhansu.ns18 .lsd-btn-sua{
-  background:var(--surface)!important;color:var(--teal-deep)!important;border:1.5px solid var(--teal)!important;font-family:inherit}
-/* nhóm gộp (lsd-group) */
-#page-nhansu.ns18 .lsd-group{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)}
-#page-nhansu.ns18 .lsd-group-name{color:var(--ink)!important}
-#page-nhansu.ns18 .lsd-group-meta{color:var(--ink-2)!important}
 
-/* ============================================================
-   L. LỊCH SỬ CHẤM CÔNG (#ns-sub-lichsucc) — item + nút
-   ============================================================ */
-#page-nhansu.ns18 .lscc-item{
-  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)}
-#page-nhansu.ns18 .lscc-item-line{color:var(--ink-2)!important}
-#page-nhansu.ns18 .lscc-item-line strong{color:var(--ink)!important}
-#page-nhansu.ns18 .lscc-avatar-fallback{background:var(--grad)!important;color:#fff!important}
 /* nút "Thêm ca thủ công" (inline #0F6E56) trong filter lịch sử CC */
 #page-nhansu.ns18 #ns-sub-lichsucc button[onclick="lscThemCa()"]{
   background:var(--grad)!important;color:#fff!important;box-shadow:var(--glow)!important;border-radius:10px!important;border:none!important}
@@ -411,10 +227,7 @@
 /* banner cảnh báo (inline vàng) → giữ nghĩa cảnh báo, phối gold v18 */
 #page-nhansu.ns18 #ns-sub-chuyenma [style*="#FEF3C7"]{
   background:#FCF6E9!important;border:1px solid var(--gold)!important;border-radius:var(--r)!important;color:#6b531f!important}
-/* segmented hướng chuyển */
-#page-nhansu.ns18 .cdm-huong-seg{background:var(--teal-tint)!important;border-radius:10px!important}
-#page-nhansu.ns18 .cdm-huong-btn{color:var(--ink-2)!important;font-family:inherit;border-radius:7px!important}
-#page-nhansu.ns18 .cdm-huong-btn.active{background:var(--teal-deep)!important;color:#fff!important;box-shadow:none!important}
+
 /* flow box */
 #page-nhansu.ns18 .cdm-flow-from{background:#FCF6E9!important;color:#6b531f!important}
 #page-nhansu.ns18 .cdm-flow-to{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
@@ -441,26 +254,15 @@
     display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;
     background:transparent!important;border:none!important;box-shadow:none!important;
     border-radius:0!important;overflow:visible!important;margin:12px 0 0!important}
-  #page-nhansu.ns18 .ns-list .ns-item{
-    background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;
-    box-shadow:var(--shadow)!important;align-items:center}
+
   #page-nhansu.ns18 .ns-list .ns-group-sep{grid-column:1/-1;border-bottom:none!important;padding:10px 2px 2px!important}
   #page-nhansu.ns18 .ns-list .ns-empty{grid-column:1/-1}
-
-  /* Đơn nghỉ (trang nhân sự): item card trong mỗi ngày flow nhiều cột */
-  #page-nhansu.ns18 .dnp-day-group{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;align-items:start;margin-bottom:16px}
-  #page-nhansu.ns18 .dnp-day-head{grid-column:1/-1;margin-bottom:0}
 
   /* [v18.32] Đơn nghỉ ACC desktop — Aroma Hình 4: "dồn cục về bên trái". GỐC: grid đặt ở
      #accdnp-list nhưng con là .dnp-day-group (cả cụm ngày) → 1-vài ngày dồn trái, phải trống.
      Chuyển grid VÀO .dnp-card (nơi chứa .dnp-item thật), giống nhansu(:451)/duyetyc(:464). */
   #page-donnghi-acc.ns18 #accdnp-list{display:block!important}
-  #page-donnghi-acc.ns18 #accdnp-list .dnp-day-group{margin-bottom:16px}
-  #page-donnghi-acc.ns18 #accdnp-list .dnp-day-head{grid-column:1/-1}
-  #page-donnghi-acc.ns18 #accdnp-list .dnp-card{
-    display:grid!important;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start;
-    background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;padding:0!important}
+
   #page-donnghi-acc.ns18 #accdnp-list .dnp-item{
     background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;
     box-shadow:var(--shadow)!important;margin:0!important}
@@ -482,21 +284,7 @@
     border-radius:var(--r)!important;box-shadow:var(--shadow)!important;
     padding:14px!important;margin:0!important;display:flex;flex-direction:column;min-height:0}
 
-  /* KPI nhân sự: mỗi khối .ns-stats-grid có 3 ô → 3 cột (repeat(6) làm 3 ô dồn nửa trái) */
-  #page-nhansu.ns18 .ns-stats-grid{grid-template-columns:repeat(3,1fr)}
-  #page-nhansu.ns18 .ns-stats-grid+.ns-stats-grid{margin-top:10px}
 }
-
-/* [v18.09] Đè legacy còn sót cụm Nhân sự/Duyệt (an toàn: chỉ .ns18 = NS00490) */
-/* Nút "Sửa" (loại Bổ sung ca) legacy = xanh dương #185FA5 → viền teal */
-#page-nhansu.ns18 .ns-btn-edit,
-#page-duyetyc.ns18 .ns-btn-edit{background:var(--surface)!important;color:var(--teal-deep)!important;border:1.5px solid var(--teal)!important}
-#page-nhansu.ns18 .ns-btn-edit::before,
-#page-nhansu.ns18 .ns-btn-edit::after,
-#page-duyetyc.ns18 .ns-btn-edit::before,
-#page-duyetyc.ns18 .ns-btn-edit::after{display:none!important;content:none!important}
-/* Bong bóng ::before xanh-lá của thẻ KPI .ns-stat (08-redesign radial #1D9E75) → tắt (đã có ::after teal) */
-#page-nhansu.ns18 .ns-stat::before{display:none!important;content:none!important}
 
 /* [v18.14] Duyệt yêu cầu + Nhân sự: quét thẻ XANH/HỒNG CŨ còn tồn (inline JS).
    Hồng cũ #C2185B → magenta; mint #E0F2F1 → teal-tint; ruột cam thẻ Xin đổi lịch
@@ -523,39 +311,14 @@
    ============================================================ */
 @media (max-width:899px){
   /* Bỏ margin ngang 14px legacy các khối con — thẳng gutter 10px trang */
-  #page-nhansu.ns18 .ns-header,
-  #page-nhansu.ns18 .ns-stats-grid,
-  #page-nhansu.ns18 .ns-toolbar,
-  #page-nhansu.ns18 .ns-list,
-  #page-nhansu.ns18 #ns-loi-list,
-  #page-donnghi-acc.ns18 .dnp-header,
-  #page-donnghi-acc.ns18 .dnp-toolbar,
-  #page-donnghi-acc.ns18 #accdnp-list,
-  #page-donnghi-acc.ns18 .dnp-list,
-  #page-duyetyc.ns18 .yc-header,
-  #page-duyetyc.ns18 .yc-toolbar,
-  #page-duyetyc.ns18 #yc-content{margin-left:0!important;margin-right:0!important}
-  /* KPI Nhân sự: đều tầm 76px, số 22px */
-  #page-nhansu.ns18 .ns-stat{min-height:76px;padding:12px 10px!important;display:flex;flex-direction:column;justify-content:center}
-  #page-nhansu.ns18 .ns-stat-val{font-size:22px!important;letter-spacing:-.5px}
-  #page-nhansu.ns18 .ns-stat-lbl{font-size:10px!important;margin-top:3px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #page-nhansu.ns18 .ns-stats-grid{gap:8px!important;margin-top:10px!important}
+  #page-nhansu.ns18 .ns-list,#page-donnghi-acc.ns18 #accdnp-list,#page-donnghi-acc.ns18 .dnp-list,#page-duyetyc.ns18 #yc-content{margin-left:0!important;margin-right:0!important}
+
   /* List NV: 1 thẻ card, item không viền/nền riêng — gạch chìm inset 16px */
   #page-nhansu.ns18 .ns-list{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important;overflow:hidden;padding:0!important}
-  #page-nhansu.ns18 .ns-list .ns-item,
-  #page-nhansu.ns18 .ns-item{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:12px 14px!important;position:relative;margin:0!important}
-  #page-nhansu.ns18 .ns-list .ns-item::after,
-  #page-nhansu.ns18 .ns-item::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:1px;background:var(--line)}
-  #page-nhansu.ns18 .ns-list .ns-item:last-child::after,
-  #page-nhansu.ns18 .ns-item:last-child::after{display:none}
+
   /* Đơn nghỉ acc + Duyệt YC: card gọn 12px, header ngày ink-2 uppercase */
-  #page-donnghi-acc.ns18 .dnp-item,
-  #page-duyetyc.ns18 .dnp-item,
-  #page-duyetyc.ns18 .xdl-item{padding:12px 14px!important;margin-bottom:8px!important}
-  #page-donnghi-acc.ns18 .dnp-day-head,
+  #page-donnghi-acc.ns18 .dnp-item,#page-duyetyc.ns18 .dnp-item{padding:12px 14px!important;margin-bottom:8px!important}
   #page-duyetyc.ns18 .yc-day-header{color:var(--ink-2)!important;font-size:11px!important;letter-spacing:.05em;text-transform:uppercase;padding:8px 2px 6px!important}
   /* Toolbar bar: 42px cao đều */
-  #page-nhansu.ns18 .ns-search,
-  #page-donnghi-acc.ns18 .dnp-search,
-  #page-duyetyc.ns18 .yc-search{height:42px}
+  #page-nhansu.ns18 .ns-search{height:42px}
 }

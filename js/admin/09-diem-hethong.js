@@ -115,7 +115,6 @@ function _diemHubPaint() {
 
 function diemHubSort(v) { _diemHub.sort = v || 'diem_asc'; _diemHubRender(); }
 function diemHubSetLoai(v) { _diemHub.loai = v || null; _diemHubPaint(); }
-function diemHubLoai(loai) { _diemHub.loai = (_diemHub.loai === loai) ? null : loai; _diemHubPaint(); }
 
 function _diemHubVeSo() {
   const el = document.getElementById('diem-hub-so'); if (!el) return;
@@ -487,6 +486,5 @@ window.diemHubLoad = diemHubLoad;
 window.diemHubThang = diemHubThang;
 window.diemHubSort = diemHubSort;
 window.diemHubSetLoai = diemHubSetLoai;
-window.diemHubLoai = diemHubLoai;
 window.diemHubToggle = diemHubToggle;
 window.diemHubMien = diemHubMien;

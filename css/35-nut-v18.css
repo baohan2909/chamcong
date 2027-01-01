@@ -105,10 +105,7 @@ body.ns18-shell .pq-inline-add:not(#_) .pq-inline-cancel{order:1}
 body.ns18-shell .scf-imp-acts:not(#_){display:flex;gap:8px}
 body.ns18-shell .scf-imp-acts:not(#_) .scf-btn.pri{order:2}
 body.ns18-shell .scf-imp-acts:not(#_) .scf-btn:not(.pri){order:1}
-body.ns18-shell .bgql-ms-r:not(#_) .bgql-act-primary{order:4}
-body.ns18-shell .bgql-ms-r:not(#_) .bgql-act-danger{order:3}
-body.ns18-shell .bgql-ms-r:not(#_) button[onclick="bgqlToggleMultiSelect()"]{order:2}
-body.ns18-shell .bgql-ms-r:not(#_) button[onclick="bgqlSelectAll()"]{order:1}
+
 body.ns18-shell div:has(> button[onclick="adm2CloseSuaLog()"]):not(#_) > button[onclick="adm2CloseSuaLog()"]{order:-1}
 
 /* ─── 6. NÚT NHỎ trong thẻ / hàng: 32px, bo 9px, chữ 600 ─── */
@@ -116,7 +113,6 @@ body.ns18-shell :is(.ns-btn-ok, .ns-btn-no, .btn-mini, .adm2-btn-sm, .nvai-mb-bt
   min-height:32px!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important;
   border-radius:9px!important;font-weight:600!important;line-height:1.2!important;box-sizing:border-box!important
 }
-body.ns18-shell .ct-row-del:not(#_){min-width:32px!important;display:inline-flex!important;align-items:center;justify-content:center;padding-left:0!important;padding-right:0!important}
 
 /* ─── 7. NÚT TRÊN THANH CÔNG CỤ (đứng cạnh ô nhập/ô chọn 36px): cao bằng ô nhập để thẳng hàng ─── */
 body.ns18-shell :is(.bgql-tool-btn, .bgql-msel-btn, .gd-reset-btn, .nvai-new-btn):not(#_){

@@ -287,7 +287,7 @@
       [40, 400].forEach(function (ms) { setTimeout(function () { datQuet(document.body); }, ms); });
     }, true);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', batDau); else batDau();
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', batDau); else batDau();
   window.nsQuetThanhPhan = function (el) { quetMot(el || document.body); };
   // Màn mở bằng goToPage mà không có cú bấm (tự chuyển, mở từ thông báo…) → vẫn quét lại ô ngày/ô chọn
   function bocGoToPage() {
@@ -298,7 +298,7 @@
     window.goToPage = moi;
   }
   bocGoToPage();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bocGoToPage);
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', bocGoToPage);
 
   /* ═════════════════ 5. EMOJI → ICON NÉT 2px (toàn app, tự động) ═════════════════
      Mọi emoji còn sót trong chữ hiển thị được thay bằng icon nét cùng bộ (stroke 2px, cỡ 1em, theo màu chữ).
@@ -400,7 +400,7 @@
     }
   });
   function batDauEmo() { emoQuet(document.body); moEmo.observe(document.body, { childList: true, subtree: true, characterData: true }); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', batDauEmo); else batDauEmo();
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', batDauEmo); else batDauEmo();
 
   /* ═════════════════ 6. CHẶN CUỘN NỀN KHI MỞ CỬA SỔ NỔI ═════════════════
      Bản rà soát 21/12: "Khi mở popup thì chặn scroll ở nền". Nhận biết chung cho MỌI cửa sổ (kể cả cửa sổ dựng bằng mã):

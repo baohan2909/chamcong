@@ -41,10 +41,6 @@ function muanonTagLabel(code) {
   const t = MUANON_TAGS.find(x => x.code === code);
   return t ? t.label : '';
 }
-function muanonTagShort(code) {
-  const t = MUANON_TAGS.find(x => x.code === code);
-  return t ? t.short : '';
-}
 
 // ─── [v19] BIỂU TƯỢNG dùng chung cho 2 màn mẫu nón (nhân viên + quản trị) ───
 const MN_IC = {
@@ -391,79 +387,14 @@ function muanonOpenLightboxFlat(idx) {
   muanonRenderLightbox();
 }
 
-function muanonCloseLightbox() {
-  _muanonLightbox = null;
-  const ov = document.getElementById('muanon-lightbox');
-  if (ov) {
-    ov.classList.remove('open');
-    setTimeout(() => ov.remove(), 200);
-  }
-}
-
-function muanonLightboxNav(dir) {
-  if (!_muanonLightbox) return;
-  const n = _muanonLightbox.items.length;
-  _muanonLightbox.idx = (_muanonLightbox.idx + dir + n) % n;
-  muanonRenderLightbox(true);
-}
-
-function muanonRenderLightbox(noAnimate) {
-  // [v18.249] Dùng bộ xem ảnh chung (vuốt qua lại, chụm phóng to, tải ảnh gốc)
-  if (_muanonLightbox && typeof nsXemAnh === 'function') {
-    const L = _muanonLightbox;
-    nsXemAnh(L.items.map(it => ({
-      src: it.url_full || it.url,
-      ten: [it.tag ? muanonTagLabel(it.tag) : '', it.tuan_code || L.tuan_code || '', it.ngay_gui ? _muanonFmtDateTime(it.ngay_gui) : ''].filter(Boolean).join(' · ')
-    })), L.idx);
-    _muanonLightbox = null;
-    return;
-  }
-  // Cleanup nếu đã đóng
-  if (!_muanonLightbox) {
-    const old = document.getElementById('muanon-lightbox');
-    if (old) old.remove();
-    return;
-  }
-
-  const item = _muanonLightbox.items[_muanonLightbox.idx];
-  if (!item) return;
-
-  const total = _muanonLightbox.items.length;
-  const tagLabel = item.tag ? muanonTagLabel(item.tag) : '';
-  const date = item.ngay_gui ? _muanonFmtDateTime(item.ngay_gui) : '';
-  const tuan = item.tuan_code || _muanonLightbox.tuan_code || '';
-
-  let ov = document.getElementById('muanon-lightbox');
-  if (!ov) {
-    ov = document.createElement('div');
-    ov.id = 'muanon-lightbox';
-    ov.className = 'muanon-lightbox';
-    document.body.appendChild(ov);
-  }
-
-  ov.innerHTML = `
-    <div class="muanon-lb-bar">
-      <button class="muanon-lb-close" onclick="muanonCloseLightbox()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-      <div class="muanon-lb-info">
-        <div class="muanon-lb-title">${escHtml(tuan)}${tagLabel ? ' · ' + escHtml(tagLabel) : ''}</div>
-        <div class="muanon-lb-sub">${date ? 'Gửi ' + date + ' · ' : ''}${_muanonLightbox.idx + 1}/${total}</div>
-      </div>
-    </div>
-    <div class="muanon-lb-stage">
-      <img src="${escHtml(item.url_full || item.url)}" alt="full" class="muanon-lb-img"/>
-    </div>
-    ${total > 1 ? `
-      <button class="muanon-lb-nav prev" onclick="muanonLightboxNav(-1)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-      <button class="muanon-lb-nav next" onclick="muanonLightboxNav(1)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
-    ` : ''}
-  `;
-  if (!noAnimate) requestAnimationFrame(() => ov.classList.add('open'));
+// [v18.249] Dùng bộ xem ảnh chung (vuốt qua lại, chụm phóng to, tải ảnh gốc)
+function muanonRenderLightbox() {
+  const L = _muanonLightbox; _muanonLightbox = null;
+  if (!L) return;
+  nsXemAnh(L.items.map(it => ({
+    src: it.url_full || it.url,
+    ten: [it.tag ? muanonTagLabel(it.tag) : '', it.tuan_code || L.tuan_code || '', it.ngay_gui ? _muanonFmtDateTime(it.ngay_gui) : ''].filter(Boolean).join(' · ')
+  })), L.idx);
 }
 
 // ─── FORMAT HELPER bổ sung ──────────────────────────────────────────────────
@@ -780,5 +711,3 @@ window.muanonSwitchTab = muanonSwitchTab;
 window.muanonFilterTag = muanonFilterTag;
 window.muanonOpenLightboxGroup = muanonOpenLightboxGroup;
 window.muanonOpenLightboxFlat = muanonOpenLightboxFlat;
-window.muanonCloseLightbox = muanonCloseLightbox;
-window.muanonLightboxNav = muanonLightboxNav;

@@ -1,5 +1,4 @@
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxe1-r_QzRscqIRixNuZe3Rgw3Fq2mDRJo0_5BIyAA5dzyTk50SR-BHCARr80DknqJp/exec';
-const GPS_RADIUS=100; // đồng bộ với Config.GPS_RADIUS_METER trong Script
 
 // [v18.249] TÌM KIẾM KHÔNG DẤU dùng chung toàn app: "bien hoa" tìm ra "Biên Hòa", "dong nai" ra "Đồng Nai".
 //   nsBoDau(s): chữ thường + bỏ dấu + đ→d.  "chuỗi".nsCo(q): chuỗi có chứa q (bỏ dấu cả hai bên).

@@ -55,7 +55,6 @@ function _markLCChanged(ngay){
   const today = nsHomNayVN();
   if (ngay > today) lcDaysChanged.add(ngay);
 }
-let _npCamB64={}; // base64 ảnh đơn theo ngày
 
 function moLichCa(){
   const now=new Date();
@@ -135,7 +134,6 @@ function taiLichCa(){
     };
     lcEdit={};
     lcDaysChanged = new Set();  // [v10.85] reset track changes mỗi khi load tuần mới
-    _npCamB64={};
     arr.forEach(ng=>{
       if(ng.daDangKy && ng.slots.length){
         const firstLoai=ng.slots[0].loai;
@@ -605,14 +603,6 @@ function applyPresetCa(ngay, idx, gioBD, gioKT){
   if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
 }
 
-// [v11.7 L2] Helper format ngày VN
-function _lcVNDate(s){
-  if(!s) return '';
-  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if(!m) return s;
-  return `${m[3]}/${m[2]}/${m[1]}`;
-}
-
 // [v11.6 Item 7] Toggle range picker
 function toggleApplyMultiDays(ngay){
   const cb = document.getElementById('lc-multi-' + ngay);
@@ -876,7 +866,6 @@ async function guiLichCa(){
 // ═════════════════════════════════════════════════════════════
 // [v9.45] MODAL ĐƠN NGHỈ PHÉP ĐỘT XUẤT (tuần hiện tại)
 // ═════════════════════════════════════════════════════════════
-let _dxState = { ngayChon: new Set(), anhB64: '' };
 
 // ════════════════════════════════════════════════════════════════════════
 // [v9.45] XIN ĐỔI LỊCH — Modal multi-day cho phép NV đề nghị sửa lịch

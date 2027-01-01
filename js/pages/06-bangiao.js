@@ -1257,10 +1257,6 @@ window.bgSvToggleStatusOpt = function(v){
   if (i >= 0) f.trang_thai.splice(i,1); else f.trang_thai.push(v);
   bgSuVuRenderFromCache();
 };
-// Tương thích lời gọi cũ (nếu còn nơi khác gọi)
-window.bgSvSetDate  = function(d){ bgSvSetField('time', d); };
-window.bgSvSetRange = function(k,v){ bgSvSetField(k, v); };
-window.bgSvSetStore = function(v){ bgSvSetField('store', v); };
 
 // [Điểm 2] Thẻ cơ động dạng STEPPER ngang — tên đội ở bước Xử lý
 function bgSuVuCardCoDong(s){
@@ -1482,14 +1478,7 @@ function bgSuVuDetailFlow(s){
   return `<div class="bgn-muc"><div class="bgn-nhan">Lộ trình xử lý</div>${bgMocDocHtml(steps.map(st=>({ lbl:st.lbl, who:st.who, t:st.t?bgFmtDateTimeShort(st.t):'' })))}</div>`;
 }
 
-window.bgSuVuLightbox = function(url){
-  if (typeof nsXemAnh === 'function') { nsXemAnh([url], 0); return; }   // [v18.249] bộ xem ảnh chung
-  let lb = document.getElementById('bgsv-lightbox');
-  if (!lb){ lb = document.createElement('div'); lb.id='bgsv-lightbox'; document.body.appendChild(lb); }
-  lb.style.cssText = 'position:fixed;inset:0;z-index:11000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
-  lb.onclick = function(){ lb.remove(); };
-  lb.innerHTML = `<img src="${escHtml(url)}" style="max-width:94vw;max-height:90vh;object-fit:contain;border-radius:8px">`;
-};
+window.bgSuVuLightbox = function(url){ nsXemAnh([url], 0); };   // [v18.249] bộ xem ảnh chung
 
 window.bgSuVuDetailPhanHoi = async function(id){
   const elN = document.getElementById('bgsv-ph-noidung');
@@ -1543,21 +1532,6 @@ function bgUndoClear(){ if(_bgUndoTimer){ clearInterval(_bgUndoTimer); _bgUndoTi
 function bgUndoCancel(){ _bgUndoCommit=null; bgUndoClear(); showToast('Đã hoàn tác', 'ok'); }
 async function bgUndoFire(){ const fn=_bgUndoCommit; _bgUndoCommit=null; bgUndoClear(); if(fn) await fn(); }
 
-// [B1] Cơ động xác nhận đã xử lý xong (bất kỳ ai trong vùng, không cần nhận việc)
-window.bgSuVuCoDongXong = async function(id){
-  if (!await bgHoi('Xác nhận bạn đã xử lý xong sự vụ này?\nCửa hàng sẽ kiểm tra rồi xác nhận hoàn tất.', 'Đã xử lý xong', 'Xác nhận')) return;
-  if (window._svActing) return; window._svActing = true;
-  try {
-    const { data, error } = await supa.rpc('fn_su_vu_co_dong_xong', {
-      p_id:id, p_ma_nv:SESSION.ma, p_ten_nv:SESSION.ten||SESSION.hoTen||''
-    });
-    if (error || (data&&data.ok===false)) throw new Error((data&&data.error)||(error||{}).message);
-    showToast('✓ Đã xử lý xong · chờ cửa hàng xác nhận', 'ok');
-    bgRenderSuVu();
-  } catch(e){ showToast('⚠ '+e.message, 'warn'); }
-  finally { window._svActing = false; }
-};
-
 // Cơ động / người xử lý xác nhận đã xử lý xong
 window.bgSuVuXacNhanXong = async function(id){
   if (!await bgHoi('Xác nhận bạn đã xử lý xong sự vụ này?\nCửa hàng sẽ kiểm tra rồi xác nhận hoàn tất.', 'Đã xử lý xong', 'Xác nhận')) return;
@@ -1599,22 +1573,6 @@ function bgFmtDateTimeShort(s){
   if (!s) return '';
   const d = new Date(s);
   return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' ' + pad(d.getHours())+':'+pad(d.getMinutes());
-}
-
-function bgRecHtml(b){
-  const t = b.gio_ban_giao ? b.gio_ban_giao.slice(0,5) : '';
-  const hasIssue = (b.so_su_vu||0) > 0 || (b.so_item_khong_dat||0) > 0;
-  return `<div class="chk-rec ${hasIssue?'has-issue':''}">
-    <div class="chk-rec-head">
-      <div class="chk-rec-top">
-        <span class="chk-rec-time">${t}</span>
-        <span class="chk-rec-badge ${hasIssue?'issue':'ok'}">
-          ${hasIssue ? ((b.so_su_vu||0) + ' sự vụ' + (b.so_su_vu_khan>0 ? ' · '+b.so_su_vu_khan+' khẩn':'')) : 'Bình thường'}
-        </span>
-      </div>
-      <div class="chk-rec-by">${escHtml(b.nguoi_ban_giao_ten||'?')} · ${bgFmtVN(b.tien_tong||0)}đ · ${b.so_anh||0} ảnh</div>
-    </div>
-  </div>`;
 }
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -1777,14 +1735,7 @@ window.bgSetTimelineMode = function(m){ bgTimelineMode = m; bgRenderTimelineMode
 window.bgSetTimelineCond = function(c){ bgTimelineCond = c; bgRenderTimelineMode(); };
 window.bgSetTimelineDay = function(d){ bgTimelineDay = d; bgRenderTimelineMode(); };
 
-window.bgViewImage = function(url){
-  if (typeof nsXemAnh === 'function') { nsXemAnh([url], 0); return; }   // [v18.249] bộ xem ảnh chung
-  const ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99999;display:flex;align-items:center;justify-content:center;cursor:pointer';
-  ov.onclick = ()=>ov.remove();
-  ov.innerHTML = `<img src="${url}" style="max-width:96%;max-height:96%;object-fit:contain;border-radius:6px">`;
-  document.body.appendChild(ov);
-};
+window.bgViewImage = function(url){ nsXemAnh([url], 0); };
 
 window.bgOpenBanGiaoDetail = async function(id){
   // Modal full-screen với loading

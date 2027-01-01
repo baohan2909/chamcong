@@ -115,7 +115,6 @@ window.dhQLDetail = async function(donId){
     if (!data || !data.ok) return;
     const d = data.don, dp = data.dieu_phoi || [];
     const hh = data.hoa_hong, tt = data.thanh_toan;
-    window._dhQLCurDon = d;
     const ov = document.getElementById('dh-ql-detail');
     document.getElementById('dh-ql-detail-body').innerHTML = `
       <div class="dh-don-dau"><span class="dh-don-ma">${escHtml(d.ma_don||'')}</span>${_dhTTBadge(d.trang_thai)}</div>

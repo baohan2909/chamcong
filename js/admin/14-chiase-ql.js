@@ -722,7 +722,6 @@ function veSuaNhom(b){
     '</div>' +
   '</div>';
 }
-window.csqMoBo = function(){ S.bo.mo = !S.bo.mo; if (S.bo.mo && !S.bo.ds.length) csqTaiBo(); else veBo(); };
 window.csqTaiBo = async function(){
   S.bo.tai = true; S.bo.loi = ''; veBo();
   try { const d = await rpc('fn_cs_admin_bo_cau', { p_ma: SESSION.ma }); S.bo.ds = Array.isArray(d) ? d : (d && Array.isArray(d.ds) ? d.ds : []); }
