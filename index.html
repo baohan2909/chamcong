@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0A1B3A" id="meta-theme-color">
 <script>/* [v19] Đã đăng nhập thì KHÔNG vẽ màn đăng nhập, hiện màn chờ tới khi trang đầu sẵn sàng (js/core/16-khoi-dong.js) */
-try{document.documentElement.classList.add('ns-moi');if(localStorage.getItem('session_cc'))document.documentElement.classList.add('co-phien','dang-mo');}catch(e){}</script>
+try{document.documentElement.classList.add('ns-moi','dang-mo');if(localStorage.getItem('session_cc'))document.documentElement.classList.add('co-phien');}catch(e){}</script>
 <style>
+:root{--vong:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none'%3E%3Cg stroke='%23A9CBF2' stroke-width='1.6'%3E%3Ccircle cx='500' cy='500' r='92' stroke-opacity='.34'/%3E%3Ccircle cx='500' cy='500' r='170' stroke-opacity='.26'/%3E%3Ccircle cx='500' cy='500' r='258' stroke-opacity='.18'/%3E%3Ccircle cx='500' cy='500' r='356' stroke-opacity='.12'/%3E%3Ccircle cx='500' cy='500' r='464' stroke-opacity='.08'/%3E%3C/g%3E%3Cg fill='%23D6E7FB'%3E%3Ccircle cx='408' cy='492' r='4.5'/%3E%3Ccircle cx='556' cy='661' r='4' fill-opacity='.85'/%3E%3Ccircle cx='318' cy='318' r='3.6' fill-opacity='.6'/%3E%3Ccircle cx='282' cy='638' r='4.5' fill-opacity='.8'/%3E%3Ccircle cx='252' cy='754' r='4' fill-opacity='.55'/%3E%3Ccircle cx='746' cy='756' r='4' fill-opacity='.6'/%3E%3C/g%3E%3C/svg%3E")} /* vòng cung + chấm sáng: dùng chung màn chờ, đăng nhập, trang chủ */
 html.co-phien #login-screen{display:none!important}
-#ns-cho{display:none;position:fixed;inset:0;z-index:2147483600;background:radial-gradient(ellipse at 80% -10%,rgba(90,140,220,.35),transparent 60%),linear-gradient(150deg,#0A1B3A 0%,#12305A 55%,#2A629F 100%);flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;font-family:'Be Vietnam Pro',system-ui,sans-serif;transition:opacity .22s ease}
+#ns-cho{display:none;position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:radial-gradient(90% 70% at 92% -6%,rgba(96,150,222,.55) 0%,rgba(59,125,196,.22) 40%,transparent 70%),radial-gradient(80% 60% at 0% 108%,rgba(42,98,159,.55) 0%,transparent 62%),linear-gradient(140deg,#071330 0%,#0C2148 48%,#163B6C 100%);flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;font-family:'Be Vietnam Pro',system-ui,sans-serif;transition:opacity .22s ease}
+html.dang-mo{background:#0A1B3A}
 html.dang-mo #ns-cho{display:flex}
+#ns-cho::before{content:"";position:absolute;right:-420px;top:-420px;width:1000px;height:1000px;background:var(--vong) center/100% 100% no-repeat}
+@media (min-width:900px){#ns-cho::before{width:1300px;height:1300px;right:-330px;top:-540px}}
 #ns-cho.tan{opacity:0}
 #ns-cho b{font-size:20px;font-weight:800;letter-spacing:.02em}
 #ns-cho i{display:block;width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
@@ -71,40 +75,43 @@ html.dang-mo #ns-cho{display:flex}
 <!-- LOGIN -->
 <div id="ns-cho" role="status" aria-label="Đang mở ứng dụng"><b>Nón Sơn</b><i></i></div>
 <div id="login-screen">
-  <div class="login-logo-wrap">
-    <div class="login-logo-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-    <div class="login-title">QUẢN LÝ HỆ THỐNG</div>
-    <div class="login-sub">Chấm công · Nhân sự · Bán hàng <span style="opacity:0.5">· v18.288</span></div>
-  </div>
-  <div class="login-box">
-    <div class="login-field">
-      <label>Mã đăng nhập</label>
-      <input class="login-input" id="ln-ma" type="text" placeholder="VD: NS00490 hoặc CH05001" autocomplete="username"
-             oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')document.getElementById('ln-pw').focus()">
+  <div class="login-khung">
+    <div class="login-logo-wrap">
+      <div class="login-logo-icon"><img src="icons/icon-192.png" alt="" width="64" height="64"></div>
+      <div class="login-title">Quản lý hệ thống</div>
+      <div class="login-sub">Chấm công · Nhân sự · Bán hàng</div>
     </div>
-    <div class="login-field" style="margin-bottom:20px">
-      <label>Mật khẩu</label>
-      <div class="login-pw-wrap">
-        <input class="login-input" id="ln-pw" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password"
-               onkeydown="if(event.key==='Enter')doLogin()">
-        <span class="login-pw-toggle" onclick="togglePwVis('ln-pw',this)">👁️</span>
+    <div class="login-box">
+      <div class="login-field">
+        <label for="ln-ma">Mã đăng nhập</label>
+        <input class="login-input" id="ln-ma" type="text" placeholder="VD: NS00490 hoặc CH05001" autocomplete="username" autocapitalize="characters" spellcheck="false"
+               oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')document.getElementById('ln-pw').focus()">
       </div>
+      <div class="login-field">
+        <label for="ln-pw">Mật khẩu</label>
+        <div class="login-pw-wrap">
+          <input class="login-input" id="ln-pw" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password"
+                 onkeydown="if(event.key==='Enter')doLogin()">
+          <button type="button" class="login-pw-toggle" onclick="togglePwVis('ln-pw',this)" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <div class="login-err" id="login-err" role="alert"></div>
+      <button type="button" class="login-btn" id="login-btn" onclick="doLogin()">Đăng nhập</button>
     </div>
-    <button class="login-btn" id="login-btn" onclick="doLogin()">ĐĂNG NHẬP</button>
-    <div class="login-err" id="login-err"></div>
   </div>
+  <div class="login-ver">Nón Sơn · v18.288</div>
 </div>
 
 <!-- MODAL ĐỔI MẬT KHẨU -->
 <div id="pw-modal" onclick="if(event.target===this)closePwModal()">
   <div class="pw-box">
     <div class="pw-handle"></div>
-    <div class="pw-title">Đổi mật khẩu</div>
+    <div class="pw-title">Đổi mật khẩu<button type="button" class="nsh-icon pw-dong" onclick="closePwModal()" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
     <div class="pw-body">
-      <div class="pw-field"><label>Mật khẩu hiện tại</label><div class="pw-row"><input class="pw-input" id="pw-cu" type="password" placeholder="Nhập mật khẩu hiện tại"><span class="pw-eye" onclick="togglePwVis('pw-cu',this)">👁️</span></div></div>
-      <div class="pw-field"><label>Mật khẩu mới</label><div class="pw-row"><input class="pw-input" id="pw-moi" type="password" placeholder="Tối thiểu 6 ký tự"><span class="pw-eye" onclick="togglePwVis('pw-moi',this)">👁️</span></div></div>
-      <div class="pw-field"><label>Xác nhận mật khẩu mới</label><div class="pw-row"><input class="pw-input" id="pw-xn" type="password" placeholder="Nhập lại mật khẩu mới"><span class="pw-eye" onclick="togglePwVis('pw-xn',this)">👁️</span></div></div>
-      <button class="pw-btn" id="pw-btn" onclick="doDoiMatKhau()">XÁC NHẬN ĐỔI MẬT KHẨU</button>
+      <div class="pw-field"><label>Mật khẩu hiện tại</label><div class="pw-row"><input class="pw-input" id="pw-cu" type="password" placeholder="Nhập mật khẩu hiện tại"><button type="button" class="pw-eye" onclick="togglePwVis('pw-cu',this)" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="pw-field"><label>Mật khẩu mới</label><div class="pw-row"><input class="pw-input" id="pw-moi" type="password" placeholder="Tối thiểu 6 ký tự"><button type="button" class="pw-eye" onclick="togglePwVis('pw-moi',this)" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="pw-field"><label>Xác nhận mật khẩu mới</label><div class="pw-row"><input class="pw-input" id="pw-xn" type="password" placeholder="Nhập lại mật khẩu mới"><button type="button" class="pw-eye" onclick="togglePwVis('pw-xn',this)" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <button class="pw-btn" id="pw-btn" onclick="doDoiMatKhau()">Xác nhận đổi mật khẩu</button>
       <div class="pw-msg" id="pw-msg"></div>
     </div>
   </div>
@@ -629,12 +636,12 @@ html.dang-mo #ns-cho{display:flex}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       Thông báo
     </div>
-    <button class="notif-panel-close" onclick="closeNotifPanel()">
+    <button class="notif-panel-close" onclick="closeNotifPanel()" aria-label="Đóng">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
   <div class="notif-panel-actions">
-    <button class="notif-mark-all" onclick="danhDauDaXemTatCa()">✓ Đánh dấu đã xem tất cả</button>
+    <button class="notif-mark-all" onclick="danhDauDaXemTatCa()">Đánh dấu đã xem tất cả</button>
   </div>
   <div class="notif-list" id="notif-list">
     <div class="notif-empty">Đang tải...</div>
@@ -836,69 +843,15 @@ html.dang-mo #ns-cho{display:flex}
       </div>
 
       <div class="hub-head">
-        <div class="hub-head-label">HỆ THỐNG QUẢN TRỊ NÓN SƠN</div>
         <div class="hub-head-title" id="hub-greeting">Chọn phân hệ</div>
+        <div class="hub-ngay" id="hub-ngay"></div>
         <!-- [v18.239] Chưa biết xưng hô → hỏi 1 lần: Anh / Chị (js/core/13-chu-de.js) -->
         <div class="hub-dx" id="hub-dx" style="display:none"></div>
       </div>
 
+      <!-- [v19] Thẻ phân hệ dựng từ NS_MENU (js/core/12-shell-v18.js · nsVeTrangChu) — cùng một danh mục với thanh bên -->
+      <div class="hub-luoi" id="hub-luoi"></div>
       <div class="hub-grid">
-        <div class="hub-card" data-hcard-group="cc_ns" onclick="hubOpenGroup('cc_ns')">
-          <div class="hub-ic" style="background:linear-gradient(135deg,#0D9488,#2DD4BF)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </div>
-          <div class="hub-nm">Chấm công &amp; Nhân sự</div>
-          <div class="hub-ds">Chấm công, lịch ca, nghỉ phép</div>
-        </div>
-
-        <div class="hub-card" data-hcard-group="banhang" onclick="hubOpenGroup('banhang')">
-          <div class="hub-ic" style="background:linear-gradient(135deg,#C2410C,#F97316)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          </div>
-          <div class="hub-nm">Bán hàng hệ thống</div>
-          <div class="hub-ds">Phiên bán hàng cửa hàng</div>
-        </div>
-
-        <div class="hub-card" data-hcard-group="bangiao" onclick="hubOpenGroup('bangiao')">
-          <div class="hub-ic" style="background:linear-gradient(135deg,#047857,#10B981)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </div>
-          <div class="hub-nm">Bàn giao hệ thống</div>
-          <div class="hub-ds">Bàn giao ca, sự vụ, đối soát</div>
-        </div>
-
-        <div class="hub-card" data-hcard-group="muanon" onclick="hubOpenGroup('muanon')">
-          <div class="hub-ic" style="background:linear-gradient(135deg,#A67C2E,#CBA45A)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          </div>
-          <div class="hub-nm">Mẫu nón sưu tầm</div>
-          <div class="hub-ds">Hình ảnh sản phẩm hàng tuần</div>
-        </div>
-
-        <div class="hub-card" id="hub-card-chiase" data-hcard-group="chiase" onclick="hubOpenGroup('chiase')" style="display:none">
-          <div class="hub-ic" style="background:linear-gradient(135deg,#1E5F63,#3FB6A8)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
-          </div>
-          <div class="hub-nm">Chia sẻ bán hàng</div>
-          <div class="hub-ds">Kể nhanh tình hình bán hàng bằng giọng nói</div>
-        </div>
-
-        <div class="hub-card" id="hub-card-hinhanh" data-hcard-group="hinhanh" onclick="hubOpenGroup('hinhanh')" style="display:none">
-          <div class="hub-ic" style="background:linear-gradient(135deg,#1E5F63,#3FB6A8)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </div>
-          <div class="hub-nm">Hình ảnh cửa hàng</div>
-          <div class="hub-ds">Chụp, lưu và in ảnh cửa hàng</div>
-        </div>
-
-        <div class="hub-card" id="hub-card-donhang" onclick="hubOpenDonhang()">
-          <span class="hub-bdg">MỚI</span>
-          <div class="hub-ic" style="background:linear-gradient(135deg,#B91C1C,#E24B4A)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-          </div>
-          <div class="hub-nm">Đơn hàng Online</div>
-          <div class="hub-ds">Điều phối, giao hàng, hoa hồng</div>
-        </div>
 
         <div class="hub-card" id="hub-card-livestream" data-hcard-quyen="livestream.xem" onclick="goToPage('livestream')" style="display:none">
           <span class="hub-bdg">MỚI</span>
@@ -909,41 +862,9 @@ html.dang-mo #ns-cho{display:flex}
           <div class="hub-ds">Xem live · điểm danh lượt xem</div>
         </div>
 
-        <div class="hub-card" data-hcard-quyen="nvai.dung" onclick="goToPage('nvai')">
-          <span class="hub-bdg">MỚI</span>
-          <div class="hub-ic" style="background:linear-gradient(135deg,#1E3A8A,#3B82F6)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1" fill="white"/><circle cx="15" cy="10" r="1" fill="white"/></svg>
-          </div>
-          <div class="hub-nm">Nhân viên AI</div>
-          <div class="hub-ds">Trợ lý hỏi đáp toàn hệ thống</div>
-        </div>
-
-        <div class="hub-card hub-card-sm" data-hcard-quyen="chuongtrinh.xem" onclick="goToPage('chuongtrinh')">
-          <div class="hub-ic hub-ic-sm" style="background:linear-gradient(135deg,#7C2D12,#B45309)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-          </div>
-          <div class="hub-nm">Chương trình KM</div>
-          <div class="hub-ds">Khuyến mãi, thưởng nóng</div>
-        </div>
-
-        <div class="hub-card hub-card-sm" data-hcard-quyen="admin.truycap" onclick="goToPage('admin')">
-          <div class="hub-ic hub-ic-sm" style="background:linear-gradient(135deg,#475569,#64748B)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="10" width="6" height="5" rx="1"/><path d="M10 10V8a2 2 0 0 1 4 0v2"/></svg>
-          </div>
-          <div class="hub-nm">Quản trị</div>
-          <div class="hub-ds">Phân quyền, cấu hình</div>
-        </div>
-
-        <div class="hub-card hub-card-sm" onclick="goToPage('taikhoan')">
-          <div class="hub-ic hub-ic-sm" style="background:linear-gradient(135deg,#0E7490,#0891B2)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </div>
-          <div class="hub-nm">Tài khoản</div>
-          <div class="hub-ds">Đổi tài khoản, đăng xuất, cập nhật</div>
-        </div>
       </div>
 
-      <div class="hub-foot">Nón Sơn · Hệ thống nội bộ</div>
+      <div class="hub-foot">Nón Sơn · Hệ thống nội bộ · v18.288</div>
     </div>
   </div>
 
