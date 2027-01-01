@@ -4721,56 +4721,6 @@ function duyetCB(event,cbRowIdx,maNV,quyetDinh,ngayParam){
 // Hộp chi tiết giải trình
 let _nsdCBIdx=0, _nsdCBMaNV='';
 let _nsdMaNV='', _nsdNgay='';
-function closeNsDetail(){document.getElementById('ns-detail-modal').classList.remove('show');}
-function duyetTuModal(quyetDinh){
-  closeNsDetail();
-  if(_nsdCBIdx>0 || (typeof _nsdCBIdx === 'string' && _nsdCBIdx)){
-    const ngay=new Date().toISOString().substring(0,10);
-    const isUuid = String(_nsdCBIdx).match(/^[0-9a-f]{8}-[0-9a-f]{4}-/);
-    // [v12-P2] Supabase RPC
-    supa.rpc('fn_duyet_canh_bao', {
-      p_ma_nv: _nsdCBMaNV,
-      p_ngay: ngay,
-      p_quyet_dinh: quyetDinh,
-      p_ma_nguoi_duyet: SESSION.ma,
-      p_cb_id: isUuid ? _nsdCBIdx : null,
-      p_loai_cb: null,
-      p_gio: null
-    }).then(({ data: res, error }) => {
-      if(!error && res && res.success){
-        showToast(quyetDinh==='Duyệt'?'✓ Đã duyệt':'✗ Đã từ chối','ok');
-        const idx=nsCBList.findIndex(cb=>cb.cbRowIdx===_nsdCBIdx);
-        if(idx>=0)nsCBList.splice(idx,1);
-        renderNhanSu();
-        _capNhatBadgeNS(nsCBList.length);
-      }else{showToast((res&&res.error)||(error&&error.message)||'Lỗi.','err');}
-    }).catch(()=>showToast('Lỗi kết nối.','err'));
-  } else {
-    _duyetNVThuc(_nsdMaNV,_nsdNgay,quyetDinh);
-  }
-}
-function _duyetNVThuc(maNV,ngay,quyetDinh,btns){
-  // [v12-P2] Supabase RPC
-  supa.rpc('fn_duyet_canh_bao', {
-    p_ma_nv: maNV,
-    p_ngay: ngay,
-    p_quyet_dinh: quyetDinh,
-    p_ma_nguoi_duyet: SESSION.ma,
-    p_cb_id: null,
-    p_loai_cb: null,
-    p_gio: null
-  }).then(({ data: res, error }) => {
-    if(!error && res && res.success){
-      showToast(quyetDinh==='Duyệt'?`✓ Đã duyệt`:`✗ Đã từ chối`,'ok');
-      const idx=nsData.findIndex(n=>n.ma===maNV);
-      if(idx>=0)nsData[idx].xacNhan=quyetDinh==='Duyệt'?'DUYỆT':'KHÔNG HỢP LỆ';
-      renderNhanSu();
-    } else {
-      showToast((res&&res.error)||(error&&error.message)||'Lỗi duyệt.','err');
-      if(btns)btns.forEach(b=>{b.disabled=false;});
-    }
-  }).catch(()=>{showToast('Lỗi kết nối.','err');if(btns)btns.forEach(b=>{b.disabled=false;});});
-}
 
 // ─── BẢN ĐỒ CHỈ ĐƯỜNG ───────────────────────────────────────
 let mapSelectedCH=null, userLatLng=null, nearbyRendered=false, mapSearchResults=[];

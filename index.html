@@ -326,64 +326,9 @@ html.dang-mo #ns-cho{display:flex}
   </div>
 </div>
 
-<!-- MODAL TẠO ĐƠN NGHỈ PHÉP (NV) [FIX v9 #5] -->
-<div id="don-nghi-modal" class="nsh-nen dyc-nen" onclick="if(event.target===this)dongFormDonNghi()">
-  <div class="nsh-hop">
-    <div class="nsh-hop-dau"><div><h3>Tạo đơn nghỉ phép</h3><div class="nsh-muc-phu">Đơn sẽ gửi đến QLNS để duyệt</div></div><button type="button" class="nsh-icon" aria-label="Đóng" onclick="dongFormDonNghi()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
-    <div class="nsh-hop-than">
-      <div class="nsh-truong"><label for="dn-ngay">Ngày xin nghỉ <span class="dyc-sao">*</span></label><input type="date" class="nsh-o" id="dn-ngay"></div>
-      <div class="nsh-truong"><label for="dn-lydo">Lý do nghỉ phép <span class="dyc-sao">*</span></label><textarea class="nsh-o" id="dn-lydo" rows="3" placeholder="Ví dụ: Nghỉ bệnh, khám định kỳ..."></textarea></div>
-      <div class="nsh-truong">
-        <div class="nsh-nhan">Ảnh đơn đính kèm <span class="dyc-sao">*</span></div>
-        <input type="file" id="dn-anh-file" accept="image/*" style="display:none" onchange="xuLyAnhDonNghi(this)">
-        <button type="button" class="dyc-dinh" id="dn-anh-btn" onclick="document.getElementById('dn-anh-file').click()">
-          <span class="nsh-dong-ic" id="dn-anh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
-          <span class="nsh-dong-chu"><b id="dn-anh-txt">Chụp / chọn ảnh đơn</b><span id="dn-anh-sub">Bắt buộc để QLNS đối soát</span></span>
-        </button>
-      </div>
-    </div>
-    <div class="nsh-hop-chan">
-      <button type="button" class="nsh-nut phu" onclick="dongFormDonNghi()">Huỷ</button>
-      <button type="button" class="nsh-nut" id="dn-btn-send" onclick="guiDonNghiMoi()">Gửi đơn</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL CHI TIẾT GIẢI TRÌNH (QLNS) -->
-<div id="ns-detail-modal" class="nsh-nen dyc-nen" onclick="if(event.target===this)closeNsDetail()">
-  <div class="nsh-hop">
-    <div class="nsh-hop-dau"><div><h3 id="nsd-name">--</h3><div class="nsh-muc-phu" id="nsd-sub">--</div></div><button type="button" class="nsh-icon" aria-label="Đóng" onclick="closeNsDetail()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
-    <div class="nsh-hop-than">
-      <div class="nsh-nhan">Nội dung cảnh báo</div>
-      <div class="dyc-doan-chu" id="nsd-canhbao">--</div>
-      <div id="nsd-gt-sec" style="display:none">
-        <div class="nsh-nhan">Giải trình của nhân viên</div>
-        <div class="dyc-doan-chu" id="nsd-giaitrinh">--</div>
-      </div>
-    </div>
-    <div class="nsh-hop-chan" id="nsd-actions">
-      <button type="button" class="nsh-nut nguy-phu" onclick="duyetTuModal('Không duyệt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Từ chối</button>
-      <button type="button" class="nsh-nut" onclick="duyetTuModal('Duyệt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Duyệt công</button>
-    </div>
-  </div>
-</div>
 
 
-  <!-- MODAL CHI TIẾT LỊCH CA (QLNS xem + duyệt) -->
-  <div id="lc-detail-modal" onclick="if(event.target===this)closeLCDetail()">
-    <div class="lc-detail-box">
-      <div class="lc-d-handle"></div>
-      <div class="lc-d-head">
-        <div class="lc-d-name" id="lc-d-name">--</div>
-        <div class="lc-d-sub"  id="lc-d-sub">--</div>
-      </div>
-      <div class="lc-d-body" id="lc-d-body"></div>
-      <div class="lc-d-actions" id="lc-d-actions">
-        <button class="lc-d-ok" onclick="duyetLichTuModal('Da duyet')">✓ Duyệt lịch</button>
-        <button class="lc-d-no" onclick="duyetLichTuModal('Tu choi')">✗ Từ chối</button>
-      </div>
-    </div>
-  </div>
+
 
   <!-- [v9.45] Modal XIN ĐỔI LỊCH — Multi-day, hỗ trợ cả tuần hiện tại và tuần sau -->
   <div id="xdl-modal" class="ns-hop-phu nsh-nen" onclick="if(event.target===this)closeXinDoiLichModal()" style="display:none">
@@ -451,39 +396,6 @@ html.dang-mo #ns-cho{display:flex}
     </div>
   </div>
 
-  <!-- [v9.45] Modal đơn nghỉ phép đột xuất (giữ làm fallback) -->
-  <div id="dx-modal" class="ns-hop-phu" onclick="if(event.target===this)closeNghiDotXuatModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)">
-    <div style="background:#fff;border-radius:14px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25)">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <div>
-          <div style="font-size:16px;font-weight:600;color:#9A3412">Đơn nghỉ phép đột xuất</div>
-          <div style="font-size:11px;color:#6B7280;margin-top:2px">Tuần hiện tại — gửi đơn gấp cho QLNS duyệt</div>
-        </div>
-        <button class="ns-hop-x" aria-label="Đóng" onclick="closeNghiDotXuatModal()" style="background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;padding:4px 8px">✕</button>
-      </div>
-      <div style="margin-bottom:12px">
-        <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px">Ngày xin nghỉ <span style="color:#DC2626">*</span></label>
-        <div id="dx-days" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
-        <div style="font-size:10px;color:#9CA3AF;margin-top:4px">Có thể chọn nhiều ngày · Chỉ chọn được ngày từ hôm nay trở đi trong tuần này</div>
-      </div>
-      <div style="margin-bottom:12px">
-        <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px">Lý do <span style="color:#DC2626">*</span></label>
-        <textarea id="dx-lydo" rows="3" placeholder="VD: Bệnh đột xuất, gia đình có việc gấp..."
-          style="width:100%;padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
-      </div>
-      <div style="margin-bottom:14px">
-        <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px">Ảnh đính kèm <span style="color:#DC2626">*</span></label>
-        <input type="file" id="dx-anh" accept="image/*"
-          onchange="onDXAnhChange(this)"
-          style="width:100%;padding:6px;border:1px solid #D1D5DB;border-radius:8px;font-size:12px">
-        <div id="dx-anh-preview" style="margin-top:8px;display:none"><img id="dx-anh-img" style="max-width:100%;max-height:180px;border-radius:8px;border:1px solid #E5E7EB"></div>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button onclick="closeNghiDotXuatModal()" style="flex:1;padding:10px;background:#F3F4F6;color:#374151;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Hủy</button>
-        <button id="dx-submit-btn" onclick="submitNghiDotXuat()" style="flex:2;padding:10px;background:#EA580C;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Gửi đơn nghỉ</button>
-      </div>
-    </div>
-  </div>
 
   <!-- [v9.45] MODAL BẢNG XẾP HẠNG FULL — Light Luxury -->
   <div id="bxh-modal" onclick="if(event.target===this)bxhCloseModal()">
@@ -668,11 +580,11 @@ html.dang-mo #ns-cho{display:flex}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Nhân sự
       </button>
     </div>
-    <!-- 4 thẻ thống kê — bấm để lọc [FIX v9] -->
+    <!-- 4 thẻ thống kê -->
     <div class="lcql-mode-stats">
-      <div class="lcql-mstat" onclick="filterLCQL('all')" id="lcql-ms1-wrap"><div class="lcql-mstat-val" id="lcql-ms1">--</div><div class="lcql-mstat-lbl" id="lcql-ms1-lbl">Khu vực</div></div>
-      <div class="lcql-mstat" onclick="filterLCQL('dagui')" id="lcql-ms2-wrap"><div class="lcql-mstat-val" id="lcql-ms2">--</div><div class="lcql-mstat-lbl" id="lcql-ms2-lbl">Đã gửi</div></div>
-      <div class="lcql-mstat" onclick="filterLCQL('chuagui')" id="lcql-ms3-wrap"><div class="lcql-mstat-val" id="lcql-ms3">--</div><div class="lcql-mstat-lbl" id="lcql-ms3-lbl">Chưa gửi</div></div>
+      <div class="lcql-mstat" id="lcql-ms1-wrap"><div class="lcql-mstat-val" id="lcql-ms1">--</div><div class="lcql-mstat-lbl" id="lcql-ms1-lbl">Khu vực</div></div>
+      <div class="lcql-mstat" id="lcql-ms2-wrap"><div class="lcql-mstat-val" id="lcql-ms2">--</div><div class="lcql-mstat-lbl" id="lcql-ms2-lbl">Đã gửi</div></div>
+      <div class="lcql-mstat" id="lcql-ms3-wrap"><div class="lcql-mstat-val" id="lcql-ms3">--</div><div class="lcql-mstat-lbl" id="lcql-ms3-lbl">Chưa gửi</div></div>
       <div class="lcql-mstat" id="lcql-ms4-wrap"><div class="lcql-mstat-val" id="lcql-ms4">--</div><div class="lcql-mstat-lbl" id="lcql-ms4-lbl">Tổng giờ</div></div>
     </div>
     <!-- Tìm kiếm thông minh — hiện ở tất cả mode [FIX v9] -->
@@ -1848,7 +1760,6 @@ html.dang-mo #ns-cho{display:flex}
 
       <!-- SUB: Tạo bàn giao -->
       <div id="bg-sub-new">
-        <div id="bg-handover"></div>
         <div class="nsh-the bgn-tiendo" id="bg-progress-wrap" style="display:none">
           <div class="chk-progress-info">
             <span id="bg-progress-text">Đã đánh giá 0/45 mục</span>
@@ -1857,38 +1768,11 @@ html.dang-mo #ns-cho{display:flex}
           <div class="chk-progress-bar"><div class="chk-progress-fill" id="bg-progress-fill"></div></div>
         </div>
 
-        <!-- Nút "Tất cả bình thường" GLOBAL -->
-        <div id="bg-global-quick" style="display:none">
-          <button class="bg-global-ok" onclick="bgGlobalAllOK()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            Toàn bộ 45 mục bình thường
-          </button>
-        </div>
 
-        <!-- Phần I: Tiền mặt -->
-        <div class="bg-section" id="bg-sec-tien" style="display:none">
-          <div class="bg-section-head" onclick="bgToggleSection('tien')">
-            <div class="bg-section-num">I</div>
-            <div class="bg-section-title">Tiền mặt</div>
-            <div class="bg-section-status" id="bg-sec-tien-status">—</div>
-            <svg class="bg-section-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
-          <div class="bg-section-body" id="bg-sec-tien-body"></div>
-        </div>
 
         <!-- Phần II: 45 hạng mục (groups động render) -->
         <div id="bg-groups"><div class="ns-empty">Đang tải danh mục...</div></div>
 
-        <!-- Phần III: Hàng hóa -->
-        <div class="bg-section" id="bg-sec-hang" style="display:none">
-          <div class="bg-section-head" onclick="bgToggleSection('hang')">
-            <div class="bg-section-num">III</div>
-            <div class="bg-section-title">Hàng hóa & tồn kho</div>
-            <div class="bg-section-status" id="bg-sec-hang-status">—</div>
-            <svg class="bg-section-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
-          <div class="bg-section-body" id="bg-sec-hang-body"></div>
-        </div>
 
         <!-- Phần IV: Ghi chú + Submit -->
         <div id="bg-submit-zone" style="display:none">
@@ -2130,7 +2014,6 @@ html.dang-mo #ns-cho{display:flex}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         <span>Bắt đầu phiên mới</span>
       </button>
-      <div class="bh-footer-link" style="display:none" onclick="bhXemLichSu()">Xem lịch sử hôm nay →</div>
 
       <div class="nsb-dai">
         <button type="button" class="nsb-o " data-stat-filter="selling" onclick="bhSetFilter('selling')"><b id="bh-stat-selling">0</b><span>Đang bán</span></button>
@@ -2367,42 +2250,7 @@ html.dang-mo #ns-cho{display:flex}
     </div>
   </div>
 
-  <!-- ═══ MODAL: SỐ LƯỢNG KHÁCH ═══ -->
-  <div class="bh-modal-bd" id="bh-md-cust-bd"></div>
-  <div class="bh-modal" id="bh-md-cust">
-    <div class="bh-md-handle"></div>
-    <div class="bh-md-header">
-      <div class="bh-md-title">Số lượng khách</div>
-      <div class="bh-md-sub" id="bh-md-cust-sub">Phiên #–</div>
-    </div>
-    <div class="bh-md-body">
-      <div class="bh-cust-buttons">
-        <button class="bh-cust-btn" data-n="1" onclick="bhPickCust(1)">1</button>
-        <button class="bh-cust-btn" data-n="2" onclick="bhPickCust(2)">2</button>
-        <button class="bh-cust-btn" data-n="3" onclick="bhPickCust(3)">3</button>
-        <button class="bh-cust-btn" data-n="4" onclick="bhPickCust(4)">4+</button>
-      </div>
-    </div>
-    <div class="bh-md-footer">
-      <button class="bh-btn bh-btn-secondary" onclick="bhCloseModal('cust')">Hủy</button>
-    </div>
-  </div>
 
-  <!-- ═══ MODAL: LỊCH SỬ HÔM NAY ═══ -->
-  <div class="bh-modal-bd" id="bh-md-history-bd"></div>
-  <div class="bh-modal" id="bh-md-history">
-    <div class="bh-md-handle"></div>
-    <div class="bh-md-header">
-      <div class="bh-md-title">Lịch sử hôm nay</div>
-      <div class="bh-md-sub" id="bh-md-history-sub">--</div>
-    </div>
-    <div class="bh-md-body" id="bh-history-body">
-      <div style="padding:24px;text-align:center;color:var(--text-m);font-size:13px">Đang tải...</div>
-    </div>
-    <div class="bh-md-footer">
-      <button class="bh-btn bh-btn-secondary" style="flex:1" onclick="bhCloseModal('history')">Đóng</button>
-    </div>
-  </div>
 
   <!-- ═══ TOAST CHO BÁN HÀNG ═══ -->
   <div id="bh-toast-wrap" class="nsb-toast-khung"></div>

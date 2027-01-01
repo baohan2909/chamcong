@@ -1,123 +1,15 @@
 
 
-function closeNghiDotXuatModal(){
-  document.getElementById('dx-modal').style.display = 'none';
-}
-
-function onDXAnhChange(input){
-  const file = input.files && input.files[0];
-  if(!file) return;
-  // Compress: dùng cách giống ảnh chấm công nếu có sẵn
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const maxW = 1200;
-      let w = img.width, h = img.height;
-      if(w > maxW){ h = h * maxW / w; w = maxW; }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      const b64 = canvas.toDataURL('image/jpeg', 0.85);
-      _dxState.anhB64 = b64;
-      const previewImg = document.getElementById('dx-anh-img');
-      previewImg.src = b64;
-      document.getElementById('dx-anh-preview').style.display = 'block';
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-async function submitNghiDotXuat(){
-  if(_dxState.ngayChon.size === 0){
-    showToast('Chọn ít nhất 1 ngày nghỉ.','err'); return;
-  }
-  const lyDo = document.getElementById('dx-lydo').value.trim();
-  if(!lyDo){ showToast('Cần nhập lý do.','err'); return; }
-  if(!_dxState.anhB64){ showToast('Cần đính kèm ảnh.','err'); return; }
-  
-  const btn = document.getElementById('dx-submit-btn');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Đang gửi...';
-  
-  try {
-    // Build lichCaArr - chỉ Nghỉ phép
-    const ngayList = Array.from(_dxState.ngayChon).sort();
-    const lichCaArr = [];
-    // Upload ảnh 1 lần, dùng chung cho mọi ngày
-    let anhUrl = '';
-    try {
-      const b64 = _dxState.anhB64.replace(/^data:image\/\w+;base64,/, '');
-      const byteChars = atob(b64);
-      const bytes = new Uint8Array(byteChars.length);
-      for(let i=0; i<byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i);
-      const blob = new Blob([bytes], { type: 'image/jpeg' });
-      const path = ngayList[0] + '/' + SESSION.ma + '_dotxuat_' + Date.now() + '.jpg';
-      const { error: upErr } = await supa.storage.from('don-nghi-anh').upload(path, blob, { contentType: 'image/jpeg' });
-      if(!upErr){
-        const { data: urlData } = supa.storage.from('don-nghi-anh').getPublicUrl(path);
-        anhUrl = urlData ? urlData.publicUrl : '';
-      }
-    } catch(e){ console.warn('Upload ảnh đột xuất lỗi:', e); }
-    
-    ngayList.forEach(ng => {
-      lichCaArr.push({
-        ngay: ng,
-        loai: LC_NGHI_PHEP,
-        maCH: '', tenCH: '',
-        gioBatDau: '', gioKetThuc: '',
-        lyDo: lyDo,
-        anhUrl: anhUrl
-      });
-    });
-    
-    const { data: res, error } = await supa.rpc('fn_gui_lich_ca', {
-      p_ma_nv: SESSION.ma,
-      p_ten_nv: SESSION.ten,
-      p_tuan: lcTuan,
-      p_lich_ca: lichCaArr,
-      p_ly_do_gap: null
-    });
-    
-    if(error || !res || !res.success){
-      showToast((res && res.error) || (error && error.message) || 'Lỗi gửi đơn.','err');
-      btn.disabled = false;
-      btn.textContent = 'Gửi đơn nghỉ';
-      return;
-    }
-    
-    showToast('✓ Đã gửi ' + ngayList.length + ' ngày nghỉ đột xuất cho QLNS', 'ok');
-    closeNghiDotXuatModal();
-    taiLichCa();
-  } catch(e) {
-    showToast('Lỗi: ' + e.message,'err');
-    btn.disabled = false;
-    btn.textContent = 'Gửi đơn nghỉ';
-  }
-}
-
 // ─── QLNS xem lịch ca — accordion phân tầng [SỬA HOÀN TOÀN v8] ──
 let lcqlTuan='', lcqlData=null, lcqlMode='kv';
 // Trạng thái mở accordion
 let _accOpenKV='', _accOpenCH='';
-let _lcqlFilter='all'; // 'all' | 'dagui' | 'chuagui' [FIX v9]
 
 function doiTuanLCQL(delta){
   const d=new Date(_thuHai(lcqlTuan)+'T00:00:00');
   d.setDate(d.getDate()+delta*7);
   lcqlTuan=_tuanISO(d);
   taiLichCaQL();
-}
-
-// Lọc theo nút bấm thống kê [FIX v9]
-function filterLCQL(filter){
-  _lcqlFilter=filter;
-  // Đánh dấu active
-  document.querySelectorAll('.lcql-mstat').forEach(b=>b.classList.remove('active'));
-  const map={all:'lcql-ms1-wrap',dagui:'lcql-ms2-wrap',chuagui:'lcql-ms3-wrap'};
-  if(map[filter])document.getElementById(map[filter])?.classList.add('active');
-  renderLCQL();
 }
 
 // Tìm kiếm thông minh [FIX v9]
@@ -360,26 +252,6 @@ function lcqlCHViewSwitch(chBodyId, view, btn){
 
 // Modal chi tiết lịch NV [SỬA v8: hiện Nghỉ phép màu hồng, giờ BD-KT, nhiều slot/ngày]
 let _lcMaNV='', _lcTuanModal='';
-function closeLCDetail(){document.getElementById('lc-detail-modal').classList.remove('show');}
-function duyetLichTuModal(qd){
-  const quyetDinh=qd==='Da duyet'?'Đã duyệt':(qd==='Tu choi'?'Từ chối':qd);
-  closeLCDetail();
-  // [v12-P3] Lịch ca duyệt - chuyển trạng thái lich_ca rows sang DA_DUYET/TU_CHOI
-  // Tạm dùng update trực tiếp qua bảng (RLS đã grant)
-  const ttEnum = quyetDinh === 'Đã duyệt' ? 'DA_DUYET' : 'TU_CHOI';
-  // Tính ngày đầu/cuối tuần
-  const ngayDau = new Date(_thuHai(_lcTuanModal)+'T00:00:00');
-  const ngayCuoi = new Date(ngayDau); ngayCuoi.setDate(ngayCuoi.getDate()+6);
-  const dStr = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
-  // [v18.248] Qua hàm máy chủ (bảng lich_ca đã khóa ghi trực tiếp)
-  supa.rpc('fn_lich_ca_duyet_tuan', { p_ma: SESSION.ma, p_ma_nv: _lcMaNV, p_tu: dStr(ngayDau), p_den: dStr(ngayCuoi), p_trang_thai: ttEnum })
-    .then(({ data: _r, error }) => {
-      if(!error && (!_r || !_r.success)) error = { message: (_r && _r.error) || 'Không cập nhật được' };
-      if(error){showToast('Lỗi: '+error.message,'err');return;}
-      showToast(quyetDinh==='Đã duyệt'?'✓ Đã duyệt lịch ca':'✗ Đã từ chối lịch ca','ok');
-      taiLichCaQL();
-    });
-}
 
 // ─── TAB CON NHÂN SỰ / ĐƠN NGHỈ PHÉP [MỚI v8] ──────────────
 let _nsSubTab='nhansu'; // 'nhansu' | 'donnghi'
