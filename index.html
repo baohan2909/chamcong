@@ -103,17 +103,16 @@ html.dang-mo #ns-cho{display:flex}
 </div>
 
 <!-- MODAL ĐỔI MẬT KHẨU -->
-<div id="pw-modal" onclick="if(event.target===this)closePwModal()">
-  <div class="pw-box">
-    <div class="pw-handle"></div>
-    <div class="pw-title">Đổi mật khẩu<button type="button" class="nsh-icon pw-dong" onclick="closePwModal()" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
-    <div class="pw-body">
-      <div class="pw-field"><label>Mật khẩu hiện tại</label><div class="pw-row"><input class="pw-input" id="pw-cu" type="password" placeholder="Nhập mật khẩu hiện tại"><button type="button" class="pw-eye" onclick="togglePwVis('pw-cu',this)" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-      <div class="pw-field"><label>Mật khẩu mới</label><div class="pw-row"><input class="pw-input" id="pw-moi" type="password" placeholder="Tối thiểu 6 ký tự"><button type="button" class="pw-eye" onclick="togglePwVis('pw-moi',this)" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-      <div class="pw-field"><label>Xác nhận mật khẩu mới</label><div class="pw-row"><input class="pw-input" id="pw-xn" type="password" placeholder="Nhập lại mật khẩu mới"><button type="button" class="pw-eye" onclick="togglePwVis('pw-xn',this)" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-      <button class="pw-btn" id="pw-btn" onclick="doDoiMatKhau()">Xác nhận đổi mật khẩu</button>
-      <div class="pw-msg" id="pw-msg"></div>
+<div id="pw-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)closePwModal()">
+  <div class="nsh-hop pw-hop">
+    <div class="nsh-hop-dau"><h3>Đổi mật khẩu</h3><button type="button" class="nsh-icon" aria-label="Đóng" onclick="closePwModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <div class="nsh-hop-than">
+      <div class="nsh-truong"><label for="pw-cu">Mật khẩu hiện tại</label><div class="pw-row"><input class="nsh-o pw-input" id="pw-cu" type="password" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password"><span class="pw-eye" onclick="togglePwVis('pw-cu',this)">👁️</span></div></div>
+      <div class="nsh-truong"><label for="pw-moi">Mật khẩu mới</label><div class="pw-row"><input class="nsh-o pw-input" id="pw-moi" type="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password"><span class="pw-eye" onclick="togglePwVis('pw-moi',this)">👁️</span></div></div>
+      <div class="nsh-truong"><label for="pw-xn">Xác nhận mật khẩu mới</label><div class="pw-row"><input class="nsh-o pw-input" id="pw-xn" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password"><span class="pw-eye" onclick="togglePwVis('pw-xn',this)">👁️</span></div></div>
+      <div class="pw-msg" id="pw-msg" style="display:none"></div>
     </div>
+    <div class="nsh-hop-chan"><button type="button" class="nsh-nut phu" onclick="closePwModal()">Hủy</button><button type="button" class="nsh-nut" id="pw-btn" onclick="doDoiMatKhau()">Xác nhận đổi mật khẩu</button></div>
   </div>
 </div>
 
@@ -412,18 +411,10 @@ html.dang-mo #ns-cho{display:flex}
   </div>
 
   <!-- [v9.45] AVATAR CROP MODAL -->
-  <div id="avatar-crop-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2300;display:none;align-items:center;justify-content:center;padding:0;flex-direction:column">
+  <div id="avatar-crop-modal" style="position:fixed;inset:0;background:rgba(7,19,48,.94);z-index:2300;display:none;align-items:center;justify-content:center;padding:0;flex-direction:column">
     <div style="width:100%;max-width:500px;display:flex;flex-direction:column;height:100%;max-height:100vh">
       <!-- Header -->
-      <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;color:#fff;background:rgba(0,0,0,0.4);flex-shrink:0">
-        <div>
-          <div style="font-size:15px;font-weight:600">Cắt ảnh đại diện</div>
-          <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:2px">Kéo khung để chọn vùng · góc dưới để thay đổi kích thước</div>
-        </div>
-        <button onclick="_cancelCrop()" style="background:rgba(255,255,255,0.15);border:none;width:30px;height:30px;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
+      <div class="tk-cat-dau"><div><b>Cắt ảnh đại diện</b><span>Kéo khung để chọn vùng · góc dưới để thay đổi kích thước</span></div><button type="button" class="nsh-icon" aria-label="Đóng" onclick="_cancelCrop()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
       
       <!-- Container ảnh + khung crop -->
       <div id="avatar-crop-container" style="flex:1;position:relative;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none">
@@ -447,19 +438,13 @@ html.dang-mo #ns-cho{display:flex}
           <!-- Handle góc dưới phải để resize -->
           <div onmousedown="_cropDragStart(event,'resize')" 
                ontouchstart="_cropDragStart(event,'resize')"
-               style="position:absolute;right:-12px;bottom:-12px;width:24px;height:24px;background:#fff;border:3px solid #0F6E56;border-radius:50%;cursor:nwse-resize;box-shadow:0 2px 6px rgba(0,0,0,0.4);touch-action:none"></div>
-          <!-- Góc 4 chấm -->
-          <div style="position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-top:3px solid #0F6E56;border:1px solid color-mix(in srgb,#0F6E56 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#0F6E56 7%,transparent),color-mix(in srgb,#0F6E56 7%,transparent));pointer-events:none"></div>
-          <div style="position:absolute;right:-1px;top:-1px;width:14px;height:14px;border-top:3px solid #0F6E56;border-right:3px solid #0F6E56;pointer-events:none"></div>
-          <div style="position:absolute;left:-1px;bottom:-1px;width:14px;height:14px;border-bottom:3px solid #0F6E56;border:1px solid color-mix(in srgb,#0F6E56 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#0F6E56 7%,transparent),color-mix(in srgb,#0F6E56 7%,transparent));pointer-events:none"></div>
+               style="position:absolute;right:-12px;bottom:-12px;width:24px;height:24px;background:#fff;border:3px solid #1D4A80;border-radius:50%;cursor:nwse-resize;box-shadow:0 2px 6px rgba(0,0,0,0.4);touch-action:none"></div>
         </div>
       </div>
       
       <!-- Footer -->
-      <div style="padding:14px 18px;display:flex;gap:10px;background:rgba(0,0,0,0.4);flex-shrink:0;padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px))">
-        <button onclick="_cancelCrop()" style="flex:1;padding:12px;background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent">Hủy</button>
-        <button id="avatar-crop-confirm-btn" onclick="_confirmCrop()" style="flex:2;padding:12px;background:#0F6E56;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <div class="tk-cat-chan"><button type="button" class="nsh-nut kinh" onclick="_cancelCrop()">Hủy</button>
+        <button type="button" class="nsh-nut tk-cat-nut" id="avatar-crop-confirm-btn" onclick="_confirmCrop()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           Cắt và Upload
         </button>
       </div>
@@ -558,18 +543,11 @@ html.dang-mo #ns-cho{display:flex}
 
 <!-- [v11.5 TB-02] Notification panel dropdown -->
 <div class="notif-panel-bd" id="notif-panel-bd" onclick="closeNotifPanel()"></div>
-<div class="notif-panel" id="notif-panel">
+<div class="notif-panel" id="notif-panel" role="dialog" aria-label="Thông báo">
   <div class="notif-panel-head">
-    <div class="notif-panel-title">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      Thông báo
-    </div>
-    <button class="notif-panel-close" onclick="closeNotifPanel()" aria-label="Đóng">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-  </div>
-  <div class="notif-panel-actions">
-    <button class="notif-mark-all" onclick="danhDauDaXemTatCa()">Đánh dấu đã xem tất cả</button>
+    <div class="notif-panel-title">Thông báo</div>
+    <button type="button" class="notif-mark-all" onclick="danhDauDaXemTatCa()">Đánh dấu đã xem tất cả</button>
+    <button type="button" class="nsh-icon notif-panel-close" aria-label="Đóng" onclick="closeNotifPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="notif-list" id="notif-list">
     <div class="notif-empty">Đang tải...</div>
@@ -1231,7 +1209,7 @@ html.dang-mo #ns-cho{display:flex}
 
   <!-- [v11.4 NS-03b] App-style confirm modal -->
   <div class="app-confirm-bd" id="app-confirm-bd"></div>
-  <div class="app-confirm" id="app-confirm">
+  <div class="app-confirm" id="app-confirm" role="alertdialog" aria-modal="true" aria-labelledby="app-confirm-title">
     <div class="app-confirm-head">
       <div class="app-confirm-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h17.67a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -1240,7 +1218,7 @@ html.dang-mo #ns-cho{display:flex}
     </div>
     <div class="app-confirm-body" id="app-confirm-body">--</div>
     <div class="app-confirm-actions">
-      <button class="app-confirm-btn cancel" onclick="appConfirmDo(false)">Hủy</button>
+      <button class="app-confirm-btn cancel" id="app-confirm-cancel" onclick="appConfirmDo(false)">Hủy</button>
       <button class="app-confirm-btn confirm" id="app-confirm-ok" onclick="appConfirmDo(true)">Xác nhận</button>
     </div>
   </div>
@@ -1550,241 +1528,57 @@ html.dang-mo #ns-cho{display:flex}
 
   <!-- PAGE: TÀI KHOẢN -->
   <div class="page ns18" id="page-taikhoan">
-    <!-- [v11.0] Hero card -->
-    <div class="cc-hero-page">
-      <div class="cc-hero-page-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      </div>
-      <div class="cc-hero-page-label">TÀI KHOẢN</div>
-      <div class="cc-hero-page-title">Hồ sơ & cài đặt</div>
-      <div class="cc-hero-page-sub">Thông tin cá nhân & các tính năng quản lý</div>
-    </div>
-    <div class="acc-top">
-      <!-- [v9.45] Avatar có thể bấm để đổi ảnh -->
-      <div class="acc-avatar" id="acc-avatar" onclick="chonAnhAvatar()" title="Bấm để đổi ảnh">
+    <!-- [v19] Trang Tài khoản gọn: hồ sơ · điểm · cài đặt · lối vào không có ở menu · ứng dụng -->
+    <div class="nsh-the tk-ho-so">
+      <div class="acc-avatar" id="acc-avatar" role="button" tabindex="0" aria-label="Đổi ảnh đại diện" onclick="chonAnhAvatar()" title="Bấm để đổi ảnh">
         <span id="acc-avatar-letters">?</span>
-        <div class="acc-avatar-cam">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-            <circle cx="12" cy="13" r="4"/>
-          </svg>
-        </div>
+        <div class="acc-avatar-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
       </div>
-      <!-- Controls: nút Xóa ảnh (chỉ hiện khi có avatar) -->
-      <div class="acc-avatar-controls" id="acc-avatar-controls" style="display:none">
-        <button class="acc-avatar-btn danger" onclick="xoaAvatar()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-          Xóa ảnh
-        </button>
-      </div>
-      <!-- File input ẩn -->
       <input type="file" id="acc-avatar-file" accept="image/jpeg,image/png,image/webp,image/heic" style="display:none" onchange="onAvatarFileChange(this)">
-      
-      <div class="acc-name"   id="acc-name">--</div>
-      <div class="acc-ma"     id="acc-ma">--</div>
-      <div class="acc-vaitro" id="acc-vaitro" style="display:none">--</div>
+      <div class="tk-ho-so-chu">
+        <div class="acc-name" id="acc-name">--</div>
+        <div class="acc-ma" id="acc-ma">--</div>
+        <span class="nsh-nhan-tt" id="acc-vaitro" style="display:none">--</span>
+      </div>
+      <div class="tk-ho-so-nut" id="acc-avatar-controls" style="display:none"><button type="button" class="nsh-nut nho nguy-phu" onclick="xoaAvatar()">Xóa ảnh</button></div>
     </div>
     <div id="tk-diem-wrap"></div>
-    <div class="acc-menu">
-      
-      <!-- ═══ NHÓM 1: TRỢ LÝ AI (navy gradient) ═══ -->
-      <div class="menu-section-label menu-sec-ai" id="acc-sec-ai" style="display:none">Trợ lý AI</div>
-      <div class="menu-item menu-clr-navy" id="menu-nvai" onclick="goToPage('nvai')" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#0F2E45,#1E3A8A)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1" fill="white"/><circle cx="15" cy="10" r="1" fill="white"/></svg>
-        </div>
-        <div class="menu-label">Nhân viên AI</div>
-        <span class="menu-badge-pill" style="font-size:10px;background:#1E3A8A;color:#fff;padding:2px 8px;border-radius:99px;font-weight:600;margin-right:6px">MỚI</span>
-        <div class="menu-arrow">›</div>
-      </div>
-      
-      <!-- ═══ NHÓM 2: QUẢN LÝ VẬN HÀNH (cam gradient) ═══ -->
-      <div class="menu-section-label menu-sec-cam" id="acc-sec-quanly" style="display:none">Quản lý vận hành</div>
-      <div class="menu-item menu-clr-cam" id="menu-bangiao-ql" onclick="goToPage('bangiao-ql')" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#C2410C,#F97316)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        </div>
-        <div class="menu-label">Quản lý bàn giao</div>
-        <span class="menu-badge-pill" id="bgql-menu-badge" style="display:none;font-size:10px;background:#DC2626;color:#fff;padding:2px 8px;border-radius:99px;font-weight:600;margin-right:6px"></span>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-cam" id="menu-dashboard" onclick="goToPage('dashboard')" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#C2410C,#F97316)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-        </div>
-        <div class="menu-label">Dashboard</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-cam" id="menu-duyetyc" onclick="goToPage('duyetyc')" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#C2410C,#F97316)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-        </div>
-        <div class="menu-label">Duyệt yêu cầu</div>
-        <span class="nav-badge" id="acc-duyetyc-badge" style="display:none;position:static;margin-right:8px"></span>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-cam" id="menu-nhansu" onclick="goToPage('nhansu')" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#C2410C,#F97316)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </div>
-        <div class="menu-label">Quản lý nhân sự</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-cam" id="menu-face-admin" onclick="nsFaceOpenAdmin()" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#C2410C,#F97316)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-        </div>
-        <div class="menu-label">Quản lý chấm công khuôn mặt</div>
-        <span class="menu-badge-pill" id="menu-face-admin-status">--</span>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-cam" id="menu-admin" onclick="goToPage('admin')" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#C2410C,#F97316)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c4-1 6-2 9-4 3 2 5 3 9 4 0 7-3 12-9 14-6-2-9-7-9-14z"/><circle cx="12" cy="11" r="2"/></svg>
-        </div>
-        <div class="menu-label">Trang Admin</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      
-      <!-- ═══ NHÓM 3: SẢN PHẨM & BÁN HÀNG (gold gradient) ═══ -->
-      <div class="menu-section-label menu-sec-gold" id="acc-sec-sp" style="display:none">Sản phẩm và bán hàng</div>
-      <div class="menu-item menu-clr-gold" id="menu-muanon-admin" onclick="moPageMuanonAdmin()" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#B45309,#D97706)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        </div>
-        <div class="menu-label">Hình ảnh sản phẩm hàng tuần</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-gold" id="menu-chuongtrinh" onclick="goToPage('chuongtrinh')">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#B45309,#D97706)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-        </div>
-        <div class="menu-label">Chương trình khuyến mãi</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-gold" id="menu-banhang" onclick="goToPage('banhang')" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#B45309,#D97706)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        </div>
-        <div class="menu-label">Bán hàng</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      
-      <!-- ═══ NHÓM 4: QUY TRÌNH HẰNG NGÀY (emerald gradient) ═══ -->
-      <div class="menu-section-label menu-sec-emerald">Quy trình hằng ngày</div>
-      <div class="menu-item menu-clr-emerald" id="menu-bangiao" onclick="goToPage('bangiao')" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#047857,#10B981)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        </div>
-        <div class="menu-label">Bàn giao ca</div>
-        <span class="menu-badge-pill" id="bangiao-menu-badge" style="display:none;font-size:10px;background:#B91C1C;color:#fff;padding:2px 8px;border-radius:99px;font-weight:600;margin-right:6px"></span>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-emerald" onclick="goToPage('chamcong')">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#047857,#10B981)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </div>
-        <div class="menu-label">Chấm công hôm nay</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-emerald" onclick="goToPage('theodoi')">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#047857,#10B981)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9 17 14 19 21 12 17 5 21 7 14 2 9 9 9"/></svg>
-        </div>
-        <div class="menu-label">Theo dõi phong độ</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-emerald" onclick="goToPage('bandochidung')">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#047857,#10B981)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        </div>
-        <div class="menu-label">Bản đồ cửa hàng</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-emerald" onclick="moLichCa()">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#047857,#10B981)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        </div>
-        <div class="menu-label">Lịch làm việc</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-emerald" id="menu-bosung-ca" onclick="moModalBoSungCa()" style="display:none">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#047857,#10B981)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
-        </div>
-        <div class="menu-label">Xin bổ sung ca</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-emerald" id="menu-muanon" onclick="moPageMuanon()">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#047857,#10B981)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13a9 9 0 0 1 18 0v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="12" cy="13" r="2"/></svg>
-        </div>
-        <div class="menu-label">Gửi ảnh mẫu nón</div>
-        <span class="menu-badge-pill" id="muanon-menu-badge" style="display:none;font-size:10px;background:#EF4444;color:#fff;padding:2px 8px;border-radius:99px;font-weight:600;margin-right:6px">Chưa gửi</span>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-emerald" id="menu-face-enroll" onclick="nsFaceOpenEnrollment()">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#047857,#10B981)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/><path d="M19 8v6"/></svg>
-        </div>
-        <div class="menu-label">Đăng ký khuôn mặt</div>
-        <span style="font-size:10px;color:#9CA3AF;margin-right:8px" id="menu-face-status">--</span>
-        <div class="menu-arrow">›</div>
-      </div>
-      
-      <!-- ═══ NHÓM 5: HỆ THỐNG APP (slate gradient) ═══ -->
-      <div class="menu-section-label menu-sec-slate">Hệ thống ứng dụng</div>
-      <div class="menu-item menu-clr-slate" onclick="forceReloadApp()">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#64748B,#475569)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-        </div>
-        <div class="menu-label">Tải lại ứng dụng</div>
-        <div class="menu-arrow">›</div>
-      </div>
-      <div class="menu-item menu-clr-slate" onclick="openPwModal()">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#64748B,#475569)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </div>
-        <div class="menu-label">Đổi mật khẩu</div>
-        <div class="menu-arrow">›</div>
-      </div>
+    <div class="tk-cot">
+    <section>
+    <div class="nsh-muc"><h3>Cài đặt</h3></div>
+    <div class="nsh-ds tk-ds">
+      <button type="button" class="nsh-dong" id="menu-face-enroll" data-tk-tru="CUA_HANG" onclick="nsFaceOpenEnrollment()"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></span><span class="nsh-dong-chu"><b>Đăng ký khuôn mặt</b><span id="menu-face-status">Cập nhật khuôn mặt</span></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <div id="tk-xung-ho"></div>
-      <div class="menu-item menu-clr-rose" onclick="doLogout()">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#B91C1C,#DC2626)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        </div>
-        <div class="menu-label">Đăng xuất</div>
-        <div class="menu-arrow">›</div>
-      </div>
-    <!-- [v17.67] Thẻ tải ứng dụng (PWA install) -->
-    <div id="tk-install-wrap" style="padding:8px 14px 0;display:none">
-      <div id="tk-install-card" style="background:#fff;border-radius:12px;padding:14px 16px;border:1px solid #F1F5F9"></div>
+      <button type="button" class="nsh-dong" onclick="openPwModal()"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="nsh-dong-chu"><b>Đổi mật khẩu</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div id="tk-push-wrap" style="display:none"><div class="nsh-dong"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="nsh-dong-chu"><b>Thông báo về điện thoại</b><span id="tk-push-mo">Bật để điện thoại báo khi có tin mới</span></span><button type="button" id="tk-push-nut" class="tbd-cong-tac" role="switch" aria-checked="false" aria-label="Thông báo về điện thoại" onclick="tbdBamCongTac(this)"></button></div></div>
     </div>
-
-    <!-- [v18.281] Thông báo đẩy về điện thoại — js/core/15-thong-bao-day.js (ẩn khi app_settings push.bat tắt) -->
-    <div id="tk-push-wrap" style="padding:8px 14px 0;display:none">
-      <div style="background:#fff;border-radius:12px;padding:14px 16px;border:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;gap:12px">
-        <div style="min-width:0;flex:1">
-          <div style="font-size:13px;font-weight:600;color:#0F172A">Thông báo về điện thoại</div>
-          <div id="tk-push-mo" style="font-size:12px;color:#94A3B8;margin-top:2px">Bật để điện thoại báo khi có tin mới</div>
-        </div>
-        <button type="button" id="tk-push-nut" class="tbd-cong-tac" role="switch" aria-checked="false" aria-label="Thông báo về điện thoại" onclick="tbdBamCongTac(this)"></button>
-      </div>
+    </section>
+    <section>
+    <div class="nsh-muc"><h3>Ứng dụng</h3></div>
+    <div class="nsh-ds tk-ds">
+      <!-- [v17.67] Dòng tải ứng dụng (PWA install) -->
+      <div id="tk-install-wrap" style="display:none"><div id="tk-install-card"></div></div>
+      <button type="button" class="nsh-dong" onclick="forceReloadApp()"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span><span class="nsh-dong-chu"><b>Tải lại ứng dụng</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <!-- Phiên bản + Kiểm tra cập nhật [v9.45] -->
+      <div class="nsh-dong"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="nsh-dong-chu"><b>Phiên bản</b><span>v18.288 · Bấm để kiểm tra cập nhật mới</span></span><button type="button" class="nsh-nut nho phu" id="btn-check-update" onclick="pwaManualCheckUpdate()">Kiểm tra</button></div>
     </div>
-
-    <!-- Phiên bản + Kiểm tra cập nhật [v9.45] -->
-    <div style="padding:8px 14px 24px">
-      <div style="background:#fff;border-radius:12px;padding:14px 16px;border:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;gap:12px">
-        <div style="min-width:0;flex:1">
-          <div style="font-size:13px;font-weight:600;color:#0F172A">Phiên bản</div>
-          <div style="font-size:12px;color:#94A3B8;margin-top:2px">v18.288 · Bấm để kiểm tra cập nhật mới</div>
-        </div>
-        <button id="btn-check-update" onclick="pwaManualCheckUpdate()" style="flex-shrink:0;background:#F1F5F9;color:#0F172A;border:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit;transition:background .15s">
-          Kiểm tra
-        </button>
-      </div>
+    </section>
+    <section id="tk-loi-vao">
+    <div class="nsh-muc"><h3>Lối vào khác</h3></div>
+    <div class="nsh-ds tk-ds">
+      <button type="button" class="nsh-dong" id="menu-nvai" style="display:none" onclick="goToPage('nvai')"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/></svg></span><span class="nsh-dong-chu"><b>Nhân viên AI</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="nsh-dong" data-tk-menu="Chấm công" data-tk-tru="CUA_HANG" onclick="goToPage('chamcong')"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="nsh-dong-chu"><b>Chấm công hôm nay</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="nsh-dong" data-tk-menu="Theo dõi phong độ" data-tk-tru="CUA_HANG" onclick="goToPage('theodoi')"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span class="nsh-dong-chu"><b>Theo dõi phong độ</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="nsh-dong" data-tk-menu="Bản đồ cửa hàng" data-tk-tru="CUA_HANG" onclick="goToPage('bandochidung')"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span class="nsh-dong-chu"><b>Bản đồ cửa hàng</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="nsh-dong" data-tk-menu="Lịch ca của tôi|Lịch ca hệ thống|Lịch hoạt động CH" onclick="moLichCa()"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="nsh-dong-chu"><b>Lịch làm việc</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="nsh-dong" id="menu-bosung-ca" data-tk-menu="Bổ sung ca" style="display:none" onclick="moModalBoSungCa()"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg></span><span class="nsh-dong-chu"><b>Xin bổ sung ca</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="nsh-dong" id="menu-muanon" data-tk-menu="Gửi ảnh nón" onclick="moPageMuanon()"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span><span class="nsh-dong-chu"><b>Gửi ảnh mẫu nón</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="nsh-dong" id="menu-muanon-admin" data-tk-menu="Mẫu nón sưu tầm" style="display:none" onclick="moPageMuanonAdmin()"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span><span class="nsh-dong-chu"><b>Hình ảnh sản phẩm hàng tuần</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="nsh-dong" id="menu-chuongtrinh" onclick="goToPage('chuongtrinh')"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span><span class="nsh-dong-chu"><b>Chương trình khuyến mãi</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
-  </div>
+    </section>
+    </div>
+    <button type="button" class="nsh-nut nguy-phu tk-thoat" onclick="doLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Đăng xuất</button>
   </div>
 
   <!-- PAGE: DASHBOARD QLNS [MỚI v9 #12] -->
@@ -2247,28 +2041,28 @@ html.dang-mo #ns-cho{display:flex}
     </div>
     <div class="adm2-wrap">
       <!-- Tabs -->
-      <div class="adm2-tabs">
-        <button class="adm2-tab active" data-tab="tongquan" onclick="adm2SwitchTab('tongquan')">
+      <div class="adm2-tabs nsh-tabs">
+        <button class="adm2-tab nsh-tab active" data-tab="tongquan" onclick="adm2SwitchTab('tongquan')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
           <span>Tổng quan</span>
         </button>
-        <button class="adm2-tab" data-tab="taikhoan" onclick="adm2SwitchTab('taikhoan')">
+        <button class="adm2-tab nsh-tab" data-tab="taikhoan" onclick="adm2SwitchTab('taikhoan')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Tài khoản</span>
         </button>
-        <button class="adm2-tab" data-tab="phienbh" onclick="adm2SwitchTab('phienbh')">
+        <button class="adm2-tab nsh-tab" data-tab="phienbh" onclick="adm2SwitchTab('phienbh')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
           <span>Phiên bán hàng</span>
         </button>
-        <button class="adm2-tab" data-tab="chamcong" onclick="adm2SwitchTab('chamcong')">
+        <button class="adm2-tab nsh-tab" data-tab="chamcong" onclick="adm2SwitchTab('chamcong')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <span>Chấm công</span>
         </button>
-        <button class="adm2-tab" data-tab="phanquyen" onclick="adm2SwitchTab('phanquyen')">
+        <button class="adm2-tab nsh-tab" data-tab="phanquyen" onclick="adm2SwitchTab('phanquyen')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c4-1 6-2 9-4 3 2 5 3 9 4 0 7-3 12-9 14-6-2-9-7-9-14z"/><path d="M9 12l2 2 4-4"/></svg>
           <span>Phân quyền</span>
         </button>
-        <button class="adm2-tab" data-tab="khancap" id="adm2-tab-khancap" style="display:none" onclick="adm2SwitchTab('khancap')">
+        <button class="adm2-tab nsh-tab" data-tab="khancap" id="adm2-tab-khancap" style="display:none" onclick="adm2SwitchTab('khancap')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h17.67a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>Khẩn cấp</span>
         </button>
@@ -2296,13 +2090,13 @@ html.dang-mo #ns-cho{display:flex}
           <div class="adm2-section-title">Quản lý tài khoản</div>
         </div>
         <div class="adm2-filter">
-          <select id="adm2-acc-loai" class="adm2-select" onchange="adm2SearchAcc()">
+          <select id="adm2-acc-loai" class="adm2-select nsh-o" aria-label="Loại tài khoản" onchange="adm2SearchAcc()">
             <option value="ALL">Tất cả</option>
             <option value="NV">Nhân viên</option>
             <option value="QL">Quản lý</option>
             <option value="CH">Cửa hàng</option>
           </select>
-          <input type="text" id="adm2-acc-kw" class="adm2-input-text" placeholder="Tìm theo mã, tên, SĐT..." oninput="adm2DebounceSearch()" />
+          <input type="text" id="adm2-acc-kw" class="adm2-input-text nsh-o tim" placeholder="Tìm theo mã, tên, SĐT..." oninput="adm2DebounceSearch()" />
           <button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2SearchAcc()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span>Tìm</span>
@@ -2320,9 +2114,9 @@ html.dang-mo #ns-cho{display:flex}
           </div>
         </div>
 
-        <div class="adm2-action-card" style="border:1px solid #E2E8F0;background:#fff">
+        <div class="adm2-action-card nsh-the" >
           <div class="adm2-action-head">
-            <div class="adm2-action-icon" style="background:var(--green-lt);color:var(--green)">
+            <div class="adm2-action-icon nsh-dong-ic">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
             </div>
             <div class="adm2-action-title">Giám sát bán hàng — Giao diện QLBH</div>
@@ -2331,26 +2125,26 @@ html.dang-mo #ns-cho{display:flex}
             Xem live phiên đang bán với timer giây, lịch sử hôm nay, dashboard thống kê, lọc theo khu vực/CH, duyệt yêu cầu xóa — đầy đủ chức năng như tài khoản QLBH.
           </div>
           <div class="adm2-action-body">
-            <button class="adm2-btn adm2-btn-primary" onclick="adm2OpenQLBHView()" style="width:100%;justify-content:center">
+            <button class="adm2-btn adm2-btn-primary" onclick="adm2OpenQLBHView()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
               <span>Phiên bán hàng</span>
             </button>
           </div>
         </div>
 
-        <div class="adm2-action-card">
+        <div class="adm2-action-card nsh-the">
           <div class="adm2-action-head">
-            <div class="adm2-action-icon danger">
+            <div class="adm2-action-icon nsh-dong-ic loi">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
             </div>
             <div class="adm2-action-title">Xóa phiên theo khoảng ngày</div>
           </div>
           <div class="adm2-action-desc">XÓA VĨNH VIỄN. Cần thiết khi cần dọn dữ liệu lỗi.</div>
           <div class="adm2-action-body">
-            <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
-              <input type="date" id="adm2-xoa-tu" class="adm2-date" />
-              <span style="color:#9CA3AF">→</span>
-              <input type="date" id="adm2-xoa-den" class="adm2-date" />
+            <div class="adm2-khoang">
+              <input type="date" id="adm2-xoa-tu" class="adm2-date nsh-o" />
+              <span class="adm2-khoang-den">đến</span>
+              <input type="date" id="adm2-xoa-den" class="adm2-date nsh-o" />
             </div>
             <button class="adm2-btn adm2-btn-danger" onclick="adm2XoaPhienTheoNgay()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
@@ -2365,9 +2159,9 @@ html.dang-mo #ns-cho{display:flex}
         <div class="adm2-section-head">
           <div class="adm2-section-title">Quản lý chấm công</div>
         </div>
-        <div class="adm2-action-card">
+        <div class="adm2-action-card nsh-the">
           <div class="adm2-action-head">
-            <div class="adm2-action-icon success">
+            <div class="adm2-action-icon nsh-dong-ic">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
             <div class="adm2-action-title">Duyệt tất cả cảnh báo chưa xử lý</div>
@@ -2382,9 +2176,9 @@ html.dang-mo #ns-cho{display:flex}
         </div>
 
         <!-- [v8.1] Lịch sử duyệt - Link sang tab Nhân sự -->
-        <div class="adm2-action-card">
+        <div class="adm2-action-card nsh-the">
           <div class="adm2-action-head">
-            <div class="adm2-action-icon" style="background:#DCF3E8;color:#0F6E56">
+            <div class="adm2-action-icon nsh-dong-ic">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
             </div>
             <div class="adm2-action-title">Lịch sử duyệt cảnh báo</div>
@@ -3048,7 +2842,7 @@ html.dang-mo #ns-cho{display:flex}
     <div class="pwa-sub">Bấm Cập nhật để dùng bản mới</div>
   </div>
   <button class="pwa-action" onclick="pwaApplyUpdate()">Cập nhật</button>
-  <button class="pwa-close" onclick="document.getElementById('pwa-update-banner').classList.remove('show')">×</button>
+  <button type="button" class="pwa-close" aria-label="Đóng" onclick="document.getElementById('pwa-update-banner').classList.remove('show')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
 </div>
 
 <!-- Install prompt banner (Android Chrome) -->
@@ -3063,7 +2857,7 @@ html.dang-mo #ns-cho{display:flex}
     <div class="pwa-sub">Thêm vào màn hình chính</div>
   </div>
   <button class="pwa-action" onclick="pwaInstall()">Cài đặt</button>
-  <button class="pwa-close" onclick="pwaDismissInstall()">×</button>
+  <button type="button" class="pwa-close" aria-label="Đóng" onclick="pwaDismissInstall()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
 </div>
 
 <script src="js/core/16-khoi-dong.js?v=18.288"></script>

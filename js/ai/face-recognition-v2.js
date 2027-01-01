@@ -178,8 +178,8 @@ function _refreshMenuLabel() {
       if (!data) return;
       var lbl = document.getElementById('menu-face-status');
       if (!lbl) return;
-      if (data.completed) { lbl.textContent = '✓ Đã đăng ký'; lbl.style.color = '#0F6E56'; }
-      else { lbl.textContent = 'Chưa đăng ký'; lbl.style.color = '#EF4444'; }
+      if (data.completed) { lbl.textContent = 'Đã đăng ký'; lbl.className = 'chu-dat'; }
+      else { lbl.textContent = 'Chưa đăng ký'; lbl.className = 'chu-loi'; }
     }).catch(function () {});
   } catch (e) {}
 }
@@ -896,7 +896,7 @@ function _showEnrollDone() {
       '</div>' +
     '</div>';
   var lbl = document.getElementById('menu-face-status');
-  if (lbl) { lbl.textContent = '✓ Đã đăng ký'; lbl.style.color = '#0F6E56'; }
+  if (lbl) { lbl.textContent = 'Đã đăng ký'; lbl.className = 'chu-dat'; }
 }
 
 /* ════════════════ FLOW 2: XÁC MINH (chấm công) ════════════════ */
