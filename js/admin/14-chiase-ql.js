@@ -27,10 +27,10 @@ const KV = [
 const KHOA_CAU = ['thu_hq', 'dt_hq', 'don_hq', 'tb7', 'tb30', 'dt_gio7', 'so_tb4', 'ten_ch'];
 
 const S = {
-  ngay: '', kv: 'Hồ Chí Minh',
+  ngay: '', kv: 'Hồ Chí Minh', tab: 'td', tabTay: false,
   lay: { tai: false, loi: '', ngay: '', kv: '', ds: [], tatCa: [], chon: new Set(), them: [] },
   td:  { tai: false, loi: '', ds: [], ngayCo: [], daTai: false, loc: 'tat', chua: false },
-  bo:  { mo: false, tai: false, loi: '', ds: [], dang: '' , nhap: {} },
+  bo:  { mo: true, tai: false, loi: '', ds: [], dang: '' , nhap: {} },
   dangGui: false, tuLay: false,
   bao: { khoi: '', chu: '', t: 0 },   // dòng báo kết quả trên thẻ (v18 không hiện toast thành công)
   am: {}            // tep → url (cache trong phiên)
@@ -80,13 +80,15 @@ const IC = {
   cau:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   luu:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
   nguoi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  in:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg>',
   len:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>'
 };
 
+const MUI = '<svg class="nsh-mui" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function loiText(e){ return (e && (e.message || e.loi)) || String(e || 'Lỗi không rõ.'); }
 function loiHtml(chiTiet, thuLaiJs){
   if (typeof nsLoiHtml === 'function') return nsLoiHtml(chiTiet, thuLaiJs);
-  return '<div class="csq-trong"><div class="csq-loi">' + esc(chiTiet) + '</div><button type="button" class="ns-nut-phu" onclick="' + thuLaiJs + '">Thử lại</button></div>';
+  return '<div class="csq-trong"><div class="csq-loi">' + esc(chiTiet) + '</div><button type="button" class="ns-nut-phu nsh-nut phu" onclick="' + thuLaiJs + '">Thử lại</button></div>';
 }
 function bao(msg, loai){ if (typeof showToast === 'function') showToast(msg, loai || 'ok'); }
 // báo kết quả ngay trên thẻ (tự ẩn sau 8 giây)
@@ -132,26 +134,35 @@ function csqInitPage(){
   }
   if (!S.ngay) S.ngay = homNayVN(1);
   root.innerHTML =
-    '<div class="cc-hero-page"><div class="cc-hero-page-label">Cửa hàng · Quản trị</div><div class="cc-hero-page-title">Chia sẻ bán hàng</div></div>' +
+    '<div class="nsh-dau"><div class="nsh-dau-ten">Chia sẻ bán hàng</div><div class="nsh-dau-mo">Lấy cửa hàng đặc biệt · gửi thông báo · xem báo cáo</div></div>' +
+    '<div class="nsh-tabs" role="tablist" id="csq-tabs">' + [['td', 'Theo dõi'], ['chon', 'Chọn cửa hàng'], ['bo', 'Bộ câu hỏi']].map(t =>
+      '<button type="button" role="tab" class="nsh-tab" data-tab="' + t[0] + '" onclick="csqTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>' +
     '<div class="csq-wrap">' +
-      '<div class="toolbar csq-bar">' +
-        '<label class="csq-o"><span>Ngày số liệu</span><input type="date" id="csq-ngay" value="' + esc(S.ngay) + '" max="' + esc(homNayVN(0)) + '" onchange="csqDoiNgay(this.value)"></label>' +
-        '<label class="csq-o"><span>Khu vực</span><select class="sel-btn" id="csq-kv" onchange="csqDoiKv(this.value)">' +
+      '<div class="csq-bar" id="csq-bar">' +
+        '<label class="csq-o"><span>Ngày số liệu</span><input type="date" class="nsh-o" id="csq-ngay" value="' + esc(S.ngay) + '" max="' + esc(homNayVN(0)) + '" onchange="csqDoiNgay(this.value)"></label>' +
+        '<label class="csq-o"><span>Khu vực</span><select class="sel-btn nsh-o" id="csq-kv" onchange="csqDoiKv(this.value)">' +
           KV.map(k => '<option value="' + esc(k[0]) + '"' + (k[0] === S.kv ? ' selected' : '') + '>' + esc(k[1]) + '</option>').join('') +
         '</select></label>' +
         '<div class="csq-bar-nut">' +
-          '<button type="button" class="ns-nut-phu csq-nut-lai" onclick="csqTaiLai()" title="Tải lại">' + IC.tai + '<span>Tải lại</span></button>' +
-          '<button type="button" class="ns-nut-chinh csq-nut-lay" id="csq-nut-lay" onclick="csqLay()">' + IC.sao + '<span>Lấy cửa hàng đặc biệt</span></button>' +
+          '<button type="button" class="ns-nut-phu nsh-nut phu csq-nut-lai" onclick="csqTaiLai()" title="Tải lại">' + IC.tai + '<span>Tải lại</span></button>' +
+          '<button type="button" class="ns-nut-chinh nsh-nut csq-nut-lay" id="csq-nut-lay" onclick="csqTab(\'chon\');csqLay()">' + IC.sao + '<span>Lấy cửa hàng đặc biệt</span></button>' +
         '</div>' +
       '</div>' +
-      '<div id="csq-nut-bc"></div>' +
-      '<section class="csq-the" id="csq-chon"></section>' +
-      '<section class="csq-the" id="csq-td"></section>' +
-      '<section class="csq-the csq-bo" id="csq-bo"></section>' +
+      '<div data-muc="td"><div id="csq-nut-bc"></div><section id="csq-td"></section></div>' +
+      '<section data-muc="chon" id="csq-chon"></section>' +
+      '<section data-muc="bo" class="csq-bo" id="csq-bo"></section>' +
     '</div>';
-  veChon(); veTd(); veBo();
+  veChon(); veTd(); csqTab(S.tab, true);
   taiTd(true);
 }
+// [v19] ba màn con; lần đầu ngày hôm qua chưa có cửa hàng thì tự sang màn Chọn cửa hàng
+window.csqTab = function(k, tuDong){
+  S.tab = k; if (!tuDong) S.tabTay = true;
+  document.querySelectorAll('#csq-tabs .nsh-tab').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  document.querySelectorAll('#csq-root [data-muc]').forEach(m => { m.hidden = m.dataset.muc !== k; });
+  const bar = document.getElementById('csq-bar'); if (bar) bar.hidden = k === 'bo';
+  if (k === 'bo') { if (!S.bo.ds.length && !S.bo.tai) csqTaiBo(); else veBo(); }
+};
 window.csqInitPage = csqInitPage;
 
 window.csqDoiNgay = function(v){
@@ -212,8 +223,8 @@ function dongCh(x){
 function veChon(){
   const el = document.getElementById('csq-chon'); if (!el) return;
   const L = S.lay;
-  const dau = (nho) => '<div class="csq-the-dau"><div class="csq-the-tt"><span class="csq-the-ic">' + IC.sao + '</span><div><b>Chọn cửa hàng</b><small>' + nho + '</small></div></div>' +
-    (L.ngay ? '<button type="button" class="ns-nut-phu csq-nut-nho" onclick="csqMoThem()">' + IC.cong + '<span>Thêm cửa hàng</span></button>' : '') + '</div>';
+  const dau = (nho) => '<div class="csq-the-dau"><div class="csq-the-tt"><div><b>Chọn cửa hàng</b><small>' + nho + '</small></div></div>' +
+    (L.ngay ? '<button type="button" class="ns-nut-phu nsh-nut phu nho csq-nut-nho" onclick="csqMoThem()">' + IC.cong + '<span>Thêm cửa hàng</span></button>' : '') + '</div>';
   if (L.tai) { el.innerHTML = dau('Đang lấy danh sách từ app Hàng hóa…') + '<div class="csq-cho"><span class="csq-xoay"></span>Đang phân tích doanh thu 30 ngày của ' + esc(S.kv) + '…</div>'; return; }
   if (L.loi) { el.innerHTML = dau('Không lấy được danh sách') + loiHtml(L.loi, 'csqLay()'); return; }
   if (!L.ngay) {
@@ -240,7 +251,7 @@ function veChon(){
     dongBao('chon') + '<div class="csq-cots">' + cot + '</div>' + them +
     '<div class="csq-chan">' +
       '<div class="csq-chan-tt">' + (tongChon ? 'Đã chọn <b>' + tongChon + '</b> cửa hàng. Người làm ca tại cửa hàng ngày ' + esc(ddmm(L.ngay)) + ' sẽ nhận thông báo khi mở app.' : 'Chưa chọn cửa hàng nào.') + '</div>' +
-      '<button type="button" class="ns-nut-chinh csq-nut-gui" id="csq-nut-gui" onclick="csqGui()"' + (tongChon && !S.dangGui ? '' : ' disabled') + '>' + IC.gui +
+      '<button type="button" class="ns-nut-chinh nsh-nut csq-nut-gui" id="csq-nut-gui" onclick="csqGui()"' + (tongChon && !S.dangGui ? '' : ' disabled') + '>' + IC.gui +
         '<span>' + (S.dangGui ? 'Đang gửi…' : 'Gửi thông báo cho ' + tongChon + ' cửa hàng') + '</span></button>' +
     '</div>';
 }
@@ -289,8 +300,11 @@ function _modal(){
   return r;
 }
 function _escPhim(ev){ if (ev.key === 'Escape') csqDong(); }
+function dauHop(ten, phu){
+  return '<div class="nsh-hop-dau"><div class="csq-hop-ten"><h3>' + ten + '</h3><p>' + phu + '</p></div><button type="button" class="nsh-icon" aria-label="Đóng" onclick="csqDong()">' + IC.bo + '</button></div>';
+}
 function moHop(html, cls){
-  _modal().innerHTML = '<div class="bsk-ov csq-ov" onclick="if(event.target===this)csqDong()"><div class="bsk-modal csq-modal ' + (cls || '') + '">' + html + '</div></div>';
+  _modal().innerHTML = '<div class="nsh-nen csq-ov" onclick="if(event.target===this)csqDong()"><div class="nsh-hop csq-modal ' + (cls || '') + '">' + html + '</div></div>';
   document.addEventListener('keydown', _escPhim);
   if (typeof nsXetKhoaCuon === 'function') setTimeout(nsXetKhoaCuon, 30);
 }
@@ -304,10 +318,9 @@ window.csqMoThem = function(){
   if (!S.lay.ngay) return;
   _them.q = '';
   moHop(
-    '<div class="bsk-mhead"><div class="nm">Thêm cửa hàng</div><div class="mt">' + esc((KV.find(k => k[0] === S.lay.kv) || [0, S.lay.kv])[1]) + ' · ngày số liệu ' + esc(ddmm(S.lay.ngay)) + '</div>' +
-      '<button type="button" class="bsk-mx" aria-label="Đóng" onclick="csqDong()">×</button></div>' +
-    '<div class="bsk-mbody csq-them">' +
-      '<div class="search">' + IC.tim + '<input type="search" id="csq-them-q" placeholder="Tìm tên hoặc mã cửa hàng" oninput="csqTimThem(this.value)" autocomplete="off"></div>' +
+    dauHop('Thêm cửa hàng', esc((KV.find(k => k[0] === S.lay.kv) || [0, S.lay.kv])[1]) + ' · ngày số liệu ' + esc(ddmm(S.lay.ngay))) +
+    '<div class="nsh-hop-than csq-them">' +
+      '<div><input type="search" class="nsh-o tim" id="csq-them-q" placeholder="Tìm tên hoặc mã cửa hàng" oninput="csqTimThem(this.value)" autocomplete="off"></div>' +
       '<div id="csq-them-ds" class="csq-them-ds"></div>' +
     '</div>', 'csq-modal-them');
   veThem();
@@ -356,7 +369,7 @@ async function taiTd(lanDau){
   } catch(e){ if (ngay !== S.ngay || kv !== S.kv) return; S.td.loi = loiText(e); }
   S.td.tai = false; veTd();
   // ngày hôm qua chưa có cửa hàng nào → tự lấy danh sách một lần cho nhanh
-  if (lanDau && !S.td.loi && !S.td.ds.length && !S.lay.ngay && !S.tuLay && S.ngay === homNayVN(1)) { S.tuLay = true; csqLay(); }
+  if (lanDau && !S.td.loi && !S.td.ds.length && !S.lay.ngay && !S.tuLay && S.ngay === homNayVN(1)) { S.tuLay = true; if (!S.tabTay) csqTab('chon', true); csqLay(); }
 }
 const TT = {
   chua:    ['Chưa xem', 'xam'],
@@ -369,33 +382,33 @@ function veTd(){
   veNutBc();
   const T = S.td;
   const ngayCo = T.ngayCo.filter(x => x !== S.ngay).slice(0, 6);
-  const dau = '<div class="csq-the-dau"><div class="csq-the-tt"><span class="csq-the-ic">' + IC.cau + '</span><div><b>Theo dõi chia sẻ</b><small>Ngày số liệu ' + esc(ddmmyyyy(S.ngay)) + '</small></div></div>' +
+  const dau = '<div class="csq-the-dau"><div class="csq-the-tt"><div><b>Theo dõi chia sẻ</b><small>Ngày số liệu ' + esc(ddmmyyyy(S.ngay)) + '</small></div></div>' +
     (ngayCo.length ? '<div class="csq-ngay-co"><span>Ngày khác</span>' + ngayCo.map(x => '<button type="button" onclick="csqChonNgay(\'' + esc(x) + '\')">' + esc(ddmm(x)) + '</button>').join('') + '</div>' : '') + '</div>';
   if (T.tai && !T.daTai) { el.innerHTML = dau + '<div class="csq-cho"><span class="csq-xoay"></span>Đang tải…</div>'; return; }
   if (T.loi) { el.innerHTML = dau + loiHtml(T.loi, 'csqTaiTd()'); return; }
   const ds = T.ds;
   if (!ds.length) {
-    el.innerHTML = dau + '<div class="csq-trong"><div class="csq-trong-ic">' + IC.cau + '</div><b>Chưa có cửa hàng nào cho ngày ' + esc(ddmm(S.ngay)) + '</b><span>Chọn cửa hàng ở khối trên rồi bấm "Gửi thông báo".</span></div>';
+    el.innerHTML = dau + '<div class="csq-trong"><div class="csq-trong-ic">' + IC.cau + '</div><b>Chưa có cửa hàng nào cho ngày ' + esc(ddmm(S.ngay)) + '</b><span>Chọn cửa hàng rồi bấm "Gửi thông báo".</span><button type="button" class="nsh-nut phu nho" onclick="csqTab(\'chon\')">' + IC.sao + '<span>Chọn cửa hàng</span></button></div>';
     return;
   }
   let nguoi = 0, hieu = 0, gui = 0;
   ds.forEach(d => (d.nguoi || []).forEach(p => { nguoi++; if (p.trang_thai !== 'chua') hieu++; if (p.trang_thai === 'da_gui') gui++; }));
   const tyLe = nguoi ? Math.round(gui * 100 / nguoi) : 0;
   const chGui = ds.filter(d => (d.nguoi || []).some(p => p.trang_thai === 'da_gui')).length;
-  const soO = (n, t, s) => '<div class="csq-so"><b>' + n + '</b><span>' + t + (s ? '<small>' + s + '</small>' : '') + '</span></div>';
-  const tong = '<div class="csq-sos">' +
+  const soO = (n, t, s) => '<div class="nsh-so csq-so"><span>' + t + '</span><b>' + n + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>';
+  const tong = '<div class="nsh-so-luoi csq-sos">' +
     soO(ds.length, 'Cửa hàng', chGui + ' cửa hàng đã có bản gửi') +
     soO(nguoi, 'Người làm ca', 'ngày ' + ddmm(S.ngay)) +
     soO(hieu, 'Đã xem', nguoi ? Math.round(hieu * 100 / nguoi) + '% người làm ca' : '') +
     soO(gui, 'Đã gửi', '') +
-    '<div class="csq-so csq-so-tl"><b>' + tyLe + '<i>%</i></b><span>Tỷ lệ gửi<span class="csq-tl"><span style="width:' + tyLe + '%"></span></span></span></div>' +
+    '<div class="nsh-so csq-so csq-so-tl"><span>Tỷ lệ gửi</span><b>' + tyLe + '%</b><div class="csq-tl"><span style="width:' + tyLe + '%"></span></div></div>' +
   '</div>';
   const coNhom = ['tat'].concat(['cao_db', 'gio_cong', 'thap_db', 'cao', 'thap', 'them', 'tu_do'].filter(k => ds.some(d => d.nhom === k)));
   if (!coNhom.includes(T.loc)) T.loc = 'tat';
   const loc = '<div class="csq-loc">' +
-    '<div class="csq-seg">' + coNhom.map(k => {
+    '<div class="nsh-chips csq-seg">' + coNhom.map(k => {
       const n = k === 'tat' ? ds.length : ds.filter(d => d.nhom === k).length;
-      return '<button type="button" class="' + (T.loc === k ? 'on' : '') + '" onclick="csqLocTd(\'' + k + '\')">' + esc(k === 'tat' ? 'Tất cả' : (k === 'gio_cong' ? 'Giờ công cao' : tenNhom(k))) + '<span>' + n + '</span></button>';
+      return '<button type="button" class="nsh-chip' + (T.loc === k ? ' on' : '') + '" onclick="csqLocTd(\'' + k + '\')">' + esc(k === 'tat' ? 'Tất cả' : (k === 'gio_cong' ? 'Giờ công cao' : tenNhom(k))) + '<i>' + n + '</i></button>';
     }).join('') + '</div>' +
     '<label class="csq-chk"><input type="checkbox"' + (T.chua ? ' checked' : '') + ' onchange="csqLocChua(this.checked)"><span class="csq-box">' + IC.ok + '</span><span>Chỉ cửa hàng chưa có bản gửi</span></label>' +
   '</div>';
@@ -420,7 +433,7 @@ function veDot(d){
       '<span class="csq-ng-tt"><b>' + esc(ngan) + '</b><span class="csq-tt t-' + tt[1] + '"><i></i>' + esc(tt[0]) + (p.trang_thai === 'da_gui' && p.gui_luc ? ' ' + esc(gioPhut(p.gui_luc)) : '') + '</span></span>' +
       (coMo ? '<span class="csq-ng-mo">' + IC.mo + '</span>' : '') + '</button>';
   }).join('') : '<div class="csq-trong nho">Không có ai chấm công tại cửa hàng ngày ' + esc(ddmm(d.ngay)) + '.</div>';
-  return '<article class="csq-dot' + (d.bat === false ? ' tat' : '') + '">' +
+  return '<article class="nsh-the csq-dot' + (d.bat === false ? ' tat' : '') + '">' +
     '<div class="csq-dot-dau">' +
       '<div class="csq-dot-tt"><div class="csq-dot-ten"><b>' + esc(d.ten_ch || d.ma_ch) + '</b>' + chipNhom(d.nhom, d.nhom_ten) + (d.bat === false ? '<span class="csq-tag mo">Đã gỡ</span>' : '') + '</div>' +
         '<small>' + esc(d.ma_ch) + ' · hôm qua ' + esc(tien(sl.dt_hq)) + ' · TB/ngày ' + esc(tien(sl.tb30 != null ? sl.tb30 : (sl.r30 || 0) / 30)) +
@@ -429,10 +442,10 @@ function veDot(d){
     '</div>' +
     '<div class="csq-ngs">' + nguoiHtml + '</div>' +
     '<div class="csq-dot-nut">' +
-      '<button type="button" class="ns-nut-phu csq-nut-nho" onclick="csqXemThu(' + id + ')">' + IC.xem + '<span>Xem thử</span></button>' +
+      '<button type="button" class="ns-nut-phu nsh-nut phu nho csq-nut-nho" onclick="csqXemThu(' + id + ')">' + IC.xem + '<span>Xem thử</span></button>' +
       (d.bat === false
-        ? '<button type="button" class="ns-nut-phu csq-nut-nho" onclick="csqBat(' + id + ',true)">' + IC.tai + '<span>Bật lại</span></button>'
-        : '<button type="button" class="ns-nut-phu csq-nut-nho csq-nut-go" onclick="csqBat(' + id + ',false)">' + IC.go + '<span>Gỡ cửa hàng</span></button>') +
+        ? '<button type="button" class="ns-nut-phu nsh-nut phu nho csq-nut-nho" onclick="csqBat(' + id + ',true)">' + IC.tai + '<span>Bật lại</span></button>'
+        : '<button type="button" class="ns-nut-phu nsh-nut phu nho csq-nut-nho csq-nut-go" onclick="csqBat(' + id + ',false)">' + IC.go + '<span>Gỡ cửa hàng</span></button>') +
     '</div>' +
   '</article>';
 }
@@ -472,12 +485,12 @@ function veNutBc(){
   const el = document.getElementById('csq-nut-bc'); if (!el) return;
   const n = dsBc().length;
   const th = S.td.th;
-  const nutTh = th ? '<button type="button" class="csq-doc-bc csq-doc-th" onclick="csqDocTh()"><span class="csq-doc-ic">' + IC.ai + '</span><span class="csq-doc-chu"><b>Báo cáo tổng hợp</b><small>' +
-      esc(th.khu_vuc) + ' ngày ' + esc(ddmm(th.ngay)) + (th.tom_tat ? ' · ' + esc(th.tom_tat) : '') + '</small></span>' + (thDangLam() ? '<span class="csq-xoay"></span>' : '') + '</button>'
-    : (S.td.daTai && !S.td.tai && !S.td.thLoi) ? '<button type="button" class="csq-doc-bc csq-doc-th" disabled><span class="csq-doc-ic">' + IC.ai + '</span><span class="csq-doc-chu"><b>Báo cáo tổng hợp</b><small>' + esc(kvTh()) + ' chưa có, AI tự viết khi có từ 3 người gửi</small></span></button>'
-    : S.td.thLoi ? '<button type="button" class="csq-doc-bc csq-doc-th" onclick="csqTaiTd()"><span class="csq-doc-ic">' + IC.tai + '</span><span class="csq-doc-chu"><b>Báo cáo tổng hợp</b><small>Chưa tải được, bấm để thử lại</small></span></button>' : '';
-  el.innerHTML = nutTh + '<button type="button" class="csq-doc-bc" onclick="csqDocBc()"' + (n ? '' : ' disabled') + '><span class="csq-doc-ic">' + IC.ai + '</span><span class="csq-doc-chu"><b>Báo cáo từng nhân viên</b><small>' +
-    (S.td.tai && !S.td.daTai ? 'Đang tải…' : n ? n + ' nhân viên đã gửi · ngày ' + esc(ddmm(S.ngay)) : 'Chưa có báo cáo nào ngày ' + esc(ddmm(S.ngay))) + '</small></span>' + (n ? '<span class="csq-doc-so">' + n + '</span>' : '') + '</button>';
+  const dong = (ten, mo, js, ic, duoi) => '<button type="button" class="nsh-dong csq-doc-bc"' + (js ? ' onclick="' + js + '"' : ' disabled') + '><span class="nsh-dong-ic">' + ic + '</span><span class="nsh-dong-chu"><b>' + ten + '</b><span>' + mo + '</span></span>' + (duoi || '') + (js ? MUI : '') + '</button>';
+  const nutTh = th ? dong('Báo cáo tổng hợp', esc(th.khu_vuc) + ' ngày ' + esc(ddmm(th.ngay)) + (th.tom_tat ? ' · ' + esc(th.tom_tat) : ''), 'csqDocTh()', IC.ai, thDangLam() ? '<span class="csq-xoay nho"></span>' : '')
+    : (S.td.daTai && !S.td.tai && !S.td.thLoi) ? dong('Báo cáo tổng hợp', esc(kvTh()) + ' chưa có, AI tự viết khi có từ 3 người gửi', '', IC.ai)
+    : S.td.thLoi ? dong('Báo cáo tổng hợp', 'Chưa tải được, bấm để thử lại', 'csqTaiTd()', IC.tai) : '';
+  el.innerHTML = '<div class="nsh-ds csq-bcs">' + nutTh + dong('Báo cáo từng nhân viên',
+    S.td.tai && !S.td.daTai ? 'Đang tải…' : n ? n + ' nhân viên đã gửi · ngày ' + esc(ddmm(S.ngay)) : 'Chưa có báo cáo nào ngày ' + esc(ddmm(S.ngay)), n ? 'csqDocBc()' : '', IC.cau, n ? '<span class="nsh-nhan-tt dat">' + n + '</span>' : '') + '</div>';
   if ((n || th) && !S.td.tai && window._csqMoBc) { window._csqMoBc = false; setTimeout(th ? window.csqDocTh : window.csqDocBc, 60); }
 }
 function bcHtml1(x, nut){
@@ -489,12 +502,12 @@ function bcHtml1(x, nut){
     '<dl>' + (bc.y || []).map(i => '<dt>' + esc(i.chu_de || '') + '</dt><dd>' + esc(i.noi_dung || '') + '</dd>').join('') + '</dl>' +
     (ht.length ? '<div class="ht"><b>Cần hỗ trợ</b><ul>' + ht.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul></div>' : '') +
     (dg.nam_so_lieu ? '<p class="dg"><b>Nắm số liệu: ' + esc(dg.nam_so_lieu) + '.</b> ' + esc(dg.nhan_xet || '') + '</p>' : '') +
-    (nut ? '<button type="button" class="ns-nut-phu csq-nut-nho" onclick="csqXemNguoi(' + Number(d.id) + ',\'' + jsq(p.ma_nv) + '\')">' + IC.nghe + '<span>Nghe ghi âm và xem lời gốc</span></button>' : '') + '</article>';
+    (nut ? '<button type="button" class="ns-nut-phu nsh-nut phu nho csq-nut-nho" onclick="csqXemNguoi(' + Number(d.id) + ',\'' + jsq(p.ma_nv) + '\')">' + IC.nghe + '<span>Nghe ghi âm và xem lời gốc</span></button>' : '') + '</article>';
 }
 window.csqDocBc = function(){
   const a = dsBc(); if (!a.length) return;
-  moHop('<div class="bsk-mhead"><div class="nm">Báo cáo AI từ cửa hàng</div><div class="mt">' + a.length + ' nhân viên · ngày ' + esc(ddmm(S.ngay)) + '</div><button type="button" class="bsk-mx" aria-label="Đóng" onclick="csqDong()">×</button></div>' +
-    '<div class="bsk-mbody csq-xem csq-doc"><button type="button" class="ns-nut-chinh csq-in" onclick="csqInBc()">In hoặc lưu PDF</button>' + a.map(x => bcHtml1(x, true)).join('') + '</div>', 'csq-modal-xem');
+  moHop(dauHop('Báo cáo AI từ cửa hàng', a.length + ' nhân viên · ngày ' + esc(ddmm(S.ngay))) +
+    '<div class="nsh-hop-than csq-xem csq-doc">' + a.map(x => bcHtml1(x, true)).join('') + '</div><div class="nsh-hop-chan"><button type="button" class="ns-nut-chinh nsh-nut csq-in" onclick="csqInBc()">' + IC.in + '<span>In hoặc lưu PDF</span></button></div>', 'csq-modal-xem');
 };
 // Chữ có dấu (## tiêu đề, | bảng |, - ý, 1. ý, **đậm**) → HTML; mọi chữ đều qua esc()
 function mdHtml(md){
@@ -506,7 +519,7 @@ function mdHtml(md){
     if (d[0][0] === '|') {
       const dau = o(d[0]);
       return '<div class="csq-th-bang' + (dau.length > 2 ? ' rong' : '') + '"><table><thead><tr>' + dau.map(x => '<th>' + dam(x) + '</th>').join('') + '</tr></thead><tbody>' +
-        d.slice(2).map(l => '<tr>' + o(l).map(x => '<td' + (/^[+-]\d+%$/.test(x) ? ' class="' + (x[0] === '+' ? 'tang' : 'giam') + '"' : '') + '>' + dam(x) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+        d.slice(2).map(l => '<tr>' + o(l).map(x => '<td' + (/^[+-]\d+%$/.test(x) ? ' class="' + (x[0] === '+' ? 'tang' : 'giam') + '"' : /^[+-]?\d/.test(x) && x.length < 22 ? ' class="so"' : '') + '>' + dam(x) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
     }
     if (/^- /.test(d[0])) return '<ul>' + d.map(l => '<li>' + dam(l.slice(2)) + '</li>').join('') + '</ul>';
     if (/^\d+\. /.test(d[0])) return '<ol>' + d.map(l => '<li>' + dam(l.replace(/^\d+\. /, '')) + '</li>').join('') + '</ol>';
@@ -516,11 +529,11 @@ function mdHtml(md){
 // [v18.267] báo cáo tổng hợp có phân tích (bảng cs_tong_hop · RPC fn_cs_tong_hop)
 window.csqDocTh = function(){
   const th = S.td.th; if (!th) return; const n = dsBc().length;
-  moHop('<div class="bsk-mhead"><div class="nm">Báo cáo tổng hợp</div><div class="mt">' + esc(th.khu_vuc) + ' · ngày ' + esc(ddmmyyyy(th.ngay)) + ' · cập nhật ' + esc(gioPhut(th.sua_luc)) + '</div><button type="button" class="bsk-mx" aria-label="Đóng" onclick="csqDong()">×</button></div>' +
-    '<div class="bsk-mbody csq-xem csq-doc"><div class="csq-th-nut"><button type="button" class="ns-nut-chinh" onclick="csqInTh()">In hoặc lưu PDF</button>' +
-      '<button type="button" class="ns-nut-phu" id="csq-th-cn" onclick="csqCapNhatTh()"' + (thDangLam() ? ' disabled' : '') + '>' + thNhanNut() + '</button>' +
-      (n && th.ngay === S.ngay ? '<button type="button" class="ns-nut-phu" onclick="csqDocBc()">Xem ' + n + ' báo cáo từng nhân viên</button>' : '') + '</div><p class="csq-th-ghi" id="csq-th-ghi">' + thGhi() + '</p>' +
-      '<article class="csq-th">' + mdHtml(th.noi_dung) + '</article></div>', 'csq-modal-xem csq-modal-th');
+  moHop(dauHop('Báo cáo tổng hợp', esc(th.khu_vuc) + ' · ngày ' + esc(ddmmyyyy(th.ngay)) + ' · cập nhật ' + esc(gioPhut(th.sua_luc))) +
+    '<div class="nsh-hop-than csq-xem csq-doc"><div class="csq-th-nut">' +
+      '<button type="button" class="ns-nut-phu nsh-nut phu" id="csq-th-cn" onclick="csqCapNhatTh()"' + (thDangLam() ? ' disabled' : '') + '>' + thNhanNut() + '</button>' +
+      (n && th.ngay === S.ngay ? '<button type="button" class="ns-nut-phu nsh-nut phu" onclick="csqDocBc()">Xem ' + n + ' báo cáo từng nhân viên</button>' : '') + '</div><p class="csq-th-ghi" id="csq-th-ghi">' + thGhi() + '</p>' +
+      '<article class="csq-th">' + mdHtml(th.noi_dung) + '</article></div><div class="nsh-hop-chan"><button type="button" class="ns-nut-chinh nsh-nut" onclick="csqInTh()">' + IC.in + '<span>In hoặc lưu PDF</span></button></div>', 'csq-modal-xem csq-modal-th');
 };
 // [v18.268] AI tự cập nhật: lịch 10 phút ở máy chủ; nút này để cập nhật ngay
 function thDangLam(){ return !!(S.td.thTt && S.td.thTt.trang_thai === 'dang_lam'); }
@@ -566,7 +579,7 @@ function inTrang(ten, than){
   const f = document.createElement('iframe'); f.id = 'csq-khung-in'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
   document.body.appendChild(f);
   const w = f.contentWindow, t = w.document;
-  t.open(); t.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(ten) + '</title><style>@page{size:A4;margin:14mm}body{font:12pt/1.45 Arial,sans-serif;color:#111;margin:0}h1{font-size:17pt;margin:0 0 2mm}h3{font-size:14pt;margin:0}p{margin:1mm 0}.csq-b1{border-top:1.5pt solid #1E5F63;padding:4mm 0 5mm}header{break-inside:avoid;break-after:avoid}.mo{font-weight:bold;margin:2mm 0}dl{margin:2mm 0}dt{font-weight:bold;color:#1E5F63;break-after:avoid}dd{margin:0 0 2mm;break-inside:avoid}.ht,.dg{break-inside:avoid;border:1pt solid #999;padding:2mm 3mm;margin:2mm 0}ul{margin:1mm 0 0;padding-left:6mm}.th h3{color:#1E5F63;margin:5mm 0 2mm;break-after:avoid}.th table{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:11pt}.th th,.th td{border:.75pt solid #888;padding:1.5mm 2mm;text-align:left;vertical-align:top}.th th{background:#E8F1F1}.th tr,.th li{break-inside:avoid}.th p{margin:2mm 0}.th ol,.th ul{padding-left:7mm;margin:2mm 0}.th li{margin-bottom:1.5mm}</style></head><body>' + than + '</body></html>'); t.close();
+  t.open(); t.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(ten) + '</title><style>@page{size:A4;margin:14mm}body{font:12pt/1.45 Arial,sans-serif;color:#111;margin:0}h1{font-size:17pt;margin:0 0 2mm}h3{font-size:14pt;margin:0}p{margin:1mm 0}.csq-b1{border-top:1.5pt solid #12305A;padding:4mm 0 5mm}header{break-inside:avoid;break-after:avoid}.mo{font-weight:bold;margin:2mm 0}dl{margin:2mm 0}dt{font-weight:bold;color:#12305A;break-after:avoid}dd{margin:0 0 2mm;break-inside:avoid}.ht,.dg{break-inside:avoid;border:1pt solid #999;padding:2mm 3mm;margin:2mm 0}ul{margin:1mm 0 0;padding-left:6mm}.th h3{color:#12305A;margin:5mm 0 2mm;break-after:avoid}.th table{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:11pt}.th th,.th td{border:.75pt solid #888;padding:1.5mm 2mm;text-align:left;vertical-align:top}.th th{background:#F1F6FC}.th tr,.th li{break-inside:avoid}.th p{margin:2mm 0}.th ol,.th ul{padding-left:7mm;margin:2mm 0}.th li{margin-bottom:1.5mm}</style></head><body>' + than + '</body></html>'); t.close();
   setTimeout(() => { try { w.focus(); w.print(); } catch(e){ bao('Máy này chưa in được, anh mở bằng máy tính giúp.', 'err'); } }, 300);
 }
 
@@ -608,16 +621,14 @@ window.csqXemNguoi = function(id, ma){
     '</div>';
   }).join('');
   moHop(
-    '<div class="bsk-mhead"><div class="nm">' + esc(p.ten || p.ma_nv) + '</div><div class="mt">' + esc((d.ten_ch || d.ma_ch) + ' · ' + tenNhom(d.nhom) + ' · ngày ' + ddmm(d.ngay)) +
-      ' · ' + esc(tt[0]) + (p.gui_luc ? ' ' + esc(gioPhut(p.gui_luc)) : '') + '</div>' +
-      '<button type="button" class="bsk-mx" aria-label="Đóng" onclick="csqDong()">×</button></div>' +
-    '<div class="bsk-mbody csq-xem">' + bcHtml +
-      '<div class="csq-phan-t">Câu trả lời nguyên văn' + (coAm ? '<span>có ghi âm</span>' : '') + '</div>' + cauHtml +
-      '<div class="csq-xem-nut">' +
-        (p.tra_loi_id && p.trang_thai === 'da_gui' ? '<button type="button" class="ns-nut-phu" id="csq-nut-day" onclick="csqDayLai(' + Number(p.tra_loi_id) + ')">' + IC.day + '<span>Đẩy lại sang Hàng hóa</span></button>' : '') +
-        '<button type="button" class="ns-nut-chinh" onclick="csqDong()">Đóng</button>' +
-      '</div>' +
-    '</div>', 'csq-modal-xem');
+    dauHop(esc(p.ten || p.ma_nv), esc((d.ten_ch || d.ma_ch) + ' · ' + tenNhom(d.nhom) + ' · ngày ' + ddmm(d.ngay)) +
+      ' · ' + esc(tt[0]) + (p.gui_luc ? ' ' + esc(gioPhut(p.gui_luc)) : '')) +
+    '<div class="nsh-hop-than csq-xem">' + bcHtml +
+      '<div class="csq-phan-t">Câu trả lời nguyên văn' + (coAm ? '<span>có ghi âm</span>' : '') + '</div>' + cauHtml + '</div>' +
+      '<div class="nsh-hop-chan csq-xem-nut">' +
+        (p.tra_loi_id && p.trang_thai === 'da_gui' ? '<button type="button" class="ns-nut-phu nsh-nut phu" id="csq-nut-day" onclick="csqDayLai(' + Number(p.tra_loi_id) + ')">' + IC.day + '<span>Đẩy lại sang Hàng hóa</span></button>' : '') +
+        '<button type="button" class="ns-nut-chinh nsh-nut" onclick="csqDong()">Đóng</button>' +
+      '</div>', 'csq-modal-xem');
 };
 
 window.csqNghe = async function(btn){
@@ -659,9 +670,7 @@ window.csqDayLai = async function(id){
 function veBo(){
   const el = document.getElementById('csq-bo'); if (!el) return;
   const B = S.bo;
-  const dau = '<button type="button" class="csq-the-dau csq-bo-dau" onclick="csqMoBo()" aria-expanded="' + (B.mo ? 'true' : 'false') + '">' +
-    '<div class="csq-the-tt"><span class="csq-the-ic">' + IC.cau + '</span><div><b>Bộ câu hỏi</b><small>Lời mở đầu và câu hỏi theo từng nhóm cửa hàng</small></div></div>' +
-    '<span class="csq-bo-mui' + (B.mo ? ' on' : '') + '">' + IC.mo + '</span></button>';
+  const dau = '<div class="csq-the-dau csq-bo-dau"><div class="csq-the-tt"><div><b>Bộ câu hỏi</b><small>Lời mở đầu và câu hỏi theo từng nhóm cửa hàng</small></div></div></div>';
   if (!B.mo) { el.innerHTML = dau; return; }
   if (B.tai) { el.innerHTML = dau + '<div class="csq-cho"><span class="csq-xoay"></span>Đang tải…</div>'; return; }
   if (B.loi) { el.innerHTML = dau + loiHtml(B.loi, 'csqTaiBo()'); return; }
@@ -706,10 +715,10 @@ function veSuaNhom(b){
       '</div>' +
     '</div>').join('') +
     '<div class="csq-sua-chan">' +
-      (N.cau.length < 8 ? '<button type="button" class="ns-nut-phu csq-nut-nho" onclick="csqThemCau(\'' + k + '\')">' + IC.cong + '<span>Thêm câu</span></button>' : '<span class="csq-sua-max">Tối đa 8 câu</span>') +
+      (N.cau.length < 8 ? '<button type="button" class="ns-nut-phu nsh-nut phu nho csq-nut-nho" onclick="csqThemCau(\'' + k + '\')">' + IC.cong + '<span>Thêm câu</span></button>' : '<span class="csq-sua-max">Tối đa 8 câu</span>') +
       '<span class="csq-gian"></span>' +
-      '<button type="button" class="ns-nut-phu" onclick="csqHuySua(\'' + k + '\')">Hủy</button>' +
-      '<button type="button" class="ns-nut-chinh" id="csq-luu-' + esc(b.nhom) + '" onclick="csqLuuBo(\'' + k + '\')">' + IC.luu + '<span>Lưu bộ câu hỏi</span></button>' +
+      '<button type="button" class="ns-nut-phu nsh-nut phu" onclick="csqHuySua(\'' + k + '\')">Hủy</button>' +
+      '<button type="button" class="ns-nut-chinh nsh-nut" id="csq-luu-' + esc(b.nhom) + '" onclick="csqLuuBo(\'' + k + '\')">' + IC.luu + '<span>Lưu bộ câu hỏi</span></button>' +
     '</div>' +
   '</div>';
 }
