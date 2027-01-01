@@ -99,6 +99,9 @@
 #page-duyetyc > .nsh-loc{flex:1 1 440px!important;order:4!important;flex-wrap:nowrap!important}
 #page-duyetyc > .nsh-loc > select{flex:0 1 170px!important;min-width:0!important}#page-duyetyc > .nsh-loc > .full{flex:1 1 0!important;min-width:0!important}
 #page-duyetyc > .dyc-loat{flex:0 0 auto!important;order:5!important;margin:0 0 var(--cach)!important}
+/* đang chọn khoảng ngày: [từ – đến] ........ [từ chối][duyệt]; hàng dưới là bộ lọc */
+#page-duyetyc > .dyc-tu-den:not([style*="none"]) ~ .dyc-loat{order:3!important;margin-left:auto!important}
+#page-duyetyc > .dyc-tu-den:not([style*="none"]) ~ .nsh-loc{flex:0 0 100%!important;order:5!important}
 #page-duyetyc > .dyc-loat > .nsh-nut{min-height:40px!important;padding:0 16px!important}
 /* Đơn nghỉ: [khoảng thời gian] [trạng thái] [tìm] */
 #page-donnghi-acc > .dyc-khoang{margin-top:2px!important}
