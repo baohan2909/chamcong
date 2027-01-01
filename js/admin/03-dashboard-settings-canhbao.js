@@ -207,7 +207,7 @@ async function adm2LoadDashboard() {
       return `
         <button type="button" class="adm2-stat${s.detail === ADM2.activeDetail ? ' on' : ''}" data-key="${s.detail}" onclick="adm2OpenDetail('${s.detail}')">
           <span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg></span>
-          <span class="adm2-stat-chu"><span class="adm2-stat-label">${s.label}</span><b class="adm2-stat-value ${cls}">${val}<small>${sfx}</small></b></span>
+          <span class="adm2-stat-chu"><span class="adm2-stat-label">${s.label}</span><b class="adm2-stat-value ${cls}">${typeof val === 'number' ? val.toLocaleString('vi-VN') : val}<small>${sfx}</small></b></span>
           <svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
         </button>
       `;
@@ -1200,7 +1200,7 @@ async function adm2LoadCBList(){
       return `
       <div class="adm2-muc" id="adm2-cb-${r.id}">
         <div class="adm2-muc-dau">
-          <span class="nsh-dong-chu"><b>${adm2Esc(r.ten_nv_snapshot || r.ma_nv)} · ${adm2Esc(r.loai_canh_bao || '')}</b><span>${adm2Esc(r.ngay)}${r.gio_chamcong ? ' · '+String(r.gio_chamcong).substring(0,5) : ''}${r.ten_ch_snapshot ? ' · ' + (typeof _fmtChVoiDoiSale === 'function' ? _fmtChVoiDoiSale(r.ma_nv, r.ten_ch_snapshot, r.ngay, r.ma_ch) : adm2Esc(r.ten_ch_snapshot)) : ''}</span></span>
+          <span class="nsh-dong-chu"><b>${adm2Esc(r.ten_nv_snapshot || r.ma_nv)} · ${adm2Esc(r.loai_canh_bao || '')}</b><span>${adm2Esc(fmtNgay(r.ngay))}${r.gio_chamcong ? ' · '+String(r.gio_chamcong).substring(0,5) : ''}${r.ten_ch_snapshot ? ' · ' + (typeof _fmtChVoiDoiSale === 'function' ? _fmtChVoiDoiSale(r.ma_nv, r.ten_ch_snapshot, r.ngay, r.ma_ch) : adm2Esc(r.ten_ch_snapshot)) : ''}</span></span>
           <span class="adm2-muc-nhan">${ttBadge}${badge}</span>
         </div>
         ${noiDung}${giaiTrinh}${ghiChu}${nguoiDuyet}
@@ -2005,7 +2005,7 @@ async function adm2LoadDNList(){
       return `
       <div class="adm2-muc" id="adm2-dn-${r.id}">
         <div class="adm2-muc-dau">
-          <span class="nsh-dong-chu"><b>${adm2Esc(r.ma_nv)} · ${adm2Esc(r.loai_nghi || '')}</b><span>Nghỉ ngày: ${adm2Esc(r.ngay_nghi)}</span></span>
+          <span class="nsh-dong-chu"><b>${adm2Esc(r.ma_nv)} · ${adm2Esc(r.loai_nghi || '')}</b><span>Nghỉ ngày: ${adm2Esc(fmtNgay(r.ngay_nghi))}</span></span>
           ${ttBadge}
         </div>
         <div class="adm2-trich">${adm2Esc(r.ly_do || 'Không có lý do')}</div>

@@ -2111,10 +2111,10 @@ function bgqlRenderMultiSelectBar(){
   bar.innerHTML = `
     <div class="bgn-chon-so">Đã chọn <b>${sel}</b> / ${total}</div>
     <div class="bgn-chon-nut">
-      <button class="nsh-nut kinh nho" onclick="bgqlToggleMultiSelect()">Hủy</button>
-      <button class="nsh-nut kinh nho" onclick="bgqlSelectAll()">${allSelected?'Bỏ chọn':'Tất cả'}</button>
-      ${isAdminReal ? `<button class="nsh-nut nguy nho" onclick="bgqlDeleteBulkConfirm()">${bgqlDeleteArmed ? 'Xóa?' : 'Xóa'}</button>` : ''}
-      <button class="nsh-nut nho sang" onclick="bgqlBulkPhanHoi()">Phản hồi</button>
+      <button class="nsh-nut phu nho" onclick="bgqlToggleMultiSelect()">Hủy</button>
+      <button class="nsh-nut phu nho" onclick="bgqlSelectAll()">${allSelected?'Bỏ chọn':'Tất cả'}</button>
+      ${isAdminReal ? `<button class="nsh-nut nguy-phu nho" onclick="bgqlDeleteBulkConfirm()">${bgqlDeleteArmed ? 'Xóa?' : 'Xóa'}</button>` : ''}
+      <button class="nsh-nut nho" onclick="bgqlBulkPhanHoi()">Phản hồi</button>
     </div>
   `;
 }

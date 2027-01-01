@@ -1527,7 +1527,7 @@ async function duyetTatCa(action){
   }
   // [v11.4 NS-03b/LC-03c] App-style confirm
   const ok = await appConfirm(
-    `${verb} tất cả ${items.length} yêu cầu?\nBạn có thể Hoàn tác trong 24h.`,
+    `${verb.charAt(0).toUpperCase()+verb.slice(1)} tất cả ${items.length} yêu cầu?\nBạn có thể Hoàn tác trong 24h.`,
     { title: `${qd} hàng loạt`, okLabel: qd, danger: action!=='ok' }
   );
   if(!ok) return;

@@ -3231,7 +3231,7 @@ function _openGioCongChiTiet(maNV, tenNV, ngayClick){
   const modal = document.getElementById('gcql-detail-modal');
   if (!modal) return;
   document.getElementById('gcql-detail-title').textContent = tenNV + ' (' + maNV + ')';
-  document.getElementById('gcql-detail-thang').textContent = thang;
+  document.getElementById('gcql-detail-thang').textContent = thang.slice(5,7) + '/' + thang.slice(0,4);
   document.getElementById('gcql-detail-content').innerHTML = '<div class="gc-empty">Đang tải...</div>';
   document.getElementById('gcql-detail-so-ngay').textContent = '--';
   document.getElementById('gcql-detail-tong-gio').textContent = '--';
@@ -4696,8 +4696,8 @@ function renderNhanSu(){
     if(kv!==lastKV){sep=`<div class="ns-group-sep nsn-kv"><span>${escHtml(kv)}</span><i>${soKV[kv]} người</i></div>`;lastKV=kv;}
     return sep+`<div class="nsh-dong nsn-nv">
       ${_renderAvatar(nv.ma, nv.ten, 40)}
-      <div class="nsh-dong-chu"><b>${escHtml(nv.ten)}${soCB[nv.ma]?` <em>(${soCB[nv.ma]} CB)</em>`:''}</b><span>${[escHtml(nv.ma),ch,escHtml(String(nv.gio||nv.gioLog||'').slice(0,5))].filter(Boolean).join(' · ')}</span></div>
-      <span class="nsh-nhan-tt ${badgeCls}">${escHtml(badgeLbl)}</span>
+      <div class="nsh-dong-chu"><b>${escHtml(nv.ten)}${soCB[nv.ma]?` <em>(${soCB[nv.ma]} CB)</em>`:''}</b><span>${[escHtml(nv.ma),ch].filter(Boolean).join(' · ')}</span></div>
+      <span class="nsn-phai"><span class="nsh-nhan-tt ${badgeCls}">${escHtml(badgeLbl)}</span>${(nv.gio||nv.gioLog)?`<small>${escHtml(String(nv.gio||nv.gioLog).slice(0,5))}</small>`:''}</span>
     </div>`;
   }).join(''));
 }

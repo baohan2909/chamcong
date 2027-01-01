@@ -2638,6 +2638,7 @@ function bhInitViewQLBH() {
 
 function bhQlSwitchTab(tab, noReload) {
   BH.qlTab = tab;
+  const vu = document.getElementById('bh-view-qlbh'); if (vu) vu.dataset.tab = tab;   // [v19] css ẩn ô lọc không dùng ở Dashboard
   ['live','history','dashboard'].forEach(t => {
     const btn = document.getElementById('bh-ql-tab-' + t);
     const content = document.getElementById('bh-ql-content-' + t);
@@ -3156,7 +3157,7 @@ function bhQlOpenDetail(idPhien) {
 
       document.getElementById('bh-md-detail-body').innerHTML = `
         <dl class="nsb-ct-phien">
-          <div><dt>Thời gian</dt><dd>${p.ngay} · ${p.gioBD} → ${p.gioKT || 'đang bán'} · ${p.thoiLuong || '--'}</dd></div>
+          <div><dt>Thời gian</dt><dd>${fmtNgay(p.ngay)} · ${p.gioBD} → ${p.gioKT || 'đang bán'} · ${p.thoiLuong || '--'}</dd></div>
           <div><dt>Khu vực</dt><dd>${bhEscHtml(p.khuVuc || '—')}</dd></div>
           ${(p.maNV || p.tenNV) ? '<div><dt>Nhân viên trực phiên</dt><dd><b>' + bhEscHtml(p.maNV || '') + '</b> · ' + bhEscHtml(p.tenNV || '') + '</dd></div>' : ''}
           <div><dt>Sản phẩm quan tâm</dt><dd>${spQTHtml}</dd></div>

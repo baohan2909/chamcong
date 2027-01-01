@@ -213,6 +213,16 @@ function nvaiRenderMsg(m){
 // Markdown lite: **bold**, *italic*, `code`, list "- ", line break
 function nvaiFormatMarkdown(text){
   let s = escHtml(text||'');
+  // [v19] Bảng | a | b | → bảng thật (cuộn ngang trong khung); giữ chỗ bằng dấu riêng để bước xuống dòng bên dưới không chèn <br> vào bảng
+  const bang = [];
+  s = s.replace(/^[ \t]*\|.*\|[ \t]*\n[ \t]*\|[ \t:|-]+\|[ \t]*(?:\n[ \t]*\|.*\|[ \t]*)*/gm, m => {
+    const o = d => d.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+    const dong = m.trim().split('\n'), dau = o(dong[0]);
+    const so = dau.map((_, i) => dong.slice(2).every(d => /^[\s\d.,%+\-–—đ]*$/.test((o(d)[i] || '').replace(/\*/g, ''))));
+    const ve = (t, d) => '<tr>' + dau.map((_, i) => '<' + t + (i === 0 ? ' class="trai"' : so[i] ? '' : ' class="trai"') + '>' + (d[i] || '') + '</' + t + '>').join('') + '</tr>';
+    bang.push('<div class="nvai-bang nsh-bang-khung"><table class="nsh-bang"><thead>' + ve('th', dau) + '</thead><tbody>' + dong.slice(2).map(d => ve('td', o(d))).join('') + '</tbody></table></div>');
+    return '\n\u0001' + (bang.length - 1) + '\u0001\n';
+  });
   // Bold
   s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   // Italic
@@ -232,6 +242,7 @@ function nvaiFormatMarkdown(text){
   // Bỏ <br> dư ngay quanh khối list/heading (tránh khoảng trống lớn)
   s = s.replace(/<br>\s*(<(?:ul|h3|h4))/g, '$1');
   s = s.replace(/(<\/(?:ul|h3|h4)>)\s*<br>/g, '$1');
+  s = s.replace(/(?:<br>\s*)*\u0001(\d+)\u0001(?:\s*<br>)*/g, (m, i) => bang[+i].replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'));
   return s;
 }
 
