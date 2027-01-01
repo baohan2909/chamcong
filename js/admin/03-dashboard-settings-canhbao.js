@@ -765,27 +765,6 @@ function _settingsRenderActions(){
   `;
 }
 
-async function settingsSaveItem(key, rawValue, type){
-  let value;
-  if (type === 'bool') value = !!rawValue;
-  else if (type === 'number') value = Number(rawValue);
-  else value = String(rawValue);
-  try {
-    const { data, error } = await supa.rpc('fn_admin_set_setting', {
-      p_admin: SESSION.ma, p_key: key, p_value: value
-    });
-    if (error || !data || !data.success) {
-      showToast('⚠ ' + ((data && data.error) || (error && error.message) || 'Lỗi lưu'), 'warn');
-      return;
-    }
-    // Update local cache
-    window.APP_SETTINGS[key] = value;
-    try { localStorage.setItem('_app_settings', JSON.stringify(window.APP_SETTINGS)); } catch(e){}   // [v18.61] localStorage đồng bộ cache boot
-    _applySettingsToRuntime();
-    showToast('✓ Đã lưu', 'ok');
-  } catch(e) { showToast('⚠ ' + e.message, 'warn'); }
-}
-
 // [v10.85] Helper: hiện loading state trên 1 action card
 function _setActionBusy(btn, busy, busyText){
   if (!btn) return;
@@ -882,25 +861,6 @@ async function settingsSyncDanhSach(btn){
       showToast('⚠ ' + (data.error || 'Đồng bộ lỗi'), 'warn');
     }
   } catch(e) { _setActionBusy(btn, false); showToast('⚠ ' + e.message, 'warn'); }
-}
-
-function _csvEscape(v) {
-  if (v == null) return '';
-  const s = String(v);
-  if (s.indexOf(',') >= 0 || s.indexOf('"') >= 0 || s.indexOf('\n') >= 0) {
-    return '"' + s.replace(/"/g, '""') + '"';
-  }
-  return s;
-}
-function _csvDownload(filename, rows) {
-  // Add BOM cho Excel hiểu UTF-8
-  const csv = '\uFEFF' + rows.map(r => r.map(_csvEscape).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  document.body.appendChild(a); a.click();
-  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 100);
 }
 
 // [v10.85] Lazy-load SheetJS để xuất XLSX thật (không phải CSV)
@@ -1702,27 +1662,6 @@ async function adm2ThemLogPrompt() {
   });
 }
 
-async function adm2DuyetCBSauSua() {
-  if (!_suaLogState.cbId) return;
-  try {
-    const d = await adm2Rpc('fn_admin_duyet_cb_sau_sua', {
-      p_admin: SESSION.ma, p_cb_id: _suaLogState.cbId,
-      p_da_sua_gio: _suaLogState.daSuaGio,
-      p_ly_do: 'Duyệt sau khi sửa lịch'
-    });
-    if (d && d.success === false) {
-      adm2Toast(d.error || 'Lỗi', 'error');
-      return;
-    }
-    await _rebuildCong(_suaLogState.maNV, _suaLogState.ngay);
-    adm2Toast('✓ Đã duyệt cảnh báo', 'success');
-    adm2CloseSuaLog();
-    // Remove CB row khỏi list
-    const row = document.getElementById('adm2-cb-' + _suaLogState.cbId);
-    if (row) row.remove();
-  } catch (e) { adm2Toast(e.message, 'error'); }
-}
-
 // [v18.191] Duyệt cảnh báo THEO TỪNG LOG (thay nút gộp "Tôi đã sửa xong - Duyệt CB").
 //   Duyệt xong KHÔNG đóng modal → admin duyệt tiếp log khác; badge tự chuyển DA_DUYET.
 async function adm2DuyetLogCB(cbIdsStr) {
@@ -2044,24 +1983,6 @@ async function adm2RevertDN(id){
   } catch(e) { adm2Toast(e.message, 'error'); }
 }
 
-async function adm2DetailLichCa(bodyEl) {
-  try {
-    const { data, error } = await supa.from('lich_ca')
-      .select('id, ma_nv, ten_nv_snapshot, ma_ch, ngay, gio_bat_dau, gio_ket_thuc, loai, trang_thai')
-      .in('trang_thai',['CHO_DUYET','DA_GUI']).order('ngay').limit(100000);
-    if (error) throw error;
-    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">Không có lịch ca chờ duyệt</div>'; return; }
-    bodyEl.innerHTML = data.map(r => `
-      <div class="adm2-row">
-        <div class="adm2-row-main">
-          <div class="adm2-row-title">${adm2Esc(r.ten_nv_snapshot || r.ma_nv)} · ${adm2Esc(r.ngay)}</div>
-          <div class="adm2-row-sub">${adm2Esc(r.ma_ch || '')} · ${adm2Esc(String(r.gio_bat_dau || '').slice(0,5))}-${adm2Esc(String(r.gio_ket_thuc || '').slice(0,5))} · ${adm2Esc(r.loai || '')}</div>
-        </div>
-      </div>
-    `).join('');
-  } catch (e) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
-}
-
 // ─── 2. TÀI KHOẢN ─────────────────────────────────────────
 function adm2DebounceSearch() {
   clearTimeout(ADM2.searchTimer);
@@ -2176,16 +2097,6 @@ function adm2OpenLichSuDuyet() {
       try { setNSSubTab('lichsu'); } catch(e){}
     }, 100);
   }
-}
-
-async function adm2DongAllPhien() {
-  const ok = await adm2Confirm('Force đóng TẤT CẢ phiên đang mở?', 'Hành động này không hoàn tác được. Tất cả phiên sẽ tính là Không mua.', true);
-  if (!ok) return;
-  try {
-    const data = await adm2Rpc('fn_admin_dong_all_phien', { p_admin: SESSION.ma });
-    adm2Toast('Đã đóng ' + (data.closed || 0) + ' phiên', 'success');
-    adm2LoadPhienDangMo();
-  } catch (e) { adm2Toast(e.message, 'error'); }
 }
 
 async function adm2XoaPhienTheoNgay() {

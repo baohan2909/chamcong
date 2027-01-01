@@ -69,10 +69,6 @@ function mnaTagLabel(code) {
   const t = MUANON_TAGS_ADMIN.find(x => x.code === code);
   return t ? t.label : code;
 }
-function mnaTagColor(code) {
-  const t = MUANON_TAGS_ADMIN.find(x => x.code === code);
-  return t ? t.color : '#6b7280';
-}
 
 function _mnaEscAttr(s) { return String(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
@@ -245,14 +241,6 @@ function mnaRenderHeader() {
   const dai = headerEl.querySelector('.nsh-tabs'), on = dai.querySelector('.active');
   dai.scrollLeft = cuon;
   if (on && (on.offsetLeft < dai.scrollLeft || on.offsetLeft + on.offsetWidth > dai.scrollLeft + dai.clientWidth)) dai.scrollLeft = on.offsetLeft - (dai.clientWidth - on.offsetWidth) / 2;
-}
-
-function mnaChangeTuan(tuanId) {
-  MUANON_ADMIN.tuanId = parseInt(tuanId, 10);
-  MUANON_ADMIN.filters = { kv: null, ch: null, nv: null, tag: null };
-  MUANON_ADMIN.selectedNV.clear();
-  MUANON_ADMIN.galleryOffset = 0;
-  mnaSwitchTab(MUANON_ADMIN.currentTab);
 }
 
 // [v16.93] ─── Multi-select tuần (gallery gộp nhiều tuần) ───
@@ -1859,20 +1847,11 @@ function mnaToggleAnhSelect(anhId, ev) {
   _mnaSyncMultiBar();
 }
 
-function _mnaUpdateMultiBar() { _mnaSyncMultiBar(); }
-
 function mnaSelectAllGallery() {
   MUANON_ADMIN.galleryData.forEach(a => MUANON_ADMIN.selectedAnh.add(a.anh_id));
   document.querySelectorAll('.mn-gallery .mn-the').forEach(el => el.classList.add('selected'));
   _mnaRenderToolbarOnly();
   _mnaSyncMultiBar();
-}
-
-function mnaClearSelectAnh() {
-  MUANON_ADMIN.selectedAnh.clear();
-  document.querySelectorAll('.mn-gallery .mn-the').forEach(el => el.classList.remove('selected'));
-  _mnaSyncMultiBar();
-  _mnaRenderToolbarOnly();
 }
 
 // ─── Bulk actions ───────────────────────────────────────────────────────────
@@ -2309,7 +2288,6 @@ async function mnaBulkRemoveFromAlbum() {
 
 // Nhãn/màu cho tag (tag rỗng = chưa gắn thẻ)
 function _mnaTagLabelSafe(tag) { return tag ? mnaTagLabel(tag) : 'Chưa gắn thẻ'; }
-function _mnaTagColorSafe(tag) { return tag ? (mnaTagColor(tag) || '#64748b') : '#94a3b8'; }
 
 // ─── Tải tab Nhóm AI (stats + ảnh đã sắp xếp theo cụm) ───────────────────────
 async function mnaLoadCluster() {
@@ -2340,11 +2318,6 @@ async function mnaLoadCluster() {
   } catch (err) {
     _mnaBaoLoi(err, 'nhom', 'mnaLoadCluster()');
   }
-}
-
-function mnaSetClusterScope(scope) {
-  // [v17.1] giữ lại để tương thích — scope thay bằng bộ lọc tuần (selectedTuanIds)
-  mnaLoadCluster();
 }
 
 // Đổi cỡ ảnh (số cột) cho mọi nhóm — không render lại
@@ -2510,7 +2483,6 @@ async function _mnaEnsureFavSet() {
 
 // ─── Globals ────────────────────────────────────────────────────────────
 window.mnaLoadCluster = mnaLoadCluster;
-window.mnaSetClusterScope = mnaSetClusterScope;
 window.mnaSetZoomAI = mnaSetZoomAI;
 window.mnaAIAnalyze = mnaAIAnalyze;
 window.mnaStopAnalyze = mnaStopAnalyze;
@@ -2519,7 +2491,6 @@ window.mnaStopAnalyze = mnaStopAnalyze;
 // [v12.0] GLOBALS
 // ════════════════════════════════════════════════════════════════════════════
 window.moPageMuanonAdmin = moPageMuanonAdmin;
-window.mnaChangeTuan = mnaChangeTuan;
 window.mnaToggleTuanPanel = mnaToggleTuanPanel;
 window.mnaToggleTuan = mnaToggleTuan;
 window.mnaToggleAllTuan = mnaToggleAllTuan;
@@ -2565,7 +2536,6 @@ window.mnaToggleOnlyFav = mnaToggleOnlyFav;
 window.mnaToggleSelectMode = mnaToggleSelectMode;
 window.mnaToggleAnhSelect = mnaToggleAnhSelect;
 window.mnaSelectAllGallery = mnaSelectAllGallery;
-window.mnaClearSelectAnh = mnaClearSelectAnh;
 window.mnaBulkFav = mnaBulkFav;
 window.mnaBulkDownload = mnaBulkDownload;
 window.mnaBulkShare = mnaBulkShare;

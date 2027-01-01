@@ -26,14 +26,6 @@ const NS_FACE = {
 let _faceLoaded = false;
 let _faceLoading = false;
 
-// [fix-cam] Bọc timeout để tải model/script KHÔNG treo vô hạn khi mạng chậm/chờn (lần đầu)
-function _withTimeout(promise, ms, tag) {
-  let tid;
-  const guard = new Promise((_, reject) => {
-    tid = setTimeout(() => reject(new Error('timeout:' + (tag || ''))), ms);
-  });
-  return Promise.race([promise, guard]).finally(() => clearTimeout(tid));
-}
 // [v18.14 fix-cam-treo] getUserMedia có timeout — iOS có thể để promise pending VÔ HẠN
 // (quyền treo / camera bị app khác giữ / Screen Time chặn ngầm) → kẹt "Đang mở camera…" đen.
 // Nếu stream về TRỄ sau khi đã timeout thì stop tracks ngay để không rò camera.

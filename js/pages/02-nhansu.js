@@ -1,62 +1,4 @@
 
-function openNghiDotXuatModal(){
-  if(!SESSION) return;
-  if(!lcData || lcData.trangThaiTuan !== 'HIEN_TAI') {
-    showToast('Chỉ dùng cho tuần hiện tại.','err');
-    return;
-  }
-  _dxState = { ngayChon: new Set(), anhB64: '' };
-  // Reset UI
-  document.getElementById('dx-lydo').value = '';
-  document.getElementById('dx-anh').value = '';
-  document.getElementById('dx-anh-preview').style.display = 'none';
-  // Render 7 ngày của tuần hiện tại
-  const today = new Date(); today.setHours(0,0,0,0);
-  const tuanDau = new Date(lcData.ngayDau); tuanDau.setHours(0,0,0,0);
-  const dows = ['CN','T2','T3','T4','T5','T6','T7'];
-  let html = '';
-  for(let i=0; i<7; i++){
-    const d = new Date(tuanDau); d.setDate(d.getDate()+i);
-    const ngayStr = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-    const isPast = d < today;
-    const dow = dows[d.getDay()];
-    const dayNum = pad(d.getDate());
-    const monthNum = pad(d.getMonth()+1);
-    // Check nếu ngày này đã có lịch DA_DUYET/CHO_DUYET
-    const daCoLich = (lcEdit[ngayStr] && lcEdit[ngayStr].type);
-    if(isPast){
-      html += `<div style="padding:8px 4px;text-align:center;background:#F3F4F6;border-radius:6px;opacity:.5;cursor:not-allowed">
-        <div style="font-size:10px;color:#9CA3AF">${dow}</div>
-        <div style="font-size:13px;font-weight:600;color:#9CA3AF">${dayNum}/${monthNum}</div>
-      </div>`;
-    } else {
-      html += `<button id="dx-day-${ngayStr}" onclick="toggleDXDay('${ngayStr}')" style="padding:8px 4px;text-align:center;background:white;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;transition:all .15s">
-        <div style="font-size:10px;color:#6B7280">${dow}</div>
-        <div style="font-size:13px;font-weight:600;color:#111827">${dayNum}/${monthNum}</div>
-        ${daCoLich ? '<div style="font-size:9px;color:#F59E0B;margin-top:1px">đã có lịch</div>' : ''}
-      </button>`;
-    }
-  }
-  document.getElementById('dx-days').innerHTML = html;
-  document.getElementById('dx-modal').style.display = 'flex';
-}
-
-function toggleDXDay(ngayStr){
-  const btn = document.getElementById('dx-day-'+ngayStr);
-  if(!btn) return;
-  if(_dxState.ngayChon.has(ngayStr)){
-    _dxState.ngayChon.delete(ngayStr);
-    btn.style.background = 'white';
-    btn.style.borderColor = '#E5E7EB';
-    btn.style.color = '#111827';
-  } else {
-    _dxState.ngayChon.add(ngayStr);
-    btn.style.background = '#EA580C';
-    btn.style.borderColor = '#EA580C';
-    btn.style.color = 'white';
-    btn.querySelectorAll('div').forEach(d=>d.style.color='white');
-  }
-}
 
 function closeNghiDotXuatModal(){
   document.getElementById('dx-modal').style.display = 'none';
@@ -409,76 +351,15 @@ function renderLCQL(){
   try { if (window._avatarLoadedAll) _patchAvatars(); } catch(e){}
 }
 
-function toggleAccKV(kv){
-  _accOpenKV=_accOpenKV===kv?'':kv;
-  _accOpenCH='';
-  renderLCQL();
-}
 // [v9.45] Switch view "Theo NV" / "Theo ngày" trong mode CH
 function lcqlCHViewSwitch(chBodyId, view, btn){
   document.getElementById(chBodyId+'-nv').style.display = (view==='nv') ? '' : 'none';
   document.getElementById(chBodyId+'-day').style.display = (view==='day') ? '' : 'none';
   btn.parentElement.querySelectorAll('.lcql-ch-view').forEach(b=>b.classList.toggle('on', b===btn));
 }
-function toggleAccCH(kv,maCH){
-  const key=kv+'_'+maCH;
-  _accOpenCH=_accOpenCH===key?'':key;
-  renderLCQL();
-}
 
 // Modal chi tiết lịch NV [SỬA v8: hiện Nghỉ phép màu hồng, giờ BD-KT, nhiều slot/ngày]
 let _lcMaNV='', _lcTuanModal='';
-function xemLichCaNV(maNV, tenNV){
-  const nv=lcqlData.danhSachLich.find(n=>n.ma===maNV);
-  if(!nv)return;
-  _lcMaNV=maNV; _lcTuanModal=lcqlTuan;
-  document.getElementById('lc-d-name').textContent=tenNV+' ('+maNV+')';
-  document.getElementById('lc-d-sub').textContent=_tuanLabel(lcqlTuan);
-  const ngayTuan=_ngayTuan(lcqlTuan);
-  const body=document.getElementById('lc-d-body');
-  if(!nv.daDangKy){
-    body.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-m);font-size:13px">Nhân viên chưa gửi lịch tuần này.</div>';
-    document.getElementById('lc-d-actions').style.display='none';
-    document.getElementById('lc-detail-modal').classList.add('show');
-    return;
-  }
-  document.getElementById('lc-d-actions').style.display='flex';
-  body.innerHTML=ngayTuan.map(({ngay,dow,ngayNum})=>{
-    // Lấy tất cả slots của ngày (hỗ trợ nhiều ca/ngày)
-    const slots=nv.lich.filter(l=>l.ngay===ngay);
-    const isNghi=slots.length>0&&slots[0].loai===LC_NGHI_PHEP;
-    const cls=slots.length===0?'off':isNghi?'nghi':
-      slots[0].trangThai==='Từ chối'?'deny':
-      slots[0].trangThai==='Chờ duyệt'?'wait':'work';
-
-    let infoHtml='';
-    if(slots.length===0){
-      infoHtml='<div class="lc-d-ch">Không đăng ký</div>';
-    } else if(isNghi){
-      const ly=slots[0].ghiChuNV?`<div class="lc-d-gio" style="color:#C2185B">${slots[0].ghiChuNV.substring(0,40)}</div>`:'';
-      const qlns=slots[0].ghiChuQLNS?`<div class="lc-d-gio" style="color:var(--green)">${slots[0].ghiChuQLNS}</div>`:'';
-      infoHtml=`<div class="lc-d-ch">Nghỉ phép</div>${ly}${qlns}`;
-    } else {
-      infoHtml=slots.map(s=>{
-        const gio=s.gioBatDau?`${s.gioBatDau}${s.gioKetThuc?' – '+s.gioKetThuc:''}`:'';
-        return `<div class="lc-d-ch">${s.tenCH||'--'}</div>${gio?`<div class="lc-d-gio">${gio}</div>`:''}`;
-      }).join('<div style="height:4px"></div>');
-    }
-
-    const stLabel=slots.length>0?slots[0].trangThai:'';
-    const stCls=cls==='work'?'lcs-ok':cls==='wait'?'lcs-wait':cls==='deny'?'lcs-deny':cls==='nghi'?'lcs-nghi':'lcs-vang';
-
-    return `<div class="lc-d-day-row">
-      <div class="lc-d-day-dot lc-day-dot ${cls}">
-        <span class="lc-d-dow">${dow}</span>
-        <span class="lc-d-date">${ngayNum}</span>
-      </div>
-      <div class="lc-d-info">${infoHtml}</div>
-      ${stLabel?`<span class="lc-day-status ${stCls}">${stLabel}</span>`:''}
-    </div>`;
-  }).join('');
-  document.getElementById('lc-detail-modal').classList.add('show');
-}
 function closeLCDetail(){document.getElementById('lc-detail-modal').classList.remove('show');}
 function duyetLichTuModal(qd){
   const quyetDinh=qd==='Da duyet'?'Đã duyệt':(qd==='Tu choi'?'Từ chối':qd);
@@ -2336,78 +2217,6 @@ async function xoaDonNghi(idsStr){
 }
 if (typeof window !== 'undefined') window.xoaDonNghi = xoaDonNghi;
 
-function duyetDonNP(maNV, ngay, tuan, quyetDinh){
-  const ghiChuEl=document.getElementById(`dnp-note-inp-${maNV}-${ngay}`);
-  let ghiChuQLNS=ghiChuEl?ghiChuEl.value.trim():'';
-  if(quyetDinh==='Từ chối' && !ghiChuQLNS){
-    ghiChuQLNS=prompt('Lý do từ chối đơn này?');
-    if(!ghiChuQLNS)return;
-  }
-  const itemEl=document.getElementById(`dnp-item-${maNV}-${ngay}`);
-
-  // [v11.6 Item 1] Update UI NGAY
-  if(itemEl){
-    const badge=itemEl.querySelector('.dnp-badge');
-    if(badge){
-      badge.classList.remove('dnpb-cho');
-      badge.classList.add(quyetDinh==='Đã duyệt' ? 'dnpb-da' : 'dnpb-tc');
-      badge.textContent = quyetDinh;
-    }
-    const noteWrap = itemEl.querySelector('.dnp-note-wrap');
-    const actions = itemEl.querySelector('.dnp-actions');
-    if(noteWrap) noteWrap.style.display='none';
-    if(actions) actions.style.display='none';
-    if(ghiChuQLNS){
-      const noteHtml = `<div class="dnp-qlns-note">${ghiChuQLNS.replace(/</g,'&lt;')}</div>`;
-      if(actions) actions.insertAdjacentHTML('beforebegin', noteHtml);
-      else itemEl.insertAdjacentHTML('beforeend', noteHtml);
-    }
-    // Update số "chờ" trong day-head
-    const dayGrp = itemEl.closest('.dnp-day-group');
-    if(dayGrp){
-      const dayCntEl = dayGrp.querySelector('.dnp-day-cnt');
-      if(dayCntEl){
-        const txt = dayCntEl.textContent || '';
-        const match = txt.match(/(\d+)\s*chờ/);
-        if(match){
-          const newCho = Math.max(0, parseInt(match[1]) - 1);
-          dayCntEl.textContent = txt.replace(/(\d+)\s*chờ/, newCho > 0 ? newCho+' chờ' : '');
-          if(newCho === 0) dayCntEl.textContent = dayCntEl.textContent.replace(/\s*·\s*$/, '');
-        }
-      }
-    }
-  }
-  showToast(quyetDinh==='Đã duyệt'?'✓ Đã duyệt':'✗ Đã từ chối', 'ok');
-
-  // [v12-P3] Supabase RPC - cần lấy id đơn từ ma_nv + ngay
-  (async () => {
-    const { data: dn, error: e1 } = await supa.from('don_nghi')
-      .select('id').eq('ma_nv', maNV).eq('ngay_nghi', ngay)
-      .limit(1).maybeSingle();
-    if (e1 || !dn) { showToast('Không tìm thấy đơn để duyệt', 'warn'); return; }
-    const { data: res, error } = await supa.rpc('fn_duyet_don_nghi', {
-      p_id: dn.id,
-      p_quyet_dinh: quyetDinh,
-      p_ma_nguoi_duyet: SESSION.ma,
-      p_ghi_chu: ghiChuQLNS || null
-    });
-    if(error || !res || !res.success){
-      showToast('⚠ ' + ((res && res.error) || (error && error.message) || 'Server lỗi'), 'warn');
-    } else {
-      _silentUpdateAccBadges();
-    }
-  })().catch(()=>{
-    showToast('Mất kết nối - đang đồng bộ', 'warn');
-  });
-}
-
 // Build filter khu vực cho đơn nghỉ phép — không còn dùng dropdown, giữ để tương thích
 function _buildDNPKVFilter(){ /* deprecated v9 — đã thay bằng ô search */ }
 
-// Badge lịch cho NV khi QLNS từ chối [polling nhẹ]
-function _capNhatBadgeLich(so){
-  const badge=document.getElementById('lc-nav-badge');
-  if(!badge)return;
-  if(so>0){badge.textContent=so>99?'99+':String(so);badge.style.display='flex';}
-  else badge.style.display='none';
-}

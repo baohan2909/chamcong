@@ -604,14 +604,6 @@ function applyPresetCa(ngay, idx, gioBD, gioKT){
   if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
 }
 
-// [v11.7 L2] Helper format ngày VN
-function _lcVNDate(s){
-  if(!s) return '';
-  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if(!m) return s;
-  return `${m[3]}/${m[2]}/${m[1]}`;
-}
-
 // [v11.6 Item 7] Toggle range picker
 function toggleApplyMultiDays(ngay){
   const cb = document.getElementById('lc-multi-' + ngay);

@@ -66,7 +66,6 @@ const BH_SP_CACHE = {};
 
 // ─── HELPERS ───────────────────────────────────────────────────
 function bhPad(n) { return n < 10 ? '0' + n : '' + n; }
-function bhPad3(n) { return n < 10 ? '00' + n : (n < 100 ? '0' + n : '' + n); }
 
 // [v11.2 BH-02] Timer với centiseconds
 function bhFormatTimeCs(ms) {
@@ -423,18 +422,10 @@ let BXH = {
   prevRanks: {}  // localStorage cho rank change
 };
 
-// SVG icon trophy/medal cho rank 1-3
-const BXH_ICONS = {
-  1: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
-  2: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
-  3: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>'
-};
-
 // SVG mũi tên ↑↓
 const BXH_ARROW_UP = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
 const BXH_ARROW_DOWN = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>';
 const BXH_DASH = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-const BXH_SPARK = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
 
 async function bxhLoad(force) {
   // Cache 4 phút — nếu chưa có subscription event báo có data mới thì giữ cache
@@ -549,18 +540,6 @@ function _bxhRankChangeHtml(loai, maNV, currentRank) {
   const diff = prevRank - currentRank;
   if (diff > 0) return `<span class="nsb-doi len">${BXH_ARROW_UP}${diff}</span>`;
   return `<span class="nsb-doi xuong">${BXH_ARROW_DOWN}${Math.abs(diff)}</span>`;
-}
-
-// [v9.45] SVG icon corner: 1=crown, 2=star, 3=medal — size lớn hơn cho ô 48px
-const BXH_RANK_ICON = {
-  1: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/></svg>',
-  2: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-  3: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6" fill="currentColor"/><polyline points="6 3 6 8 12 11 18 8 18 3" fill="currentColor"/></svg>'
-};
-
-function _bxhRankIconCornerHtml(rank) {
-  if (rank > 3) return '';
-  return `<div class="bxh-mini-rank-icon">${BXH_RANK_ICON[rank]}</div>`;
 }
 
 function bxhRenderMini() {
@@ -1048,10 +1027,6 @@ function bhStartAutoReload() {
     bhFlushKtQueue().then(() => bhLoadPhienDangBan({ silent: true }));
   }, AUTO_RELOAD_MS);
 }
-function bhStopAutoReload() {
-  if (_bhAutoReloadTimer) clearInterval(_bhAutoReloadTimer);
-  _bhAutoReloadTimer = null;
-}
 
 // [v11.7+ fix sync] Schedule logout vào lúc 0h sáng hôm sau
 // Trong ngày KHÔNG logout (kể cả nhận update)
@@ -1317,66 +1292,6 @@ function bhBuildHistCardCh(p) {
     <span class="nsh-nhan-tt ${cls}">${bhEscHtml(label)}</span>
   `;
   return card;
-}
-
-// [v11.8] CH: Yêu cầu xóa phiên (gửi YC, không xóa)
-async function bhYeuCauXoaPhien(idPhien) {
-  // [v9.45] Lock per-phien + global để chống double-click + race condition
-  if (window._bhYCXoaLock && window._bhYCXoaLock[idPhien]) {
-    console.log('[YC Xóa] Đã có request đang xử lý cho phiên', idPhien);
-    return;
-  }
-  window._bhYCXoaLock = window._bhYCXoaLock || {};
-  window._bhYCXoaLock[idPhien] = Date.now();
-  // Auto-clear lock sau 10s (phòng treo)
-  setTimeout(() => { try { delete window._bhYCXoaLock[idPhien]; } catch(e){} }, 10000);
-
-  try {
-    const s = BH.sessions.find(x => x.idPhien === idPhien);
-    if (!s) return;
-    if (s.xinXoa) {
-      bhShowToast('Phiên này đã có yêu cầu xóa rồi', null);
-      return;
-    }
-    if (String(idPhien).startsWith('temp_') || s.syncing) {
-      bhShowToast('Phiên đang đồng bộ, vui lòng đợi...', null);
-      return;
-    }
-
-    const ok = await appConfirm('Gửi yêu cầu xóa phiên này lên QLBH? Phiên vẫn chạy đến khi QLBH xác nhận xóa.', {
-      title: 'Yêu cầu xóa phiên #' + s.num,
-      okLabel: 'Gửi yêu cầu',
-      danger: false
-    });
-    if (!ok) return;
-
-    // [v9.45] Re-check sau khi user confirm (đề phòng race condition)
-    const s2 = BH.sessions.find(x => x.idPhien === idPhien);
-    if (!s2 || s2.xinXoa) return;
-
-    // Optimistic UI: đánh dấu xinXoa ngay
-    s2.xinXoa = { co: true, ts: new Date().toISOString(), maNguoi: SESSION.ma || SESSION.cuaHangMa, lyDo: '' };
-    bhRenderSessions();
-    bhShowToast('✓ Đã gửi yêu cầu xóa - chờ QLBH', 'success');
-
-    try {
-      const { data: d, error } = await supa.rpc('fn_bh_yc_xoa_phien', {
-        p_phien_id: idPhien,
-        p_ma_nguoi_yc: SESSION.ma || SESSION.cuaHangMa,
-        p_ly_do: '',
-      });
-      if (error || !(d && d.success)) {
-        s2.xinXoa = null;
-        bhRenderSessions();
-        bhShowToast('Lỗi: ' + ((d && d.error) || (error && error.message) || 'Không gửi được yêu cầu'), null);
-      }
-    } catch(e) {
-      console.error('[BH YC Xóa] Network error:', e);
-    }
-  } finally {
-    // Clear lock sau khi xong (cả success/fail)
-    delete window._bhYCXoaLock[idPhien];
-  }
 }
 
 // [v11.8] CH: Hủy yêu cầu xóa
@@ -2099,9 +2014,6 @@ function bhSelectSessNV(ma, ten) {
 }
 function bhUpdateSessNVConfirmBtn() {
   // [v11.7 fix] Không còn nút Xác nhận - hàm này giữ no-op để tương thích
-}
-async function bhSessionNVConfirm() {
-  // [v11.7 fix] Không còn dùng - bhSelectSessNV đã chọn luôn
 }
 
 // [v11.7 BH-3] Helper search NV chung - dùng cho đầu phiên, Đã mua, Chưa mua
@@ -2834,14 +2746,6 @@ function bhQlSetStatusFilter(filter) {
 function bhQlSetSort(sortBy) {
   BH.qlSort = sortBy;
   bhQlRenderHistory();
-}
-
-// Helper: build kvAllowed param
-function _bhQlKVAllowedParam() {
-  // Nếu vai trò là QLBH (full hệ thống) hoặc ADMIN → null = full
-  // Nếu là QLBHHCM/MĐ/MT/TTN/HNTB → list KV
-  if (!SESSION || !SESSION.bhKVList) return '';
-  return '&kvAllowed=' + encodeURIComponent(JSON.stringify(SESSION.bhKVList));
 }
 
 async function bhQlLoadPhien() {

@@ -10,8 +10,6 @@ let dhNhanSeen      = {};      // dp_id đã thấy → phát hiện đơn mới
 let dhNhanMaCh      = null;    // mã CH của user (null = ADMIN xem tất cả)
 let dhNhanPopupDon  = null;    // đơn đang hiện popup
 
-const DH_LY_DO = ['Hết size', 'Hết màu', 'Hết hàng', 'Đang bận'];
-
 // ─── Init ───────────────────────────────────────────────────────────────
 window.dhNhanInit = function(){
   if (!_dhCanAccess()) {

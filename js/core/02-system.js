@@ -163,7 +163,6 @@ window.fetch = function(url, opts){
 let SESSION=null, CH_LIST=[], currentPage='chamcong';
 let state={loai:null,btnId:null,lat:null,lng:null,gpsAcc:null,gpsOk:false,selfieB64:null,selfieOk:false,submitting:false,submitted:false};
 const logs=[];
-let cameraStream=null;
 let gcThang='', gcData=[], gcThangQL='', gcDataQL=[];
 let lastDay=new Date().getDate();
 
@@ -235,7 +234,6 @@ setInterval(function(){ if (typeof _kiemTraHieuLucTaiKhoan==='function') _kiemTr
 // [v10.85 Yc #5] VERSION CHECK — phát hiện deploy mới → banner 5s → reload
 // [v12-P3] Đã tắt vì không còn Apps Script
 // ═══════════════════════════════════════════════════════════
-let _appVersion = null;
 function _kiemTraVersion(){
   // Disabled - Supabase deploy không cần check version
   return;
@@ -702,18 +700,6 @@ let _svcdScope = 'all';     // 'all' | 'mine' | 'done'
 let _svcdStatus = 'all';    // 'all' | 'dang_xu_ly' | 'cho_ch' | 'hoan_tat'
 let _svcdSort = 'thoi_han'; // 'thoi_han' | 'muc_do'
 let _svcdData = [];
-function moSuVuCoDong(){
-  let ov = document.getElementById('svcd-overlay');
-  if(!ov){ ov = document.createElement('div'); ov.id='svcd-overlay'; document.body.appendChild(ov); }
-  ov.className = 'bgn-phu';
-  ov.innerHTML = `
-    <div class="nsh-dau"><div class="nsh-dau-hang">
-      <div class="nsh-dau-ten">Sự vụ khu vực</div>
-      <button class="nsh-icon bgn-dong" aria-label="Đóng" onclick="document.getElementById('svcd-overlay').remove()">${BG_IC.x}</button>
-    </div></div>
-    <div id="svcd-body"><div class="ns-empty">Đang tải...</div></div>`;
-  svcdReload();
-}
 
 async function svcdReload(){
   const body = document.getElementById('svcd-body');
@@ -781,20 +767,6 @@ function svcdCard(s){
   </div>`;
 }
 
-window.svcdNhanViec = async function(id){
-  if(!await bgHoi('Nhận xử lý sự vụ này?', 'Nhận việc', 'Nhận việc')) return;
-  if (window._svActing) return; window._svActing = true;
-  try{
-    const { data, error } = await supa.rpc('fn_su_vu_co_dong_nhan_viec', {
-      p_id: id, p_ma_nv: SESSION.ma, p_ten_nv: (SESSION.ten||SESSION.hoTen||SESSION.ma)
-    });
-    if(error || (data && data.ok===false)) throw new Error((data&&data.error) || (error&&error.message) || 'Lỗi');
-    if(typeof showToast==='function') showToast('✓ Đã nhận việc','ok');
-    svcdReload();
-  }catch(e){ if(typeof showToast==='function') showToast('⚠ '+e.message,'warn'); }
-  finally { window._svActing = false; }
-};
-
 window.svcdXong = async function(id){
   if(!await bgHoi('Xác nhận đã xử lý xong sự vụ này?', 'Đã xử lý xong', 'Xác nhận')) return;
   if (window._svActing) return; window._svActing = true;
@@ -811,7 +783,6 @@ window.svcdXong = async function(id){
 window.svcdSetScope  = function(v){ _svcdScope = v || 'all'; svcdRender(); };
 window.svcdSetStatus = function(v){ _svcdStatus = v || 'all'; svcdRender(); };
 window.svcdSetSort   = function(v){ _svcdSort = v || 'thoi_han'; svcdRender(); };
-window.moSuVuCoDong = moSuVuCoDong;
 
 // [v19] Hộp các mục của một phân hệ (điện thoại). Danh mục lấy từ NS_MENU (js/core/12-shell-v18.js).
 function hubOpenGroup(key){
@@ -2610,7 +2581,6 @@ function renderLog(){
 // [v7.0] State cho phần NV sửa CH/loại ca
 let _gtCbId = '';
 let _gtLoiType = '';   // 'gps' | 'ca' | 'thieu' | ''
-let _gtCcMaCH = '';    // mã CH của log gốc
 
 // [v12-FIX] Giải trình tất cả CB cùng lúc — dùng chung 1 modal
 // [v7.0] Thêm tham số loaiCB + cbId để show UI sửa tương ứng
@@ -4472,8 +4442,6 @@ function setDNPRange(r){
   taiDonNghiPhep();
 }
 
-// [v11.4 NS-05] Dedupe các fetch giống nhau trong vòng 2s
-const _fetchDedupe = {};
 let _nsLanTai=0;   // [v19] chỉ lượt tải mới nhất được ghi kết quả
 function taiNhanSu(forceRefresh){
   if(_chanXemNS()) return;   // [v18.28] ADMIN/QLNS + CỬA HÀNG (xem, lọc theo cuaHangMa); nút hành động vẫn gate _canQuanLyNS/isQL

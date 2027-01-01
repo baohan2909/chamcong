@@ -322,32 +322,6 @@ window.bgqlSetTcCustomTo = function(v){
   if (bgqlSuVuFilter.customFrom) bgqlLoadTienChi();
 };
 
-window.bgqlSwitchInnerTab = function(t){
-  bgqlInnerTab = t;
-  document.getElementById('bgql-itab-suvu').classList.toggle('active', t==='suvu');
-  document.getElementById('bgql-itab-tienchi').classList.toggle('active', t==='tienchi');
-  document.getElementById('bgql-inner-suvu').style.display = t==='suvu' ? '' : 'none';
-  document.getElementById('bgql-inner-tienchi').style.display = t==='tienchi' ? '' : 'none';
-  bgqlRenderSuVuFilters();
-  if (t === 'suvu') bgqlRenderSuVuList();
-  else {
-    if (bgqlTienChiCache === null) bgqlLoadTienChi();
-    else bgqlRenderTienChiList();
-  }
-};
-
-// Legacy compat (cho code khác có thể gọi)
-window.bgqlSetFilter = function(k, v){
-  if (k === 'reset') bgqlSuVuFilter = { trang_thai:[], muc_do:'all', khu_vuc:'all', ma_ch:null, nhom:[], muc_con:[], range:'7d' };
-  else if (k === 'trang_thai') bgqlSuVuFilter.trang_thai = bgqlSuVuFilter.trang_thai === v ? 'all' : v;
-  else if (k === 'muc_do') bgqlSuVuFilter.muc_do = bgqlSuVuFilter.muc_do === v ? 'all' : v;
-  else if (k === 'khu_vuc') bgqlSuVuFilter.khu_vuc = v || 'all';
-  else if (k === 'ma_ch') bgqlSuVuFilter.ma_ch = v || null;
-  bgqlRenderSuVuFilters();
-  bgqlRenderSuVuList();
-};
-
-
 // [v17.45] Khớp 1 lựa chọn trạng thái (gồm cả mục tính toán trễ/sắp hết hạn) — dùng cho chọn nhiều
 function bgqlMatchStatusOpt(s, opt){
   switch(opt){
@@ -595,31 +569,6 @@ function bgqlFmtTimeShort(s){
 // ═════════════════════════════════════════════════════════════════════════
 //  ACTIONS — Tiếp nhận, Bắt đầu, Hoàn tất, Hủy
 // ═════════════════════════════════════════════════════════════════════════
-window.bgqlTiepNhan = async function(id){
-  if (!await bgHoi('Tiếp nhận sự vụ này?', 'Tiếp nhận sự vụ', 'Tiếp nhận')) return;
-  if (window._svActing) return; window._svActing = true;
-  try {
-    const { data, error } = await supa.rpc('fn_su_vu_tiep_nhan', {
-      p_id: id, p_ma_nv: SESSION.ma, p_ten_nv: SESSION.ten||SESSION.hoTen, p_vai_tro: SESSION.vaiTro
-    });
-    if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
-    showToast('✓ Đã tiếp nhận', 'ok');
-    bgqlLoadSuVu();
-  } catch(e){ showToast('⚠ '+e.message, 'warn'); }
-  finally { window._svActing = false; }
-};
-window.bgqlBatDau = async function(id){
-  if (window._svActing) return; window._svActing = true;
-  try {
-    const { data, error } = await supa.rpc('fn_su_vu_bat_dau_xu_ly', {
-      p_id: id, p_ma_nv: SESSION.ma, p_ten_nv: SESSION.ten||SESSION.hoTen, p_vai_tro: SESSION.vaiTro
-    });
-    if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
-    showToast('✓ Bắt đầu xử lý', 'ok');
-    bgqlLoadSuVu();
-  } catch(e){ showToast('⚠ '+e.message, 'warn'); }
-  finally { window._svActing = false; }
-};
 window.bgqlHoanTat = async function(id){
   if (typeof _laCuaHang==='function' && _laCuaHang()){ if(typeof showToast==='function') showToast('Tài khoản cửa hàng chỉ được xem','warn'); return; }  // [v18.28]
   const note = await _mucBGPrompt('Ghi chú đóng sự vụ (tùy chọn):', '', 'Hoàn tất');
@@ -926,8 +875,6 @@ window.bgqlSetTLRange = function(r){
 };
 window.bgqlSetTLCustomFrom = function(v){ bgqlTLCustomFrom = v; if (bgqlTLCustomTo) bgqlLoadTimeline(); };
 window.bgqlSetTLCustomTo = function(v){ bgqlTLCustomTo = v; if (bgqlTLCustomFrom) bgqlLoadTimeline(); };
-window.bgqlSetTLKV = function(v){ bgqlTimelineFilter.khu_vuc = v || 'all'; bgqlRenderTimeline(); };
-window.bgqlSetTLCh = function(v){ bgqlTimelineFilter.ma_ch = v || null; bgqlRenderTimeline(); };
 
 // [v17.62] Typeahead CH/khu vực cho Timeline — y chang tab Sự vụ
 let bgqlTlSearchTimer;
@@ -1176,8 +1123,6 @@ window.bgqlSetStatsRange = function(r){
 window.bgqlSetStatsDay = function(v){ bgqlStatsDay = v; if (v) bgqlLoadStats(); };
 window.bgqlSetStatsCustomFrom = function(v){ bgqlStatsCustomFrom = v; if (bgqlStatsCustomTo) bgqlLoadStats(); };
 window.bgqlSetStatsCustomTo = function(v){ bgqlStatsCustomTo = v; if (bgqlStatsCustomFrom) bgqlLoadStats(); };
-window.bgqlSetStatsKV = function(v){ bgqlStatsKhuVuc = v || null; bgqlLoadStats(); };
-window.bgqlSetStatsCh = function(v){ bgqlStatsMaCh = v || null; bgqlLoadStats(); };
 
 // Autocomplete tìm KV + CH gộp
 let bgqlStatsSearchTimer = null;
@@ -2291,20 +2236,6 @@ window.bgqlOpenThietBi = async function(ma_ch, ten_ch){
 // ═════════════════════════════════════════════════════════════════════════
 //  [v13.38] EXPORT CSV (Excel mở được) — sự vụ + thống kê
 // ═════════════════════════════════════════════════════════════════════════
-function bgqlExportCsv(filename, headers, rows){
-  const esc = v => {
-    const s = String(v == null ? '' : v);
-    return (s.includes(',')||s.includes('"')||s.includes('\n')) ? '"'+s.replace(/"/g,'""')+'"' : s;
-  };
-  // BOM UTF-8 để Excel hiển thị đúng tiếng Việt
-  const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
-}
 
 // [v13.74] Xuất Excel thật (.xlsx) qua SheetJS
 function _bgqlLoadSheetJS(){
@@ -2367,69 +2298,6 @@ window.bgqlExportThongKe = function(){
 //  [v13.38] WEB PUSH SUBSCRIBE — QL bật thông báo đẩy
 //  VAPID public key đọc từ app_settings key 'push.vapid_public'
 // ═════════════════════════════════════════════════════════════════════════
-function bgqlUrlB64ToUint8(base64String){
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const raw = atob(base64);
-  return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
-}
-
-window.bgqlEnablePush = async function(btn){
-  // [v18.260] dùng hệ thống thông báo đẩy mới (js/core/15-thong-bao-day.js · máy chủ day-thong-bao)
-  if (typeof window.tbdBat === 'function') {
-    if (btn) { btn.disabled = true; btn.textContent = 'Đang bật...'; }
-    try { await window.tbdBat(); showToast('✓ Đã bật thông báo đẩy trên thiết bị này', 'ok'); if (btn) btn.textContent = '✓ Đã bật thông báo'; }
-    catch (e) { showToast('⚠ Chưa bật được thông báo: ' + String((e && e.message) || e).slice(0, 120), 'warn'); if (btn) { btn.disabled = false; btn.textContent = 'Bật thông báo đẩy'; } }
-    return;
-  }
-  try {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      showToast('Thiết bị không hỗ trợ thông báo đẩy. iPhone: cần cài app vào màn hình chính (iOS 16.4+)', 'warn');
-      return;
-    }
-    if (btn) { btn.disabled = true; btn.textContent = 'Đang bật...'; }
-    
-    const perm = await Notification.requestPermission();
-    if (perm !== 'granted') {
-      showToast('Bạn đã từ chối quyền thông báo', 'warn');
-      if (btn) { btn.disabled = false; btn.textContent = 'Bật thông báo đẩy'; }
-      return;
-    }
-    
-    // Lấy VAPID public key từ app_settings
-    const { data: vapidRow, error: ve } = await supa.from('app_settings')
-      .select('value').eq('key', 'push.vapid_public').single();
-    if (ve || !vapidRow || !vapidRow.value) {
-      showToast('Hệ thống chưa cấu hình VAPID key (admin cần setup Edge Function)', 'warn');
-      if (btn) { btn.disabled = false; btn.textContent = 'Bật thông báo đẩy'; }
-      return;
-    }
-    const vapidKey = typeof vapidRow.value === 'string' ? vapidRow.value.replace(/"/g,'') : vapidRow.value;
-    
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: bgqlUrlB64ToUint8(vapidKey)
-    });
-    
-    const raw = sub.toJSON();
-    const { data, error } = await supa.rpc('fn_push_subscribe', {
-      p_ma_nv: SESSION.ma,
-      p_endpoint: raw.endpoint,
-      p_p256dh: raw.keys.p256dh,
-      p_auth: raw.keys.auth,
-      p_ua: navigator.userAgent.slice(0, 200)
-    });
-    if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
-    
-    showToast('✓ Đã bật thông báo đẩy trên thiết bị này', 'ok');
-    if (btn) { btn.textContent = '✓ Đã bật thông báo'; }
-  } catch(e){
-    showToast('⚠ ' + e.message, 'warn');
-    if (btn) { btn.disabled = false; btn.textContent = 'Bật thông báo đẩy'; }
-  }
-};
-
 
 // ═════════════════════════════════════════════════════════════════════════
 //  [v13.39] CẤU HÌNH AI TỔNG HỢP SÁNG — quản lý người nhận (ADMIN)

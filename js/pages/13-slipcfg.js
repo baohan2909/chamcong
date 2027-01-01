@@ -431,11 +431,6 @@ function _grpCard(g,gi,n){
     '<div class="scf-drows">'+rowsH+'</div>'+
     '<button class="scf-addrow" onclick="SLIPCFG._gAddRow('+gi+')">Thêm dòng</button></div>';
 }
-function _accentPick(gi,cur){
-  const cl=String(cur||'').toLowerCase();
-  return '<span class="scf-acc">'+ACCENTS.map(c=>'<button class="scf-acc-sw'+(c.toLowerCase()===cl?' on':'')+'" style="background:'+c+'" title="'+c+'" onclick="SLIPCFG._gAccent('+gi+',\''+c+'\')"></button>').join('')+
-    '<input type="color" class="scf-acc-inp" value="'+_esc(cur||'#1E5F63')+'" oninput="SLIPCFG._gAccentLive('+gi+',this.value)" title="Màu tuỳ chọn"></span>';
-}
 function _drowHtml(gi,ri,r,n,avail,noDel){
   // Mỗi lựa chọn hiện CỘT NGUỒN: "[A] Nhãn · khóa" → thấy rõ dòng này lấy dữ liệu từ cột nào.
   let hasSel=false;

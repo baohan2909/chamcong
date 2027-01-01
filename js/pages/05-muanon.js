@@ -41,10 +41,6 @@ function muanonTagLabel(code) {
   const t = MUANON_TAGS.find(x => x.code === code);
   return t ? t.label : '';
 }
-function muanonTagShort(code) {
-  const t = MUANON_TAGS.find(x => x.code === code);
-  return t ? t.short : '';
-}
 
 // ─── [v19] BIỂU TƯỢNG dùng chung cho 2 màn mẫu nón (nhân viên + quản trị) ───
 const MN_IC = {

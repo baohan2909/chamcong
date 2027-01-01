@@ -274,7 +274,6 @@ function _tnDate(s){ if(s==null||s==='')return''; const t=String(s).trim();
   if(/^\d+(\.\d+)?$/.test(t)){ const n=parseFloat(t); if(n>=20000&&n<80000){ const dt=new Date(Math.round((n-25569)*86400000)); if(!isNaN(dt.getTime())){ const z=x=>(x<10?'0':'')+x; return z(dt.getUTCDate())+'/'+z(dt.getUTCMonth()+1)+'/'+dt.getUTCFullYear(); } } return t; }
   const p=t.slice(0,10).split('-'); return p.length===3?(p[2]+'/'+p[1]+'/'+p[0]):t; }
 function tnThreadHtml(list){ return TC.traoDoi(list,_tnDt); }
-function tnTg(btn){ TC.gap(btn); }
 function tnToggleFb(){ const f=document.getElementById('tn-fb'); if(f){ f.style.display=f.style.display==='none'?'block':'none'; if(f.style.display==='block'){const i=document.getElementById('tn-fb-inp'); if(i)i.focus();} } }
 function tnConfirm(){
   if(!TN.phieu) return;
@@ -291,7 +290,6 @@ function tnSendFb(){
     else if(typeof showToast==='function') showToast((data&&data.error)||'Lỗi','warn');
   });
 }
-function tnLeavePage(){ /* giữ pw trong phiên; xóa khi logout (móc doLogout) */ }
 
 // ═══ [2A] BUỘC XÁC NHẬN / GỬI Ý KIẾN KHI RỜI PHIẾU CHƯA XÁC NHẬN ═══════════
 // Móc trong goToPage (02-system): rời trang 'tn' mà đang mở 1 phiếu CHƯA xác nhận
@@ -683,7 +681,6 @@ function tnAdOpenAll(on){
   });
 }
 function tnPill(p){ return TC.tt(p); }   // [v18.167] NV nhắn cuối → "Có ý kiến"; QL nhắn cuối → "Đã phản hồi"
-function tnAdminToggleAll(v){ supa.rpc('fn_tn_admin_toggle',{p_ma:TN.ma,p_password:TN.pw,p_ky:TN.adKy,p_ma_nv:null,p_hien:v}).then(()=>tnAdminLoad(TN.adKy)); }
 function tnAdminToggleOne(ma,v){ supa.rpc('fn_tn_admin_toggle',{p_ma:TN.ma,p_password:TN.pw,p_ky:TN.adKy,p_ma_nv:ma,p_hien:v}).then(()=>tnAdminLoad(TN.adKy)); }
 // [inline] Xổ thread ý kiến NGAY tại dòng đó; bấm lần nữa = thu lại (không nhảy xuống cuối)
 function tnAdminToggleThread(id, btn){

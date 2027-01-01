@@ -178,7 +178,6 @@ let pqSearch = '';
 // ─── helpers ───
 function pqEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
 function pqAdminMa(){ return (typeof SESSION!=='undefined'&&SESSION)?(SESSION.ma||SESSION.maNV||SESSION.ma_ql||''):''; }
-function pqGioKey(loai,ma){ return loai+'::'+ma; }
 function pqInGio(loai,ma){ return pqGio.some(x => x.loai===loai && x.ma===ma); }
 function pqAllCD(){ // tất cả chức danh (trong nhóm + tự do) — để tra cứu
   const out = {};
