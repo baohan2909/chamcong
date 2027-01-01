@@ -1076,3 +1076,13 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 ## ⏩ NỐI TIẾP (v18.282 · 29/12/2026 — MỌI TÀI KHOẢN ĐỀU ĐƯỢC CHỌN GIAO DIỆN)
 - Bảng "Chọn giao diện Tết" (`#cd-moi`, `cdMoiMo/cdMoiDong` trong `13-chu-de.js`) tự hiện 1 lần/tài khoản/máy (khóa `ns_tet_moi_<mã>`), chỉ ở trang home/chamcong/banhang và khi không có hộp khác đang mở hay ô nhập đang gõ.
 - Trang chủ thêm thẻ "Giao diện", thanh menu (mục Hệ thống) thêm "Giao diện" cho mọi vai trò, gồm tài khoản cửa hàng.
+
+## ⏩ NỐI TIẾP (v19.0 · 02/01/2027 — ĐẠI TU TOÀN BỘ GIAO DIỆN, MỘT BỘ QUY TẮC NAVY)
+- **Quy tắc giao diện:** đọc `QUY_TAC_GIAO_DIEN.md` TRƯỚC khi sửa bất kỳ màn nào. Nguồn duy nhất: `css/50-he-thong.css` (biến `--n-*`, `--chu*`, `--dat/--cho/--loi`… + thành phần `.nsh-*`), phần riêng từng phân hệ ở `css/ns/*.css` (máy tính: `may-tinh.css`; quản lý điện thoại: `ql-dt.css`). Tất cả bọc `@layer ns` + `!important` nên luôn thắng CSS cũ; thiếu `!important` trong lớp sẽ THUA CSS cũ.
+- **Mở app:** `js/core/16-khoi-dong.js` + màn chờ `#ns-cho`: có phiên thì không vẽ màn đăng nhập, mở thẳng trang đích, menu không dựng lại khi không đổi, tự nạp bản mới tối đa một lần và chỉ khi khác bản đang chạy.
+- **Menu:** một danh mục `NS_MENU` trong `js/core/12-shell-v18.js` (6 nhóm: Chấm công, Nhân sự, Bán hàng, Cửa hàng, Thu nhập, Hệ thống); quyền và hàm mở vẫn lấy từ `HUB_GROUPS` theo `label`. Một chủ đề = một mục; người có cả hai màn đổi bằng công tắc Quản lý / Của tôi trong băng đầu (`nsTabsVai`, lớp `.ns-vai`).
+- **Gộp:** Điểm hệ thống + Giám sát trưởng ca thành tab trong trang `theodoi` (`diemHubOpen()`, `tcOpenGiamSat()` giữ tên). Mục kiểm tra là tab của `bangiao-ql`.
+- **Gỡ:** Livestream (3 trang, JS, CSS, quyền), checklist cũ, giao diện Tết/Noel và chọn màu (tệp Tết còn trong kho, không nạp), Sự vụ khu vực cũ, nhiều hàm chết. Bảng dữ liệu trên máy chủ GIỮ NGUYÊN. CSS giảm một nửa nhờ `tools/don_css.py`.
+- **Dùng chung mới:** `nsIc(tên)` biểu tượng nét; `nsHoiChu({...})`, `dycHoiLyDo`, `appConfirm`, `nsToast` thay hộp của trình duyệt; `nsNgayVN(d)`, `nsHomNayVN()` cho MỌI phép lấy ngày; `js/core/17-quay-lai.js` nút lùi chung (hộp bắt buộc gắn `data-bat-buoc`).
+- **Lỗi cũ đã sửa:** ngày sai lúc 0–7 giờ sáng; đổi lịch luôn hiện "Chưa có ca"; chọn nhân viên trên phiên bán không lưu; "Duyệt tất cả" duyệt cả yêu cầu đang bị lọc ẩn; duyệt đổi lịch gửi nhầm hàm; xuất lịch sử duyệt trống 4 cột; giờ chấm không hiện ở danh sách nhân sự; biên bản bàn giao chỉ thêm được 6 ảnh.
+- **Chưa làm:** mật khẩu mặc định và số tài khoản nhận tiền còn viết trong mã (kho công khai) → cần chuyển lên máy chủ.

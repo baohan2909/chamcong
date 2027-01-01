@@ -80,6 +80,7 @@ function mnTrong(ic, ten, phu) {
 
 // ─── ENTRY POINT ────────────────────────────────────────────────────────────
 async function moPageMuanon() {
+  window._mnDaMo = Object.assign(window._mnDaMo || {}, { 'muanon': 1 });
   goToPage('muanon');
   if (!_muanonLoaded) {
     await taiMuanonTuan();

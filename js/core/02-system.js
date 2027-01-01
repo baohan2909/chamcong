@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v18.288',
+  'sys.cache_version': 'v19.0',
   // [v10.85] Lịch ca
   'lc.cho_phep_tuan_hien_tai': false
 };
@@ -441,6 +441,8 @@ function goToPage(page){
   setTimeout(() => { window.scrollTo(0, 0); }, 150);
   if(page==='giocong')    taiGioCong();
   if(page==='giocong-ql') taiGioCongQL();
+  // [v19] Mẫu nón mở thẳng bằng goToPage (nút lùi, liên kết) mà chưa nạp lần nào → gọi hàm mở để nạp dữ liệu, không kẹt "Đang tải"
+  if((page==='muanon'||page==='muanon-admin') && !(window._mnDaMo&&window._mnDaMo[page])){ const f=page==='muanon'?window.moPageMuanon:(typeof moPageMuanonAdmin==='function'?moPageMuanonAdmin:null); if(f) setTimeout(f,0); }
   if(page==='taikhoan'){renderTaiKhoan();if(window.dxVeTaiKhoan)dxVeTaiKhoan();_silentUpdateAccBadges();}
   if(page==='bandochidung')khoiDongBanDo();
   if(page==='huongdan' && typeof hdRenderPage==='function') hdRenderPage();   // [v18.172] trang hướng dẫn render động từ app_settings

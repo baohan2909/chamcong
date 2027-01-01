@@ -152,6 +152,7 @@ function _mnaRenderActiveFilters() {
 
 // ─── ENTRY ──────────────────────────────────────────────────────────────────
 async function moPageMuanonAdmin() {
+  window._mnDaMo = Object.assign(window._mnDaMo || {}, { 'muanon-admin': 1 });
   goToPage('muanon-admin');
   if (!MUANON_ADMIN._loaded) {
     await mnaLoadTuanList();

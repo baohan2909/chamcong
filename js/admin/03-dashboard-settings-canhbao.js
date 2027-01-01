@@ -1291,7 +1291,7 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
     document.body.appendChild(modal);
   }
   modal.style.display = 'flex';
-  document.getElementById('adm2-sua-log-sub').textContent = maNV + ' · ' + ngay;
+  document.getElementById('adm2-sua-log-sub').textContent = maNV + ' · ' + _nsNgayVN(ngay);
   adm2EnsureChDatalist();
   // [v10.85] Pre-load CH list để autocomplete trong row sửa hoạt động
   if (!window._bscChList || !window._bscChList.length) {
@@ -1420,7 +1420,7 @@ async function adm2LoadSuaLogBody() {
         return `
         <div class="gcx-log">
           <div class="gcx-log-dau">
-            <div class="nsh-dong-chu"><b>${l.loaiText} · ${l.gio}</b><span>${chHtml} · ${l.xacNhan} · ${l.soCB} CB</span></div>
+            <div class="nsh-dong-chu"><b>${l.loaiText} · ${l.gio}</b><span>${chHtml} · ${({OK:'Hợp lệ',KHONG_HOP_LE:'Không hợp lệ','KHÔNG HỢP LỆ':'Không hợp lệ',DUYET:'Đã duyệt','DUYỆT':'Đã duyệt'})[l.xacNhan]||_nsHoa(l.xacNhan)} · ${l.soCB} cảnh báo</span></div>
             ${cbBadges ? `<div class="gcx-log-nhan">${cbBadges}</div>` : ''}
           </div>
           <div class="gcx-log-o">
