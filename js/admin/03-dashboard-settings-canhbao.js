@@ -183,6 +183,7 @@ async function adm2LoadDashboard() {
   try {
     const data = await adm2Rpc('fn_admin_dashboard', { p_admin: SESSION.ma });
     const d = data.data; ADM2.dashboardData = d;
+    if (typeof nsNhoTongAdmin === 'function') nsNhoTongAdmin(d);   // [v19] dải số ở Trang chủ
     // [v10.85] Đếm ca bị auto-close CHƯA được bổ sung RA_CA
     try {
       const vnNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
