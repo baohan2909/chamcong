@@ -13,6 +13,42 @@
  *  Backend: schema 9 bảng `ban_giao*` + `su_vu*` + 17 RPCs đã chạy SQL.
  * ═══════════════════════════════════════════════════════════════════════════ */
 
+// ─── [v19] Mảnh giao diện dùng chung cho cả phân hệ Bàn giao (NV · QL · Sự vụ khu vực · Mục kiểm tra) ───
+const _bgSvg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const BG_IC = {
+  x: _bgSvg('<path d="M18 6L6 18M6 6l12 12"/>'),
+  ghi: _bgSvg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'),
+  anh: _bgSvg('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'),
+  gio: _bgSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  mui: '<svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  xuong: '<svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  len: _bgSvg('<path d="M6 15l6-6 6 6"/>'),
+  haxuong: _bgSvg('<path d="M6 9l6 6 6-6"/>'),
+  but: _bgSvg('<path d="M12 20h9"/><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  thung: _bgSvg('<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>'),
+  keo: _bgSvg('<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/>')
+};
+// Nhãn mức độ / trạng thái sự vụ — một khuôn cho mọi màn
+function bgNhanMucDo(md){
+  const l = { KHAN_CAP:'Khẩn cấp', QUAN_TRONG:'Quan trọng', CAN_THIET:'Cần thiết' }[md] || md || '';
+  return l ? `<span class="nsh-nhan-tt ${md==='KHAN_CAP'?'loi':md==='QUAN_TRONG'?'cho':''}">${escHtml(l)}</span>` : '';
+}
+function bgNhanTrangThai(tt, lbl){
+  return lbl ? `<span class="nsh-nhan-tt ${tt==='HOAN_TAT'?'dat':tt==='DA_XU_LY_XONG'?'cho':'mo'}">${escHtml(lbl)}</span>` : '';
+}
+// Đường tiến độ 4 mốc ngang. steps: [{lbl, names:[..], reached, active, t}]
+function bgTienTrinhHtml(steps){
+  return `<div class="bgn-tt">${steps.map((st,i)=>`<div class="bgn-tt-moc${st.reached?' qua':''}${st.active?' dang':''}${steps[i+1]&&steps[i+1].reached?' noi':''}">
+      <i></i><b>${escHtml(st.lbl)}</b>${st.names.map(n=>`<span>${escHtml(n)}</span>`).join('')}${st.t!==undefined?`<small>${st.t||'—'}</small>`:''}
+    </div>`).join('')}</div>`;
+}
+// Dòng mốc dọc. ds: [{lbl, who, t}]
+function bgMocDocHtml(ds){
+  return `<div class="bgn-moc">${ds.map(m=>`<div class="bgn-moc-d"><i></i><div><b>${escHtml(m.lbl)}</b>${(m.who||m.t)?`<span>${[m.t,m.who?escHtml(m.who):''].filter(Boolean).join(' · ')}</span>`:''}</div></div>`).join('')}</div>`;
+}
+// Hộp hỏi / hộp nhập theo khuôn chung (thay hộp đen của trình duyệt)
+function bgHoi(msg, title, ok, nguy){ return appConfirm(msg, { title: title, okLabel: ok, danger: !!nguy }); }
+
 // ─── State module (toàn cục, prefix bg*) ─────────────────────────────────
 let bgGroups = [];          // [{key, ten, type:'tien'|'taisan'|'hang'|'anh', items:[...]}]
 let bgState = {};           // {itemKey: {...}}  - varies theo type
@@ -76,6 +112,7 @@ function _bgApDungTabCoDong(){
   const tTl  = document.getElementById('bg-subtab-timeline');
   if (tNew) tNew.style.display = co ? 'none' : '';
   if (tTl)  tTl.style.display  = co ? 'none' : '';
+  if (tNew && tNew.parentElement) tNew.parentElement.style.display = co ? 'none' : '';   // [v19] chỉ còn 1 tab → ẩn cả thanh
   return co;
 }
 
@@ -99,7 +136,7 @@ async function bgInitPage(){
   if (!bgCurrentCH) {
     document.getElementById('bg-ch-name').textContent = 'Chưa xác định được cửa hàng';
     document.getElementById('bg-ch-sub').textContent = 'Chấm công vào ca để lập biên bản. Sự vụ được giao cho bạn xem ở tab Sự vụ.';
-    document.getElementById('bg-groups').innerHTML = '<div class="ns-empty">Cần chấm công vào ca tại cửa hàng để bàn giao.<br>Sự vụ được giao cho bạn vẫn xem được ở tab <b>Sự vụ</b> bên trên.</div>';
+    document.getElementById('bg-groups').innerHTML = '<div class="nsh-trong">Cần chấm công vào ca tại cửa hàng để bàn giao.<br>Sự vụ được giao cho bạn vẫn xem được ở tab <b>Sự vụ</b> bên trên.</div>';
     // [v15.8] Cơ động không có cửa hàng cố định → vẫn cho xem sự vụ được giao xử lý cho mình
     try { _bgApDungTabCoDong(); bgSwitchSub('suvu'); bgRenderSuVu(); } catch(e){}
     return;
@@ -278,27 +315,22 @@ function bgRenderGroupTien(g){
     const v = stored || 0;
     const displayVal = stored ? bgFmtVN(v) : '';  // empty khi chưa nhập (hiển thị placeholder)
     const note = (bgState[it.id]&&bgState[it.id].ghi_chu)||'';
-    return `<div class="bg-tien-row" style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F1F5F9">
-      <div style="flex:1;font-size:13.5px;color:#1E293B;font-weight:400">${escHtml(it.ten)}</div>
-      <input type="text" inputmode="numeric" class="bg-tien-input" id="bg-tien-${it.id}"
-        style="width:130px;padding:9px 11px;text-align:right;border:1.5px solid #E2E8F0;border-radius:10px;color:#0F172A;background:#F8FAFC"
+    return `<div class="bgn-hang bg-tien-row">
+      <div class="bgn-hang-ten">${escHtml(it.ten)}</div>
+      <input type="text" inputmode="numeric" class="nsh-o bgn-so bg-tien-input" id="bg-tien-${it.id}" aria-label="${escHtml(it.ten)}"
         value="${displayVal}" placeholder="0"
-        onfocus="this.value=(bgState['${it.id}']&&bgState['${it.id}'].so_tien)||''; this.style.background='#fff'; this.style.borderColor='#10B981';"
-        onblur="bgUpdateTien('${it.id}', this.value); this.style.background='#F8FAFC'; this.style.borderColor='#E2E8F0';">
-      <button class="bg-note-btn ${note?'has':''}" onclick="bgToggleTienNote('${it.id}')" 
-        style="width:36px;height:36px;border-radius:10px;border:1.5px solid ${note?'#EAB308':'#E2E8F0'};background:${note?'linear-gradient(135deg,#FDE047,#CA8A04)':'#fff'};color:${note?'#fff':'#94A3B8'};cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      </button>
+        onfocus="this.value=(bgState['${it.id}']&&bgState['${it.id}'].so_tien)||'';"
+        onblur="bgUpdateTien('${it.id}', this.value);">
+      <button class="nsh-icon bg-note-btn ${note?'has':''}" onclick="bgToggleTienNote('${it.id}')" aria-label="Ghi chú">${BG_IC.ghi}</button>
     </div>
-    <div class="bg-tien-note" id="bg-tien-note-${it.id}" style="display:${note?'block':'none'};padding:0 0 11px">
-      <textarea class="chk-vd-textarea" oninput="bgUpdateTienNote('${it.id}', this.value)" 
-        placeholder="Ghi chú / giải trình (nếu lệch)..." 
-        style="border-color:#EAB308;background:#FEFCE8">${escHtml(note)}</textarea>
+    <div class="bgn-ghi" id="bg-tien-note-${it.id}" style="display:${note?'block':'none'}">
+      <textarea class="nsh-o" oninput="bgUpdateTienNote('${it.id}', this.value)"
+        placeholder="Ghi chú / giải trình (nếu lệch)...">${escHtml(note)}</textarea>
     </div>`;
   }).join('');
-  rows += `<div style="display:flex;align-items:center;padding:15px 0 5px;border-top:2px solid #D1FAE5;margin-top:6px">
-    <div style="flex:1;font-size:13.5px;font-weight:600;color:#047857;letter-spacing:-0.005em">Tổng tiền bàn giao (1 + 2 − 3)</div>
-    <div id="bg-tien-tong" class="bg-num-display" style="min-width:130px;text-align:right;padding:9px 11px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#10B981,#047857);border-radius:10px;box-shadow:0 3px 10px rgba(16,185,129,.30)">0</div>
+  rows += `<div class="bgn-tong">
+    <span>Tổng tiền bàn giao (1 + 2 − 3)</span>
+    <b id="bg-tien-tong">0</b>
   </div>`;
   return rows;
 }
@@ -342,11 +374,10 @@ function bgItemTaiSanHtml(it){
   if (it.can_so_luong) {
     return `<div class="chk-item" id="bg-item-${it.id}">
       <div class="chk-item-row">
-        <div class="chk-item-name">${escHtml(it.ten)}${it.don_vi?` <small style="color:#94A3B8">(${escHtml(it.don_vi)})</small>`:''}</div>
-        <div class="chk-item-toggle" style="justify-content:flex-end">
+        <div class="chk-item-name">${escHtml(it.ten)}${it.don_vi?` <small>(${escHtml(it.don_vi)})</small>`:''}</div>
+        <div class="bgn-sl">
           <input type="number" inputmode="numeric" min="0" step="1" value="${(st.so_luong!=null?st.so_luong:'')}" placeholder="Nhập số"
-            oninput="bgSetTaiSanSL('${it.id}', this.value)"
-            style="width:112px;padding:7px 10px;border:1px solid #CBD5E1;border-radius:9px;font-size:13.5px;text-align:right">
+            oninput="bgSetTaiSanSL('${it.id}', this.value)" class="nsh-o bgn-so" aria-label="${escHtml(it.ten)}">
         </div>
       </div>
     </div>`;
@@ -354,7 +385,7 @@ function bgItemTaiSanHtml(it){
   const showDetail = st.status === 'VD';
   return `<div class="chk-item" id="bg-item-${it.id}">
     <div class="chk-item-row">
-      <div class="chk-item-name">${escHtml(it.ten)}${it.don_vi?` <small style="color:#94A3B8">(${escHtml(it.don_vi)})</small>`:''}</div>
+      <div class="chk-item-name">${escHtml(it.ten)}${it.don_vi?` <small>(${escHtml(it.don_vi)})</small>`:''}</div>
       <div class="chk-item-toggle">
         <button class="chk-tg ko ${st.status==='KO'?'active':''}" onclick="bgSetTaiSan('${it.id}','KO')">Không có</button>
         <button class="chk-tg bt ${st.status==='BT'?'active':''}" onclick="bgSetTaiSan('${it.id}','BT')">Bình thường</button>
@@ -367,19 +398,20 @@ function bgItemTaiSanHtml(it){
 
 function bgItemTaiSanDetailHtml(it){
   const st = bgState[it.id] || {};
-  const photos = (st.anh_urls||[]).map((url,i)=>`<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${url}"><div class="chk-photo-del" onclick="bgDelTaiSanPhoto('${it.id}',${i})">×</div></div>`).join('');
+  // anh_urls giữ {blob, thumb} (chưa gửi) hoặc đường dẫn sẵn
+  const photos = (st.anh_urls||[]).map((p,i)=>`<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${typeof p==='string'?p:(p.thumb||p.dataUrl||'')}" alt=""><button type="button" class="chk-photo-del" aria-label="Xóa ảnh" onclick="bgDelTaiSanPhoto('${it.id}',${i})">${BG_IC.x}</button></div>`).join('');
   return `<div class="chk-vd-detail">
     <div class="chk-mucdo-row">
       <button class="chk-mucdo nhe ${st.muc_do==='CAN_THIET'?'active':''}" onclick="bgSetMucDo('${it.id}','CAN_THIET')">Cần thiết</button>
       <button class="chk-mucdo vua ${st.muc_do==='QUAN_TRONG'?'active':''}" onclick="bgSetMucDo('${it.id}','QUAN_TRONG')">Quan trọng</button>
       <button class="chk-mucdo khan ${st.muc_do==='KHAN_CAP'?'active':''}" onclick="bgSetMucDo('${it.id}','KHAN_CAP')">Khẩn cấp</button>
     </div>
-    <textarea class="chk-vd-textarea" placeholder="Mô tả vấn đề (bắt buộc)..." 
+    <textarea class="nsh-o" placeholder="Mô tả vấn đề (bắt buộc)..."
       oninput="bgUpdateTaiSanMoTa('${it.id}', this.value)">${escHtml(st.mo_ta||'')}</textarea>
     <div class="chk-photo-row">
       ${photos}
       <label class="chk-photo-add">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        ${BG_IC.anh}
         Ảnh
         <input type="file" accept="image/*" style="display:none" onchange="bgAddTaiSanPhoto('${it.id}', this)">
       </label>
@@ -443,37 +475,7 @@ window.bgAddTaiSanPhoto = function(id, input){
           const g = bgGroups.find(g=>g.items.some(x=>x.id===id));
           const it = g.items.find(x=>x.id===id);
           bgWarnAnhLe(bgState[id].anh_urls.length, 'Ảnh mục "' + it.ten + '"');
-          document.getElementById('bg-detail-'+id).innerHTML = bgItemTaiSanDetailHtml({
-            ...it,
-            // attach dataUrl-only display for rendering
-          });
-          // Patch state: render lưu dataUrl trong anh_urls
-          // Hiển thị lại detail
-          const det = bgState[id].anh_urls.map((p,i)=>p.thumb||p.dataUrl||'');
-          // re-render
-          const it2 = it;
-          const stCopy = bgState[id];
-          stCopy._displayUrls = det;
-          document.getElementById('bg-detail-'+id).innerHTML = (function(){
-            const photos = det.map((url,i)=>`<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${url}"><div class="chk-photo-del" onclick="bgDelTaiSanPhoto('${id}',${i})">×</div></div>`).join('');
-            return `<div class="chk-vd-detail">
-              <div class="chk-mucdo-row">
-                <button class="chk-mucdo nhe ${stCopy.muc_do==='CAN_THIET'?'active':''}" onclick="bgSetMucDo('${id}','CAN_THIET')">Cần thiết</button>
-                <button class="chk-mucdo vua ${stCopy.muc_do==='QUAN_TRONG'?'active':''}" onclick="bgSetMucDo('${id}','QUAN_TRONG')">Quan trọng</button>
-                <button class="chk-mucdo khan ${stCopy.muc_do==='KHAN_CAP'?'active':''}" onclick="bgSetMucDo('${id}','KHAN_CAP')">Khẩn cấp</button>
-              </div>
-              <textarea class="chk-vd-textarea" placeholder="Mô tả vấn đề (bắt buộc)..." 
-                oninput="bgUpdateTaiSanMoTa('${id}', this.value)">${escHtml(stCopy.mo_ta||'')}</textarea>
-              <div class="chk-photo-row">
-                ${photos}
-                <label class="chk-photo-add">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                  Ảnh
-                  <input type="file" accept="image/*" style="display:none" onchange="bgAddTaiSanPhoto('${id}', this)">
-                </label>
-              </div>
-            </div>`;
-          })();
+          document.getElementById('bg-detail-'+id).innerHTML = bgItemTaiSanDetailHtml(it);
         });
       },
       onCancel: ()=>{}
@@ -490,26 +492,7 @@ window.bgDelTaiSanPhoto = function(id, idx){
     const g = bgGroups.find(g=>g.items.some(x=>x.id===id));
     const it = g.items.find(x=>x.id===id);
     bgWarnAnhLe(bgState[id].anh_urls.length, 'Ảnh mục "' + it.ten + '"');
-    const det = bgState[id].anh_urls.map(p=>p.thumb||p.dataUrl||'');
-    const stCopy = bgState[id];
-    const photos = det.map((url,i)=>`<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${url}"><div class="chk-photo-del" onclick="bgDelTaiSanPhoto('${id}',${i})">×</div></div>`).join('');
-    document.getElementById('bg-detail-'+id).innerHTML = `<div class="chk-vd-detail">
-      <div class="chk-mucdo-row">
-        <button class="chk-mucdo nhe ${stCopy.muc_do==='CAN_THIET'?'active':''}" onclick="bgSetMucDo('${id}','CAN_THIET')">Cần thiết</button>
-        <button class="chk-mucdo vua ${stCopy.muc_do==='QUAN_TRONG'?'active':''}" onclick="bgSetMucDo('${id}','QUAN_TRONG')">Quan trọng</button>
-        <button class="chk-mucdo khan ${stCopy.muc_do==='KHAN_CAP'?'active':''}" onclick="bgSetMucDo('${id}','KHAN_CAP')">Khẩn cấp</button>
-      </div>
-      <textarea class="chk-vd-textarea" placeholder="Mô tả vấn đề (bắt buộc)..." 
-        oninput="bgUpdateTaiSanMoTa('${id}', this.value)">${escHtml(stCopy.mo_ta||'')}</textarea>
-      <div class="chk-photo-row">
-        ${photos}
-        <label class="chk-photo-add">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          Ảnh
-          <input type="file" accept="image/*" style="display:none" onchange="bgAddTaiSanPhoto('${id}', this)">
-        </label>
-      </div>
-    </div>`;
+    document.getElementById('bg-detail-'+id).innerHTML = bgItemTaiSanDetailHtml(it);
   }
 };
 
@@ -545,23 +528,16 @@ function bgRenderGroupHang(g){
     const st = bgState[it.id] || {};
     const sl = (st.so_luong!==undefined && st.so_luong !== null) ? st.so_luong : '';
     const note = st.ghi_chu || '';
-    html += `<div class="bg-hang-row" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F8FAFC">
-      <div style="flex:1;font-size:13px;color:#1E293B;font-weight:400">${escHtml(it.ten)}</div>
-      <input type="number" inputmode="numeric" min="0" 
-        style="width:84px;padding:9px 11px;text-align:right;border:1.5px solid #E2E8F0;border-radius:10px;color:#0F172A;background:#F8FAFC"
+    html += `<div class="bgn-hang bg-hang-row">
+      <div class="bgn-hang-ten">${escHtml(it.ten)}</div>
+      <input type="number" inputmode="numeric" min="0" class="nsh-o bgn-so ngan" aria-label="${escHtml(it.ten)}"
         value="${sl}" placeholder="-"
-        onfocus="this.style.background='#fff'; this.style.borderColor='#10B981';"
-        onblur="this.style.background='#F8FAFC'; this.style.borderColor='#E2E8F0';"
         onchange="bgUpdateHang('${it.id}', this.value)">
-      <button class="${note?'has':''}" onclick="bgToggleHangNote('${it.id}')" 
-        style="width:34px;height:34px;border-radius:9px;border:1.5px solid ${note?'#EAB308':'#E2E8F0'};background:${note?'linear-gradient(135deg,#FEF9C3,#FDE047)':'#fff'};color:${note?'#854D0E':'#94A3B8'};cursor:pointer;display:flex;align-items:center;justify-content:center">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      </button>
+      <button class="nsh-icon bg-note-btn ${note?'has':''}" onclick="bgToggleHangNote('${it.id}')" aria-label="Ghi chú">${BG_IC.ghi}</button>
     </div>
-    <div id="bg-hang-note-${it.id}" style="display:${note?'block':'none'};padding:0 0 10px">
-      <textarea class="chk-vd-textarea" oninput="bgUpdateHangNote('${it.id}', this.value)"
-        placeholder="Ghi chú / chênh lệch..."
-        style="border-color:#EAB308;background:#FEFCE8">${escHtml(note)}</textarea>
+    <div class="bgn-ghi" id="bg-hang-note-${it.id}" style="display:${note?'block':'none'}">
+      <textarea class="nsh-o" oninput="bgUpdateHangNote('${it.id}', this.value)"
+        placeholder="Ghi chú / chênh lệch...">${escHtml(note)}</textarea>
     </div>`;
   });
   return html;
@@ -585,14 +561,14 @@ window.bgUpdateHangNote = function(id, v){
 // ─── Group Ảnh biên bản giấy ───────────────────────────────────────────
 function bgRenderGroupAnh(g){
   const photos = bgPhotos.map((p,i) => 
-    `<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${p.thumb||p.dataUrl||''}" style="width:84px;height:84px"><div class="chk-photo-del" onclick="bgDelBienBanPhoto(${i})">×</div></div>`
+    `<div class="chk-photo-wrap"><img class="chk-photo-thumb" src="${p.thumb||p.dataUrl||''}" alt=""><button type="button" class="chk-photo-del" aria-label="Xóa ảnh" onclick="bgDelBienBanPhoto(${i})">${BG_IC.x}</button></div>`
   ).join('');
   const canAdd = bgPhotos.length < 6;
-  return `<div class="chk-photo-row" id="bg-anh-row" style="padding:6px 0 4px">
+  return `<div class="chk-photo-row" id="bg-anh-row">
     ${photos}
-    ${canAdd ? `<label class="chk-photo-add" style="width:84px;height:84px;border-color:#10B981;color:#047857;background:#ECFDF5;font-weight:600;font-size:11px;border-radius:12px;border-width:2px">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-      <span style="margin-top:4px">Chọn ảnh</span>
+    ${canAdd ? `<label class="chk-photo-add">
+      ${BG_IC.anh}
+      Chọn ảnh
       <input type="file" accept="image/*" style="display:none" onchange="bgAddBienBanPhoto(this)">
     </label>` : ''}
   </div>`;
@@ -1032,7 +1008,7 @@ window.bgSuVuSetView = function(mode){
 };
 async function bgRenderSuVu(){
   const list = document.getElementById('bg-suvu-list');
-  list.innerHTML = '<div class="ns-empty">Đang tải...</div>';
+  if (!window._bgSuVuCache) list.innerHTML = '<div class="ns-empty">Đang tải...</div>';   // [v19] có sẵn thì giữ nội dung cũ, không nhấp nháy
   const ma = (typeof SESSION!=='undefined' && SESSION) ? SESSION.ma : '';
   try {
     // [Lớp 1] Đội cơ động cùng nhóm (nạp 1 lần) — để hiện tên ở stepper + lộ trình
@@ -1067,7 +1043,7 @@ async function bgRenderSuVu(){
     });
     window._bgSuVuCache = data;   // [Lớp 1] để popup chi tiết tra theo id
     bgSuVuRenderFromCache();
-  } catch(e){ list.innerHTML = '<div class="ns-empty" style="color:#DC2626">Lỗi: '+e.message+'</div>'; }
+  } catch(e){ list.innerHTML = nsLoiHtml(e.message, 'bgRenderSuVu()'); }
 }
 
 // [v17.21] Render danh sách + áp bộ lọc. ẨN sự vụ ĐÃ HỦY ở mọi tài khoản.
@@ -1082,7 +1058,7 @@ function bgSuVuRenderFromCache(){
   if (cnt){ if (openCnt>0){ cnt.style.display=''; cnt.textContent = openCnt; } else cnt.style.display='none'; }
 
   if (all.length === 0){
-    list.innerHTML = '<div class="ns-empty">Chưa có sự vụ nào.</div>';
+    list.innerHTML = '<div class="nsh-trong">Chưa có sự vụ nào.</div>';
     bgSuVuStopTimer();
     return;
   }
@@ -1091,11 +1067,11 @@ function bgSuVuRenderFromCache(){
     const filterBar = bgSvFilterBarHtml();
     let data = bgSvSortData(bgSvApplyFilter(all));
     if (data.length === 0){
-      list.innerHTML = filterBar + '<div class="ns-empty">Không có sự vụ phù hợp bộ lọc.</div>';
+      list.innerHTML = filterBar + '<div class="nsh-trong">Không có sự vụ phù hợp bộ lọc.</div>';
       bgSuVuStopTimer();
       return;
     }
-    list.innerHTML = filterBar + data.map(bgSuVuCardHtml).join('');
+    list.innerHTML = filterBar + '<div class="bgn-ds">' + data.map(bgSuVuCardHtml).join('') + '</div>';
     bgSuVuStartTimer();
     return;
   }
@@ -1104,16 +1080,16 @@ function bgSuVuRenderFromCache(){
   const opened = all.filter(s => s.trang_thai !== 'HOAN_TAT');
   const closed = all.filter(s => s.trang_thai === 'HOAN_TAT');
   const viewData = (_bgSuVuViewMode==='lichsu') ? closed : opened;
-  const toggleHtml = `<div class="bg-sv-viewtabs">
-      <button class="bg-sv-vtab${_bgSuVuViewMode!=='lichsu'?' active':''}" onclick="bgSuVuSetView('dang')">Đang xử lý${opened.length?' ('+opened.length+')':''}</button>
-      <button class="bg-sv-vtab${_bgSuVuViewMode==='lichsu'?' active':''}" onclick="bgSuVuSetView('lichsu')">Lịch sử${closed.length?' ('+closed.length+')':''}</button>
+  const toggleHtml = `<div class="nsh-chips">
+      <button class="nsh-chip${_bgSuVuViewMode!=='lichsu'?' active':''}" onclick="bgSuVuSetView('dang')">Đang xử lý${opened.length?' ('+opened.length+')':''}</button>
+      <button class="nsh-chip${_bgSuVuViewMode==='lichsu'?' active':''}" onclick="bgSuVuSetView('lichsu')">Lịch sử${closed.length?' ('+closed.length+')':''}</button>
     </div>`;
   if (viewData.length === 0){
-    list.innerHTML = toggleHtml + '<div class="ns-empty">'+(_bgSuVuViewMode==='lichsu'?'Chưa có sự vụ đã hoàn tất.':'Chưa có sự vụ đang xử lý.')+'</div>';
+    list.innerHTML = toggleHtml + '<div class="nsh-trong">'+(_bgSuVuViewMode==='lichsu'?'Chưa có sự vụ đã hoàn tất.':'Chưa có sự vụ đang xử lý.')+'</div>';
     bgSuVuStopTimer();
     return;
   }
-  list.innerHTML = toggleHtml + viewData.map(bgSuVuCardHtml).join('');
+  list.innerHTML = toggleHtml + '<div class="bgn-ds">' + viewData.map(bgSuVuCardHtml).join('') + '</div>';
   bgSuVuStartTimer();
 }
 
@@ -1187,44 +1163,28 @@ function bgSvFilterBarHtml(){
   const all = (window._bgSuVuCache || []).filter(s => s.trang_thai !== 'HUY');
   const _c = fn => all.filter(fn).length;
   const cMoi=_c(s=>s.trang_thai==='MOI_TAO'), cXuLy=_c(s=>['DA_TIEP_NHAN','DANG_XU_LY','DA_PHAN_HOI'].includes(s.trang_thai)), cChoXN=_c(s=>s.trang_thai==='DA_XU_LY_XONG'), cXong=_c(s=>s.trang_thai==='HOAN_TAT'), cTre=_c(bgLaTre), cSap=_c(bgSapHetHan);
-  const sel = 'flex:1;min-width:0;border:1px solid #D1D5DB;border-radius:9px;padding:8px 10px;font-size:12.5px;background:#fff;color:#334155;cursor:pointer';
   const o = (v,cur,lbl)=>`<option value="${v}"${cur===v?' selected':''}>${lbl}</option>`;
   const _stMap = {tre:'Quá hạn',dang_xu_ly:'Đang xử lý',cho_ch_xac_nhan:'Chờ CH xác nhận',hoan_tat:'Hoàn tất',huy:'Đã hủy'};
   const _stSel = Array.isArray(f.trang_thai) ? f.trang_thai : [];
   const _stLbl = !_stSel.length ? ('Tất cả ('+all.length+')') : (_stSel.length===1 ? (_stMap[_stSel[0]]||_stSel[0]) : (_stSel.length+' trạng thái'));
-  const rangeRow = f.time==='custom' ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <input type="date" value="${escHtml(f.from||'')}" onchange="bgSvSetField('from',this.value)" style="border:1px solid #D1D5DB;border-radius:8px;padding:6px 9px;font-size:12.5px">
-      <span style="color:#94A3B8;font-size:12px">đến</span>
-      <input type="date" value="${escHtml(f.to||'')}" onchange="bgSvSetField('to',this.value)" style="border:1px solid #D1D5DB;border-radius:8px;padding:6px 9px;font-size:12.5px">
-    </div>` : '';
-  return `<div style="margin-bottom:12px;display:flex;flex-direction:column;gap:8px">
-    <div style="display:flex;gap:8px">
-      <select onchange="bgSvSetField('scope',this.value)" style="${sel}">${o('all',f.scope,'Tất cả sự vụ')}${o('mine',f.scope,'Sự vụ của tôi')}${o('done',f.scope,'Sự vụ hoàn tất')}</select>
+  const rangeRow = f.time==='custom' ? `
+      <input type="date" class="nsh-o" aria-label="Từ ngày" value="${escHtml(f.from||'')}" onchange="bgSvSetField('from',this.value)">
+      <input type="date" class="nsh-o" aria-label="Đến ngày" value="${escHtml(f.to||'')}" onchange="bgSvSetField('to',this.value)">` : '';
+  return `<div class="nsh-loc bgn-loc">
+    <div class="full bgn-tim">
+      <input id="bg-sv-store-inp" class="nsh-o tim" value="${escHtml(f.store||'')}" oninput="bgSvSearchInput(this.value)" onchange="bgSvSetField('store',this.value)" onfocus="bgSvSearchInput(this.value)" placeholder="Cửa hàng / khu vực (gõ để gợi ý)…" autocomplete="off">
+      <div class="bgn-goiy" id="bg-sv-search-dd" style="display:none"></div>
+      ${f.store?`<button class="bgn-tim-x" onclick="bgSvSetField('store','')" aria-label="Xóa">${BG_IC.x}</button>`:''}
     </div>
-    <div style="display:flex;gap:8px">
-      <select onchange="bgSvSetField('muc_do',this.value)" style="${sel}">${o('all',f.muc_do,'Mức độ: Tất cả')}${o('KHAN_CAP',f.muc_do,'Khẩn cấp')}${o('QUAN_TRONG',f.muc_do,'Quan trọng')}${o('CAN_THIET',f.muc_do,'Cần thiết')}</select>
-      <button class="bgql-nhom-toggle${window._bgSvStPanelOpen?' open':''}" id="bg-sv-st-toggle" onclick="bgSvToggleStatusPanel()" style="flex:1;min-width:0;justify-content:center">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-        <span>${_stLbl}</span>
-        <span class="bgql-nhom-badge" id="bg-sv-st-badge"${_stSel.length?'':' style="display:none"'}>${_stSel.length?bgSvApplyFilter(all).length:''}</span>
-        <svg class="bgql-nhom-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-    </div>
-    <div class="bgql-nhom-panel" id="bg-sv-st-panel" style="display:${window._bgSvStPanelOpen?'flex':'none'}">
-      ${bgSvRenderStatusPanel()}
-      <button class="bgql-nhom-done" onclick="bgSvToggleStatusPanel()">Xong</button>
-    </div>
-    <div style="display:flex;gap:8px">
-      <select onchange="bgSvSetField('time',this.value)" style="${sel}">${o('all',f.time,'Mọi lúc')}${o('today',f.time,'Hôm nay')}${o('7d',f.time,'7 ngày qua')}${o('30d',f.time,'30 ngày qua')}${o('custom',f.time,'Khoảng ngày')}</select>
-      <select onchange="bgSvSetField('sort',this.value)" style="${sel}">${o('muc_do',f.sort,'Sắp: Mức độ')}${o('cua_hang',f.sort,'Sắp: Cửa hàng')}${o('thoi_gian',f.sort,'Sắp: Ngày gửi')}${o('thoi_han',f.sort,'Sắp: Thời hạn')}</select>
-    </div>
+    <select class="nsh-o full-dt" onchange="bgSvSetField('scope',this.value)">${o('all',f.scope,'Tất cả sự vụ')}${o('mine',f.scope,'Sự vụ của tôi')}${o('done',f.scope,'Sự vụ hoàn tất')}</select>
+    <select class="nsh-o" onchange="bgSvSetField('muc_do',this.value)">${o('all',f.muc_do,'Mức độ: Tất cả')}${o('KHAN_CAP',f.muc_do,'Khẩn cấp')}${o('QUAN_TRONG',f.muc_do,'Quan trọng')}${o('CAN_THIET',f.muc_do,'Cần thiết')}</select>
+    <button class="nsh-o bgn-mo${window._bgSvStPanelOpen?' open':''}" id="bg-sv-st-toggle" onclick="bgSvToggleStatusPanel()"><span>${_stLbl}</span><i class="bgql-nhom-badge" id="bg-sv-st-badge"${_stSel.length?'':' style="display:none"'}>${_stSel.length?bgSvApplyFilter(all).length:''}</i></button>
+    <select class="nsh-o" onchange="bgSvSetField('time',this.value)">${o('all',f.time,'Mọi lúc')}${o('today',f.time,'Hôm nay')}${o('7d',f.time,'7 ngày qua')}${o('30d',f.time,'30 ngày qua')}${o('custom',f.time,'Khoảng ngày')}</select>
+    <select class="nsh-o" onchange="bgSvSetField('sort',this.value)">${o('muc_do',f.sort,'Sắp: Mức độ')}${o('cua_hang',f.sort,'Sắp: Cửa hàng')}${o('thoi_gian',f.sort,'Sắp: Ngày gửi')}${o('thoi_han',f.sort,'Sắp: Thời hạn')}</select>
     ${rangeRow}
-    <div style="display:flex;gap:6px;align-items:center">
-      <div style="flex:1;position:relative">
-        <input id="bg-sv-store-inp" value="${escHtml(f.store||'')}" oninput="bgSvSearchInput(this.value)" onchange="bgSvSetField('store',this.value)" onfocus="bgSvSearchInput(this.value)" placeholder="Cửa hàng / khu vực (gõ để gợi ý)…" autocomplete="off" style="width:100%;box-sizing:border-box;border:1px solid #D1D5DB;border-radius:9px;padding:8px 11px;font-size:13px">
-        <div id="bg-sv-search-dd" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);max-height:240px;overflow-y:auto;z-index:30;padding:4px"></div>
-      </div>
-      ${f.store?`<button onclick="bgSvSetField('store','')" style="border:1px solid #D1D5DB;background:#fff;color:#64748B;padding:8px 12px;border-radius:9px;font-size:12.5px;cursor:pointer">Xóa</button>`:''}
+    <div class="bgn-bang" id="bg-sv-st-panel" style="display:${window._bgSvStPanelOpen?'flex':'none'}">
+      ${bgSvRenderStatusPanel()}
+      <button class="nsh-nut nho" onclick="bgSvToggleStatusPanel()">Xong</button>
     </div>
   </div>`;
 }
@@ -1243,12 +1203,12 @@ window.bgSvSearchInput = function(kw){
     const chMap = new Map();
     all.forEach(s=>{ if(s.ma_ch && !chMap.has(s.ma_ch)){ const t=s.ten_ch_snapshot||s.ma_ch; if(t.nsCo(low)||String(s.ma_ch).nsCo(low)) chMap.set(s.ma_ch,t); }});
     const chs = [...chMap.entries()].slice(0,6);
-    const lbl = t=>`<div style="font-size:10.5px;font-weight:600;color:#94A3B8;padding:6px 8px 3px">${t}</div>`;
-    const it = (val,main,sub)=>`<div onmousedown="event.preventDefault(); bgSvPickStore('${escHtml(val)}')" style="padding:8px 9px;border-radius:8px;cursor:pointer;font-size:13px;color:#0F6E56" onmouseover="this.style.background='#E1F5EE'" onmouseout="this.style.background='transparent'"><b>${escHtml(main)}</b>${sub?` <small style="color:#94A3B8">${escHtml(sub)}</small>`:''}</div>`;
+    const lbl = t=>`<div class="bgql-stats-dd-l">${t}</div>`;
+    const it = (val,main,sub)=>`<div class="bgql-stats-dd-it" onmousedown="event.preventDefault(); bgSvPickStore('${escHtml(val)}')"><b>${escHtml(main)}</b>${sub?` <small>${escHtml(sub)}</small>`:''}</div>`;
     let html='';
     if(kvs.length) html += lbl('Khu vực') + kvs.map(k=>it(k,k,'')).join('');
     if(chs.length) html += lbl('Cửa hàng') + chs.map(([m,t])=>it(t,t,m)).join('');
-    if(!html) html = '<div style="padding:10px;color:#94A3B8;font-size:12.5px">Không tìm thấy</div>';
+    if(!html) html = '<div class="bgql-stats-dd-empty">Không tìm thấy</div>';
     dd.innerHTML=html; dd.style.display='';
   }, 180);
 };
@@ -1303,36 +1263,19 @@ window.bgSvSetStore = function(v){ bgSvSetField('store', v); };
 
 // [Điểm 2] Thẻ cơ động dạng STEPPER ngang — tên đội ở bước Xử lý
 function bgSuVuCardCoDong(s){
-  const mdLbl = { KHAN_CAP:'Khẩn cấp', QUAN_TRONG:'Quan trọng', CAN_THIET:'Cần thiết' }[s.muc_do]||s.muc_do;
-  const mdCls = s.muc_do==='KHAN_CAP'?'khan':s.muc_do==='QUAN_TRONG'?'vua':'nhe';
-  const accent = s.muc_do==='KHAN_CAP'?'#DC2626':s.muc_do==='QUAN_TRONG'?'#D97706':'#1B4965';
   const stLbl = { MOI_TAO:'Mới tạo', DA_TIEP_NHAN:'Đã tiếp nhận', DANG_XU_LY:'Đang xử lý', DA_PHAN_HOI:'Đã phản hồi', DA_XU_LY_XONG:'Chờ cửa hàng xác nhận', HOAN_TAT:'Hoàn tất', HUY:'Hủy' }[s.trang_thai]||s.trang_thai;
   const isOpen = !['HOAN_TAT','HUY'].includes(s.trang_thai);
-  const tenCH = escHtml(s.ten_ch_snapshot||s.ma_ch||'');
   const desc = (s.mo_ta||'').replace(/\s+/g,' ').trim();
   const descShort = desc.length>72 ? desc.slice(0,72)+'…' : desc;
-  const baoLai = (s.so_lan_bao_lai>1) ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:600;white-space:nowrap">Đã gửi ${s.so_lan_bao_lai} lần</span>` : '';
-  return `<div class="chk-rec ${isOpen?'has-issue':''}" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent));cursor:pointer" onclick="bgSuVuOpenDetail('${s.id}')">
-    <div class="chk-rec-head">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px">
-        <span class="chk-mucdo-tag ${mdCls}">${mdLbl}</span>
-        ${bgSuVuCountChip(s)}
-        <span class="chk-rec-badge ${isOpen?'issue':'ok'}" style="margin-left:auto">${stLbl}</span>
-      </div>
-      <div style="font-weight:600;font-size:15.5px;line-height:1.25;margin-bottom:2px;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0F6E56">${tenCH}</div>
-      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px">
-        <span style="color:#0F6E56;font-weight:600;font-size:12.5px">${bgFmtDateTimeShort(s.created_at)}</span>
-        <span style="color:#CBD5E1">·</span>
-        <span style="color:#334155;font-weight:600;font-size:13px">${escHtml(s.tieu_de||'')}</span>
-        ${s.ma_sv?`<span style="color:#94A3B8;font-size:11px">#${escHtml(s.ma_sv)}</span>`:''}
-      </div>
-      ${descShort?`<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:9px">
-        <div style="flex:1;min-width:0;font-size:12.5px;color:#475569;line-height:1.45"><span style="color:#94A3B8">Chi tiết:</span> ${escHtml(descShort)}</div>
-        ${baoLai}
-      </div>`:(baoLai?`<div style="margin-bottom:9px">${baoLai}</div>`:'')}
-      ${bgSuVuStepperHtml(s)}
-      ${isOpen?`<button onclick="event.stopPropagation();bgSuVuOpenDetail('${s.id}')" style="width:100%;margin-top:11px;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));color:#fff;border:none;padding:11px;border-radius:10px;font-weight:600;font-size:14.5px;cursor:pointer">Phản hồi / Đã xử lý</button>`:''}
-    </div>
+  return `<div class="nsh-the bam bgn-sv" onclick="bgSuVuOpenDetail('${s.id}')">
+    <div class="bgn-sv-dau">${bgNhanMucDo(s.muc_do)}<span class="bgn-day"></span>${bgNhanTrangThai(s.trang_thai, stLbl)}</div>
+    <div class="bgn-sv-ten">${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</div>
+    <div class="bgn-sv-phu"><b>${escHtml(s.tieu_de||'')}</b> · ${bgFmtDateTimeShort(s.created_at)}${s.ma_sv?` · #${escHtml(s.ma_sv)}`:''}</div>
+    ${descShort?`<div class="bgn-sv-mo"><span>Chi tiết:</span> ${escHtml(descShort)}</div>`:''}
+    ${bgSuVuDeadlineHtml(s)}
+    ${s.so_lan_bao_lai>1?`<div class="bgn-sv-lai">Đã gửi ${s.so_lan_bao_lai} lần</div>`:''}
+    ${bgSuVuStepperHtml(s)}
+    ${isOpen?`<div class="bgn-sv-nut"><button class="nsh-nut" onclick="event.stopPropagation();bgSuVuOpenDetail('${s.id}')">Phản hồi / Đã xử lý</button></div>`:''}
   </div>`;
 }
 
@@ -1349,32 +1292,13 @@ function bgSuVuStepperHtml(s){
     { lbl:'Xử lý',     names:xlNames,                reached:true, active:!xuLyXong },
     { lbl:'Hoàn tất',  names:htName?[htName]:['—'],  reached:hoanTat }
   ];
-  return `<div style="display:flex;margin-top:12px;border-top:1px solid #EEF2F6;padding-top:12px">
-    ${steps.map((st,i)=>{
-      const last = i===steps.length-1;
-      const dotColor = st.reached ? (st.active ? '#D97706' : '#1D9E75') : '#CBD5E1';
-      const leftLine = i===0 ? 'transparent' : (steps[i].reached ? '#1D9E75' : '#E2E8F0');
-      const rightLine = last ? 'transparent' : (steps[i+1].reached ? '#1D9E75' : '#E2E8F0');
-      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0">
-        <div style="display:flex;align-items:center;width:100%">
-          <div style="flex:1;height:2px;background:${leftLine}"></div>
-          <div style="width:10px;height:10px;border-radius:50%;background:${dotColor};flex:none"></div>
-          <div style="flex:1;height:2px;background:${rightLine}"></div>
-        </div>
-        <div style="font-size:11px;font-weight:600;color:${st.reached?'#0F2E45':'#94A3B8'};margin-top:5px">${st.lbl}</div>
-        <div style="margin-top:3px;display:flex;flex-direction:column;gap:1px">${st.names.map(n=>`<span style="font-size:10.5px;color:#475569;line-height:1.3;word-break:break-word">${escHtml(n)}</span>`).join('')}</div>
-      </div>`;
-    }).join('')}
-  </div>`;
+  return bgTienTrinhHtml(steps);
 }
 
 function bgSuVuCardHtml(s){
   if (_bgLaCoDong()) return bgSuVuCardCoDong(s);
-  const mdLbl = { KHAN_CAP:'Khẩn cấp', QUAN_TRONG:'Quan trọng', CAN_THIET:'Cần thiết' }[s.muc_do]||s.muc_do;
-  const mdCls = s.muc_do==='KHAN_CAP'?'khan':s.muc_do==='QUAN_TRONG'?'vua':'nhe';
   const stLbl = { MOI_TAO:'Mới tạo', DA_TIEP_NHAN:'Đã tiếp nhận', DANG_XU_LY:'Đang xử lý', DA_PHAN_HOI:'Đã phản hồi', DA_XU_LY_XONG:'Chờ cửa hàng xác nhận', HOAN_TAT:'Hoàn tất', HUY:'Hủy' }[s.trang_thai]||s.trang_thai;
   const isOpen = !['HOAN_TAT','HUY'].includes(s.trang_thai);
-  const borderColor = s.muc_do==='KHAN_CAP'?'#DC2626':s.muc_do==='QUAN_TRONG'?'#F97316':'#1B4965';
   const ma = (typeof SESSION!=='undefined' && SESSION) ? SESSION.ma : '';
   const laNguoiXuLy = s.nguoi_xu_ly_ma && s.nguoi_xu_ly_ma === ma;
   // [v16.74] Quyền đóng: chỉ Ban Quản lý (ADMIN/QLNS/QLBH...) hoặc tài khoản cửa hàng
@@ -1387,37 +1311,30 @@ function bgSuVuCardHtml(s){
   const laCD = _bgLaCoDong();
   if (isOpen && laCD){
     // Cơ động: mở popup chi tiết để phản hồi / gia hạn / hoàn tất
-    actBtns += `<button class="bg-sv-btn bg-sv-btn-done" onclick="event.stopPropagation();bgSuVuOpenDetail('${s.id}')">Phản hồi / Hoàn tất</button>`;
+    actBtns += `<button class="nsh-nut" onclick="event.stopPropagation();bgSuVuOpenDetail('${s.id}')">Phản hồi / Hoàn tất</button>`;
   } else if (isOpen && laNguoiXuLy && s.trang_thai !== 'DA_XU_LY_XONG'){
-    actBtns += `<button class="bg-sv-btn bg-sv-btn-done" onclick="bgSuVuXacNhanXong('${s.id}')">✓ Đã xử lý xong</button>`;
+    actBtns += `<button class="nsh-nut" onclick="bgSuVuXacNhanXong('${s.id}')">Đã xử lý xong</button>`;
   }
   // [v16.89] Nhân sự đang trực đúng cửa hàng của sự vụ cũng được đóng
   const laNhanSuCHNay = !!(bgCurrentCH && bgCurrentCH.ma && s.ma_ch && s.ma_ch === bgCurrentCH.ma);
   if (isOpen && (laBanQuanLy || laCuaHang || laNhanSuCHNay)){
-    actBtns += `<button class="bg-sv-btn bg-sv-btn-close" onclick="bgSuVuDong('${s.id}')">Hoàn tất - Đóng sự vụ</button>`;
+    actBtns += `<button class="nsh-nut${actBtns?' phu':''}" onclick="bgSuVuDong('${s.id}')">Hoàn tất - Đóng sự vụ</button>`;
   }
   const xlChip = s.nguoi_xu_ly_ten
-    ? `<span class="bg-sv-xl-chip">Người xử lý: ${escHtml(s.nguoi_xu_ly_ten)}${laNguoiXuLy?' (bạn)':''}</span>`
-    : (laCD ? `<span class="bg-sv-xl-chip">Điều phối: Ban quản lý</span>` : '');
+    ? `Người xử lý: ${escHtml(s.nguoi_xu_ly_ten)}${laNguoiXuLy?' (bạn)':''}`
+    : (laCD ? 'Điều phối: Ban quản lý' : '');
 
-  return `<div class="chk-rec ${isOpen?'has-issue':''}"${laCD?` style="border:1px solid color-mix(in srgb,${borderColor} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${borderColor} 7%,transparent),color-mix(in srgb,${borderColor} 7%,transparent));cursor:pointer" onclick="bgSuVuOpenDetail('${s.id}')"`:` style="border:1px solid color-mix(in srgb,${borderColor} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${borderColor} 7%,transparent),color-mix(in srgb,${borderColor} 7%,transparent))"`}>
-    <div class="chk-rec-head">
-      <div class="chk-rec-top">
-        <span class="chk-rec-time">${bgFmtDateTimeShort(s.created_at)}</span>
-        <span class="chk-mucdo-tag ${mdCls}">${mdLbl}</span>
-        <span class="chk-rec-badge ${isOpen?'issue':'ok'}" style="margin-left:auto">${stLbl}</span>
-      </div>
-      <div style="font-weight:600;font-size:15px;color:#0F172A;margin-top:5px">${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</div>
-      <div style="font-weight:600;font-size:13.5px;color:#334155;margin-top:1px">${escHtml(s.tieu_de)}${s.ma_sv?` <span style="font-weight:400;color:#94A3B8;font-size:11px">#${escHtml(s.ma_sv)}</span>`:''}</div>
-      <div class="chk-rec-by">Tạo: ${escHtml(s.nguoi_tao_ten||'?')}</div>
-      ${xlChip}
-      ${s.so_lan_bao_lai > 1 ? `<div class="bg-sv-baolai">Cửa hàng đã báo lại <b>${s.so_lan_bao_lai} lần</b> · đây là cùng một sự vụ đang xử lý, không tạo mới</div>` : ''}
-      ${bgSuVuDeadlineHtml(s)}
-      ${s.mo_ta?`<div class="chk-rec-note">${escHtml(s.mo_ta).slice(0,160)}</div>`:''}
-      ${s.phan_hoi_xu_ly?`<div style="margin-top:6px;padding:8px 10px;background:#F0F7FB;border:1px solid color-mix(in srgb,#1B4965 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#1B4965 7%,transparent),color-mix(in srgb,#1B4965 7%,transparent));border-radius:6px;font-size:12.5px;color:#0F2E45"><b style="color:#1B4965">Phản hồi:</b> ${escHtml(s.phan_hoi_xu_ly).slice(0,200)}</div>`:''}
-      ${laCD ? '' : bgSuVuLoTrinh(s)}
-      ${actBtns?`<div class="bg-sv-acts">${actBtns}</div>`:''}
-    </div>
+  return `<div class="nsh-the bgn-sv${laCD?' bam':''}"${laCD?` onclick="bgSuVuOpenDetail('${s.id}')"`:''}>
+    <div class="bgn-sv-dau">${bgNhanMucDo(s.muc_do)}<span class="bgn-day"></span>${bgNhanTrangThai(s.trang_thai, stLbl)}</div>
+    <div class="bgn-sv-ten">${escHtml(s.tieu_de)}</div>
+    <div class="bgn-sv-phu"><b>${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</b> · ${bgFmtDateTimeShort(s.created_at)}${s.ma_sv?` · #${escHtml(s.ma_sv)}`:''}</div>
+    <div class="bgn-sv-phu">Tạo: ${escHtml(s.nguoi_tao_ten||'?')}${xlChip?` · ${xlChip}`:''}</div>
+    ${s.so_lan_bao_lai > 1 ? `<div class="bgn-sv-lai">Cửa hàng đã báo lại <b>${s.so_lan_bao_lai} lần</b> · đây là cùng một sự vụ đang xử lý, không tạo mới</div>` : ''}
+    ${s.mo_ta?`<div class="bgn-sv-mo">${escHtml(s.mo_ta.slice(0,160))}</div>`:''}
+    ${bgSuVuDeadlineHtml(s)}
+    ${s.phan_hoi_xu_ly?`<div class="bgn-sv-dap"><b>Phản hồi:</b> ${escHtml(s.phan_hoi_xu_ly.slice(0,200))}</div>`:''}
+    ${laCD ? '' : bgSuVuLoTrinh(s)}
+    ${actBtns?`<div class="bgn-sv-nut">${actBtns}</div>`:''}
   </div>`;
 }
 
@@ -1431,14 +1348,7 @@ function bgSuVuLoTrinh(s){
   if (s.thoi_gian_xu_ly_xong)    steps.push({ lbl:'Đã xử lý xong', who:s.nguoi_xu_ly_ten, t:s.thoi_gian_xu_ly_xong, hi:true });
   if (s.thoi_gian_dong)          steps.push({ lbl:'Hoàn tất · đóng', who:s.nguoi_dong_ten, t:s.thoi_gian_dong, hi:true });
   if (steps.length <= 1) return '';
-  return `<div class="bg-sv-lotrinh">
-    <div class="bg-sv-lt-title">Lộ trình xử lý</div>
-    ${steps.map((st,i)=>`<div class="bg-sv-step${st.hi?' hi':''}${i===steps.length-1?' last':''}">
-      <span class="bg-sv-dot"></span>
-      <span class="bg-sv-step-lbl">${escHtml(st.lbl)}${st.who?' · '+escHtml(st.who):''}</span>
-      <span class="bg-sv-step-t">${bgFmtDateTimeShort(st.t)}</span>
-    </div>`).join('')}
-  </div>`;
+  return `<div class="bgn-lotrinh"><div class="bgn-nhan">Lộ trình xử lý</div>${bgMocDocHtml(steps.map(st=>({ lbl:st.lbl, who:st.who, t:bgFmtDateTimeShort(st.t) })))}</div>`;
 }
 
 // ─── [v16.4] Đếm ngược deadline xử lý — đồng hồ chạy cho cơ động/người xử lý ───
@@ -1450,25 +1360,11 @@ function _bgEffDeadline(s){
   return new Date(new Date(s.created_at).getTime() + hrs*3600000).toISOString();
 }
 
-// Chip đồng hồ đếm ngược — gọn, tự đổi màu theo độ gấp (xanh→cam→đỏ), đồng bộ mọi thẻ
-function bgSuVuCountChip(s){
-  if (['DA_XU_LY_XONG','HOAN_TAT','HUY'].includes(s.trang_thai)) return '';
-  const dl = _bgEffDeadline(s);
-  if (!dl) return '';
-  return `<span class="bg-sv-deadline" style="display:inline-flex;align-items:center;gap:5px;margin:0;padding:3px 10px;border-left-width:1px;border-radius:20px"><span style="font-size:11px;line-height:1">⏱</span><span class="bg-sv-dl-count" data-deadline="${escHtml(dl)}">—</span></span>`;
-}
-
 function bgSuVuDeadlineHtml(s){
   if (['DA_XU_LY_XONG','HOAN_TAT','HUY'].includes(s.trang_thai)) return '';
   const dl = _bgEffDeadline(s);
   if (!dl) return '';
-  return `<div class="bg-sv-deadline">
-    <span class="bg-sv-dl-icon">⏱</span>
-    <span class="bg-sv-dl-main">
-      <span class="bg-sv-dl-label">Hạn xử lý: <b>${bgFmtDateTimeShort(dl)}</b></span>
-      <span class="bg-sv-dl-count" data-deadline="${escHtml(dl)}">—</span>
-    </span>
-  </div>`;
+  return `<div class="bg-sv-deadline bgn-han">${BG_IC.gio}<span>Hạn xử lý: <b>${bgFmtDateTimeShort(dl)}</b></span><span class="bg-sv-dl-count" data-deadline="${escHtml(dl)}">—</span></div>`;
 }
 
 function _bgFmtConLai(ms){
@@ -1522,7 +1418,7 @@ window.bgSuVuOpenDetail = function(id){
   if (!s){ showToast('Không tìm thấy sự vụ', 'warn'); return; }
   let ov = document.getElementById('bgsv-detail');
   if (!ov){ ov = document.createElement('div'); ov.id='bgsv-detail'; document.body.appendChild(ov); }
-  ov.className = 'ns-hop-phu'; ov.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center';
+  ov.className = 'nsh-nen';
   ov.onclick = bgSuVuCloseDetail;
   ov.innerHTML = bgSuVuDetailHtml(s);
   bgSuVuStartTimer();
@@ -1530,51 +1426,45 @@ window.bgSuVuOpenDetail = function(id){
 window.bgSuVuCloseDetail = function(){ const o=document.getElementById('bgsv-detail'); if(o) o.remove(); };
 
 function bgSuVuDetailHtml(s){
-  const mdLbl = { KHAN_CAP:'Khẩn cấp', QUAN_TRONG:'Quan trọng', CAN_THIET:'Cần thiết' }[s.muc_do]||s.muc_do;
-  const accent = s.muc_do==='KHAN_CAP'?'#DC2626':s.muc_do==='QUAN_TRONG'?'#D97706':'#1B4965';
   const stLbl = { MOI_TAO:'Mới tạo', DA_TIEP_NHAN:'Đã tiếp nhận', DANG_XU_LY:'Đang xử lý', DA_PHAN_HOI:'Đã phản hồi', DA_XU_LY_XONG:'Chờ cửa hàng xác nhận', HOAN_TAT:'Hoàn tất', HUY:'Hủy' }[s.trang_thai]||s.trang_thai;
   const isOpen = !['HOAN_TAT','HUY'].includes(s.trang_thai);
   const laCD = _bgLaCoDong();
 
   let imgs = '';
   if (Array.isArray(s.anh_urls) && s.anh_urls.length){
-    imgs = `<div style="margin-top:14px"><div style="font-size:12px;font-weight:600;color:#64748B;margin-bottom:7px">Ảnh đính kèm (${s.anh_urls.length})</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">${s.anh_urls.map(u=>`<img src="${escHtml(u)}" loading="lazy" onclick="bgSuVuLightbox('${escHtml(u)}')" style="width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in;border:1px solid #E2E8F0">`).join('')}</div></div>`;
+    imgs = `<div class="bgn-muc"><div class="bgn-nhan">Ảnh đính kèm (${s.anh_urls.length})</div>
+      <div class="bgn-anh">${s.anh_urls.map(u=>`<button type="button" onclick="bgSuVuLightbox('${escHtml(u)}')" aria-label="Xem ảnh"><img src="${escHtml(u)}" loading="lazy" alt=""></button>`).join('')}</div></div>`;
   }
-  const baoLai = s.so_lan_bao_lai>1 ? `<div style="margin-top:12px;padding:8px 11px;background:#FEF3C7;border-radius:8px;font-size:12.5px;color:#92400E">Cửa hàng đã báo lại <b>${s.so_lan_bao_lai} lần</b> · cùng một sự vụ, không tạo mới</div>` : '';
-  const phanHoiCu = s.phan_hoi_xu_ly ? `<div style="margin-top:12px;padding:10px 12px;background:#F0F7FB;border:1px solid color-mix(in srgb,#1B4965 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#1B4965 7%,transparent),color-mix(in srgb,#1B4965 7%,transparent));border-radius:8px;font-size:13px;color:#0F2E45"><b style="color:#1B4965">Phản hồi gần nhất:</b> ${escHtml(s.phan_hoi_xu_ly)}</div>` : '';
+  const baoLai = s.so_lan_bao_lai>1 ? `<div class="bgn-sv-lai">Cửa hàng đã báo lại <b>${s.so_lan_bao_lai} lần</b> · cùng một sự vụ, không tạo mới</div>` : '';
+  const phanHoiCu = s.phan_hoi_xu_ly ? `<div class="bgn-sv-dap"><b>Phản hồi gần nhất:</b> ${escHtml(s.phan_hoi_xu_ly)}</div>` : '';
+  const thaoTac = laCD && isOpen;
 
-  let coDongActs = '';
-  if (laCD && isOpen){
-    coDongActs = `<div style="margin-top:16px;border-top:1px solid #EEF2F6;padding-top:14px">
-        <div style="font-size:13px;font-weight:600;color:#0F2E45;margin-bottom:8px">Trao đổi với cửa hàng (tùy chọn)</div>
-        <textarea id="bgsv-ph-noidung" rows="3" placeholder="Nhập nội dung phản hồi nếu cần..." style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:10px;padding:10px;font-size:14px;font-family:inherit;resize:vertical"></textarea>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
-          <span style="font-size:12.5px;color:#64748B">Gia hạn đến:</span>
-          <input type="datetime-local" id="bgsv-ph-deadline" style="border:1px solid #CBD5E1;border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit">
-        </div>
-        <button id="bgsv-ph-btn" onclick="bgSuVuDetailPhanHoi('${s.id}')" style="width:100%;margin-top:10px;background:#1B4965;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer">Gửi phản hồi</button>
-        <button onclick="bgSuVuDetailHoanTat('${s.id}')" style="width:100%;margin-top:8px;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));color:#fff;border:none;padding:12px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer">Đã xử lý</button>
-      </div>`;
-  }
-
-  return `<div class="bgsv-detail-sheet" onclick="event.stopPropagation()" style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 16px 22px;-webkit-overflow-scrolling:touch">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <div style="display:flex;align-items:center;gap:8px">
-        <span style="background:${accent};color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px">${mdLbl}</span>
-        <span style="font-size:12px;color:#64748B;font-weight:600">${stLbl}</span>
-      </div>
-      <button class="ns-hop-x" aria-label="Đóng" onclick="bgSuVuCloseDetail()" style="background:#F1F5F9;border:none;width:32px;height:32px;border-radius:9px;font-size:16px;cursor:pointer;color:#475569">✕</button>
+  return `<div class="nsh-hop bgsv-detail-sheet" onclick="event.stopPropagation()">
+    <div class="nsh-hop-dau">
+      <h3>${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</h3>
+      <button class="nsh-icon" aria-label="Đóng" onclick="bgSuVuCloseDetail()">${BG_IC.x}</button>
     </div>
-    <div style="font-weight:600;font-size:17px;color:#0F172A">${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</div>
-    <div style="font-weight:600;font-size:14px;color:#334155;margin-top:2px">${escHtml(s.tieu_de||'')}${s.ma_sv?` <span style="color:#94A3B8;font-size:11px;font-weight:400">#${escHtml(s.ma_sv)}</span>`:''}</div>
-    ${bgSuVuDeadlineHtml(s)}
-    ${s.mo_ta?`<div style="margin-top:12px;font-size:14px;color:#1E293B;line-height:1.5;white-space:pre-wrap">${escHtml(s.mo_ta)}</div>`:''}
-    ${baoLai}
-    ${imgs}
-    ${bgSuVuDetailFlow(s)}
-    ${phanHoiCu}
-    ${coDongActs}
+    <div class="nsh-hop-than">
+      <div class="bgn-sv-dau">${bgNhanMucDo(s.muc_do)}<span class="bgn-day"></span>${bgNhanTrangThai(s.trang_thai, stLbl)}</div>
+      <div class="bgn-sv-ten">${escHtml(s.tieu_de||'')}</div>
+      ${s.ma_sv?`<div class="bgn-sv-phu">#${escHtml(s.ma_sv)}</div>`:''}
+      ${bgSuVuDeadlineHtml(s)}
+      ${s.mo_ta?`<div class="bgn-sv-mo">${escHtml(s.mo_ta)}</div>`:''}
+      ${baoLai}
+      ${imgs}
+      ${bgSuVuDetailFlow(s)}
+      ${phanHoiCu}
+      ${thaoTac?`<div class="bgn-muc">
+        <div class="nsh-truong"><label for="bgsv-ph-noidung">Trao đổi với cửa hàng (tùy chọn)</label>
+          <textarea id="bgsv-ph-noidung" class="nsh-o" rows="3" placeholder="Nhập nội dung phản hồi nếu cần..."></textarea></div>
+        <div class="nsh-truong"><label for="bgsv-ph-deadline">Gia hạn đến:</label>
+          <input type="datetime-local" id="bgsv-ph-deadline" class="nsh-o"></div>
+      </div>`:''}
+    </div>
+    ${thaoTac?`<div class="nsh-hop-chan">
+      <button class="nsh-nut phu" id="bgsv-ph-btn" onclick="bgSuVuDetailPhanHoi('${s.id}')">Gửi phản hồi</button>
+      <button class="nsh-nut" onclick="bgSuVuDetailHoanTat('${s.id}')">Đã xử lý</button>
+    </div>`:''}
   </div>`;
 }
 
@@ -1588,22 +1478,7 @@ function bgSuVuDetailFlow(s){
   steps.push({ lbl: s.thoi_gian_xu_ly_xong ? 'Đã xử lý xong' : 'Đang xử lý', who: xlWho, t: s.thoi_gian_xu_ly_xong || s.thoi_gian_bat_dau_xu_ly });
   if (s.thoi_gian_phan_hoi) steps.push({ lbl:'Phản hồi cửa hàng', who:s.nguoi_xu_ly_ten, t:s.thoi_gian_phan_hoi });
   if (s.thoi_gian_dong) steps.push({ lbl:'Hoàn tất & đóng', who:s.nguoi_dong_ten, t:s.thoi_gian_dong });
-  return `<div style="margin-top:16px;border-top:1px solid #EEF2F6;padding-top:14px">
-    <div style="font-size:12px;font-weight:600;color:#64748B;margin-bottom:10px">Lộ trình xử lý</div>
-    ${steps.map((st,i)=>{
-      const last = i===steps.length-1;
-      return `<div style="display:flex;gap:10px;align-items:stretch">
-        <div style="display:flex;flex-direction:column;align-items:center">
-          <div style="width:11px;height:11px;border-radius:50%;background:${last?'#1D9E75':'#CBD5E1'};margin-top:3px;flex:none"></div>
-          ${last?'':'<div style="width:2px;flex:1;min-height:20px;background:#E2E8F0"></div>'}
-        </div>
-        <div style="padding-bottom:${last?'0':'12px'}">
-          <div style="font-size:13.5px;font-weight:600;color:#0F172A">${escHtml(st.lbl)}${st.who?` · <span style="color:#475569;font-weight:400">${escHtml(st.who)}</span>`:''}</div>
-          ${st.t?`<div style="font-size:11.5px;color:#94A3B8;margin-top:1px">${bgFmtDateTimeShort(st.t)}</div>`:''}
-        </div>
-      </div>`;
-    }).join('')}
-  </div>`;
+  return `<div class="bgn-muc"><div class="bgn-nhan">Lộ trình xử lý</div>${bgMocDocHtml(steps.map(st=>({ lbl:st.lbl, who:st.who, t:st.t?bgFmtDateTimeShort(st.t):'' })))}</div>`;
 }
 
 window.bgSuVuLightbox = function(url){
@@ -1653,11 +1528,11 @@ function bgUndoBar(msg, onCommit, seconds){
   bgUndoClear();
   let bar = document.getElementById('bg-undo-bar');
   if (!bar){ bar = document.createElement('div'); bar.id='bg-undo-bar'; document.body.appendChild(bar); }
-  bar.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10000;background:#0F2E45;color:#fff;padding:11px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;font-size:13.5px;max-width:92vw';
+  bar.className = 'bgn-hoantac';
   _bgUndoCommit = onCommit;
   let left = seconds;
   const render = ()=>{
-    bar.innerHTML = `<span>${escHtml(msg)}</span><button id="bg-undo-btn" style="background:#3FB6A8;color:#06241E;border:none;padding:7px 13px;border-radius:8px;font-weight:600;cursor:pointer;white-space:nowrap">Hoàn tác (${left})</button>`;
+    bar.innerHTML = `<span>${escHtml(msg)}</span><button id="bg-undo-btn">Hoàn tác (${left})</button>`;
     const b = document.getElementById('bg-undo-btn'); if (b) b.onclick = bgUndoCancel;
   };
   render();
@@ -1669,7 +1544,7 @@ async function bgUndoFire(){ const fn=_bgUndoCommit; _bgUndoCommit=null; bgUndoC
 
 // [B1] Cơ động xác nhận đã xử lý xong (bất kỳ ai trong vùng, không cần nhận việc)
 window.bgSuVuCoDongXong = async function(id){
-  if (!confirm('Xác nhận bạn đã xử lý xong sự vụ này?\nCửa hàng sẽ kiểm tra rồi xác nhận hoàn tất.')) return;
+  if (!await bgHoi('Xác nhận bạn đã xử lý xong sự vụ này?\nCửa hàng sẽ kiểm tra rồi xác nhận hoàn tất.', 'Đã xử lý xong', 'Xác nhận')) return;
   if (window._svActing) return; window._svActing = true;
   try {
     const { data, error } = await supa.rpc('fn_su_vu_co_dong_xong', {
@@ -1684,7 +1559,7 @@ window.bgSuVuCoDongXong = async function(id){
 
 // Cơ động / người xử lý xác nhận đã xử lý xong
 window.bgSuVuXacNhanXong = async function(id){
-  if (!confirm('Xác nhận bạn đã xử lý xong sự vụ này?\nCửa hàng sẽ kiểm tra rồi xác nhận hoàn tất.')) return;
+  if (!await bgHoi('Xác nhận bạn đã xử lý xong sự vụ này?\nCửa hàng sẽ kiểm tra rồi xác nhận hoàn tất.', 'Đã xử lý xong', 'Xác nhận')) return;
   if (window._svActing) return; window._svActing = true;
   try {
     const { data, error } = await supa.rpc('fn_su_vu_xac_nhan_xong', {
@@ -1699,7 +1574,7 @@ window.bgSuVuXacNhanXong = async function(id){
 
 // Nhân viên / cửa hàng xác nhận hoàn tất & đóng
 window.bgSuVuDong = async function(id){
-  const note = prompt('Ghi chú khi đóng (tùy chọn):', '');
+  const note = await _mucBGPrompt('Ghi chú khi đóng (tùy chọn):', '', 'Đóng sự vụ');
   if (note === null) return;
   if (window._svActing) return; window._svActing = true;
   try {
@@ -1758,7 +1633,7 @@ async function bgRenderTimeline(){
   const list = document.getElementById('bg-timeline-list');
   if (!bgTimelineCache) {
     list.innerHTML = '<div class="ns-empty">Đang tải...</div>';
-    if (!bgCurrentCH){ list.innerHTML = '<div class="ns-empty">Chưa xác định cửa hàng.</div>'; return; }
+    if (!bgCurrentCH){ list.innerHTML = '<div class="nsh-trong">Chưa xác định cửa hàng.</div>'; return; }
     try {
       // [v13.26] fn_bg_timeline_list — JOIN ban_giao_anh để có anh_urls
       const { data, error } = await supa.rpc('fn_bg_timeline_list', {
@@ -1767,7 +1642,7 @@ async function bgRenderTimeline(){
       if (error) throw error;
       bgTimelineCache = Array.isArray(data) ? data : [];
     } catch(e){
-      list.innerHTML = '<div class="ns-empty" style="color:#DC2626">Lỗi: '+escHtml(e.message)+'</div>';
+      list.innerHTML = nsLoiHtml(e.message, 'bgRenderTimeline()');
       return;
     }
   }
@@ -1802,24 +1677,18 @@ function bgRenderTimelineMode(){
   const tongAnh = all.reduce((s, b) => s + ((b.anh_urls && b.anh_urls.length) || 0), 0);
 
   const header = `
-    <div class="bg-tl-mode-tabs">
-      <button class="bg-tl-mode ${bgTimelineMode==='don'?'active':''}" onclick="bgSetTimelineMode('don')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        Đơn <span class="bg-tl-mode-c">${tongDon}</span>
-      </button>
-      <button class="bg-tl-mode ${bgTimelineMode==='anh'?'active':''}" onclick="bgSetTimelineMode('anh')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        Ảnh <span class="bg-tl-mode-c">${tongAnh}</span>
-      </button>
-    </div>
-    <div class="bg-tl-filters-row">
-      <select class="bg-tl-dropdown" onchange="bgSetTimelineCond(this.value)">
-        <option value="all"${bgTimelineCond==='all'?' selected':''}>Tình trạng: Tất cả</option>
+    <div class="nsh-loc bgn-loc bgn-loc-3">
+      <div class="nsh-doan bgn-doan full-dt">
+        <button class="${bgTimelineMode==='don'?'on':''}" onclick="bgSetTimelineMode('don')">Đơn ${tongDon}</button>
+        <button class="${bgTimelineMode==='anh'?'on':''}" onclick="bgSetTimelineMode('anh')">Ảnh ${tongAnh}</button>
+      </div>
+      <select class="nsh-o" onchange="bgSetTimelineCond(this.value)">
+        <option value="all"${bgTimelineCond==='all'?' selected':''}>Mọi tình trạng</option>
         <option value="binh_thuong"${bgTimelineCond==='binh_thuong'?' selected':''}>Bình thường</option>
         <option value="co_su_vu"${bgTimelineCond==='co_su_vu'?' selected':''}>Có sự vụ</option>
         <option value="KHAN_CAP"${bgTimelineCond==='KHAN_CAP'?' selected':''}>Khẩn cấp</option>
       </select>
-      <select class="bg-tl-dropdown" onchange="bgSetTimelineDay(this.value)">
+      <select class="nsh-o" onchange="bgSetTimelineDay(this.value)">
         <option value="all"${bgTimelineDay==='all'?' selected':''}>Mọi thời gian</option>
         <option value="today"${bgTimelineDay==='today'?' selected':''}>Hôm nay</option>
         <option value="7d"${bgTimelineDay==='7d'?' selected':''}>7 ngày qua</option>
@@ -1838,7 +1707,7 @@ function bgRenderTimelineMode(){
 }
 
 function bgRenderTimelineDon(arr) {
-  if (arr.length === 0) return '<div class="ns-empty">Không có biên bản phù hợp.</div>';
+  if (arr.length === 0) return '<div class="nsh-trong">Không có biên bản phù hợp.</div>';
   const byDay = {};
   arr.forEach(b => {
     const d = b.ngay_ban_giao;
@@ -1848,7 +1717,7 @@ function bgRenderTimelineDon(arr) {
   const days = Object.keys(byDay).sort((a,b)=>b.localeCompare(a));
   return days.map(d => `
     <div class="bg-tl-daysep">${bgFmtDayVN(d)}</div>
-    ${byDay[d].map(bgTimelineCardHtml).join('')}
+    <div class="bgn-ds">${byDay[d].map(bgTimelineCardHtml).join('')}</div>
   `).join('');
 }
 
@@ -1862,7 +1731,7 @@ function bgRenderTimelineAnh(arr) {
       khan: (b.so_su_vu_khan||0) > 0
     }));
   });
-  if (items.length === 0) return '<div class="ns-empty">Không có ảnh phù hợp.</div>';
+  if (items.length === 0) return '<div class="nsh-trong">Không có ảnh phù hợp.</div>';
   const byDay = {};
   items.forEach(it => {
     if (!byDay[it.ngay]) byDay[it.ngay] = [];
@@ -1875,45 +1744,32 @@ function bgRenderTimelineAnh(arr) {
       ${byDay[d].map(it => `
         <div class="bg-tl-anh-cell${it.khan?' khan':''}" onclick="bgViewImage('${it.url}')">
           <img src="${it.url}" loading="lazy">
-          <div class="bg-tl-anh-meta">${(it.time||'').slice(0,5)} · ${escHtml((it.by||'?').slice(0,14))}</div>
+          <div class="bg-tl-anh-meta">${(it.time||'').slice(0,5)} · ${escHtml(it.by||'?')}</div>
         </div>
       `).join('')}
     </div>
   `).join('');
 }
 
-function bgTimelineCardHtml(b){
-  const time = b.gio_ban_giao ? b.gio_ban_giao.slice(0,5) : '';
-  const tien = bgFmtVN(b.tien_tong||0);
-  const soAnh = b.so_anh || 0;
-  const soSV = b.so_su_vu || 0;
-  const soKhan = b.so_su_vu_khan || 0;
-  const soKD = b.so_item_khong_dat || 0;
-  const accent = soKhan > 0 ? '#DC2626' : soSV > 0 ? '#F97316' : '#10B981';
-  
-  let thumbsHtml = '';
-  if (b.anh_urls && b.anh_urls.length > 0){
-    const show = b.anh_urls.slice(0, 3);
-    thumbsHtml = `<div class="bg-tl-thumbs">
-      ${show.map(url => `<div class="bg-tl-thumb" onclick="event.stopPropagation(); bgViewImage('${url}')"><img src="${url}" loading="lazy"></div>`).join('')}
-      ${b.anh_urls.length > 3 ? `<div class="bg-tl-thumb bg-tl-thumb-more">+${b.anh_urls.length-3}</div>` : ''}
-    </div>`;
-  }
-
-  return `<div class="bg-tl-card" onclick="bgOpenBanGiaoDetail('${b.id}')" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent))">
-    <div class="bg-tl-head">
-      <div class="bg-tl-time">${time}</div>
-      <div class="bg-tl-by">${escHtml(b.nguoi_ban_giao_ten||'?')}</div>
-      ${soKhan>0?`<div class="bg-tl-tag khan">${soKhan} khẩn</div>`:''}
+// [v19] Thẻ biên bản dùng chung cho Timeline cửa hàng và Timeline quản lý
+function bgTheBienBanHtml(b, ten, nhan){
+  const soSV = b.so_su_vu || 0, soKhan = b.so_su_vu_khan || 0, soKD = b.so_item_khong_dat || 0;
+  const time = b.gio_ban_giao ? String(b.gio_ban_giao).slice(0,5) : '';
+  const anh = b.anh_urls || [];
+  return `<div class="nsh-the bam bgn-bb" onclick="bgOpenBanGiaoDetail('${b.id}')">
+    <div class="bgn-bb-dau"><b class="bgn-bb-gio">${time}</b><span class="bgn-bb-ten">${ten}</span></div>
+    ${(nhan||soKhan>0)?`<div class="bgn-bb-nhan">${nhan||''}${soKhan>0?`<span class="nsh-nhan-tt loi">${soKhan} khẩn cấp</span>`:''}</div>`:''}
+    <div class="bgn-bb-so">
+      <div><b>${bgFmtVN(b.tien_tong||0)} đ</b><span>Tổng tiền</span></div>
+      <div${soKD>0?' class="loi"':''}><b>${soKD}</b><span>Không đạt</span></div>
+      <div${soSV>0?' class="cho"':''}><b>${soSV}</b><span>Sự vụ</span></div>
+      <div><b>${b.so_anh||0}</b><span>Ảnh</span></div>
     </div>
-    <div class="bg-tl-metrics">
-      <div class="bg-tl-metric"><div class="bg-tl-metric-v">${tien}<span style="font-size:11px;font-weight:600;opacity:.7"> đ</span></div><div class="bg-tl-metric-l">Tổng tiền</div></div>
-      <div class="bg-tl-metric"><div class="bg-tl-metric-v" style="${soKD>0?'color:#DC2626':''}">${soKD}</div><div class="bg-tl-metric-l">Không đạt</div></div>
-      <div class="bg-tl-metric"><div class="bg-tl-metric-v" style="${soSV>0?'color:#F97316':''}">${soSV}</div><div class="bg-tl-metric-l">Sự vụ</div></div>
-      <div class="bg-tl-metric"><div class="bg-tl-metric-v">${soAnh}</div><div class="bg-tl-metric-l">Ảnh</div></div>
-    </div>
-    ${thumbsHtml}
+    ${anh.length?`<div class="bgn-anh">${anh.slice(0,3).map(u=>`<button type="button" onclick="event.stopPropagation(); bgViewImage('${escHtml(u)}')" aria-label="Xem ảnh"><img src="${escHtml(u)}" loading="lazy" alt=""></button>`).join('')}${anh.length>3?`<span class="bgn-anh-them">+${anh.length-3}</span>`:''}</div>`:''}
   </div>`;
+}
+function bgTimelineCardHtml(b){
+  return bgTheBienBanHtml(b, escHtml(b.nguoi_ban_giao_ten||'?'), '');
 }
 
 window.bgSetTimelineMode = function(m){ bgTimelineMode = m; bgRenderTimelineMode(); };
@@ -1932,13 +1788,14 @@ window.bgViewImage = function(url){
 window.bgOpenBanGiaoDetail = async function(id){
   // Modal full-screen với loading
   const m = document.createElement('div');
-  m.className = 'bgql-modal-bg bgdetail-bg';
-  m.innerHTML = `<div class="bgql-modal bgdetail-modal">
-    <div class="bgql-modal-head">
-      <div class="bgql-modal-ttl">Chi tiết biên bản</div>
-      <button class="bgql-modal-x" onclick="this.closest('.bgql-modal-bg').remove()">✕</button>
+  m.className = 'nsh-nen bgql-modal-bg bgdetail-bg';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.innerHTML = `<div class="nsh-hop">
+    <div class="nsh-hop-dau">
+      <h3>Chi tiết biên bản</h3>
+      <button class="nsh-icon" aria-label="Đóng" onclick="this.closest('.bgql-modal-bg').remove()">${BG_IC.x}</button>
     </div>
-    <div class="bgql-modal-body" id="bgdetail-body"><div class="ns-empty">Đang tải...</div></div>
+    <div class="nsh-hop-than" id="bgdetail-body"><div class="ns-empty">Đang tải...</div></div>
   </div>`;
   document.body.appendChild(m);
   try {
@@ -1954,7 +1811,7 @@ window.bgOpenBanGiaoDetail = async function(id){
     document.getElementById('bgdetail-body').innerHTML = bgXacNhanHtml(id, xn) + bgDetailRenderHtml(data) + bgXoaBtnHtml(id, (data.su_vu||[]).length);
   } catch(e){
     document.getElementById('bgdetail-body').innerHTML = 
-      `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message||'')}</div>`;
+      '<div class="nsh-bao loi">Lỗi: ' + escHtml(e.message||'') + '</div>';
   }
 };
 
@@ -1965,17 +1822,17 @@ function bgXacNhanHtml(id, xn){
   if (daXN) {
     const t = xn.thoi_gian_xac_nhan ? new Date(xn.thoi_gian_xac_nhan) : null;
     const tStr = t ? pad(t.getHours())+':'+pad(t.getMinutes())+' '+pad(t.getDate())+'/'+pad(t.getMonth()+1) : '';
-    return `<div class="bgd-xn bgd-xn-ok">
+    return `<div class="bgd-xn bgd-xn-ok nsh-bao dat">
       Đã xác nhận bởi <b>${escHtml(xn.nguoi_xac_nhan_ten||'QL')}</b>${tStr?' · '+tStr:''}
     </div>`;
   }
   if (isQL) {
-    return `<div class="bgd-xn bgd-xn-pending">
+    return `<div class="bgd-xn bgd-xn-pending nsh-bao cho">
       <span>Biên bản chưa được xác nhận</span>
-      <button class="bgql-act bgql-act-primary" onclick="bgXacNhanBienBan('${id}', this)">Xác nhận đã kiểm tra</button>
+      <button class="nsh-nut nho" onclick="bgXacNhanBienBan('${id}', this)">Xác nhận đã kiểm tra</button>
     </div>`;
   }
-  return `<div class="bgd-xn bgd-xn-pending"><span>Chờ quản lý xác nhận</span></div>`;
+  return `<div class="bgd-xn bgd-xn-pending nsh-bao cho"><span>Chờ quản lý xác nhận</span></div>`;
 }
 
 window.bgXacNhanBienBan = async function(id, btn){
@@ -1989,7 +1846,7 @@ window.bgXacNhanBienBan = async function(id, btn){
     // Update section tại chỗ
     const sec = document.querySelector('.bgd-xn');
     if (sec) {
-      sec.className = 'bgd-xn bgd-xn-ok';
+      sec.className = 'bgd-xn bgd-xn-ok nsh-bao dat';
       const now = new Date();
       sec.innerHTML = `Đã xác nhận bởi <b>${escHtml(SESSION.ten||SESSION.hoTen||'')}</b> · ${pad(now.getHours())}:${pad(now.getMinutes())} ${pad(now.getDate())}/${pad(now.getMonth()+1)}`;
     }
@@ -2004,10 +1861,10 @@ window.bgXacNhanBienBan = async function(id, btn){
 function bgXoaBtnHtml(id, soSV){
   const isAdmin = (typeof SESSION !== 'undefined') && SESSION && String(SESSION.vaiTro||'').toUpperCase() === 'ADMIN';
   if (!isAdmin) return '';
-  return '<div style="margin-top:18px;padding-top:16px;border-top:1px solid #F0EDE6">'
-    + '<button onclick="bgXoaBienBan(\''+id+'\','+(soSV||0)+',this)" style="width:100%;padding:12px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">Xóa biên bản này</button>'
-    + '<div style="margin-top:8px;font-size:11.5px;color:#9CA3AF;line-height:1.5;text-align:center">Chỉ ADMIN · Xóa sẽ gỡ toàn bộ: ảnh, mục tài sản, hàng hóa, xác nhận'
-    + (soSV>0 ? (' và <b style="color:#B91C1C">'+soSV+' sự vụ kèm</b>') : '')
+  return '<div class="bgn-muc">'
+    + '<button class="nsh-nut nguy-phu full" onclick="bgXoaBienBan(\''+id+'\','+(soSV||0)+',this)">Xóa biên bản này</button>'
+    + '<div class="bgn-chu-nho">Chỉ ADMIN · Xóa sẽ gỡ toàn bộ: ảnh, mục tài sản, hàng hóa, xác nhận'
+    + (soSV>0 ? (' và <b>'+soSV+' sự vụ kèm</b>') : '')
     + ' — KHÔNG khôi phục được.</div>'
     + '</div>';
 }
@@ -2016,8 +1873,8 @@ window.bgXoaBienBan = async function(id, soSV, btn){
   let msg = 'XÓA VĨNH VIỄN biên bản này?\n\nSẽ xóa luôn:\n• Ảnh biên bản\n• Mục tài sản + hàng hóa\n• Xác nhận';
   if (soSV > 0) msg += '\n• ' + soSV + ' sự vụ kèm (và lịch sử xử lý)';
   msg += '\n\nKHÔNG thể khôi phục.';
-  if (!confirm(msg)) return;
-  if (!confirm('Chắc chắn xóa? Bấm OK lần nữa để xác nhận.')) return;
+  if (!await bgHoi(msg, 'Xóa biên bản', 'Xóa', true)) return;
+  if (!await bgHoi('Chắc chắn xóa? Bấm Xóa lần nữa để xác nhận.', 'Xóa biên bản', 'Xóa', true)) return;
   if (btn) { btn.disabled = true; btn.textContent = 'Đang xóa...'; }
   try {
     const { data, error } = await supa.rpc('fn_ban_giao_xoa', { p_id: id, p_ma_admin: SESSION.ma });
@@ -2067,12 +1924,12 @@ function bgDetailRenderHtml(d){
   const itemsHtml = itemsKD.length === 0 
     ? `<div class="bgd-section">
         <div class="bgd-section-l">Tài sản · ${d.so_item_dat||0} mục bình thường, ${d.so_item_kd||0} có vấn đề</div>
-        <div class="bgd-allok">✓ Tất cả ${d.so_item_dat||0} tài sản đều bình thường</div>
+        <div class="bgd-allok">Tất cả ${d.so_item_dat||0} tài sản đều bình thường</div>
        </div>`
     : `<div class="bgd-section">
         <div class="bgd-section-l">Tài sản có vấn đề · ${itemsKD.length}/${(d.so_item_dat||0)+(d.so_item_kd||0)}</div>
         ${itemsKD.map(it => `<div class="bgd-kd-row">
-          <div class="bgd-kd-name">${escHtml(it.ten_hang_muc||'')}<small style="color:#94A3B8"> · ${escHtml(KV_LABEL[it.khu_vuc]||('KV'+it.khu_vuc))}</small></div>
+          <div class="bgd-kd-name">${escHtml(it.ten_hang_muc||'')}<small> · ${escHtml(KV_LABEL[it.khu_vuc]||('KV'+it.khu_vuc))}</small></div>
           ${it.ghi_chu?`<div class="bgd-kd-note">${escHtml(it.ghi_chu)}</div>`:''}
         </div>`).join('')}
        </div>`;
@@ -2100,8 +1957,8 @@ function bgDetailRenderHtml(d){
   const anhArr = Array.isArray(d.anh) ? d.anh : [];
   const anhHtml = anhArr.length === 0 ? '' : `<div class="bgd-section">
     <div class="bgd-section-l">Ảnh biên bản giấy · ${anhArr.length}</div>
-    <div class="bgd-anh-grid">
-      ${anhArr.map(url => `<div class="bgd-anh-cell" onclick="bgViewImage('${url}')"><img src="${url}" loading="lazy"></div>`).join('')}
+    <div class="bgn-anh">
+      ${anhArr.map(url => `<button type="button" onclick="bgViewImage('${url}')" aria-label="Xem ảnh"><img src="${url}" loading="lazy" alt=""></button>`).join('')}
     </div>
   </div>`;
 
@@ -2110,8 +1967,6 @@ function bgDetailRenderHtml(d){
   const svHtml = sv.length === 0 ? '' : `<div class="bgd-section">
     <div class="bgd-section-l">Sự vụ phát sinh · ${sv.length}</div>
     ${sv.map(s => {
-      const accent = s.muc_do==='KHAN_CAP'?'#DC2626':s.muc_do==='QUAN_TRONG'?'#F97316':'#1B4965';
-      const mdLbl = { KHAN_CAP:'Khẩn cấp', QUAN_TRONG:'Quan trọng', CAN_THIET:'Cần thiết' }[s.muc_do]||s.muc_do;
       const stLbl = {
         MOI_TAO:'Mới tạo', DA_TIEP_NHAN:'Đã tiếp nhận', DANG_XU_LY:'Đang xử lý',
         DA_PHAN_HOI:'Đã phản hồi', HOAN_TAT:'Hoàn tất', HUY:'Đã hủy'
@@ -2120,15 +1975,13 @@ function bgDetailRenderHtml(d){
       if (s.deadline_xu_ly) {
         const ddt = new Date(s.deadline_xu_ly);
         const past = ddt < new Date() && !['HOAN_TAT','HUY'].includes(s.trang_thai);
-        dl = `<div class="bgql-deadline${past?' past':''}">Deadline: ${pad(ddt.getDate())}/${pad(ddt.getMonth()+1)} ${pad(ddt.getHours())}:${pad(ddt.getMinutes())}${past?' · QUÁ HẠN':''}</div>`;
+        dl = `<div class="bgn-han${past?' past':''}">${BG_IC.gio}Deadline: ${pad(ddt.getDate())}/${pad(ddt.getMonth()+1)} ${pad(ddt.getHours())}:${pad(ddt.getMinutes())}${past?' · QUÁ HẠN':''}</div>`;
       }
-      return `<div class="bgd-sv" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent))">
-        <div class="bgd-sv-h"><b>${escHtml(s.tieu_de||'')}</b>
-          <span style="background:${accent}15;color:${accent};font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:99px;margin-left:8px">${mdLbl}</span>
-          <span style="color:#64748B;font-size:11px;margin-left:6px">· ${stLbl}</span>
-        </div>
-        ${s.mo_ta?`<div class="bgd-sv-mt">${escHtml(s.mo_ta)}</div>`:''}
-        ${s.phan_hoi_xu_ly?`<div class="bgd-sv-rep"><b style="color:#047857">PHẢN HỒI:</b> ${escHtml(s.phan_hoi_xu_ly)}${dl}</div>`:dl}
+      return `<div class="bgd-sv">
+        <div class="bgn-sv-dau">${bgNhanMucDo(s.muc_do)}<span class="bgn-day"></span>${bgNhanTrangThai(s.trang_thai, stLbl)}</div>
+        <div class="bgn-sv-ten">${escHtml(s.tieu_de||'')}</div>
+        ${s.mo_ta?`<div class="bgn-sv-mo">${escHtml(s.mo_ta)}</div>`:''}
+        ${s.phan_hoi_xu_ly?`<div class="bgn-sv-dap"><b>PHẢN HỒI:</b> ${escHtml(s.phan_hoi_xu_ly)}</div>`:''}${dl}
       </div>`;
     }).join('')}
   </div>`;
@@ -2144,7 +1997,7 @@ function bgDetailRenderHtml(d){
     ${hangHtml}
     ${anhHtml}
     ${svHtml}
-    ${h.ghi_chu_chung?`<div class="bgd-section"><div class="bgd-section-l">Ghi chú</div><div style="font-size:13px;line-height:1.5;color:#334155">${escHtml(h.ghi_chu_chung)}</div></div>`:''}
+    ${h.ghi_chu_chung?`<div class="bgd-section"><div class="bgd-section-l">Ghi chú</div><div class="bgn-sv-mo">${escHtml(h.ghi_chu_chung)}</div></div>`:''}
   `;
 }
 
@@ -2187,7 +2040,7 @@ window.bgOpenConfirmSubmit = function(){
   const groupItems = items => {
     const byKV = {};
     items.forEach(({ g, it, mota }) => {
-      const kv = g.khu_vuc || '?';
+      const kv = it.khu_vuc || g.khu_vuc || '?';   // [v19] nhóm không mang khu_vuc → trước đây hiện "Khu vực NaN"
       if (!byKV[kv]) byKV[kv] = [];
       byKV[kv].push({ ten: it.ten, mota });
     });
@@ -2200,7 +2053,7 @@ window.bgOpenConfirmSubmit = function(){
   const kvLabel = kv => kv === 1 ? 'Khu vực 1 - Mặt tiền' 
     : kv === 2 ? 'Khu vực 2 - Quầy thu ngân' 
     : kv === 4 ? 'Khu vực 4 - Kho/Sinh hoạt' 
-    : `Khu vực ${kv}`;
+    : ((bgGroups.find(g => g.key === 'ts_kv'+kv)||{}).ten || `Khu vực ${kv}`);
   
   const renderKVList = (byKV, color, showMota) => {
     if (Object.keys(byKV).length === 0) return '<div class="bg-cf-empty">Không có hạng mục nào</div>';
@@ -2208,9 +2061,9 @@ window.bgOpenConfirmSubmit = function(){
       <div class="bg-cf-kv">
         <div class="bg-cf-kv-l">${escHtml(kvLabel(parseInt(kv,10)))}</div>
         <div class="bg-cf-items">
-          ${byKV[kv].map(it => `<div class="bg-cf-item" style="border-color:${color}">
+          ${byKV[kv].map(it => `<div class="bg-cf-item">
             <span>${escHtml(it.ten)}</span>
-            ${showMota && it.mota?`<small style="color:#991B1B">${escHtml(it.mota)}</small>`:''}
+            ${showMota && it.mota?`<small>${escHtml(it.mota)}</small>`:''}
           </div>`).join('')}
         </div>
       </div>`).join('');
@@ -2218,14 +2071,15 @@ window.bgOpenConfirmSubmit = function(){
   
   // Build modal
   const m = document.createElement('div');
-  m.className = 'bgql-modal-bg';
+  m.className = 'nsh-nen bgql-modal-bg';
+  m.onclick = e => { if (e.target === m) m.remove(); };
   m.innerHTML = `
-    <div class="bgql-modal bg-cf-modal">
-      <div class="bgql-modal-head">
-        <div class="bgql-modal-ttl">Xác nhận trước khi gửi</div>
-        <button class="bgql-modal-x" onclick="this.closest('.bgql-modal-bg').remove()">✕</button>
+    <div class="nsh-hop">
+      <div class="nsh-hop-dau">
+        <h3>Xác nhận trước khi gửi</h3>
+        <button class="nsh-icon" aria-label="Đóng" onclick="this.closest('.bgql-modal-bg').remove()">${BG_IC.x}</button>
       </div>
-      <div class="bgql-modal-body bg-cf-body">
+      <div class="nsh-hop-than">
         <div class="bg-cf-summary">
           <div class="bg-cf-stat dat">
             <div class="bg-cf-stat-v">${itemsDat.length}</div>
@@ -2245,7 +2099,7 @@ window.bgOpenConfirmSubmit = function(){
           </div>`:''}
         </div>
         
-        ${itemsChua.length > 0 ? `<div class="bg-cf-warn">
+        ${itemsChua.length > 0 ? `<div class="nsh-bao cho">
           Còn ${itemsChua.length} hạng mục chưa chọn trạng thái. Vẫn có thể gửi (mặc định "Không có").
         </div>` : ''}
         
@@ -2264,14 +2118,14 @@ window.bgOpenConfirmSubmit = function(){
           ${renderKVList(datByKV, '#10B981', false)}
         </div>` : ''}
         
-        <div class="bg-cf-note">
+        <div class="bgn-chu-nho">
           Sau khi xác nhận, hệ thống sẽ tạo biên bản + ${itemsVD.length} sự vụ (nếu có) và thông báo cho quản lý.
         </div>
         
-        <div class="bgql-modal-act">
-          <button class="bgql-act bgql-act-ghost" onclick="this.closest('.bgql-modal-bg').remove()">Xem lại</button>
-          <button class="bgql-act bgql-act-primary" onclick="this.closest('.bgql-modal-bg').remove(); bgSubmit()">Đồng ý gửi</button>
-        </div>
+      </div>
+      <div class="nsh-hop-chan">
+        <button class="nsh-nut phu" onclick="this.closest('.bgql-modal-bg').remove()">Xem lại</button>
+        <button class="nsh-nut" onclick="this.closest('.bgql-modal-bg').remove(); bgSubmit()">Đồng ý gửi</button>
       </div>
     </div>
   `;

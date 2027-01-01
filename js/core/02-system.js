@@ -831,24 +831,13 @@ let _svcdData = [];
 function moSuVuCoDong(){
   let ov = document.getElementById('svcd-overlay');
   if(!ov){ ov = document.createElement('div'); ov.id='svcd-overlay'; document.body.appendChild(ov); }
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#f4f3ef;display:flex;flex-direction:column;';
+  ov.className = 'bgn-phu';
   ov.innerHTML = `
-    <div style="flex:none;padding:12px 14px 2px">
-      <div style="position:relative;overflow:hidden;border-radius:22px;background:var(--cc-hero-gradient);color:#fff;padding:14px 18px;box-shadow:var(--cc-hero-shadow)">
-        <div style="position:absolute;right:-20px;top:-20px;width:150px;height:150px;border-radius:50%;background:var(--cc-bubble-color)"></div>
-        <div style="position:absolute;right:55px;top:55px;width:80px;height:80px;border-radius:50%;background:var(--cc-bubble-color-sm)"></div>
-        <div style="position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
-          <div style="min-width:0">
-            <div style="font-size:10px;font-weight:600;letter-spacing:.6px;opacity:.9">CƠ ĐỘNG</div>
-            <div style="font-size:20px;font-weight:600;margin-top:1px">Sự vụ khu vực</div>
-          </div>
-          <button onclick="document.getElementById('svcd-overlay').remove()" style="background:rgba(255,255,255,.22);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;flex:none">✕</button>
-        </div>
-      </div>
-    </div>
-    <div id="svcd-body" style="flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch">
-      <div style="text-align:center;color:#64748B;padding:30px">Đang tải...</div>
-    </div>`;
+    <div class="nsh-dau"><div class="nsh-dau-hang">
+      <div class="nsh-dau-ten">Sự vụ khu vực</div>
+      <button class="nsh-icon bgn-dong" aria-label="Đóng" onclick="document.getElementById('svcd-overlay').remove()">${BG_IC.x}</button>
+    </div></div>
+    <div id="svcd-body"><div class="ns-empty">Đang tải...</div></div>`;
   svcdReload();
 }
 
@@ -861,18 +850,16 @@ async function svcdReload(){
     _svcdData = Array.isArray(data) ? data : [];
     svcdRender();
   }catch(e){
-    body.innerHTML = nsLoiHtml('Lỗi tải sự vụ: ' + (e.message||''));
+    body.innerHTML = nsLoiHtml('Lỗi tải sự vụ: ' + (e.message||''), 'svcdReload()');
   }
 }
 
 function svcdFilterBar(){
-  const dd = (fn,val,opts) => `<select onchange="${fn}(this.value)" style="flex:1;min-width:0;padding:8px 10px;border:1px solid #CBD5E1;border-radius:9px;font-size:13px;font-weight:600;color:#0F2E45;background:#fff">${opts.map(([v,l])=>`<option value="${v}"${val===v?' selected':''}>${l}</option>`).join('')}</select>`;
-  return `<div style="display:flex;gap:8px;margin-bottom:8px">
+  const dd = (fn,val,opts,lop) => `<select class="nsh-o${lop||''}" onchange="${fn}(this.value)">${opts.map(([v,l])=>`<option value="${v}"${val===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  return `<div class="nsh-loc bgn-loc bgn-loc-3">
       ${dd('svcdSetScope', _svcdScope, [['all','Tất cả sự vụ'],['mine','Của tôi'],['done','Hoàn tất']])}
       ${dd('svcdSetStatus', _svcdStatus, [['all','Mọi trạng thái'],['dang_xu_ly','Đang xử lý'],['cho_ch','Chờ CH xác nhận'],['hoan_tat','Hoàn tất']])}
-    </div>
-    <div style="display:flex;gap:8px;margin-bottom:12px">
-      ${dd('svcdSetSort', _svcdSort, [['thoi_han','Sắp: Thời hạn'],['muc_do','Sắp: Mức độ']])}
+      ${dd('svcdSetSort', _svcdSort, [['thoi_han','Sắp: Thời hạn'],['muc_do','Sắp: Mức độ']], ' full-dt')}
     </div>`;
 }
 
@@ -897,45 +884,31 @@ function svcdRender(){
     arr.sort((a,b)=>{ const d = (o[a.muc_do]??9) - (o[b.muc_do]??9); return d !== 0 ? d : new Date(b.created_at) - new Date(a.created_at); });
   }
   body.innerHTML = svcdFilterBar() +
-    `<div style="font-size:12px;color:#64748B;font-weight:600;margin:0 2px 10px">${arr.length} sự vụ</div>` +
-    (arr.length ? arr.map(svcdCard).join('') + '<div style="height:8px"></div>'
-                : '<div style="text-align:center;color:#94A3B8;padding:24px;font-size:13px;background:#fff;border-radius:10px">Không có sự vụ.</div>');
+    `<div class="nsh-muc-phu bgn-dem">${arr.length} sự vụ</div>` +
+    (arr.length ? '<div class="bgn-ds">' + arr.map(svcdCard).join('') + '</div>' : '<div class="nsh-trong">Không có sự vụ.</div>');
 }
 
 function svcdCard(s){
-  const mdLbl = { KHAN_CAP:'Khẩn cấp', QUAN_TRONG:'Quan trọng', CAN_THIET:'Cần thiết' }[s.muc_do] || s.muc_do;
-  const accent = s.muc_do==='KHAN_CAP' ? '#DC2626' : s.muc_do==='QUAN_TRONG' ? '#D97706' : '#1B4965';
   let dl = '';
   if(s.deadline_xu_ly){
     const d = new Date(s.deadline_xu_ly);
-    const past = d.getTime() < Date.now();
-    dl = `<div style="font-size:12px;font-weight:600;margin-top:6px;color:${past?'#DC2626':'#475569'}">Hạn: ${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}${past?' · QUÁ HẠN':''}</div>`;
+    const past = d.getTime() < Date.now() && !['DA_XU_LY_XONG','HOAN_TAT'].includes(s.trang_thai);
+    dl = `<div class="bgn-han${past?' past':''}">${BG_IC.gio}<span>Hạn: <b>${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}</b>${past?' · QUÁ HẠN':''}</span></div>`;
   }
-  let ttBadge = '', btn = '';
-  if(s.trang_thai === 'HOAN_TAT'){
-    ttBadge = '<span style="background:#DCFCE7;color:#15803D;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px">Hoàn tất</span>';
-  } else if(s.trang_thai === 'DA_XU_LY_XONG'){
-    ttBadge = '<span style="background:#FEF3C7;color:#B45309;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px">Chờ CH xác nhận</span>';
-  } else {
-    btn = `<button onclick="svcdXong('${s.id}')" style="width:100%;margin-top:10px;background:#0F6E56;color:#fff;border:none;padding:10px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer">Xác nhận đã xử lý xong</button>`;
-  }
-  return `<div style="background:#fff;border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent));border-radius:10px;padding:12px 13px;margin-bottom:10px;box-shadow:0 1px 4px rgba(15,46,69,.06)">
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:5px;flex-wrap:wrap">
-      <span style="background:${accent};color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px">${mdLbl}</span>
-      ${ttBadge}
-      ${s.ma_sv?`<span style="font-size:11px;color:#64748B;font-weight:600">${escHtml(s.ma_sv)}</span>`:''}
-    </div>
-    <div style="font-weight:600;color:#0F172A;font-size:14px">${escHtml(s.tieu_de||'')}</div>
-    <div style="font-size:12px;color:#475569;margin:3px 0"><b>${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</b></div>
-    <div style="font-size:12px;color:#1D9E75;font-weight:600">Điều phối: Ban quản lý</div>
-    ${s.mo_ta?`<div style="font-size:13px;color:#334155;margin-top:6px;line-height:1.45">${escHtml(s.mo_ta).slice(0,220)}${s.mo_ta.length>220?'…':''}</div>`:''}
+  const tt = s.trang_thai === 'HOAN_TAT' ? 'Hoàn tất' : s.trang_thai === 'DA_XU_LY_XONG' ? 'Chờ CH xác nhận' : '';
+  return `<div class="nsh-the bgn-sv">
+    <div class="bgn-sv-dau">${bgNhanMucDo(s.muc_do)}<span class="bgn-day"></span>${bgNhanTrangThai(s.trang_thai, tt)}</div>
+    <div class="bgn-sv-ten">${escHtml(s.tieu_de||'')}</div>
+    <div class="bgn-sv-phu"><b>${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</b>${s.ma_sv?` · ${escHtml(s.ma_sv)}`:''}</div>
+    <div class="bgn-sv-phu">Điều phối: Ban quản lý</div>
+    ${s.mo_ta?`<div class="bgn-sv-mo">${escHtml(s.mo_ta.slice(0,220))}${s.mo_ta.length>220?'…':''}</div>`:''}
     ${dl}
-    ${btn}
+    ${tt?'':`<div class="bgn-sv-nut"><button class="nsh-nut" onclick="svcdXong('${s.id}')">Xác nhận đã xử lý xong</button></div>`}
   </div>`;
 }
 
 window.svcdNhanViec = async function(id){
-  if(!confirm('Nhận xử lý sự vụ này?')) return;
+  if(!await bgHoi('Nhận xử lý sự vụ này?', 'Nhận việc', 'Nhận việc')) return;
   if (window._svActing) return; window._svActing = true;
   try{
     const { data, error } = await supa.rpc('fn_su_vu_co_dong_nhan_viec', {
@@ -949,7 +922,7 @@ window.svcdNhanViec = async function(id){
 };
 
 window.svcdXong = async function(id){
-  if(!confirm('Xác nhận đã xử lý xong sự vụ này?')) return;
+  if(!await bgHoi('Xác nhận đã xử lý xong sự vụ này?', 'Đã xử lý xong', 'Xác nhận')) return;
   if (window._svActing) return; window._svActing = true;
   try{
     const { data, error } = await supa.rpc('fn_su_vu_xac_nhan_xong', {
