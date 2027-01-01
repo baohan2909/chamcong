@@ -798,44 +798,54 @@ html.dang-mo #ns-cho{display:flex}
       </div>
       <span class="dh-hero-tag" id="dh-demo-tag">DEMO</span>
     </div>
-    <div class="dh-subnav">
-      <button class="dh-subnav-btn active">Tạo đơn</button>
-      <button class="dh-subnav-btn" onclick="goToPage('donhang-nhan')">Đơn về CH</button>
-      <button class="dh-subnav-btn" onclick="goToPage('donhang-ql')">Quản lý</button>
+    <div class="dh-subnav nsh-tabs">
+      <button class="dh-subnav-btn nsh-tab active">Tạo đơn</button>
+      <button class="dh-subnav-btn nsh-tab" onclick="goToPage('donhang-nhan')">Đơn về CH</button>
+      <button class="dh-subnav-btn nsh-tab" onclick="goToPage('donhang-ql')">Quản lý</button>
     </div>
     <div class="dh-shell">
       <div class="dh-form">
-        <div class="dh-grp-label">Khách hàng</div>
-        <input class="dh-inp" id="dh-khach-ten" placeholder="Tên khách hàng">
-        <input class="dh-inp" id="dh-khach-sdt" placeholder="Số điện thoại" inputmode="tel">
-
-        <div class="dh-grp-label">Địa chỉ giao</div>
-        <div class="dh-row2">
-          <div class="dh-addr-ac">
-            <input class="dh-inp" id="dh-addr-tinh" placeholder="Tỉnh / Thành..." autocomplete="off" oninput="dhAddrTinhInput(this.value)" onfocus="dhAddrTinhInput(this.value)">
-            <div class="dh-addr-dd" id="dh-addr-tinh-dd"></div>
+        <section class="nsh-the">
+          <h3 class="nsh-muc-ten">Khách hàng</h3>
+          <div class="dh-luoi2">
+            <div class="nsh-truong"><label for="dh-khach-ten">Tên khách hàng</label><input class="dh-inp nsh-o" id="dh-khach-ten" placeholder="Nhập tên" ></div>
+            <div class="nsh-truong"><label for="dh-khach-sdt">Số điện thoại</label><input class="dh-inp nsh-o" id="dh-khach-sdt" placeholder="Nhập số" inputmode="tel"></div>
           </div>
-          <div class="dh-addr-ac">
-            <input class="dh-inp" id="dh-addr-huyen" placeholder="Quận / Huyện..." autocomplete="off" oninput="dhAddrHuyenInput(this.value)" onfocus="dhAddrHuyenInput(this.value)" disabled>
-            <div class="dh-addr-dd" id="dh-addr-huyen-dd"></div>
-          </div>
-        </div>
-        <div class="dh-addr-ac">
-          <input class="dh-inp" id="dh-addr-xa" placeholder="Phường / Xã..." autocomplete="off" oninput="dhAddrXaInput(this.value)" onfocus="dhAddrXaInput(this.value)" disabled>
-          <div class="dh-addr-dd" id="dh-addr-xa-dd"></div>
-        </div>
-        <input class="dh-inp" id="dh-addr-street" placeholder="Số nhà, tên đường..." oninput="dhAddrCompose()">
-        <textarea class="dh-inp dh-ta" id="dh-diachi" rows="2" placeholder="Địa chỉ đầy đủ (tự ghép — có thể sửa)"></textarea>
+        </section>
 
-        <div class="dh-grp-label">Sản phẩm</div>
-        <div class="dh-ac-wrap">
-          <input class="dh-inp" id="dh-sp-search" placeholder="Tìm tên / mã / barcode sản phẩm..." autocomplete="off" oninput="dhSpSearch(this.value)" onfocus="dhSpSearch(this.value)">
+        <section class="nsh-the">
+          <h3 class="nsh-muc-ten">Địa chỉ giao</h3>
+          <div class="dh-luoi2">
+            <div class="nsh-truong dh-addr-ac">
+              <label for="dh-addr-tinh">Tỉnh / Thành</label>
+              <input class="dh-inp nsh-o" id="dh-addr-tinh" placeholder="Chọn tỉnh / thành" autocomplete="off" oninput="dhAddrTinhInput(this.value)" onfocus="dhAddrTinhInput(this.value)">
+              <div class="dh-addr-dd" id="dh-addr-tinh-dd"></div>
+            </div>
+            <div class="nsh-truong dh-addr-ac">
+              <label for="dh-addr-huyen">Quận / Huyện</label>
+              <input class="dh-inp nsh-o" id="dh-addr-huyen" placeholder="Chọn quận / huyện" autocomplete="off" oninput="dhAddrHuyenInput(this.value)" onfocus="dhAddrHuyenInput(this.value)" disabled>
+              <div class="dh-addr-dd" id="dh-addr-huyen-dd"></div>
+            </div>
+            <div class="nsh-truong dh-addr-ac">
+              <label for="dh-addr-xa">Phường / Xã</label>
+              <input class="dh-inp nsh-o" id="dh-addr-xa" placeholder="Chọn phường / xã" autocomplete="off" oninput="dhAddrXaInput(this.value)" onfocus="dhAddrXaInput(this.value)" disabled>
+              <div class="dh-addr-dd" id="dh-addr-xa-dd"></div>
+            </div>
+            <div class="nsh-truong"><label for="dh-addr-street">Số nhà, tên đường</label><input class="dh-inp nsh-o" id="dh-addr-street" placeholder="Nhập số nhà" oninput="dhAddrCompose()"></div>
+          </div>
+          <div class="nsh-truong"><label for="dh-diachi">Địa chỉ đầy đủ</label><textarea class="dh-inp dh-ta nsh-o" id="dh-diachi" rows="2" placeholder="Tự ghép từ các ô trên — có thể sửa"></textarea></div>
+        </section>
+
+        <section class="nsh-the">
+        <h3 class="nsh-muc-ten">Sản phẩm</h3>
+        <div class="dh-ac-wrap nsh-truong">
+          <input class="dh-inp nsh-o tim" id="dh-sp-search" aria-label="Tìm sản phẩm" placeholder="Tìm tên / mã / barcode sản phẩm..." autocomplete="off" oninput="dhSpSearch(this.value)" onfocus="dhSpSearch(this.value)">
           <div class="dh-ac-list" id="dh-sp-aclist"></div>
         </div>
         <div id="dh-sp-chosen"></div>
-        <div class="dh-row2">
-          <div><div class="dh-field-lb">Số lượng</div><input class="dh-inp" id="dh-sp-sl" type="number" value="1" min="1" oninput="dhCalcTien()"></div>
-          <div><div class="dh-field-lb">Chiết khấu (đ)</div><input class="dh-inp" id="dh-sp-ck" inputmode="numeric" placeholder="0" oninput="dhCalcTien()"></div>
+        <div class="dh-luoi2">
+          <div class="nsh-truong"><label for="dh-sp-sl">Số lượng</label><input class="dh-inp nsh-o" id="dh-sp-sl" type="number" value="1" min="1" oninput="dhCalcTien()"></div>
+          <div class="nsh-truong"><label for="dh-sp-ck">Chiết khấu (đ)</label><input class="dh-inp nsh-o" id="dh-sp-ck" inputmode="numeric" placeholder="0" oninput="dhCalcTien()"></div>
         </div>
         <div class="dh-money-box" id="dh-money-box" style="display:none">
           <div class="dh-money-row"><span>Đơn giá</span><span class="dh-money-v" id="dh-m-gia">0đ</span></div>
@@ -844,8 +854,11 @@ html.dang-mo #ns-cho{display:flex}
           <div class="dh-money-row total"><span>Thành tiền</span><span class="dh-money-v" id="dh-m-total">0đ</span></div>
         </div>
 
-        <div class="dh-grp-label">Thanh toán</div>
-        <select class="dh-inp dh-sel" id="dh-pttt" onchange="dhPtttChange()">
+        </section>
+
+        <section class="nsh-the">
+        <h3 class="nsh-muc-ten">Thanh toán</h3>
+        <select class="dh-inp dh-sel nsh-o" id="dh-pttt" aria-label="Phương thức thanh toán" onchange="dhPtttChange()">
           <option value="COD">COD - thu khi giao</option>
           <option value="CK_TRUOC">Chuyển khoản (VietQR)</option>
           <option value="SEPAY">Chuyển khoản tự động (SePay)</option>
@@ -867,20 +880,24 @@ html.dang-mo #ns-cho{display:flex}
           <div class="dh-qr-success" id="dh-qr-success" style="display:none"></div>
         </div>
 
-        <button class="dh-btn-tim" id="dh-btn-tim" onclick="dhTimCuaHang()">AI gợi ý cửa hàng</button>
+        </section>
+
+        <button class="dh-btn-tim nsh-nut full" id="dh-btn-tim" onclick="dhTimCuaHang()">AI gợi ý cửa hàng</button>
       </div>
 
-      <div class="dh-ch-section">
+      <div class="dh-cot-phai">
+      <div class="dh-ch-section nsh-ds">
         <div class="dh-ch-head">
-          <span class="dh-ch-label">Cửa hàng AI đề xuất</span>
-          <span class="dh-ch-hint">ưu tiên gần khách + còn hàng</span>
+          <h3 class="nsh-muc-ten">Cửa hàng AI đề xuất</h3>
+          <span class="nsh-muc-phu">ưu tiên gần khách + còn hàng</span>
         </div>
         <div id="dh-ch-list"></div>
       </div>
 
       <div class="dh-send-wrap" id="dh-send-wrap" style="display:none">
-        <button class="dh-btn-gui" id="dh-btn-gui" onclick="dhGuiYeuCau()">Gửi yêu cầu</button>
+        <button class="dh-btn-gui nsh-nut full" id="dh-btn-gui" onclick="dhGuiYeuCau()">Gửi yêu cầu</button>
         <div class="dh-send-note">Các cửa hàng trong bán kính sẽ nhận thông báo cùng lúc</div>
+      </div>
       </div>
     </div>
   </div>
@@ -905,33 +922,35 @@ html.dang-mo #ns-cho{display:flex}
         <span id="dh-nhan-scope">--</span>
         <span class="dh-nhan-live-dot"></span>
       </div>
-      <div class="ko-stats">
-        <div class="ko-stat-card">
-          <div class="ko-stat-num" id="ko-stat-cho">0</div>
-          <div class="ko-stat-lbl">Đơn đang chờ</div>
+      <div class="ko-stats nsh-so-luoi">
+        <div class="nsh-so cho">
+          <span>Đơn đang chờ</span>
+          <b id="ko-stat-cho">0</b>
         </div>
-        <div class="ko-stat-card ko-stat-green">
-          <div class="ko-stat-num" id="ko-stat-nhan">0</div>
-          <div class="ko-stat-lbl">Đã nhận trong phiên</div>
+        <div class="nsh-so dat">
+          <span>Đã nhận trong phiên</span>
+          <b id="ko-stat-nhan">0</b>
         </div>
       </div>
       <div id="dh-nhan-list"></div>
     </div>
 
     <!-- Popup nhận đơn (cạnh tranh) -->
-    <div class="dh-nhan-popup" id="dh-nhan-popup" style="display:none">
-      <div class="dh-pop-card">
-        <div class="dh-pop-head">
-          <div>
-            <div class="dh-pop-title">Đơn điều phối mới</div>
+    <div class="dh-nhan-popup nsh-nen" id="dh-nhan-popup" style="display:none">
+      <div class="dh-pop-card nsh-hop" role="dialog" aria-modal="true" aria-label="Đơn điều phối mới">
+        <div class="dh-pop-head nsh-hop-dau">
+          <div class="dh-pop-dau-chu">
+            <h3>Đơn điều phối mới</h3>
             <div class="dh-pop-madon" id="dh-pop-madon">--</div>
           </div>
           <div class="dh-pop-timer-box">
             <div class="dh-pop-timer" id="dh-pop-timer">3:00</div>
             <div class="dh-pop-timer-lbl">còn lại</div>
           </div>
+          <button type="button" class="nsh-icon" onclick="dhNhanClosePopup()" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
 
+        <div class="nsh-hop-than">
         <div class="dh-pop-body">
           <div class="dh-pop-sp" id="dh-pop-sp">--</div>
           <div class="dh-pop-sl" id="dh-pop-sl">SL 1</div>
@@ -959,15 +978,18 @@ html.dang-mo #ns-cho{display:flex}
           </div>
         </div>
 
-        <div class="dh-pop-nv">
-          <label class="dh-pop-nv-lbl">Nhân viên xử lý</label>
-          <input id="dh-pop-nv-input" class="dh-pop-nv-input" placeholder="Nhập tên hoặc mã NV..." autocomplete="off" oninput="dhNhanNvInput(this.value)">
+        <div class="dh-pop-nv nsh-truong">
+          <label class="dh-pop-nv-lbl" for="dh-pop-nv-input">Nhân viên xử lý</label>
+          <input id="dh-pop-nv-input" class="dh-pop-nv-input nsh-o" placeholder="Nhập tên hoặc mã NV..." autocomplete="off" oninput="dhNhanNvInput(this.value)">
           <div class="dh-pop-nv-dd" id="dh-pop-nv-dd"></div>
         </div>
 
-        <button class="dh-pop-btn-nhan" id="dh-pop-btn-nhan" onclick="dhNhanAccept()">Nhận đơn</button>
-        <button class="dh-pop-btn-tuchoi" onclick="dhNhanOpenReject()">Từ chối</button>
         <div class="dh-pop-lydo" id="dh-pop-lydo" style="display:none"></div>
+        </div>
+        <div class="nsh-hop-chan">
+          <button class="nsh-nut nguy-phu" onclick="dhNhanOpenReject()">Từ chối</button>
+          <button class="nsh-nut" id="dh-pop-btn-nhan" onclick="dhNhanAccept()">Nhận đơn</button>
+        </div>
       </div>
     </div>
   </div>
@@ -986,46 +1008,43 @@ html.dang-mo #ns-cho{display:flex}
       </div>
     </div>
     <div class="dh-shell">
-      <div class="dh-ql-tabs">
-        <button class="dh-ql-tab active" data-tab="theodoi" onclick="dhQLSwitchTab('theodoi')">Theo dõi</button>
-        <button class="dh-ql-tab" data-tab="baocao" onclick="dhQLSwitchTab('baocao')">Báo cáo</button>
-        <button class="dh-ql-tab" data-tab="caidat" onclick="dhQLSwitchTab('caidat')">Cài đặt</button>
+      <div class="dh-ql-tabs nsh-tabs">
+        <button class="dh-ql-tab nsh-tab active" data-tab="theodoi" onclick="dhQLSwitchTab('theodoi')">Theo dõi</button>
+        <button class="dh-ql-tab nsh-tab" data-tab="baocao" onclick="dhQLSwitchTab('baocao')">Báo cáo</button>
+        <button class="dh-ql-tab nsh-tab" data-tab="caidat" onclick="dhQLSwitchTab('caidat')">Cài đặt</button>
       </div>
       <div id="dh-ql-body"></div>
     </div>
+  </div>
 
-    <!-- Overlay chi tiết đơn -->
-    <div class="dh-ql-detail" id="dh-ql-detail" style="display:none">
-      <div class="dh-det-card">
-        <div class="dh-det-head">
-          <span>Chi tiết đơn</span>
-          <button class="dh-det-close" onclick="dhQLCloseDetail()" aria-label="Đóng">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-        <div class="dh-det-scroll" id="dh-ql-detail-body"></div>
+  <!-- Hộp chi tiết đơn — để NGOÀI .page để không bị thanh dưới đè lên -->
+  <div class="dh-ql-detail nsh-nen" id="dh-ql-detail" style="display:none" onclick="if(event.target===this)dhQLCloseDetail()">
+    <div class="nsh-hop" role="dialog" aria-modal="true" aria-label="Chi tiết đơn">
+      <div class="nsh-hop-dau">
+        <h3>Chi tiết đơn</h3>
+        <button type="button" class="nsh-icon" onclick="dhQLCloseDetail()" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
+      <div class="nsh-hop-than" id="dh-ql-detail-body"></div>
+      <div class="nsh-hop-chan" id="dh-ql-detail-chan"></div>
     </div>
   </div>
 
   <!-- Overlay QR thanh toán VietQR (dùng chung cho phân hệ đơn hàng) -->
-  <div class="dh-qr-overlay" id="dh-qr-overlay" style="display:none">
-    <div class="dh-qr-card">
-      <div class="dh-qr-head">
-        <span>QR chuyển khoản</span>
-        <button class="dh-det-close" onclick="dhQRClose()" aria-label="Đóng">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <div class="dh-qr-overlay nsh-nen" id="dh-qr-overlay" style="display:none" onclick="if(event.target===this)dhQRClose()">
+    <div class="nsh-hop" role="dialog" aria-modal="true" aria-label="QR chuyển khoản">
+      <div class="nsh-hop-dau">
+        <h3>QR chuyển khoản</h3>
+        <button type="button" class="nsh-icon" onclick="dhQRClose()" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
-      <div class="dh-qr-imgwrap"><img id="dh-qr-img" alt="QR VietQR"></div>
-      <div class="dh-qr-amt" id="dh-qr-amt">--</div>
-      <div class="dh-qr-info">
-        <div class="dh-qr-info-row"><span>Ngân hàng</span><b id="dh-qr-bank">--</b></div>
-        <div class="dh-qr-info-row"><span>Chủ tài khoản</span><b id="dh-qr-name">--</b></div>
-        <div class="dh-qr-info-row"><span>Nội dung</span><b id="dh-qr-ndck">--</b></div>
+      <div class="nsh-hop-than">
+        <img class="dh-qr-img" id="dh-qr-img" alt="QR VietQR">
+        <div class="dh-qr-amt" id="dh-qr-amt">--</div>
+        <div class="dh-det-row"><span>Ngân hàng</span><b id="dh-qr-bank">--</b></div>
+        <div class="dh-det-row"><span>Chủ tài khoản</span><b id="dh-qr-name">--</b></div>
+        <div class="dh-det-row"><span>Nội dung</span><b id="dh-qr-ndck">--</b></div>
+        <div class="dh-qr-note">Khách quét QR bằng app ngân hàng — số tiền và nội dung tự điền sẵn</div>
       </div>
-      <div class="dh-qr-note">Khách quét QR bằng app ngân hàng — số tiền và nội dung tự điền sẵn</div>
-      <button class="dh-qr-confirm" onclick="dhQLXacNhanTT()">Xác nhận đã nhận tiền</button>
+      <div class="nsh-hop-chan"><button class="nsh-nut" onclick="dhQLXacNhanTT()">Xác nhận đã nhận tiền</button></div>
     </div>
   </div>
 

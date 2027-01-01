@@ -9,6 +9,9 @@ let dhLastCHRanked = [];    // CH đã xếp hạng sau OSRM
 let dhCHChecked    = new Set(); // [v13.80] mã CH đang được chọn để gửi
 let dhKhachLatLng  = null;  // tọa độ khách (geocode)
 
+// [v19] khung chờ của cột gợi ý (chưa tìm)
+const DH_CH_TRONG = '<div class="nsh-trong"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Nhập địa chỉ giao rồi bấm AI gợi ý cửa hàng</div>';
+
 // Quyền truy cập phân hệ: live = mọi người; demo = CHỈ NS00490 (admin khác cũng chặn)
 // [v13.90] Chạy chính thức — mở cho mọi tài khoản (nav quyết định ai thấy tab)
 window._dhCanAccess = function(){ return true; };
@@ -51,7 +54,7 @@ function dhResetForm(){
   clearInterval(dhPreviewPoll); dhPayCode = null; dhPaidConfirmed = false;
   const pqrst = document.getElementById('dh-pqr-status'); if (pqrst) pqrst.textContent = '';
   const ac = document.getElementById('dh-sp-aclist'); if (ac){ ac.classList.remove('on'); ac.innerHTML=''; }
-  const box = document.getElementById('dh-ch-list'); if (box) box.innerHTML = '';
+  const box = document.getElementById('dh-ch-list'); if (box) box.innerHTML = DH_CH_TRONG;
   const sw = document.getElementById('dh-send-wrap'); if (sw) sw.style.display = 'none';
   const bt = document.getElementById('dh-btn-tim'); if (bt) { bt.disabled = false; bt.textContent = 'AI gợi ý cửa hàng'; }
 }
@@ -98,12 +101,12 @@ window.dhTimCuaHang = async function(){
   const btn = document.getElementById('dh-btn-tim');
   const box = document.getElementById('dh-ch-list');
   if (btn){ btn.disabled = true; btn.textContent = 'AI đang phân tích...'; }
-  box.innerHTML = '<div class="dh-loading">Đang định vị địa chỉ khách...</div>';
+  box.innerHTML = '<div class="dh-loading nsh-trong">Đang định vị địa chỉ khách...</div>';
 
   // 1) Geocode khách (thông minh, fallback nhiều cấp)
   const geo = await dhGeocodeSmart();
   if (!geo) {
-    box.innerHTML = '<div class="dh-empty">Không tìm được tọa độ địa chỉ này. Thử ghi rõ hơn: số nhà, đường, phường, tỉnh/thành.</div>';
+    box.innerHTML = '<div class="dh-empty nsh-trong">Không tìm được tọa độ địa chỉ này. Thử ghi rõ hơn: số nhà, đường, phường, tỉnh/thành.</div>';
     if (btn){ btn.disabled = false; btn.textContent = 'AI gợi ý cửa hàng'; }
     return;
   }
@@ -121,7 +124,7 @@ window.dhTimCuaHang = async function(){
     .slice(0, 15);
 
   if (!near.length) {
-    box.innerHTML = '<div class="dh-empty">Không có cửa hàng nào có tọa độ để điều phối.</div>';
+    box.innerHTML = '<div class="dh-empty nsh-trong">Không có cửa hàng nào có tọa độ để điều phối.</div>';
     if (btn){ btn.disabled = false; btn.textContent = 'AI gợi ý cửa hàng'; }
     return;
   }
@@ -158,7 +161,7 @@ window.dhTimCuaHang = async function(){
     } catch(e){}
   }
 
-  box.innerHTML = '<div class="dh-loading">Đang tính khoảng cách di chuyển ' + candidate.length + ' cửa hàng...</div>';
+  box.innerHTML = '<div class="dh-loading nsh-trong">Đang tính khoảng cách di chuyển ' + candidate.length + ' cửa hàng...</div>';
 
   // 3) OSRM cho các CH ứng viên (song song)
   await Promise.all(candidate.map(async ch => { ch.di_chuyen = await dhOSRM(geo.lat, geo.lng, ch.lat, ch.lng); }));
@@ -190,15 +193,15 @@ function dhPaintCHList(list){
     const kmTxt  = ch.di_chuyen != null ? ch.di_chuyen.toFixed(1) + ' km' : '~' + ch.chim_bay.toFixed(1) + ' km';
     const loai   = ch.di_chuyen != null ? 'di chuyển' : 'đường thẳng';
     html += `
-      <div class="dh-ch-card ${checked ? 'dh-ch-on' : ''}" onclick="dhToggleCH('${escHtml(ch.ma)}')">
-        <div class="dh-ch-chk ${checked?'on':''}">${checked?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
-        <div class="dh-ch-info">
-          <div class="dh-ch-ten">${escHtml(ch.ten || ch.ma)}</div>
-          <div class="dh-ch-sub">${escHtml(ch.ma)} · ${loai}${ch.ton!=null?(' · còn '+ch.ton):''}</div>
+      <div class="dh-ch-card nsh-dong bam ${checked ? 'dh-ch-on' : ''}" role="checkbox" aria-checked="${checked}" onclick="dhToggleCH('${escHtml(ch.ma)}')">
+        <div class="dh-ch-chk ${checked?'on':''}">${checked?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
+        <div class="nsh-dong-chu">
+          <b>${escHtml(ch.ten || ch.ma)}</b>
+          <span>${escHtml(ch.ma)} · ${loai}${ch.ton!=null?(' · còn '+ch.ton):''}</span>
         </div>
         <div class="dh-ch-km">
           <div class="dh-ch-km-num">${kmTxt}</div>
-          ${gan ? '<div class="dh-ch-dot1-tag">gần</div>' : '<div class="dh-ch-wait">xa hơn</div>'}
+          ${gan ? '<span class="nsh-nhan-tt">gần</span>' : '<span class="nsh-nhan-tt mo">xa hơn</span>'}
         </div>
       </div>`;
   });
@@ -340,7 +343,7 @@ function dhRenderSpChosen(){
   if (!dhSelectedSp){ wrap.innerHTML=''; return; }
   const sp = dhSelectedSp;
   wrap.innerHTML = `<div class="dh-sp-card">
-    <button class="dh-sp-card-x" onclick="dhSpClear()" aria-label="Bỏ">×</button>
+    <button type="button" class="dh-sp-card-x nsh-icon" onclick="dhSpClear()" aria-label="Bỏ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     <div class="dh-sp-card-tt">${escHtml(sp.ten||'')}</div>
     <div class="dh-sp-card-meta">${escHtml(sp.maCu||'')}${sp.sku?(' · SKU '+escHtml(sp.sku)):''} · ${dhFmtTien(dhGiaSp(sp))}</div>
   </div>`;
@@ -592,7 +595,7 @@ async function dhStartSepayCheck(code, amt){
         clearInterval(dhPreviewPoll);
         clearInterval(dhQRCountTimer);
         dhRenderTTSuccess(data);
-        showToast && showToast('✓ Đã nhận chuyển khoản từ khách', 'success');
+        showToast && showToast('Đã nhận chuyển khoản từ khách', 'success');
       }
     } catch(e){}
   }, 4000);
@@ -605,7 +608,7 @@ function dhRenderTTSuccess(g){
   let tStr = '';
   try { tStr = new Date(g.created_at).toLocaleString('vi-VN'); } catch(e){ tStr = g.created_at || ''; }
   succ.innerHTML = `
-    <div class="dh-qr-succ-icon">✓</div>
+    <div class="dh-qr-succ-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
     <div class="dh-qr-succ-title">Đã nhận chuyển khoản</div>
     <div class="dh-qr-succ-info">
       <div class="dh-qr-line"><span>Số tiền</span><b>${dhFmtTien(g.so_tien)}</b></div>
@@ -620,7 +623,7 @@ function dhRenderTTSuccess(g){
 let dhTTPollTimer = null;
 window.dhShowSepayWait = async function(donId, amt, sdt, maDon){
   let ov = document.getElementById('dh-sepay-wait');
-  if (!ov) { ov = document.createElement('div'); ov.id = 'dh-sepay-wait'; ov.className = 'dh-sepay-ov'; document.body.appendChild(ov); }
+  if (!ov) { ov = document.createElement('div'); ov.id = 'dh-sepay-wait'; ov.className = 'dh-sepay-ov nsh-nen'; document.body.appendChild(ov); }
   // [fix-tt] Neo nội dung CK theo MÃ ĐƠN (luôn có, khớp cách quản lý tạo phiếu thu); SĐT chỉ thêm để đối chiếu
   const code = String(maDon||'').replace(/-/g,'') || String(sdt||'');
   const des = ('NONSON ' + code + (sdt && sdt !== code ? ' ' + sdt : '')).trim();
@@ -630,15 +633,16 @@ window.dhShowSepayWait = async function(donId, amt, sdt, maDon){
   let baseId = 0;
   try { const r = await supa.rpc('dh_fn_tt_maxid'); baseId = (r && r.data != null) ? r.data : 0; } catch(e){}
   ov.innerHTML = `
-    <div class="dh-sepay-card" id="dh-sepay-card">
-      <div class="dh-sepay-title">Chờ khách thanh toán</div>
-      <div class="dh-sepay-sub">Đơn ${escHtml(maDon||'')}</div>
+    <div class="dh-sepay-card nsh-hop" id="dh-sepay-card" role="dialog" aria-modal="true">
+      <div class="nsh-hop-dau"><div><h3>Chờ khách thanh toán</h3><div class="nsh-muc-phu">Đơn ${escHtml(maDon||'')}</div></div></div>
+      <div class="nsh-hop-than">
       <div class="dh-sepay-count" id="dh-sepay-count"></div>
       <img class="dh-sepay-qr" src="${qr}" alt="QR SePay">
       <div class="dh-sepay-amt">${dhFmtTien(amt)}</div>
       <div class="dh-sepay-status" id="dh-sepay-status"><span class="dh-sepay-spin"></span> Đang chờ chuyển khoản…</div>
       <div class="dh-sepay-dbg" id="dh-sepay-dbg"></div>
-      <button class="dh-sepay-close" onclick="dhCloseSepayWait()">Đóng</button>
+      </div>
+      <div class="nsh-hop-chan"><button class="nsh-nut phu" onclick="dhCloseSepayWait()">Đóng</button></div>
     </div>`;
   ov.style.display = 'flex';
   dhStartQRCountdown('dh-sepay-count', () => {
@@ -661,11 +665,11 @@ window.dhShowSepayWait = async function(donId, amt, sdt, maDon){
         // [fix-tt] Đánh dấu đơn ĐÃ THANH TOÁN (trước đây màn chờ chỉ đổi giao diện, đơn vẫn "Chờ TT")
         try { await supa.rpc('dh_fn_danh_dau_tt', { p_don_id: donId }); } catch(e){}
         const st = document.getElementById('dh-sepay-status');
-        if (st) st.innerHTML = '<span class="dh-sepay-ok">✓</span> Đã chuyển khoản thành công';
+        if (st) st.innerHTML = '<span class="dh-sepay-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span> Đã chuyển khoản thành công';
         const card = document.getElementById('dh-sepay-card'); if (card) card.classList.add('paid');
         const cnt = document.getElementById('dh-sepay-count'); if (cnt) cnt.textContent = '';
         if (dbg) dbg.textContent = '';
-        showToast && showToast('✓ Đã nhận chuyển khoản' + (maDon?(' · Đơn '+maDon):''), 'success');
+        showToast && showToast('Đã nhận chuyển khoản' + (maDon?(' · Đơn '+maDon):''), 'success');
         setTimeout(() => { dhCloseSepayWait(); dhResetForm(); }, 2400);
       }
     } catch(e){

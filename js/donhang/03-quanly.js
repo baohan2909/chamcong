@@ -8,19 +8,26 @@ let dhQLPollTimer  = null;
 let dhQLFilter     = '';
 
 const DH_TT = {
-  MOI_TAO:        { t:'Mới tạo',        c:'slate'   },
-  DANG_DIEU_PHOI: { t:'Đang điều phối', c:'navy'    },
-  CHO_CH_NHAN:    { t:'Chờ CH nhận',    c:'amber'   },
-  CH_DA_NHAN:     { t:'CH đã nhận',     c:'teal'    },
-  DANG_DONG_GOI:  { t:'Đang đóng gói',  c:'navy'    },
-  DA_BOOK_SHIP:   { t:'Đã book ship',   c:'cyan'    },
-  DANG_GIAO:      { t:'Đang giao',      c:'cyan'    },
-  HOAN_TAT:       { t:'Hoàn tất',       c:'emerald' },
-  HUY:            { t:'Hủy',            c:'red'     }
+  MOI_TAO:        { t:'Mới tạo',        c:'mo'   },
+  DANG_DIEU_PHOI: { t:'Đang điều phối', c:''     },
+  CHO_CH_NHAN:    { t:'Chờ CH nhận',    c:'cho'  },
+  CH_DA_NHAN:     { t:'CH đã nhận',     c:''     },
+  DANG_DONG_GOI:  { t:'Đang đóng gói',  c:''     },
+  DA_BOOK_SHIP:   { t:'Đã book ship',   c:''     },
+  DANG_GIAO:      { t:'Đang giao',      c:''     },
+  HOAN_TAT:       { t:'Hoàn tất',       c:'dat'  },
+  HUY:            { t:'Hủy',            c:'loi'  }
 };
 function _dhTTBadge(tt){
-  const m = DH_TT[tt] || { t: tt, c:'slate' };
-  return `<span class="dh-tt dh-tt-${m.c}">${m.t}</span>`;
+  const m = DH_TT[tt] || { t: tt, c:'mo' };
+  return `<span class="nsh-nhan-tt ${m.c}">${m.t}</span>`;
+}
+// [v19] thanh tiến độ 6 bước của đơn
+const DH_BUOC = [['CHO_CH_NHAN','Chờ nhận'],['CH_DA_NHAN','Đã nhận'],['DANG_DONG_GOI','Đóng gói'],['DA_BOOK_SHIP','Book ship'],['DANG_GIAO','Đang giao'],['HOAN_TAT','Hoàn tất']];
+function _dhTienDo(tt){
+  if (tt === 'HUY') return '';
+  const i = DH_BUOC.findIndex(b => b[0] === tt);
+  return '<div class="dh-buoc">' + DH_BUOC.map((b, k) => '<div class="' + (k < i || tt === 'HOAN_TAT' ? 'xong' : k === i ? 'dang' : '') + '">' + b[1] + '</div>').join('') + '</div>';
 }
 function _dhVND(x){ return Number(x||0).toLocaleString('vi-VN'); }
 
@@ -34,6 +41,7 @@ window.dhQLInit = function(){
 };
 window.dhQLLeave = function(){
   if (dhQLPollTimer) { clearInterval(dhQLPollTimer); dhQLPollTimer = null; }
+  dhQLCloseDetail(); dhQRClose();   // [v19] hộp nằm ngoài trang → rời trang phải đóng
 };
 
 window.dhQLSwitchTab = function(tab){
@@ -63,10 +71,10 @@ function dhQLRenderTheoDoiShell(){
     ['HOAN_TAT',      'Hoàn tất']
   ];
   document.getElementById('dh-ql-body').innerHTML = `
-    <div class="dh-ql-chips">
-      ${filters.map(f => `<button class="dh-ql-chip ${dhQLFilter===f[0]?'active':''}" onclick="dhQLSetFilter('${f[0]}')">${f[1]}</button>`).join('')}
+    <div class="dh-ql-chips nsh-chips">
+      ${filters.map(f => `<button class="dh-ql-chip nsh-chip ${dhQLFilter===f[0]?'active':''}" onclick="dhQLSetFilter('${f[0]}')">${f[1]}</button>`).join('')}
     </div>
-    <div id="dh-ql-don-list"><div class="dh-ql-loading">Đang tải...</div></div>`;
+    <div id="dh-ql-don-list"><div class="dh-ql-loading nsh-ds nsh-trong">Đang tải...</div></div>`;
 }
 window.dhQLSetFilter = function(f){
   dhQLFilter = f;
@@ -81,22 +89,22 @@ async function dhQLLoadDon(){
     const list = Array.isArray(data) ? data : [];
     const box = document.getElementById('dh-ql-don-list');
     if (!box) return;
-    if (!list.length) { box.innerHTML = '<div class="dh-ql-empty">Chưa có đơn nào.</div>'; return; }
-    box.innerHTML = list.map(d => `
-      <div class="dh-ql-don" onclick='dhQLDetail(${d.id})'>
-        <div class="dh-ql-don-top">
-          <span class="dh-ql-madon">${escHtml(d.ma_don||'')}</span>
+    if (!list.length) { _dhVeNeuDoi(box, '<div class="nsh-ds nsh-trong">Chưa có đơn nào.</div>'); return; }
+    _dhVeNeuDoi(box, '<div class="nsh-luoi">' + list.map(d => `
+      <div class="dh-don nsh-the bam" onclick='dhQLDetail(${d.id})'>
+        <div class="dh-don-dau">
+          <span class="dh-don-ma">${escHtml(d.ma_don||'')}</span>
           ${_dhTTBadge(d.trang_thai)}
         </div>
-        <div class="dh-ql-don-sp">${escHtml(d.sp_ten||'')}${d.sp_size?(' · '+escHtml(d.sp_size)):''} · SL ${d.so_luong||1}</div>
-        <div class="dh-ql-don-bot">
+        <div class="dh-don-sp">${escHtml(d.sp_ten||'')}${d.sp_size?(' · '+escHtml(d.sp_size)):''} · SL ${d.so_luong||1}</div>
+        <div class="dh-don-chan">
           <span>${escHtml(d.ch_nhan_ten || 'chưa có CH')}</span>
-          <span class="dh-ql-don-gt">${_dhVND(d.gia_tri)}đ</span>
+          <b class="dh-don-gt">${_dhVND(d.gia_tri)}đ</b>
         </div>
-      </div>`).join('');
+      </div>`).join('') + '</div>');
   } catch(e){
     const box = document.getElementById('dh-ql-don-list');
-    if (box) box.innerHTML = nsLoiHtml('Lỗi tải: ' + (e.message||''));
+    if (box) box._html = null, box.innerHTML = nsLoiHtml('Lỗi tải: ' + (e.message||''));
   }
 }
 
@@ -110,48 +118,48 @@ window.dhQLDetail = async function(donId){
     window._dhQLCurDon = d;
     const ov = document.getElementById('dh-ql-detail');
     document.getElementById('dh-ql-detail-body').innerHTML = `
-      <div class="dh-det-madon">${escHtml(d.ma_don||'')} ${_dhTTBadge(d.trang_thai)}</div>
-      <div class="dh-det-sec">Khách hàng</div>
+      <div class="dh-don-dau"><span class="dh-don-ma">${escHtml(d.ma_don||'')}</span>${_dhTTBadge(d.trang_thai)}</div>
+      ${_dhTienDo(d.trang_thai)}
+      <div class="dh-det-sec nsh-muc-ten">Khách hàng</div>
       <div class="dh-det-row"><span>Tên</span><b>${escHtml(d.khach_ten||'--')}</b></div>
       <div class="dh-det-row"><span>SĐT</span><b>${escHtml(d.khach_sdt||'--')}</b></div>
       <div class="dh-det-row"><span>Địa chỉ</span><b>${escHtml(d.dia_chi_full||'--')}</b></div>
-      <div class="dh-det-sec">Sản phẩm</div>
+      <div class="dh-det-sec nsh-muc-ten">Sản phẩm</div>
       <div class="dh-det-row"><span>Mặt hàng</span><b>${escHtml(d.sp_ten||'--')}${d.sp_size?(' · '+escHtml(d.sp_size)):''}</b></div>
       <div class="dh-det-row"><span>Số lượng</span><b>${d.so_luong||1}</b></div>
       <div class="dh-det-row"><span>Giá trị</span><b>${_dhVND(d.gia_tri)}đ</b></div>
       <div class="dh-det-row"><span>Thanh toán</span><b>${d.phuong_thuc_tt==='CK_TRUOC'?'CK trước':'COD'}${d.tt_trang_thai==='DA_TT'?' · đã TT':''}</b></div>
-      <div class="dh-det-sec">Hai bên (hoa hồng)</div>
+      <div class="dh-det-sec nsh-muc-ten">Hai bên (hoa hồng)</div>
       <div class="dh-det-row"><span>Người tư vấn</span><b>${escHtml(d.tu_van_ten||d.tu_van_ma||'--')}</b></div>
       <div class="dh-det-row"><span>Cửa hàng bán</span><b>${escHtml(d.ch_nhan_ten||'chưa có')}</b></div>
       <div class="dh-det-row"><span>Số đơn POS</span><b>${escHtml(d.so_don_pos||'chưa khớp')}</b></div>
-      <div class="dh-det-sec">Điều phối (${dp.length} cửa hàng)</div>
+      <div class="dh-det-sec nsh-muc-ten">Điều phối (${dp.length} cửa hàng)</div>
       ${dp.map(x => `
         <div class="dh-det-dp">
-          <span class="dh-det-dp-ch">${escHtml(x.ten_ch||x.ma_ch)}</span>
-          <span class="dh-det-dp-km">${x.khoang_cach_km!=null?Number(x.khoang_cach_km).toFixed(1)+'km':''}</span>
-          <span class="dh-det-dp-tt dh-dp-${(x.trang_thai||'').toLowerCase()}">${
-            x.trang_thai==='NHAN'?'đã nhận':x.trang_thai==='TU_CHOI'?('từ chối: '+escHtml(x.ly_do_tu_choi||'')):x.trang_thai==='HET_GIO'?'hết giờ':'đang chờ'
+          <div class="nsh-dong-chu"><b>${escHtml(x.ten_ch||x.ma_ch)}</b>
+          <span>${[x.khoang_cach_km!=null?Number(x.khoang_cach_km).toFixed(1)+' km':'', x.trang_thai==='TU_CHOI'?escHtml(x.ly_do_tu_choi||''):''].filter(Boolean).join(' · ')}</span></div>
+          <span class="nsh-nhan-tt ${({NHAN:'dat',TU_CHOI:'loi',HET_GIO:'mo'})[x.trang_thai]||'cho'}">${
+            x.trang_thai==='NHAN'?'đã nhận':x.trang_thai==='TU_CHOI'?'từ chối':x.trang_thai==='HET_GIO'?'hết giờ':'đang chờ'
           }</span>
         </div>`).join('') || '<div class="dh-det-empty">Chưa điều phối</div>'}
       ${hh ? `
-        <div class="dh-det-sec">Hoa hồng đã chia</div>
+        <div class="dh-det-sec nsh-muc-ten">Hoa hồng đã chia</div>
         <div class="dh-det-hh">
-          <div class="dh-det-hh-row"><span>${escHtml(hh.tu_van_ten||'Tư vấn')} · ${hh.pct_tu_van}%</span><b>${_dhVND(hh.tien_tu_van)}đ</b></div>
-          <div class="dh-det-hh-row"><span>${escHtml(hh.ch_ten||'Cửa hàng')} · ${hh.pct_ban}%</span><b>${_dhVND(hh.tien_ban)}đ</b></div>
-        </div>` : ''}
-      ${(function(){
+          <div class="dh-det-row"><span>${escHtml(hh.tu_van_ten||'Tư vấn')} · ${hh.pct_tu_van}%</span><b>${_dhVND(hh.tien_tu_van)}đ</b></div>
+          <div class="dh-det-row"><span>${escHtml(hh.ch_ten||'Cửa hàng')} · ${hh.pct_ban}%</span><b>${_dhVND(hh.tien_ban)}đ</b></div>
+        </div>` : ''}`;
+    document.getElementById('dh-ql-detail-chan').innerHTML = (function(){
         let h = '';
         if (d.phuong_thuc_tt === 'CK_TRUOC') {
-          if (d.tt_trang_thai === 'DA_TT') h += '<div class="dh-det-paid">✓ Đã thanh toán chuyển khoản</div>';
-          else h += '<button class="dh-det-btn dh-det-btn-qr" onclick="dhQLShowQR('+d.id+')">Hiện QR thanh toán</button>';
+          if (d.tt_trang_thai === 'DA_TT') h += '<div class="dh-det-paid nsh-bao dat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Đã thanh toán chuyển khoản</div>';
+          else h += '<button class="nsh-nut phu" onclick="dhQLShowQR('+d.id+')">Hiện QR thanh toán</button>';
         }
         const nx = {CH_DA_NHAN:['DANG_DONG_GOI','Đã đóng gói'],DANG_DONG_GOI:['DA_BOOK_SHIP','Đã book ship'],DA_BOOK_SHIP:['DANG_GIAO','Đang giao'],DANG_GIAO:['HOAN_TAT','Hoàn tất đơn']}[d.trang_thai];
         if (nx) {
-          const cls = nx[0]==='HOAN_TAT' ? 'dh-det-btn-done' : 'dh-det-btn-next';
-          h += '<button class="dh-det-btn '+cls+'" onclick="dhQLChuyenTT('+d.id+',\''+nx[0]+'\')">'+nx[1]+'</button>';
+          h += '<button class="nsh-nut" onclick="dhQLChuyenTT('+d.id+',\''+nx[0]+'\')">'+nx[1]+'</button>';
         }
-        return h ? ('<div class="dh-det-actions">'+h+'</div>') : '';
-      })()}`;
+        return h;
+      })();
     ov.style.display = 'flex';
   } catch(e){
     showToast && showToast('Lỗi: '+(e.message||e), 'error');
@@ -163,8 +171,13 @@ window.dhQLCloseDetail = function(){
 };
 
 // ─── TAB BÁO CÁO ────────────────────────────────────────────────────────
+function _dhBcTop(ten, ds, trong){
+  return '<div class="nsh-the"><h3 class="nsh-muc-ten">' + ten + '</h3>' + (ds.length
+    ? ds.map(x => '<div class="dh-det-row"><span>' + escHtml(x[0]||'--') + '</span><b>' + x[1] + '</b></div>').join('')
+    : '<div class="dh-det-empty">' + trong + '</div>') + '</div>';
+}
 async function dhQLLoadThongKe(){
-  document.getElementById('dh-ql-body').innerHTML = '<div class="dh-ql-loading">Đang tính thống kê...</div>';
+  document.getElementById('dh-ql-body').innerHTML = '<div class="dh-ql-loading nsh-ds nsh-trong">Đang tính thống kê...</div>';
   try {
     const { data, error } = await supa.rpc('dh_fn_thong_ke');
     if (error) throw error;
@@ -172,40 +185,28 @@ async function dhQLLoadThongKe(){
     const tyLeNhan = s.so_gui ? Math.round((s.so_nhan/s.so_gui)*100) : 0;
     const tyLeTuChoi = s.so_gui ? Math.round((s.so_tu_choi/s.so_gui)*100) : 0;
     document.getElementById('dh-ql-body').innerHTML = `
-      <div class="dh-bc-grid">
-        <div class="dh-bc-card"><div class="dh-bc-num">${s.tong_don||0}</div><div class="dh-bc-lbl">Tổng đơn</div></div>
-        <div class="dh-bc-card"><div class="dh-bc-num" style="color:#CBA45A">${s.dang_xu_ly||0}</div><div class="dh-bc-lbl">Đang xử lý</div></div>
-        <div class="dh-bc-card"><div class="dh-bc-num" style="color:#34D399">${s.hoan_tat||0}</div><div class="dh-bc-lbl">Hoàn tất</div></div>
-        <div class="dh-bc-card"><div class="dh-bc-num" style="color:#E0827D">${s.huy||0}</div><div class="dh-bc-lbl">Hủy</div></div>
+      <div class="nsh-so-luoi">
+        <div class="nsh-so"><span>Tổng đơn</span><b>${s.tong_don||0}</b></div>
+        <div class="nsh-so cho"><span>Đang xử lý</span><b>${s.dang_xu_ly||0}</b></div>
+        <div class="nsh-so dat"><span>Hoàn tất</span><b>${s.hoan_tat||0}</b></div>
+        <div class="nsh-so loi"><span>Hủy</span><b>${s.huy||0}</b></div>
+        <div class="nsh-so dat"><span>Tỷ lệ nhận đơn</span><b>${tyLeNhan}%</b></div>
+        <div class="nsh-so loi"><span>Tỷ lệ từ chối</span><b>${tyLeTuChoi}%</b></div>
+        <div class="nsh-so dh-bc-tien"><span>Tổng giá trị đơn hoàn tất</span><b>${_dhVND(s.tong_gia_tri)}đ</b></div>
       </div>
-      <div class="dh-bc-row2">
-        <div class="dh-bc-stat"><div class="dh-bc-stat-num" style="color:#34D399">${tyLeNhan}%</div><div class="dh-bc-stat-lbl">Tỷ lệ nhận đơn</div></div>
-        <div class="dh-bc-stat"><div class="dh-bc-stat-num" style="color:#E0827D">${tyLeTuChoi}%</div><div class="dh-bc-stat-lbl">Tỷ lệ từ chối</div></div>
-      </div>
-      <div class="dh-bc-money">
-        <div class="dh-bc-money-lbl">Tổng giá trị đơn hoàn tất</div>
-        <div class="dh-bc-money-num">${_dhVND(s.tong_gia_tri)}đ</div>
-      </div>
-      <div class="dh-bc-sec">Top cửa hàng nhận nhiều đơn</div>
-      ${(s.top_ch||[]).length ? (s.top_ch||[]).map(c => `
-        <div class="dh-bc-item"><span>${escHtml(c.ten||'--')}</span><b>${c.so_don} đơn</b></div>`).join('')
-        : '<div class="dh-det-empty">Chưa có dữ liệu</div>'}
-      <div class="dh-bc-sec">Top người tư vấn</div>
-      ${(s.top_tu_van||[]).length ? (s.top_tu_van||[]).map(c => `
-        <div class="dh-bc-item"><span>${escHtml(c.ten||'--')}</span><b>${c.so_don} đơn</b></div>`).join('')
-        : '<div class="dh-det-empty">Chưa có dữ liệu</div>'}
-      <div class="dh-bc-sec">Lý do từ chối</div>
-      ${(s.ly_do_tu_choi||[]).length ? (s.ly_do_tu_choi||[]).map(c => `
-        <div class="dh-bc-item"><span>${escHtml(c.ly_do||'--')}</span><b>${c.c} lần</b></div>`).join('')
-        : '<div class="dh-det-empty">Chưa có từ chối nào</div>'}`;
+      <div class="nsh-luoi dh-bc-top">
+        ${_dhBcTop('Top cửa hàng nhận nhiều đơn', (s.top_ch||[]).map(c => [c.ten, c.so_don + ' đơn']), 'Chưa có dữ liệu')}
+        ${_dhBcTop('Top người tư vấn', (s.top_tu_van||[]).map(c => [c.ten, c.so_don + ' đơn']), 'Chưa có dữ liệu')}
+        ${_dhBcTop('Lý do từ chối', (s.ly_do_tu_choi||[]).map(c => [c.ly_do, c.c + ' lần']), 'Chưa có từ chối nào')}
+      </div>`;
   } catch(e){
-    document.getElementById('dh-ql-body').innerHTML = '<div class="dh-ql-empty" style="color:#E0827D">Lỗi: '+escHtml(e.message||'')+'</div>';
+    document.getElementById('dh-ql-body').innerHTML = nsLoiHtml('Lỗi: ' + (e.message||''));
   }
 }
 
 // ─── TAB CÀI ĐẶT (công tắc + tham số) ───────────────────────────────────
 async function dhQLLoadSettings(){
-  document.getElementById('dh-ql-body').innerHTML = '<div class="dh-ql-loading">Đang tải cấu hình...</div>';
+  document.getElementById('dh-ql-body').innerHTML = '<div class="dh-ql-loading nsh-ds nsh-trong">Đang tải cấu hình...</div>';
   let s = {};
   try {
     const { data } = await supa.rpc('dh_fn_get_settings');
@@ -216,47 +217,45 @@ async function dhQLLoadSettings(){
   const ahaEnv = g('donhang.ahamove_env','sandbox');
 
   document.getElementById('dh-ql-body').innerHTML = `
-    <div class="dh-cd-warn">Đổi sang LIVE là bật phân hệ cho nhân viên + cửa hàng dùng thật. Hãy chắc chắn đã test xong.</div>
+    <div class="dh-cd-warn nsh-bao cho">Đổi sang LIVE là bật phân hệ cho nhân viên + cửa hàng dùng thật. Hãy chắc chắn đã test xong.</div>
 
-    <div class="dh-cd-sec">Công tắc chính</div>
+    <section class="nsh-the"><h3 class="nsh-muc-ten">Công tắc chính</h3><div class="dh-cd-ds">
     <div class="dh-cd-toggle">
-      <div><div class="dh-cd-tg-ttl">Chế độ phân hệ</div><div class="dh-cd-tg-sub">demo = chỉ ADMIN · live = mọi người</div></div>
-      <div class="dh-seg">
+      <div class="nsh-dong-chu"><b>Chế độ phân hệ</b><span>demo = chỉ ADMIN · live = mọi người</span></div>
+      <div class="dh-seg nsh-doan">
         <button class="dh-seg-btn ${cheDo==='demo'?'active':''}" onclick="dhQLSetSeg('che_do','demo',this)">DEMO</button>
         <button class="dh-seg-btn dh-seg-live ${cheDo==='live'?'active':''}" onclick="dhQLSetSeg('che_do','live',this)">LIVE</button>
       </div>
     </div>
     <div class="dh-cd-toggle">
-      <div><div class="dh-cd-tg-ttl">Môi trường Ahamove</div><div class="dh-cd-tg-sub">sandbox = test · production = giao thật</div></div>
-      <div class="dh-seg">
+      <div class="nsh-dong-chu"><b>Môi trường Ahamove</b><span>sandbox = test · production = giao thật</span></div>
+      <div class="dh-seg nsh-doan">
         <button class="dh-seg-btn ${ahaEnv==='sandbox'?'active':''}" onclick="dhQLSetSeg('ahamove_env','sandbox',this)">SANDBOX</button>
         <button class="dh-seg-btn dh-seg-live ${ahaEnv==='production'?'active':''}" onclick="dhQLSetSeg('ahamove_env','production',this)">THẬT</button>
       </div>
     </div>
-
-    <div class="dh-cd-sec">Tham số điều phối</div>
-    <div class="dh-cd-fld"><label>Bán kính đợt sóng (+km)</label><input class="dh-cd-inp" id="cd-ban_kinh_km" type="number" step="0.5" value="${g('donhang.ban_kinh_km',2)}"></div>
-    <div class="dh-cd-fld"><label>Thời gian CH nhận (giây)</label><input class="dh-cd-inp" id="cd-timeout_giay" type="number" value="${g('donhang.timeout_giay',180)}"></div>
-    <div class="dh-cd-fld"><label>Cảnh báo chưa lên POS (phút)</label><input class="dh-cd-inp" id="cd-canhbao_phut" type="number" value="${g('donhang.canhbao_phut',30)}"></div>
-
-    <div class="dh-cd-sec">Hoa hồng (%)</div>
-    <div class="dh-cd-row2">
-      <div class="dh-cd-fld"><label>Người tư vấn</label><input class="dh-cd-inp" id="cd-pct_tu_van" type="number" value="${g('donhang.pct_tu_van',50)}"></div>
-      <div class="dh-cd-fld"><label>Cửa hàng bán</label><input class="dh-cd-inp" id="cd-pct_ban" type="number" value="${g('donhang.pct_ban',50)}"></div>
-    </div>
-
-    <div class="dh-cd-sec">Tài khoản nhận tiền (VietQR)</div>
-    <div class="dh-cd-fld"><label>Mã ngân hàng (vd VCB, MB, TCB)</label><input class="dh-cd-inp" id="cd-tt_ngan_hang" value="${escHtml(g('donhang.tt_ngan_hang',''))}"></div>
-    <div class="dh-cd-fld"><label>Số tài khoản</label><input class="dh-cd-inp" id="cd-tt_so_tk" value="${escHtml(g('donhang.tt_so_tk',''))}"></div>
-    <div class="dh-cd-fld"><label>Tên chủ tài khoản</label><input class="dh-cd-inp" id="cd-tt_ten_tk" value="${escHtml(g('donhang.tt_ten_tk',''))}"></div>
-    <div class="dh-cd-fld"><label>Tiền tố nội dung CK</label><input class="dh-cd-inp" id="cd-tt_tien_to" value="${escHtml(g('donhang.tt_tien_to','NS'))}"></div>
-
-    <div class="dh-cd-sec">Tài khoản SePay (tự xác nhận tiền vào)</div>
-    <div class="dh-cd-fld"><label>Ngân hàng kết nối SePay (vd TPBank)</label><input class="dh-cd-inp" id="cd-sepay_ngan_hang" value="${escHtml(g('donhang.sepay_ngan_hang',''))}"></div>
-    <div class="dh-cd-fld"><label>Số tài khoản kết nối SePay</label><input class="dh-cd-inp" id="cd-sepay_so_tk" value="${escHtml(g('donhang.sepay_so_tk',''))}"></div>
-    <div class="dh-cd-fld"><label>Tên chủ tài khoản</label><input class="dh-cd-inp" id="cd-sepay_ten_tk" value="${escHtml(g('donhang.sepay_ten_tk',''))}"></div>
-
-    <button class="dh-cd-save" onclick="dhQLSaveSettings()">Lưu cấu hình</button>`;
+    </div></section>
+    <section class="nsh-the"><h3 class="nsh-muc-ten">Tham số điều phối</h3><div class="dh-luoi2">
+    <div class="nsh-truong"><label>Bán kính đợt sóng (+km)</label><input class="dh-cd-inp nsh-o" id="cd-ban_kinh_km" type="number" step="0.5" value="${g('donhang.ban_kinh_km',2)}"></div>
+    <div class="nsh-truong"><label>Thời gian CH nhận (giây)</label><input class="dh-cd-inp nsh-o" id="cd-timeout_giay" type="number" value="${g('donhang.timeout_giay',180)}"></div>
+    <div class="nsh-truong"><label>Cảnh báo chưa lên POS (phút)</label><input class="dh-cd-inp nsh-o" id="cd-canhbao_phut" type="number" value="${g('donhang.canhbao_phut',30)}"></div>
+    </div></section>
+    <section class="nsh-the"><h3 class="nsh-muc-ten">Hoa hồng (%)</h3><div class="dh-luoi2">
+      <div class="nsh-truong"><label>Người tư vấn</label><input class="dh-cd-inp nsh-o" id="cd-pct_tu_van" type="number" value="${g('donhang.pct_tu_van',50)}"></div>
+      <div class="nsh-truong"><label>Cửa hàng bán</label><input class="dh-cd-inp nsh-o" id="cd-pct_ban" type="number" value="${g('donhang.pct_ban',50)}"></div>
+    </div></section>
+    <section class="nsh-the"><h3 class="nsh-muc-ten">Tài khoản nhận tiền (VietQR)</h3><div class="dh-luoi2">
+    <div class="nsh-truong"><label>Mã ngân hàng (vd VCB, MB, TCB)</label><input class="dh-cd-inp nsh-o" id="cd-tt_ngan_hang" value="${escHtml(g('donhang.tt_ngan_hang',''))}"></div>
+    <div class="nsh-truong"><label>Số tài khoản</label><input class="dh-cd-inp nsh-o" id="cd-tt_so_tk" value="${escHtml(g('donhang.tt_so_tk',''))}"></div>
+    <div class="nsh-truong"><label>Tên chủ tài khoản</label><input class="dh-cd-inp nsh-o" id="cd-tt_ten_tk" value="${escHtml(g('donhang.tt_ten_tk',''))}"></div>
+    <div class="nsh-truong"><label>Tiền tố nội dung CK</label><input class="dh-cd-inp nsh-o" id="cd-tt_tien_to" value="${escHtml(g('donhang.tt_tien_to','NS'))}"></div>
+    </div></section>
+    <section class="nsh-the"><h3 class="nsh-muc-ten">Tài khoản SePay (tự xác nhận tiền vào)</h3><div class="dh-luoi2">
+    <div class="nsh-truong"><label>Ngân hàng kết nối SePay (vd TPBank)</label><input class="dh-cd-inp nsh-o" id="cd-sepay_ngan_hang" value="${escHtml(g('donhang.sepay_ngan_hang',''))}"></div>
+    <div class="nsh-truong"><label>Số tài khoản kết nối SePay</label><input class="dh-cd-inp nsh-o" id="cd-sepay_so_tk" value="${escHtml(g('donhang.sepay_so_tk',''))}"></div>
+    <div class="nsh-truong"><label>Tên chủ tài khoản</label><input class="dh-cd-inp nsh-o" id="cd-sepay_ten_tk" value="${escHtml(g('donhang.sepay_ten_tk',''))}"></div>
+    </div></section>
+    <div class="nsh-hang-nut"><button class="dh-cd-save nsh-nut" onclick="dhQLSaveSettings()">Lưu cấu hình</button></div>`;
 }
 
 // Toggle segment → lưu ngay
