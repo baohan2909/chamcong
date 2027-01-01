@@ -252,11 +252,11 @@ function _render(){
     '<div class="scf-box" role="dialog" aria-modal="true">'+
       '<div class="scf-bar"><div class="scf-bar-ic">'+GEAR+'</div>'+
         '<div><div class="scf-bar-tt">Cấu hình phiếu</div><div class="scf-bar-sub">'+_esc(def.title)+'</div></div>'+
-        '<button class="scf-x" onclick="SLIPCFG.close()" aria-label="Đóng">✕</button></div>'+
-      '<div class="scf-tabs">'+
+        '<button class="scf-x" onclick="SLIPCFG.close()" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>'+
+      '<div class="nsh-tabs scf-tabs">'+
         _tabBtn('cols','Cột dữ liệu','')+
         _tabBtn('disp','Giao diện hiển thị','')+
-        _tabBtn('hist','Lịch sử', nHist?('<span class="b">'+nHist+'</span>'):'')+
+        _tabBtn('hist','Lịch sử', nHist?('<i>'+nHist+'</i>'):'')+
       '</div>'+
       '<div class="scf-body">'+
         '<div class="scf-pane'+(ST.tab==='cols'?' on':'')+'" id="scf-pane-cols">'+_paneCols()+'</div>'+
@@ -267,16 +267,16 @@ function _render(){
     '</div>';
   if(document.getElementById('scf-preview')) _updPreview();
 }
-function _tabBtn(id,label,badge){ return '<button class="scf-tab'+(ST.tab===id?' on':'')+'" onclick="SLIPCFG._tab(\''+id+'\')">'+_esc(label)+badge+'</button>'; }
+function _tabBtn(id,label,badge){ return '<button class="nsh-tab scf-tab'+(ST.tab===id?' on':'')+'" onclick="SLIPCFG._tab(\''+id+'\')">'+_esc(label)+badge+'</button>'; }
 function _setTab(id){ if(!ST) return; ST.tab=id; _render(); }
 
 // ═══ PANE: CỘT DỮ LIỆU ═════════════════════════════════════════════════════
 function _paneCols(){
-  let h='<div class="scf-note"><span class="ic">💡</span><div>Danh sách cột theo <b>đúng thứ tự trong file Excel/CSV</b> (A · B · C…). Sửa rồi <b>Áp dụng</b> để lần <b>Tải Excel/CSV kế tiếp</b> đọc đúng cột — không cần sửa code. Thay đổi <b>không</b> làm đổi dữ liệu đã lưu.</div></div>';
+  let h='<div class="scf-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.1"/></svg><div>Danh sách cột theo <b>đúng thứ tự trong file Excel/CSV</b> (A · B · C…). Sửa rồi <b>Áp dụng</b> để lần <b>Tải Excel/CSV kế tiếp</b> đọc đúng cột — không cần sửa code. Thay đổi <b>không</b> làm đổi dữ liệu đã lưu.</div></div>';
   h+='<div class="scf-tools">'+
-     '<button class="scf-btn pri" onclick="SLIPCFG._add()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Thêm cột</button>'+
-     '<label class="scf-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Nhập từ Excel/CSV<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="SLIPCFG._import(this)"></label>'+
-     '<button class="scf-btn warn" onclick="SLIPCFG._reset()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Về mặc định</button>'+
+     '<button class="nsh-nut nho scf-btn pri" onclick="SLIPCFG._add()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Thêm cột</button>'+
+     '<label class="nsh-nut phu nho scf-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Nhập từ Excel/CSV<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="SLIPCFG._import(this)"></label>'+
+     '<button class="nsh-nut phu nho scf-btn" onclick="SLIPCFG._reset()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Về mặc định</button>'+
      '<div class="scf-spacer"></div><span class="scf-count">'+ST.cols.length+' cột</span></div>'+
      '<div id="scf-imp-wrap"></div>'+
      '<div class="scf-cols" id="scf-cols">'+_colsHtml()+'</div>';
@@ -314,7 +314,7 @@ function _keyPicker(i){
     const lbl=L[k]||k; const dis=used[k]?' · đã dùng':'';
     return '<option value="'+_esc(k)+'">'+_esc(lbl)+' ['+_esc(k)+']'+dis+'</option>';
   }).join('');
-  return '<select class="scf-key-pick" style="margin-left:8px;font-size:11px;padding:2px 5px;border:1px solid #D1D5DB;border-radius:5px;max-width:210px;vertical-align:middle" onchange="SLIPCFG._keyPick('+i+',this.value)" title="Chọn khóa nội bộ để gắn vào cột này"><option value="">— gắn khóa —</option>'+opts+'</select>';
+  return '<select class="scf-key-pick" onchange="SLIPCFG._keyPick('+i+',this.value)" title="Chọn khóa nội bộ để gắn vào cột này"><option value="">— gắn khóa —</option>'+opts+'</select>';
 }
 function _keyPick(i,key){
   if(!ST||!ST.cols[i]||!key) return;
@@ -391,25 +391,25 @@ function _showImport(headers,fname){
   const cells=proposed.map((c,i)=>'<div class="scf-imp-cell"><div class="p">'+_colLetter(i)+'</div><div class="h" title="'+_esc(c.label)+'">'+_esc(c.label)+'</div><div class="k">'+_esc(c.key)+(c.known?'':' •mới')+'</div></div>').join('');
   wrap.innerHTML='<div class="scf-imp"><div class="scf-imp-hd">'+
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+
-    'Đã đọc <b style="margin:0 4px">'+_esc(fname||'file')+'</b><span class="cnt">'+proposed.length+' cột</span></div>'+
+    'Đã đọc <b>'+_esc(fname||'file')+'</b><span class="cnt">'+proposed.length+' cột</span></div>'+
     '<div class="scf-imp-grid">'+cells+'</div>'+
-    '<div class="scf-imp-acts"><button class="scf-btn pri" onclick="SLIPCFG._impApply()">Dùng '+proposed.length+' cột này</button>'+
-    '<button class="scf-btn" onclick="SLIPCFG._impCancel()">Huỷ</button></div>'+
-    '<div style="font-size:11px;color:#7A6320;margin-top:8px">Khóa <code>•mới</code> là cột chưa có trong mặc định. Sau khi dùng, kiểm tra lại tên/khóa rồi bấm Áp dụng.</div></div>';
+    '<div class="scf-imp-acts"><button class="nsh-nut nho scf-btn pri" onclick="SLIPCFG._impApply()">Dùng '+proposed.length+' cột này</button>'+
+    '<button class="nsh-nut phu nho scf-btn" onclick="SLIPCFG._impCancel()">Huỷ</button></div>'+
+    '<div class="scf-imp-mo">Khóa <code>•mới</code> là cột chưa có trong mặc định. Sau khi dùng, kiểm tra lại tên/khóa rồi bấm Áp dụng.</div></div>';
 }
 function _impApply(){ if(!ST||!ST.imp)return; ST.cols=_normCols(ST.def, ST.imp.cols.map(c=>({key:c.key,label:c.label,custom:!c.known}))); ST.imp=null; _markColsDirty(); _rerenderCols(); _impCancel(); _toast('Đã nạp '+ST.cols.length+' cột từ file (chưa lưu — bấm Áp dụng)','ok'); }
 function _impCancel(){ if(ST)ST.imp=null; const w=document.getElementById('scf-imp-wrap'); if(w)w.innerHTML=''; }
 
 // ═══ PANE: GIAO DIỆN HIỂN THỊ ══════════════════════════════════════════════
 function _paneDisp(){
-  return '<div class="scf-note"><span class="ic">🎨</span><div>Sửa <b>nhóm</b> và <b>dòng</b> hiển thị trên phiếu nhân viên. Sửa tới đâu <b>xem trước</b> tới đó. Bấm <b>Áp dụng</b> để nhân viên thấy ở lần mở phiếu kế tiếp.</div></div>'+
-    '<div class="scf-tools"><button class="scf-btn pri" onclick="SLIPCFG._gAddG()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Thêm nhóm</button>'+
-    '<button class="scf-btn warn" onclick="SLIPCFG._gReset()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Về mặc định</button>'+
+  return '<div class="scf-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.1"/></svg><div>Sửa <b>nhóm</b> và <b>dòng</b> hiển thị trên phiếu nhân viên. Sửa tới đâu <b>xem trước</b> tới đó. Bấm <b>Áp dụng</b> để nhân viên thấy ở lần mở phiếu kế tiếp.</div></div>'+
+    '<div class="scf-tools"><button class="nsh-nut nho scf-btn pri" onclick="SLIPCFG._gAddG()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Thêm nhóm</button>'+
+    '<button class="nsh-nut phu nho scf-btn" onclick="SLIPCFG._gReset()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Về mặc định</button>'+
     '<div class="scf-spacer"></div><span class="scf-count">'+ST.groups.length+' nhóm</span></div>'+
     '<div class="scf-disp"><div class="scf-disp-edit" id="scf-disp-edit">'+_dispEditHtml()+'</div>'+
     '<div class="scf-disp-prev"><div class="scf-prev-hd">Xem trước phiếu</div><div class="scf-preview" id="scf-preview"></div></div></div>';
 }
-function _dispEditHtml(){ return ST.groups.map((g,gi)=>_grpCard(g,gi,ST.groups.length)).join('') || '<div class="scf-empty" style="padding:24px">Chưa có nhóm nào. Bấm “Thêm nhóm”.</div>'; }
+function _dispEditHtml(){ return ST.groups.map((g,gi)=>_grpCard(g,gi,ST.groups.length)).join('') || '<div class="scf-empty">Chưa có nhóm nào. Bấm “Thêm nhóm”.</div>'; }
 // [v18.144] LOCK: dòng Họ tên + Mã NV trong nhóm header không cho xoá (phiếu luôn biết của ai).
 const SCF_HDR_LOCK={ho_ten:1,ma_nv:1,ma_bh:1};
 function _grpCard(g,gi,n){
@@ -419,19 +419,17 @@ function _grpCard(g,gi,n){
   const acts = isH
     ? '<div class="scf-col-acts"><span class="scf-hdr-tag" title="Khối Thông tin nhân viên — luôn ở đầu phiếu, không xoá được">Header</span></div>'
     : '<div class="scf-col-acts">'+
-        '<button class="scf-mini" title="Lên" onclick="SLIPCFG._gMoveG('+gi+',-1)" '+(gi===0?'disabled':'')+'>↑</button>'+
-        '<button class="scf-mini" title="Xuống" onclick="SLIPCFG._gMoveG('+gi+',1)" '+(gi===n-1?'disabled':'')+'>↓</button>'+
-        '<button class="scf-mini del" title="Xoá nhóm" onclick="SLIPCFG._gDelG('+gi+')">✕</button>'+
+        '<button class="scf-mini" title="Lên" onclick="SLIPCFG._gMoveG('+gi+',-1)" '+(gi===0?'disabled':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>'+
+        '<button class="scf-mini" title="Xuống" onclick="SLIPCFG._gMoveG('+gi+',1)" '+(gi===n-1?'disabled':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+        '<button class="scf-mini del" title="Xoá nhóm" onclick="SLIPCFG._gDelG('+gi+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>'+
       '</div>';
   return '<div class="scf-grp'+(g.hidden?' off':'')+(isH?' scf-grp-hdr':'')+'" data-g="'+gi+'">'+
     '<div class="scf-grp-hd">'+
-      '<span class="scf-grp-color" style="background:'+_esc(g.accent||'#1E5F63')+'"></span>'+
       '<input class="scf-grp-name" value="'+_esc(g.name||'')+'" placeholder="Tên nhóm" oninput="SLIPCFG._gName('+gi+',this.value)">'+
-      (isH?'':_accentPick(gi,g.accent))+
       '<label class="scf-sw" title="Ẩn/hiện nhóm trên phiếu"><input type="checkbox" '+(g.hidden?'':'checked')+' onchange="SLIPCFG._gHidden('+gi+')"><span></span></label>'+
       acts+'</div>'+
     '<div class="scf-drows">'+rowsH+'</div>'+
-    '<button class="scf-addrow" onclick="SLIPCFG._gAddRow('+gi+')">＋ Thêm dòng</button></div>';
+    '<button class="scf-addrow" onclick="SLIPCFG._gAddRow('+gi+')">Thêm dòng</button></div>';
 }
 function _accentPick(gi,cur){
   const cl=String(cur||'').toLowerCase();
@@ -447,8 +445,8 @@ function _drowHtml(gi,ri,r,n,avail,noDel){
   const fmtOpts=FMTS.map(f=>'<option value="'+f.v+'"'+(f.v===r.fmt?' selected':'')+'>'+f.t+'</option>').join('');
   return '<div class="scf-drow" data-r="'+ri+'">'+
     '<div class="scf-col-acts col">'+
-      '<button class="scf-mini" title="Lên" onclick="SLIPCFG._gRowMove('+gi+','+ri+',-1)" '+(ri===0?'disabled':'')+'>↑</button>'+
-      '<button class="scf-mini" title="Xuống" onclick="SLIPCFG._gRowMove('+gi+','+ri+',1)" '+(ri===n-1?'disabled':'')+'>↓</button></div>'+
+      '<button class="scf-mini" title="Lên" onclick="SLIPCFG._gRowMove('+gi+','+ri+',-1)" '+(ri===0?'disabled':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>'+
+      '<button class="scf-mini" title="Xuống" onclick="SLIPCFG._gRowMove('+gi+','+ri+',1)" '+(ri===n-1?'disabled':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>'+
     '<div class="scf-drow-main">'+
       '<input class="scf-lbl-inp" value="'+_esc(r.label||'')+'" placeholder="Nhãn hiển thị" oninput="SLIPCFG._gRowLabel('+gi+','+ri+',this.value)">'+
       '<div class="scf-drow-sel">'+
@@ -457,15 +455,15 @@ function _drowHtml(gi,ri,r,n,avail,noDel){
         '<label class="scf-zero" title="Luôn hiện kể cả khi = 0"><input type="checkbox" '+(r.showZero?'checked':'')+' onchange="SLIPCFG._gRowZero('+gi+','+ri+')"> =0</label>'+
       '</div></div>'+
     (noDel
-      ? '<button class="scf-mini" title="Khóa — không thể xoá" disabled style="opacity:.35">🔒</button>'
-      : '<button class="scf-mini del" title="Xoá dòng" onclick="SLIPCFG._gRowDel('+gi+','+ri+')">✕</button>')+'</div>';
+      ? '<button class="scf-mini" title="Khóa — không thể xoá" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>'
+      : '<button class="scf-mini del" title="Xoá dòng" onclick="SLIPCFG._gRowDel('+gi+','+ri+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>')+'</div>';
 }
 function _rerenderDisp(){ const e=document.getElementById('scf-disp-edit'); if(e)e.innerHTML=_dispEditHtml(); const c=document.querySelector('#scf-pane-disp .scf-count'); if(c)c.textContent=ST.groups.length+' nhóm'; _updPreview(); }
 function _updPreview(){
   const box=document.getElementById('scf-preview'); if(!box||!ST) return;
   const fn=window[ST.def.previewFn||''];
   if(typeof fn!=='function'){ box.innerHTML=nsLoiHtml('Không tải được bản xem trước'); return; }
-  try{ box.innerHTML='<div class="tn-slip">'+fn(ST.def.previewP||{}, _sampleD(ST.def,ST.groups), ST.groups)+'</div>'; }
+  try{ box.innerHTML='<div class="nsh-the tc-phieu">'+fn(ST.def.previewP||{}, _sampleD(ST.def,ST.groups), ST.groups)+'</div>'; }
   catch(e){ box.innerHTML='<div class="scf-empty">Lỗi xem trước: '+_esc(e.message)+'</div>'; }
 }
 function _markGroupsDirty(){ if(ST){ ST.groupsDirty=true; _updFoot(); } }
@@ -499,7 +497,7 @@ function _mergedHist(def){
 }
 function _paneHist(){
   const merged=_mergedHist(ST.def);
-  if(!merged.length) return '<div class="scf-empty"><div class="ic">🕓</div>Chưa có lịch sử điều chỉnh.<br>Mỗi lần Áp dụng sẽ lưu 1 mốc để khôi phục.</div>';
+  if(!merged.length) return '<div class="scf-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Chưa có lịch sử điều chỉnh.<br>Mỗi lần Áp dụng sẽ lưu 1 mốc để khôi phục.</div>';
   let curCols=false,curGroups=false; let h='<div class="scf-hist">';
   merged.forEach((it,i)=>{
     let isCur=false;
@@ -514,7 +512,7 @@ function _paneHist(){
       '<span class="scf-hi-by">'+_esc(it.byName||it.by||'—')+'</span></div>'+
       (it.note?'<div class="scf-hi-note">'+_esc(it.note)+'</div>':'')+
       '<div class="scf-hi-meta">'+cnt+'</div>'+
-      (isCur?'':'<div class="scf-hi-acts"><button class="scf-btn" onclick="SLIPCFG._restore('+i+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Khôi phục bản này</button></div>')+
+      (isCur?'':'<div class="scf-hi-acts"><button class="nsh-nut phu nho scf-btn" onclick="SLIPCFG._restore('+i+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Khôi phục bản này</button></div>')+
       '</div>';
   });
   return h+'</div>';
@@ -535,8 +533,8 @@ function _foot(){
   if(ST.tab==='disp'){ const m=ST.groupsSavedMeta; info = ST.groupsFromSaved&&m ? ('Giao diện sửa lần cuối: <b>'+_esc(_fmtTs(m.updatedAt))+'</b>'+((m.updatedByName||m.updatedBy)?(' · bởi <b>'+_esc(m.updatedByName||m.updatedBy)+'</b>'):'')) : 'Giao diện đang <b>mặc định</b> — chưa tuỳ chỉnh.'; }
   else { const m=ST.colsSavedMeta; info = ST.colsFromSaved&&m ? ('Cột sửa lần cuối: <b>'+_esc(_fmtTs(m.updatedAt))+'</b>'+((m.updatedByName||m.updatedBy)?(' · bởi <b>'+_esc(m.updatedByName||m.updatedBy)+'</b>'):'')) : 'Cột đang dùng <b>mặc định</b> — chưa tuỳ chỉnh.'; }
   return '<div class="scf-foot"><div class="scf-foot-info" id="scf-foot-info">'+(dirty?'<span class="scf-dirty">Có thay đổi chưa áp dụng</span>':info)+'</div>'+
-    '<div class="scf-foot-acts"><button class="scf-ghost" onclick="SLIPCFG.close()">Đóng</button>'+
-    '<button class="scf-save" id="scf-save" onclick="SLIPCFG._save()" '+(dirty?'':'disabled')+'>Áp dụng</button></div></div>';
+    '<div class="scf-foot-acts"><button class="nsh-nut phu" onclick="SLIPCFG.close()">Đóng</button>'+
+    '<button class="nsh-nut" id="scf-save" onclick="SLIPCFG._save()" '+(dirty?'':'disabled')+'>Áp dụng</button></div></div>';
 }
 function _updFoot(){ const info=document.getElementById('scf-foot-info'); const btn=document.getElementById('scf-save'); const dirty=ST&&(ST.colsDirty||ST.groupsDirty); if(info&&dirty)info.innerHTML='<span class="scf-dirty">Có thay đổi chưa áp dụng</span>'; if(btn)btn.disabled=!dirty; }
 
