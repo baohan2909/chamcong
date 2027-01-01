@@ -7,9 +7,13 @@
 <script>/* [v19] Đã đăng nhập thì KHÔNG vẽ màn đăng nhập, hiện màn chờ tới khi trang đầu sẵn sàng (js/core/16-khoi-dong.js) */
 try{document.documentElement.classList.add('ns-moi','dang-mo');if(localStorage.getItem('session_cc'))document.documentElement.classList.add('co-phien');}catch(e){}</script>
 <style>
+:root{--vong:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none'%3E%3Cg stroke='%23A9CBF2' stroke-width='1.6'%3E%3Ccircle cx='500' cy='500' r='92' stroke-opacity='.34'/%3E%3Ccircle cx='500' cy='500' r='170' stroke-opacity='.26'/%3E%3Ccircle cx='500' cy='500' r='258' stroke-opacity='.18'/%3E%3Ccircle cx='500' cy='500' r='356' stroke-opacity='.12'/%3E%3Ccircle cx='500' cy='500' r='464' stroke-opacity='.08'/%3E%3C/g%3E%3Cg fill='%23D6E7FB'%3E%3Ccircle cx='408' cy='492' r='4.5'/%3E%3Ccircle cx='556' cy='661' r='4' fill-opacity='.85'/%3E%3Ccircle cx='318' cy='318' r='3.6' fill-opacity='.6'/%3E%3Ccircle cx='282' cy='638' r='4.5' fill-opacity='.8'/%3E%3Ccircle cx='252' cy='754' r='4' fill-opacity='.55'/%3E%3Ccircle cx='746' cy='756' r='4' fill-opacity='.6'/%3E%3C/g%3E%3C/svg%3E")} /* vòng cung + chấm sáng: dùng chung màn chờ, đăng nhập, trang chủ */
 html.co-phien #login-screen{display:none!important}
-#ns-cho{display:none;position:fixed;inset:0;z-index:2147483600;background:radial-gradient(ellipse at 80% -10%,rgba(90,140,220,.35),transparent 60%),linear-gradient(150deg,#0A1B3A 0%,#12305A 55%,#2A629F 100%);flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;font-family:'Be Vietnam Pro',system-ui,sans-serif;transition:opacity .22s ease}
+#ns-cho{display:none;position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:radial-gradient(90% 70% at 92% -6%,rgba(96,150,222,.55) 0%,rgba(59,125,196,.22) 40%,transparent 70%),radial-gradient(80% 60% at 0% 108%,rgba(42,98,159,.55) 0%,transparent 62%),linear-gradient(140deg,#071330 0%,#0C2148 48%,#163B6C 100%);flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;font-family:'Be Vietnam Pro',system-ui,sans-serif;transition:opacity .22s ease}
+html.dang-mo{background:#0A1B3A}
 html.dang-mo #ns-cho{display:flex}
+#ns-cho::before{content:"";position:absolute;right:-420px;top:-420px;width:1000px;height:1000px;background:var(--vong) center/100% 100% no-repeat}
+@media (min-width:900px){#ns-cho::before{width:1300px;height:1300px;right:-330px;top:-540px}}
 #ns-cho.tan{opacity:0}
 #ns-cho b{font-size:20px;font-weight:800;letter-spacing:.02em}
 #ns-cho i{display:block;width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
@@ -883,6 +887,7 @@ html.dang-mo #ns-cho{display:flex}
 
       <div class="hub-head">
         <div class="hub-head-title" id="hub-greeting">Chọn phân hệ</div>
+        <div class="hub-ngay" id="hub-ngay"></div>
         <!-- [v18.239] Chưa biết xưng hô → hỏi 1 lần: Anh / Chị (js/core/13-chu-de.js) -->
         <div class="hub-dx" id="hub-dx" style="display:none"></div>
       </div>

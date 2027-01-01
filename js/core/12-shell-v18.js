@@ -60,7 +60,7 @@
   function _q(ma) { return typeof coQuyen === 'function' ? coQuyen(ma) : (SESSION && SESSION.vaiTro === 'ADMIN'); }
   function _den(p) { return function () { goToPage(p); }; }
   var NS_MENU = [
-    { k: 'chamcong', ten: 'Chấm công', mo: 'Vào ca, giờ công, lịch ca', ic: _s('<circle cx="12" cy="13" r="8"/><path d="M9 13.2l2.1 2.1L15.2 11M12 2v3M9.5 2h5"/>'), muc: [
+    { k: 'chamcong', ten: 'Chấm công', ic: _s('<circle cx="12" cy="13" r="8"/><path d="M9 13.2l2.1 2.1L15.2 11M12 2v3M9.5 2h5"/>'), muc: [
       { k: 'chamcong', ten: 'Chấm công', mo: 'Vào ca, ra ca', ic: _s('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'), man: [{ nhan: 'Chấm công', page: 'chamcong' }] },
       { k: 'giocong', ten: 'Giờ công', mo: 'Bảng công theo ngày', ic: _s('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'), man: [{ nhan: 'Giờ công cửa hàng', tab: 'Quản lý', page: 'giocong-ql' }, { nhan: 'Giờ công', tab: 'Của tôi', page: 'giocong', rieng: _den('giocong') }] },
       { k: 'lichca', ten: 'Lịch ca', mo: 'Ca làm trong tuần', ic: _s('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'), man: [{ nhan: 'Lịch ca hệ thống', tab: 'Quản lý', page: 'lichca-ql' }, { nhan: 'Lịch ca của tôi', tab: 'Của tôi', page: 'lichca', rieng: _den('lichca') }] },
@@ -68,7 +68,7 @@
       { k: 'khuonmat', ten: 'Khuôn mặt', mo: 'Đăng ký nhận diện khuôn mặt', ic: _s('<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8.5 14.5s1.3 1.5 3.5 1.5 3.5-1.5 3.5-1.5M9 9.5h.01M15 9.5h.01"/>'), man: [{ nhan: 'Khuôn mặt (AI)', tab: 'Quản lý' }, { nhan: 'Đăng ký khuôn mặt', tab: 'Của tôi' }] },
       { k: 'huongdan', ten: 'Hướng dẫn', mo: 'Xử lý sự cố chấm công', ic: _s('<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'), man: [{ nhan: 'Hướng dẫn & xử lý sự cố chấm công', page: 'huongdan' }] }
     ] },
-    { k: 'nhansu', ten: 'Nhân sự', mo: 'Đội ngũ, duyệt, phong độ', ic: _s('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2.1.7 3.5 2.5 3.5 5.1"/>'), muc: [
+    { k: 'nhansu', ten: 'Nhân sự', ic: _s('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2.1.7 3.5 2.5 3.5 5.1"/>'), muc: [
       { k: 'tongquan', ten: 'Tổng quan', mo: 'Chấm công, giờ công, cảnh báo', ic: _s('<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>'), man: [{ nhan: 'Tổng quan nhân sự', page: 'dashboard' }] },
       { k: 'nhansu', ten: 'Nhân sự', mo: 'Quản lý nhân viên', ic: _s('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2.1.7 3.5 2.5 3.5 5.1"/>'), man: [{ nhan: 'Nhân sự', page: 'nhansu' }] },
       { k: 'duyetyc', ten: 'Duyệt yêu cầu', mo: 'Nghỉ phép, đổi ca', ic: _s('<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.5"/>'), man: [{ nhan: 'Duyệt yêu cầu', page: 'duyetyc' }] },
@@ -77,25 +77,25 @@
       { k: 'truongca', ten: 'Trưởng ca', mo: 'Trưởng ca toàn chuỗi', ic: _s('<path d="M5 22V3M5 4s1.5-1 4-1 4 2 6.5 2S19 4 19 4v10s-1 1-3.5 1S11.5 13 9 13s-4 1-4 1"/>'), man: [{ nhan: 'Giám sát Trưởng ca', page: 'giamsat' }] },
       { k: 'phongdo', ten: 'Phong độ', mo: 'Điểm phong độ', ic: _s('<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>'), man: [{ nhan: 'Điểm hệ thống', tab: 'Toàn hệ thống', page: 'theodoi', pv: 0 }, { nhan: 'Theo dõi phong độ', tab: 'Của tôi', page: 'theodoi', pv: 1 }] }
     ] },
-    { k: 'banhang', ten: 'Bán hàng', mo: 'Phiên bán, đơn hàng, khuyến mãi', ic: _s('<path d="M6 8V7a6 6 0 0 1 12 0v1M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/>'), muc: [
-      { k: 'banhang', ten: 'Phiên bán hàng', mo: 'Mở, đóng phiên bán', ic: _s('<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M1.5 2.5H5l2.6 12.2a2 2 0 0 0 2 1.6h8a2 2 0 0 0 2-1.6L21.5 7H6"/>'), man: [{ nhan: 'Phiên bán hàng', page: 'banhang' }] },
+    { k: 'banhang', ten: 'Bán hàng', ic: _s('<path d="M6 8V7a6 6 0 0 1 12 0v1M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/>'), muc: [
+      { k: 'banhang', ten: 'Phiên bán hàng', mo: 'Mở, đóng phiên bán', ngan: 'Bán hàng', ic: _s('<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M1.5 2.5H5l2.6 12.2a2 2 0 0 0 2 1.6h8a2 2 0 0 0 2-1.6L21.5 7H6"/>'), man: [{ nhan: 'Phiên bán hàng', page: 'banhang' }] },
       { k: 'donhang', ten: 'Đơn hàng Online', mo: 'Điều phối, giao hàng, hoa hồng', moi: 1, ic: _s('<path d="M1.5 4h14v12h-14zM15.5 8h4l3 3.5V16h-7"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/>'), man: [{ page: 'donhang', them: ['donhang-nhan', 'donhang-ql'], hien: function () { var c = typeof _getSetting === 'function' ? _getSetting('donhang.che_do', 'demo') : 'demo'; return c === 'live' || SESSION.ma === 'NS00490'; }, act: function () { hubOpenDonhang(); } }] },
-      { k: 'chiase', ten: 'Chia sẻ bán hàng', mo: 'Kể nhanh tình hình bán hàng', ic: _s('<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'), man: [{ nhan: 'Quản lý chia sẻ', tab: 'Quản lý', page: 'chiase-ql' }, { nhan: 'Chia sẻ bán hàng', tab: 'Của tôi', page: 'chiase' }] },
+      { k: 'chiase', ten: 'Chia sẻ bán hàng', mo: 'Kể nhanh tình hình bán hàng', ngan: 'Chia sẻ', ic: _s('<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'), man: [{ nhan: 'Quản lý chia sẻ', tab: 'Quản lý', page: 'chiase-ql' }, { nhan: 'Chia sẻ bán hàng', tab: 'Của tôi', page: 'chiase' }] },
       { k: 'chuongtrinh', ten: 'Chương trình KM', mo: 'Khuyến mãi, thưởng nóng', ic: _s('<path d="M20 12v9H4v-9M2.5 7.5h19V12h-19zM12 21V7.5M12 7.5H8a2.5 2.5 0 1 1 2.3-3.5zM12 7.5h4a2.5 2.5 0 1 0-2.3-3.5z"/>'), man: [{ page: 'chuongtrinh', hien: function () { return _q('chuongtrinh.xem'); } }] }
     ] },
-    { k: 'cuahang', ten: 'Cửa hàng', mo: 'Bàn giao, mẫu nón, hình ảnh', ic: _s('<path d="M4 10.5V20h16v-9.5M3 9l1.5-5h15L21 9a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/>'), muc: [
+    { k: 'cuahang', ten: 'Cửa hàng', ic: _s('<path d="M4 10.5V20h16v-9.5M3 9l1.5-5h15L21 9a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/>'), muc: [
       { k: 'bangiao', ten: 'Bàn giao', mo: 'Bàn giao ca, sự vụ, đối soát', ic: _s('<path d="M21 8.2v7.6a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4a2 2 0 0 1-1-1.7V8.2a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.7zM3.3 7.3L12 12.3l8.7-5M12 22V12.3"/>'), man: [{ nhan: 'Bàn giao (Quản lý)', tab: 'Quản lý', page: 'bangiao-ql' }, { nhan: 'Bàn giao ca', tab: 'Bàn giao ca', page: 'bangiao' }, { nhan: 'Mục kiểm tra bàn giao', tab: 'Mục kiểm tra' }] },
       { k: 'muanon', ten: 'Mẫu nón', mo: 'Ảnh nón sưu tầm hàng tuần', ic: _s('<path d="M4 16v-2.5a8 8 0 0 1 16 0V16M2 16h20v3H2zM12 5.5V3.5M9 6.2V12M15 6.2V12"/>'), man: [{ nhan: 'Mẫu nón sưu tầm', tab: 'Quản lý', page: 'muanon-admin' }, { nhan: 'Gửi ảnh nón', tab: 'Gửi ảnh nón', page: 'muanon' }] },
       { k: 'hinhanh', ten: 'Hình ảnh cửa hàng', mo: 'Chụp, lưu và in ảnh', ngan: 'Gửi ảnh', ic: _s('<path d="M22 18.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5l2-3h5l2 3H20a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3.8"/>'), man: [{ nhan: 'Hình ảnh cửa hàng', tab: 'Quản lý', page: 'hinhanh-ql' }, { nhan: 'Gửi ảnh cửa hàng', tab: 'Gửi ảnh', page: 'hinhanh' }] },
       { k: 'lichhd', ten: 'Lịch hoạt động', mo: 'Mở, đóng cửa hàng', ic: _s('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15.5l2 2 4-4"/>'), man: [{ nhan: 'Lịch hoạt động CH', page: 'lichhd-ql' }] },
       { k: 'bando', ten: 'Bản đồ cửa hàng', mo: 'Chỉ đường đến cửa hàng', ngan: 'Bản đồ', ic: _s('<path d="M20 10c0 6.5-8 12-8 12s-8-5.5-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.8"/>'), man: [{ nhan: 'Bản đồ cửa hàng', page: 'bandochidung' }] }
     ] },
-    { k: 'thunhap', ten: 'Thu nhập', mo: 'TN, tạm ứng, hoa hồng', ic: _s('<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v3M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3M17 12h5v4h-5a2 2 0 0 1 0-4z"/>'), muc: [
+    { k: 'thunhap', ten: 'Thu nhập', ic: _s('<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v3M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3M17 12h5v4h-5a2 2 0 0 1 0-4z"/>'), muc: [
       { k: 'tn', ten: 'TN', mo: 'Thông tin cá nhân của bạn', ic: _s('<path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11zM14 2.5v6h6M8 13h8M8 17h5"/>'), man: [{ nhan: 'Quản lý TN', tab: 'Quản lý', page: 'tn-admin' }, { nhan: 'TN', tab: 'Của tôi', page: 'tn' }] },
       { k: 'tu', ten: 'Tạm ứng', mo: 'Phiếu tạm ứng', ic: _s('<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'), man: [{ nhan: 'Quản lý Tạm ứng', tab: 'Quản lý', page: 'tu-admin' }, { nhan: 'Tạm ứng', tab: 'Của tôi', page: 'tu' }] },
       { k: 'hh', ten: 'Hoa hồng', mo: 'Phiếu hoa hồng', ic: _s('<path d="M18.5 5.5l-13 13"/><circle cx="7" cy="7" r="2.8"/><circle cx="17" cy="17" r="2.8"/>'), man: [{ nhan: 'Quản lý Hoa hồng', tab: 'Quản lý', page: 'hh-admin' }, { nhan: 'Hoa hồng', tab: 'Của tôi', page: 'hh' }] }
     ] },
-    { k: 'hethong', ten: 'Hệ thống', mo: 'Trợ lý, tài khoản, cấu hình', ic: _s('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/>'), muc: [
+    { k: 'hethong', ten: 'Hệ thống', ic: _s('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/>'), muc: [
       { k: 'nvai', ten: 'Nhân viên AI', mo: 'Trợ lý hỏi đáp toàn hệ thống', moi: 1, ic: _s('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8.5 10h.01M12 10h.01M15.5 10h.01"/>'), man: [{ page: 'nvai', hien: function () { return _q('nvai.dung'); } }] },
       { k: 'taikhoan', ten: 'Tài khoản', mo: 'Thông tin, mật khẩu, cập nhật', ic: _s('<circle cx="12" cy="8" r="3.7"/><path d="M4.5 20.5c0-3.8 3.3-6 7.5-6s7.5 2.2 7.5 6"/>'), man: [{ page: 'taikhoan', hien: function () { return true; } }] },
       // [v18.155] qua coQuyen('admin.truycap') để phân quyền Riêng ẩn được
@@ -130,10 +130,9 @@
         m.man.forEach(function (x) { if (x.nhan) daDung[x.nhan] = 1; });
         var t = _manThay(m); if (!t.length) return;
         var pages = []; t.forEach(function (x) { if (x.page) pages.push(x.page); if (x.them) pages = pages.concat(x.them); });
-        // mô tả riêng của màn khi người dùng chỉ có đúng một màn
         muc.push({ k: m.k, label: m.ten, desc: m.mo, ngan: m.ngan, moi: m.moi, ic: m.ic, page: pages[0] || null, pages: pages, act: function () { return _moMan(m, t[0], t.length > 1); } });
       });
-      ra.push({ k: g.k, ten: g.ten, mo: g.mo, ic: g.ic, muc: muc });
+      ra.push({ k: g.k, ten: g.ten, ic: g.ic, muc: muc });
     });
     // chức năng có trong HUB_GROUPS mà chưa xếp vào menu → không để mất, gom vào nhóm Bán hàng
     if (typeof HUB_GROUPS === 'object' && HUB_GROUPS) Object.keys(HUB_GROUPS).forEach(function (gk) {
@@ -149,7 +148,7 @@
   window.nsMenuNhom = function (k) { return _nhomThay().filter(function (g) { return g.k === k; })[0] || null; };
 
   // ── Dải tab theo vai: nsTabsVai(page) gọi cuối goToPage. Chỉ hiện khi người này thấy ≥2 màn của cùng chủ đề.
-  var _pvPhongDo = 1, _dangMoDiem = false;
+  var _pvPhongDo = 1, _dangMoDiem = false, _ngheTab = null;
   function _daiTab(m, t, dang) {
     var d = document.createElement('div');
     d.className = 'nsh-tabs ns-tabs-vai'; d.setAttribute('role', 'tablist');
@@ -164,7 +163,8 @@
   }
   window.nsTabsVai = function (page) {
     var trang = document.getElementById('page-' + page); if (!trang) return;
-    var cu = trang.querySelector(':scope > .ns-tabs-vai'); if (cu) cu.remove();
+    if (_ngheTab) { _ngheTab.disconnect(); _ngheTab = null; }
+    var cu = trang.querySelector('.ns-tabs-vai'); if (cu) cu.remove();
     if (!document.body.classList.contains('ns18-shell')) return;
     var m = null;
     NS_MENU.some(function (g) { return g.muc.some(function (x) { if (x.man.length > 1 && x.man.some(function (y) { return y.page === page; })) { m = x; return true; } return false; }); });
@@ -173,7 +173,16 @@
     var dang = -1;
     t.forEach(function (x, i) { if (x.page === page && (x.pv == null || x.pv === (_dangMoDiem ? 0 : _pvPhongDo))) dang = i; });
     if (dang === -1) return;
-    trang.insertBefore(_daiTab(m, t, dang), trang.firstChild);
+    // vị trí: NGAY SAU băng tên trang. Trang dựng băng bằng JS (có khi dựng lại sau khi tải xong) → theo dõi để đặt lại,
+    //   chạy trước khi trình duyệt vẽ nên không nháy. Trang không có băng thì nằm đầu trang.
+    var dai = _daiTab(m, t, dang);
+    function dat() {
+      var b = trang.querySelector('.nsh-dau,.cc-hero-page,.cmdbar');
+      if (b) { if (b.nextElementSibling !== dai) b.parentNode.insertBefore(dai, b.nextSibling); }
+      else if (dai.parentNode !== trang) trang.insertBefore(dai, trang.firstChild);
+    }
+    dat();
+    if (typeof MutationObserver !== 'undefined') { _ngheTab = new MutationObserver(dat); _ngheTab.observe(trang, { childList: true, subtree: true }); }
   };
   // Phong độ: hai màn chung trang 'theodoi' → biết đang ở màn nào nhờ bọc diemHubOpen. Rời trang thì trở về "của tôi".
   // Khuôn mặt: màn quản lý là hộp nổi → gắn dải tab ngay dưới tiêu đề hộp.
@@ -207,16 +216,23 @@
 
   // ── TRANG CHỦ: mỗi nhóm một thẻ. Máy tính: thẻ liệt kê sẵn các mục, bấm là vào. Điện thoại: bấm thẻ → hộp các mục
   //    (nhóm chỉ có 1 mục thì thẻ mở thẳng mục đó).
+  // dòng phụ của thẻ = các mục người đó THẬT SỰ có (không ghi mục họ không dùng được)
+  function _moNhom(g) {
+    return g.muc.slice(0, 3).map(function (m, i) { var t = m.ngan || m.label; return i && t !== t.toUpperCase() ? t.charAt(0).toLowerCase() + t.slice(1) : t; }).join(', ');
+  }
   window.nsVeTrangChu = function () {
     var o = document.getElementById('hub-luoi'); if (!o || typeof SESSION === 'undefined' || !SESSION) return;
+    var ng = document.getElementById('hub-ngay');
+    if (ng) { var d = new Date(); ng.textContent = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
     var ds = _nhomThay();
     var ky = JSON.stringify([SESSION.ma, ds.map(function (g) { return [g.k, g.muc.map(function (m) { return m.label; })]; })]);
     if (o.getAttribute('data-ky') !== ky) {
       o.setAttribute('data-ky', ky);
+      o.classList.toggle('gon', ds.filter(function (g) { return g.muc.length === 1; }).length >= 3);
       o.innerHTML = ds.map(function (g, i) {
-        var mot = g.muc.length === 1 ? g.muc[0] : null, x = mot || { label: g.ten, desc: g.mo, ic: g.ic };
+        var mot = g.muc.length === 1 ? g.muc[0] : null, x = mot || { label: g.ten, desc: _moNhom(g), ic: g.ic };
         return '<section class="hub-nhom"><button type="button" class="hub-nhom-dau" data-g="' + i + '">' +
-          '<span class="hub-nhom-ic">' + x.ic + '</span><span class="hub-nhom-chu"><b>' + _esc(x.label) + '</b><small>' + _esc(x.desc) + '</small></span>' +
+          '<span class="hub-nhom-ic dt">' + x.ic + '</span><span class="hub-nhom-ic pc">' + g.ic + '</span><span class="hub-nhom-chu"><b class="dt">' + _esc(x.label) + '</b><b class="pc">' + _esc(g.ten) + '</b><small>' + _esc(x.desc) + '</small></span>' +
           (g.muc.some(function (m) { return m.k === 'chiase'; }) ? '<i class="bi-dem" data-dem="chiase" hidden></i>' : '') + '</button>' +
           '<div class="hub-nhom-ds">' + g.muc.map(function (m, j) {
             return '<button type="button" class="hub-muc" data-g="' + i + '" data-m="' + j + '">' + (m.ic || '') + '<span>' + _esc(m.label) + '</span>' + (m.moi ? '<em>Mới</em>' : '') + '</button>';
@@ -351,7 +367,7 @@
     primary.forEach(function (idx) {
       var it = items[idx];
       bh += '<button type="button" class="bi" data-idx="' + idx + '" data-page="' + _esc(it.pages.join(' ')) + '">' +
-        (it.ic || '') + '<span>' + _esc(it.k === 'chiase' ? 'Chia sẻ' : (it.ngan || it.label)) + '</span>' +
+        (it.ic || '') + '<span>' + _esc(it.ngan || it.label) + '</span>' +
         (it.k === 'chiase' ? '<i class="bi-dem" data-dem="chiase" hidden></i>' : '') + '</button>';
     });
     bh += '<button type="button" class="bi" data-menu="1">' + _ic.menu + '<span>Thêm</span></button>';
