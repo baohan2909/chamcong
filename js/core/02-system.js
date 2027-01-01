@@ -4695,7 +4695,7 @@ function renderNhanSu(){
     if(kv!==lastKV){sep=`<div class="ns-group-sep nsn-kv"><span>${escHtml(kv)}</span><i>${soKV[kv]} người</i></div>`;lastKV=kv;}
     return sep+`<div class="nsh-dong nsn-nv">
       ${_renderAvatar(nv.ma, nv.ten, 40)}
-      <div class="nsh-dong-chu"><b>${escHtml(nv.ten)}${soCB[nv.ma]?` <em>(${soCB[nv.ma]} CB)</em>`:''}</b><span>${[escHtml(nv.ma),ch,escHtml(nv.gio)].filter(Boolean).join(' · ')}</span></div>
+      <div class="nsh-dong-chu"><b>${escHtml(nv.ten)}${soCB[nv.ma]?` <em>(${soCB[nv.ma]} CB)</em>`:''}</b><span>${[escHtml(nv.ma),ch,escHtml(String(nv.gio||nv.gioLog||'').slice(0,5))].filter(Boolean).join(' · ')}</span></div>
       <span class="nsh-nhan-tt ${badgeCls}">${escHtml(badgeLbl)}</span>
     </div>`;
   }).join(''));
