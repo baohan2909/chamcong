@@ -57,7 +57,7 @@ window.nvaiPageInit = async function(){
     const go = vh < window.innerHeight * 0.78 || vh < window.screen.height * 0.6;
     document.body.classList.toggle('nvai-go', go);
     const mh = document.getElementById('main-header');
-    const dau = (!go && mh) ? mh.offsetHeight : 0;
+    const dau = (!go && mh) ? mh.offsetHeight + (typeof nsBangCao === 'function' ? nsBangCao() : 0) - 1 : 0;
     page.style.height = Math.max(220, Math.round(vh) - dau) + 'px';
     page.style.top = ((vv ? Math.round(vv.offsetTop) : 0) + dau) + 'px';
   };

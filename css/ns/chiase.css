@@ -401,9 +401,8 @@ body.ns18-shell #page-nvai.ns18.active{padding:24px var(--le) 24px!important;max
   body.ns18-shell.nvai-active #page-nvai.ns18.active{padding:0!important;margin:0!important;max-width:none!important;background:var(--nen)!important}
   /* đầu app + băng tên trang như mọi trang; đang gõ (bàn phím mở) thì băng thành thanh gọn, nhường chỗ cho hội thoại (body.nvai-go do 06-nvai.js đặt) */
   body.nvai-active #main-header{display:block!important}
-  body.nvai-active #page-nvai .cc-hero-page{margin:0!important;padding:12px var(--le) 18px!important}
-  body.nvai-go #main-header{display:none!important}
-  body.nvai-go #page-nvai .cc-hero-page{padding:calc(env(safe-area-inset-top,0px) + 14px) var(--le) 10px!important;border-radius:0!important}
+  body.nvai-go :is(#main-header,#ns-khoi){display:none!important}
+  body.nvai-go #page-nvai .cc-hero-page{margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 14px) var(--le) 10px!important;border-radius:0!important}
   body.nvai-go #page-nvai .cc-hero-page-sub{display:none!important}
   #page-nvai .nvai-wrap{display:flex!important;flex-direction:column!important;gap:0!important;height:auto!important;min-height:0!important}
   #page-nvai .nvai-main{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}

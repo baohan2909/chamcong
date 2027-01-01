@@ -96,27 +96,34 @@ body.ns18-shell .page.ns18 > *{min-width:0}
   .ns-vai > button{min-width:104px!important;height:32px!important}
 }
 
-/* Điện thoại: đầu app navy + băng tên trang = MỘT khối tràn viền, bo đáy — băng là con đầu của .page, hoặc con đầu của khối bọc đầu tiên (trang dựng bằng JS) */
+/* ĐIỆN THOẠI [v19.3]: MỘT khối tên trang cố định (#ns-khoi, js/core/18-bang-trang.js) liền dưới đầu app — cao bằng nhau ở mọi trang, đổi trang chỉ đổi chữ.
+   Băng riêng của từng trang chỉ còn là nơi khai chữ và nút (ẩn). KHÔNG đặt hiệu ứng hiện dần/trượt cho trang hay khối này (sẽ hở lằn trắng). */
+#ns-khoi,#ns-vai-cho{display:none}
 @media (max-width:899px){
-  body.ns18-shell :is(.page.ns18.active > :is(.nsh-dau,.cc-hero-page):first-child,.page.ns18.active > :first-child > :is(.nsh-dau,.cc-hero-page):first-child,.nsb-la-ch > :where(#bh-view-ch) > .nsh-dau,:where(#svcd-overlay) > .nsh-dau){margin:-14px calc(-1*var(--le)) 18px!important;padding:12px var(--le) 24px!important;border-radius:0 0 26px 26px!important;box-shadow:0 4px 14px rgba(10,27,58,.10)!important;
-    background-image:radial-gradient(110% 130% at 98% 118%,rgba(72,132,206,.75) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important;
-    background-size:auto!important;background-position:0 0!important}
-  :is(.nsh-dau,.ns18 .cc-hero-page) > :is(.nsh-dau-ten,.cc-hero-page-title){max-width:none!important}
-  :is(.nsh-dau,.ns18 .cc-hero-page):not(:has(> .nsh-dau-nut)) > :is(.nsh-dau-mo,.cc-hero-page-sub){grid-column:1/-1!important;max-width:none!important}
-  :is(.nsh-dau,.ns18 .cc-hero-page):has(> :is(.nsh-nut,.nsh-icon)) > :is(.nsh-dau-mo,.cc-hero-page-sub){max-width:none!important}
-  :is(.nsh-dau,.ns18 .cc-hero-page) .nsh-nut:has(> span){width:40px!important;padding:0!important}
-  :is(.nsh-dau,.ns18 .cc-hero-page) .nsh-nut:has(> span) > span{display:none!important}
-  body.ns18-shell #main-header{background:#0A1B3A!important;border-bottom:0!important;box-shadow:none!important}
+  body.ns18-shell #ns-khoi{display:flex!important;align-items:flex-start!important;gap:12px!important;box-sizing:border-box!important;position:relative!important;z-index:1!important;height:82px!important;margin:-1px 0 0!important;padding:9px var(--le) 0!important;overflow:hidden!important;border-radius:0 0 24px 24px!important;color:#fff!important;
+    background:radial-gradient(110% 130% at 98% 118%,rgba(72,132,206,.75) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important}
+  #ns-khoi .chu{flex:1 1 0!important;min-width:0!important}
+  #ns-khoi .ten{height:27px!important;font-size:20px!important;line-height:27px!important;font-weight:800!important;letter-spacing:-.01em!important;color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #ns-khoi .mo{height:19px!important;margin:3px 0 0!important;font-size:12.5px!important;line-height:19px!important;color:rgba(255,255,255,.82)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #ns-khoi .nut{display:flex!important;align-items:center!important;gap:8px!important;flex:none!important;height:40px!important;margin:3px 0 0!important}#ns-khoi .nut:empty{display:none!important}
+  #ns-khoi .bam{-webkit-appearance:none!important;appearance:none!important;display:flex!important;align-items:center!important;justify-content:center!important;width:42px!important;height:40px!important;padding:0!important;margin:0!important;border:1px solid rgba(255,255,255,.26)!important;border-radius:var(--bo-o)!important;background:rgba(255,255,255,.13)!important;color:#fff!important;cursor:pointer}
+  #ns-khoi .bam:active{background:rgba(255,255,255,.26)!important}#ns-khoi .bam svg{width:20px!important;height:20px!important;stroke:currentColor!important;fill:none!important;stroke-width:2!important}
+  #ns-khoi .the{display:inline-flex!important;align-items:center!important;gap:7px!important;height:30px!important;padding:0 12px!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:var(--bo-tron)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;font-size:12.5px!important;line-height:16px!important;font-weight:600!important;white-space:nowrap!important}
+  #ns-khoi .the:is(.chua,.dang,.nghi,.het)::before{content:""!important;width:8px!important;height:8px!important;border-radius:50%!important;background:var(--n-300)!important}#ns-khoi .the.dang::before{background:#5FD39A!important}#ns-khoi .the.nghi::before{background:#F2B54A!important}
+  body.ns18-shell:not(.nvai-go) .page.ns18 :is(.nsh-dau,.cc-hero-page){display:none!important}
+  /* công tắc Quản lý / Của tôi: ngoài khối xanh, trọn bề ngang, khác hẳn dải tab navy bên dưới */
+  body.ns18-shell #ns-vai-cho:not(:empty){display:block!important;padding:14px var(--le) 0!important}
+  #ns-vai-cho .ns-vai{display:flex!important;width:100%!important;max-width:none!important;gap:4px!important;margin:0!important;padding:4px!important;border:1px solid var(--vien-2)!important;border-radius:var(--bo-o)!important;background:var(--mat)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  #ns-vai-cho .ns-vai > button{flex:1 1 0!important;height:36px!important;min-width:0!important;padding:0 8px!important;border-radius:9px!important;color:var(--chu-2)!important;font-size:13.5px!important}
+  #ns-vai-cho .ns-vai > button:hover{background:var(--n-50)!important;color:var(--n-800)!important}
+  #ns-vai-cho .ns-vai > button.on{background:var(--n-100)!important;color:var(--n-900)!important;font-weight:700!important}
+  body.ns18-shell #main-header{background:#0A1B3A!important;border-bottom:0!important;box-shadow:0 1px 0 #0A1B3A!important}
   body.ns18-shell #main-header .header-inner{max-width:none!important;padding:10px var(--le)!important}
   body.ns18-shell .cc-header-row{gap:10px!important}
-  body.ns18-shell #cc-header-home-btn{margin:0!important}
 }
 /* ánh sáng nền đầu trang + trang mới hiện êm (chỉ độ mờ: không tạo khung chứa cho hộp position:fixed) */
 body.ns18-shell::before{content:"";position:fixed;inset:0 0 auto 0;height:340px;z-index:-1;pointer-events:none;background:radial-gradient(70% 100% at 78% 0%,rgba(59,125,196,.13),transparent 70%),linear-gradient(180deg,#E9F1FA 0%,rgba(244,247,251,0) 100%)}
 @keyframes nsHien{from{opacity:0}to{opacity:1}}
-@keyframes nsTroi{from{transform:translateY(8px)}to{transform:none}}
-.page.ns18.active{animation:nsHien .2s ease-out}
-.page.ns18.active > :is(.nsh-dau,.cc-hero-page):first-child{animation:nsTroi .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes nsHopLen{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 .nsh-hop{animation:nsHopLen .26s cubic-bezier(.2,.85,.25,1)}
 .nsh-nen{animation:nsHien .18s ease-out}

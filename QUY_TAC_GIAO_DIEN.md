@@ -40,6 +40,12 @@ Tên trang 20 (PC 24)/800 · tên mục 16/800 · nội dung 14–14,5 · nhãn 
 - Biểu tượng: SVG nét 2px, viewBox 24, `stroke=currentColor`, bo tròn đầu nét; KHÔNG emoji, không hình nhiều màu. Một việc dùng đúng một hình ở mọi nơi (menu, trang chủ, tiêu đề). Lấy hình bằng `nsIc('tên')` (js/core/14-thanh-phan.js); ký hiệu chữ ✓ ✕ ⚠ → › còn sót trong dữ liệu được tự đổi lúc hiện.
 - Hỏi/báo: `await appConfirm(câu,{title,okLabel,danger})`, `await nsHoiChu({tieuDe,moTa,macDinh,nut,batBuoc,nhieuDong})` (chuỗi, hoặc null khi hủy), `dycHoiLyDo(tiêu đề, nút)`, `nsToast(câu,loại)`. KHÔNG dùng alert/confirm/prompt của trình duyệt.
 
+## 5b. Khối tên trang trên điện thoại [v19.3]
+- Cả app dùng MỘT khối `#ns-khoi` (js/core/18-bang-trang.js) cố định dưới đầu app, cao 82px như nhau ở mọi trang, kể cả Trang chủ. Đổi trang chỉ đổi chữ. Trang mới vẫn khai `.nsh-dau` (tên + 1 dòng mô tả + nút biểu tượng) làm con đầu tiên; tệp này tự chép sang.
+- Trong khối CHỈ có tên trang, một dòng mô tả và tối đa 2 nút biểu tượng. Công tắc Quản lý / Của tôi, tab, số liệu, giờ ca… nằm NGOÀI khối.
+- Tên và mô tả vừa một hàng ở máy rộng 360. Không thêm nút Trang chủ ở đầu app (đã có ở thanh dưới).
+- KHÔNG hiệu ứng hiện dần/trượt cho trang hay khối này.
+
 ## 6. Không được có
 Vòng tròn/vòng cung/chấm trang trí trong băng đầu, màn đăng nhập, màn chờ · thẻ hay khối bên dưới trồi lên, đè lên băng đầu.
 Thanh/viền đè lên nhau · khối lệch mép · chữ bị cắt · ô cao thấp khác nhau trong một hàng · trang cuộn ngang · thanh cuộn kép · nút dính nhau (<8px) · nội dung chui dưới thanh dưới · vùng trống lớn vô nghĩa · nhấp nháy khi vẽ lại (giữ nội dung cũ tới khi có mới).

@@ -2,7 +2,7 @@
    1 thanh hành động dính liền thanh dưới · 2 mờ mép dải tab/chip · 3 ô số cùng một thứ tự · 4 sửa riêng từng màn */
 @layer ns{
 /* css/22 (ngoài lớp) vẫn chạy ns18PageIn có transform "both" → .page thành khung chứa, hộp/thanh position:fixed bên trong lệch chỗ. Chỉ giữ đổi độ mờ. */
-body.ns18-shell .page.ns18.active{animation:nsHien .2s ease-out!important}
+body.ns18-shell .page.ns18.active{animation:none!important}
 
 /* ───── 1. THANH HÀNH ĐỘNG Ở ĐÁY: trọn bề ngang, liền với thanh dưới, nội dung luôn cuộn qua khỏi nó ───── */
 @media (max-width:899px){

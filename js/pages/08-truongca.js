@@ -83,7 +83,9 @@ function tcUpdateHero(){
   const lanVao=ds.find(l=>l.loai==='Vào ca');
   const dangNghi=!!(cuoi && cuoi.loai==='Ra giữa ca');
   const daRa=!!(!_tcState.trongCa && cuoi && cuoi.loai==='Ra ca');
-  if(the) the.setAttribute('data-tt', dangNghi?'nghi':daRa?'het':_tcState.trongCa?'dang':'chua');
+  const _tt=dangNghi?'nghi':daRa?'het':_tcState.trongCa?'dang':'chua', theCa=document.querySelector('#page-chamcong .ccx-ca');
+  if(the) the.setAttribute('data-tt', _tt);
+  if(theCa) theCa.setAttribute('data-tt', _tt);   // [v19.3] thẻ giờ ca dưới khối tên trang
   if(_tcState.trongCa && _tcState.gioVao){
     const v=new Date(_tcState.gioVao);
     st.textContent=dangNghi?'Đang nghỉ giữa ca':'Đang trong ca';

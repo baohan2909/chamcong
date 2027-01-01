@@ -1088,3 +1088,4 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - **Chưa làm:** mật khẩu mặc định và số tài khoản nhận tiền còn viết trong mã (kho công khai) → cần chuyển lên máy chủ.
 - v19.1: mọi `<script src>` có `defer` (thẻ mới BẮT BUỘC có `defer`); `sw.js` giữ sẵn css/js có `?v=` trong máy, hỏi lại máy chủ ngầm → mỗi lần phát hành PHẢI nâng `?v=` ở index.html, `CACHE_VERSION` (sw.js), `sys.cache_version` (02-system.js) rồi mới đặt `app_settings`.
 - v19.2: bỏ vòng tròn trang trí ở băng đầu/đăng nhập/màn chờ; thẻ không còn trồi lên đè băng đầu (Trang chủ, Chấm công).
+- v19.3: một khối tên trang cố định cho cả app trên điện thoại (#ns-khoi, js/core/18-bang-trang.js), cao bằng nhau, hết giật/lằn trắng khi đổi trang; bỏ nút Trang chủ ở đầu app; công tắc Quản lý / Của tôi ra ngoài khối xanh (#ns-vai-cho); giờ ca đang làm thành thẻ riêng (.ccx-ca).

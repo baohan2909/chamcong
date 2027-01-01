@@ -75,17 +75,13 @@
   background-image:radial-gradient(70% 190% at 92% -30%,rgba(96,150,222,.62) 0%,rgba(59,125,196,.26) 40%,transparent 68%),linear-gradient(118deg,#071330 0%,#0C2148 46%,#163B6C 100%)!important;background-repeat:no-repeat!important;background-size:auto!important;background-position:0 0!important}
 .hub-ngay{margin:5px 0 0!important;font-size:14px!important;line-height:20px!important;color:rgba(255,255,255,.76)!important}
 @media (max-width:899px){
-  /* đầu trang + lời chào = MỘT khối navy tràn viền; lưới thẻ nằm hẳn bên dưới, không đè */
-  #page-home.ns18 .hub-topbar{position:sticky!important;top:0!important;z-index:6!important;margin:-14px calc(-1*var(--le)) 0!important;padding:calc(10px + env(safe-area-inset-top)) var(--le) 10px!important;border:0!important;background:#0A1B3A!important;box-shadow:none!important}
-  #page-home.ns18 .hub-uname{color:#fff!important}
-  #page-home.ns18 .hub-urole{color:rgba(255,255,255,.72)!important}
-  #page-home.ns18 .hub-avatar{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}
-  #page-home.ns18 .hub-bell{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}
-  #page-home.ns18 .hub-bell svg{stroke:#fff!important}
-  #page-home.ns18 .hub-head{margin:-1px calc(-1*var(--le)) 0!important;padding:10px var(--le) 24px!important;border-radius:0 0 26px 26px!important;box-shadow:0 4px 14px rgba(10,27,58,.10)!important;
-    background-image:radial-gradient(110% 120% at 98% 116%,rgba(72,132,206,.78) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important;background-size:auto!important;background-position:0 0!important}
-  #page-home.ns18 .hub-head > *{max-width:none!important}
-  .hub-luoi{position:relative!important;z-index:1!important;margin-top:18px!important}
+  /* [v19.3] Trang chủ dùng chung đầu app + khối tên trang (#ns-khoi) với mọi trang; ở đây chỉ còn câu hỏi xưng hô (nếu chưa chọn) */
+  #page-home.ns18 :is(.hub-topbar,.hub-head-title,.hub-ngay){display:none!important}
+  #page-home.ns18 .hub-head{margin:0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+  #page-home.ns18 .hub-head .hub-dx{margin:0 0 14px!important;padding:10px 14px!important;border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important;background:var(--mat)!important}
+  #page-home.ns18 .hub-head .hub-dx .t{color:var(--chu-2)!important;flex:1 1 auto!important}
+  #page-home.ns18 .hub-head .hub-dx button{border-color:var(--vien-2)!important;background:var(--n-50)!important;color:var(--n-800)!important}
+  #page-home.ns18 .hub-luoi{margin:0!important}
 }
 #page-home.ns18 .hub-head::before,#page-home.ns18 .hub-head::after{display:none!important}
 #page-home.ns18 .hub-head-title{margin:0!important;font-size:25px!important;line-height:32px!important;font-weight:800!important;letter-spacing:-.015em!important;color:#fff!important;text-shadow:none!important}

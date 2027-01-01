@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v19.2',
+  'sys.cache_version': 'v19.3',
   // [v10.85] Lịch ca
   'lc.cho_phep_tuan_hien_tai': false
 };
@@ -408,13 +408,13 @@ function goToPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
-  // [v13.43] HOME HUB: ẩn main-header + bottom-nav (hub có header riêng).
+  // [v19.3] Trang chủ dùng chung đầu app + khối tên trang với mọi trang (không còn đầu trang riêng).
   // [v19] Đơn hàng Online dùng đầu trang chung như mọi trang.
   // Các page khác: hiện lại (nvai sẽ tự ẩn bottom-nav qua nvaiPageInit).
   const _mh = document.getElementById('main-header');
   const _bn = document.getElementById('bottom-nav');
   if (page === 'home') {
-    if (_mh) _mh.style.display = 'none';
+    if (_mh) _mh.style.display = 'block';
     if (_bn) _bn.style.display = 'none';
     if (page === 'home' && typeof hubRenderHeader === 'function') hubRenderHeader();
   } else {
@@ -488,6 +488,7 @@ function goToPage(page){
   if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.281] Hoa hồng quản trị
   if(page!=='nhansu') stopNSPolling();
   if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(currentPage); // [v18] tô sáng mục sidebar đang mở
+  if(typeof nsBangTrang==='function') nsBangTrang(currentPage); // [v19.3] đổi chữ ở khối tên trang cố định
   if(typeof nsTabsVai==='function') nsTabsVai(currentPage); // [v19] công tắc Quản lý / Của tôi trong băng đầu (chỉ khi thấy ≥2 màn cùng chủ đề)
   if(typeof nsGhiTrang==='function') nsGhiTrang(); // [v19] ghi lịch sử trang cho nút lùi (js/core/17-quay-lai.js)
 }
@@ -1221,7 +1222,6 @@ function khoiDongApp(){
     _show('nav-bangiao-ql');
     _show('nav-muanon-admin');
     _show('nav-admin');
-    _show('cc-header-home-btn');   // [v13.43] nút về Hub
     
     // Menu Tài khoản: show các mục ADMIN
     _show('menu-admin');

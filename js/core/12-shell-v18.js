@@ -164,6 +164,11 @@
   }
   window.nsTabsVai = function (page) {
     var trang = document.getElementById('page-' + page); if (!trang) return;
+    // [v19.3] điện thoại: công tắc nằm ở #ns-vai-cho, NGOÀI khối xanh, đứng yên khi đổi trang; máy tính: trong băng của trang
+    var cho = document.getElementById('ns-vai-cho'), dt = !!(cho && window.nsLaDienThoai && window.nsLaDienThoai());
+    function dua(d) { if (!cho) return; if (d && dt) cho.replaceChildren(d); else cho.textContent = ''; }
+    var san = trang.querySelector('.ns-vai:not(.ns-tabs-vai)');   // Đơn hàng Online: công tắc viết sẵn trong HTML
+    dua(san ? san.cloneNode(true) : null);
     if (_ngheTab) { _ngheTab.disconnect(); _ngheTab = null; }
     var cu = trang.querySelector('.ns-tabs-vai'); if (cu) cu.remove();
     if (page === 'theodoi' || !document.body.classList.contains('ns18-shell')) return;
@@ -178,6 +183,7 @@
     if (dang === -1) return;
     // Trang dựng băng bằng JS (có khi dựng lại sau khi tải xong) → theo dõi để gắn lại, chạy trước khi trình duyệt vẽ nên không nháy.
     var dai = _daiTab(m, t, dang, true);
+    if (dt) { dua(dai); return; }
     function dat() { var b = trang.querySelector('.nsh-dau,.cc-hero-page'); if (b && dai.parentNode !== b) b.appendChild(dai); }
     dat();
     if (typeof MutationObserver !== 'undefined') { _ngheTab = new MutationObserver(dat); _ngheTab.observe(trang, { childList: true, subtree: true }); }
@@ -507,6 +513,7 @@
   window.ns18TearDownShell = function () {
     window._nsShellKy = null;
     document.body.classList.remove('ns18-shell');
+    var _vc = document.getElementById('ns-vai-cho'); if (_vc) _vc.textContent = '';
     var _mtc = document.getElementById('meta-theme-color'); if (_mtc) _mtc.setAttribute('content', '#0A1B3A'); // trả màu cũ khi đăng xuất
     
     [SIDEBAR_ID, BNAV_ID, DRAWER_ID, DRBG_ID].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
