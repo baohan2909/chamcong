@@ -5,18 +5,8 @@
 .hub-nhanh{display:none!important}
 @media (min-width:900px){
 
-/* ───── 1. DẢI "QUẢN LÝ / CỦA TÔI" TRONG BĂNG TÊN TRANG ───── */
-.page.ns18 :is(.nsh-dau,.cc-hero-page,.cmdbar) > .ns-tabs-vai{position:absolute!important;z-index:2!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important;max-width:60%!important;margin:0!important;padding:4px!important;gap:2px!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:13px!important;background:rgba(7,19,48,.42)!important}
-.page.ns18 :is(.nsh-dau,.cc-hero-page,.cmdbar) > .ns-tabs-vai .nsh-tab{min-width:108px!important;height:36px!important;color:rgba(255,255,255,.82)!important;background:transparent!important}
-.page.ns18 :is(.nsh-dau,.cc-hero-page,.cmdbar) > .ns-tabs-vai .nsh-tab:hover{color:#fff!important;background:rgba(255,255,255,.1)!important}
-.page.ns18 :is(.nsh-dau,.cc-hero-page,.cmdbar) > .ns-tabs-vai .nsh-tab.on{color:var(--n-800)!important;background:#fff!important;box-shadow:0 0 16px rgba(150,195,245,.45)!important}
-#page-muanon-admin .cc-hero-page > .ns-tabs-vai{right:84px!important}
 /* băng có một dòng cũng cao bằng băng hai dòng → đổi trang không bị giật */
-.page.ns18 :is(.nsh-dau,.cc-hero-page){min-height:96px!important}
-.page.ns18 :is(.nsh-dau,.cc-hero-page):not(:has(> div:not(.ns-tabs-vai) > :is(div,button))){display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important}
-.page.ns18 .dh-hero{display:flex!important;flex-direction:row!important;align-items:center!important}
-/* Tài khoản: thẻ hồ sơ cùng nền với băng tên trang */
-#page-taikhoan .tk-ho-so{padding:22px 26px!important;background:var(--vong) right -170px top -250px/620px 620px no-repeat,radial-gradient(70% 190% at 92% -30%,rgba(96,150,222,.62) 0%,rgba(59,125,196,.26) 40%,transparent 68%),linear-gradient(118deg,#071330 0%,#0C2148 46%,#163B6C 100%)!important}
+.page.ns18 :is(.nsh-dau,.cc-hero-page){min-height:96px!important;align-content:center!important}
 
 /* ───── 2. DẢI TAB: ôm theo chữ, không giãn hết hàng ───── */
 :is(#ns-pc,.page) .nsh-tabs:not(.ns-tabs-vai){display:flex!important;width:fit-content!important;max-width:100%!important}
