@@ -80,11 +80,3 @@
 /* badge deadline: amber legacy → gold; quá hạn → đỏ */
 #page-bangiao-ql.ns18 .bgql-deadline{background:rgba(203,164,90,.18)!important;color:#8a6a1f!important;border-color:rgba(203,164,90,.4)!important}
 #page-bangiao-ql.ns18 .bgql-deadline.past{background:rgba(198,55,60,.12)!important;color:var(--red)!important}
-
-/* ============================================================
-   [v18.17-uplift] NÂNG CẤP MOBILE — Bàn giao · Checklist
-   ============================================================ */
-@media (max-width:899px){
-  /* Header subtabs gọn */
-  #page-bangiao.ns18 .bg-subtab{padding:9px 12px!important;font-size:12.5px!important}
-}

@@ -51,8 +51,6 @@
 }
 .adm2-stat-icon svg { width:18px; height:18px; }
 
-.adm2-stat-icon.amber { background:#FFFBEB; color:#D97706; }
-
 .adm2-stat-icon.teal { background:#F0FDFA; color:#0F766E; }
 
 .adm2-stat-suffix { font-size:12px; color:#9CA3AF; font-weight:400; margin-left:4px; }

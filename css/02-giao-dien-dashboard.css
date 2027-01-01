@@ -74,9 +74,6 @@
 .lc-day-card { overflow:visible !important; }
 .lc-slot { background:white; border:1.5px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px; }
 
-/* Autocomplete CH tràn ra ngoài [FIX v9 #4] */
-.lc-ch-sug { position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:1000; background:white; border:0.5px solid var(--border); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.15); max-height:180px; overflow-y:auto; display:none; }
-
 /* ── TAB CON TRONG LỊCH NV [FIX v9 #5] ── */
 .lcnv-subtabs { display:flex; margin:12px 14px 0; background:white; border-radius:12px; padding:4px; gap:4px; box-shadow:var(--shadow); }
 .lcnv-subtab  { flex:1; padding:9px 4px; border-radius:9px; border:none; font-size:12px; font-weight:600; cursor:pointer; text-align:center; color:var(--text-m); background:transparent; transition:all .15s; position:relative; -webkit-tap-highlight-color:transparent; }

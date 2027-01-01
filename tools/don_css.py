@@ -166,7 +166,6 @@ def bo_cmt_js(t):   # chỉ bỏ chú thích chiếm trọn dòng (chắc ăn)
     return re.sub(r'^\s*/\*(?:(?!\*/).)*?\*/\s*$', '', t, flags=re.M | re.S)
 NOI = re.sub(r'<!--.*?-->', '', HTML, flags=re.S) + '\n' + '\n'.join(bo_cmt_js(t) for t in JS.values())
 TU = {w.lower() for w in re.findall(r'[-\w]+', NOI)}
-TU |= {x for w in list(TU) for x in (w.strip('-'),)}
 # tên ghép động: 'dau-'+x, `dau-${x}`, `dau-${x}-duoi`, x+'-duoi' → mẫu (đầu, đuôi)
 BIEN = r'(?:\$\{[^{}]*\}|[\'"`]\s*\+\s*[\w.$\[\]]+(?:\([^()]*\))?\s*\+\s*[\'"`])'
 MAU = {(m.group(1).lower(), m.group(2).lower()) for m in re.finditer(r'(?<![-\w])([-\w]+)' + BIEN + r'([-_][-\w]+)', NOI)}

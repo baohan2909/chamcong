@@ -64,7 +64,7 @@ body.ns18-shell .ns18 :is(.ns-subtab-badge,.chk-subtab-count,.bh-ql-tab-count):n
   border-radius:9px!important;background:var(--magenta)!important;color:#fff!important;font-size:10.5px!important;
   font-weight:800!important;line-height:18px!important;text-align:center;box-shadow:none!important;border:none!important;margin:0!important}
 body.ns18-shell .ns18 .bh-ql-tab-count:not(#_){background:rgba(20,33,58,.10)!important;color:var(--ink-2)!important}
-body.ns18-shell .ns18 .bh-ql-tab.active .bh-ql-tab-count:not(#_){background:rgba(255,255,255,.22)!important;color:#fff!important}
+
 @media (min-width:900px){
   body.ns18-shell .ns18 :is(.chk-subtab,.lcql-mode-tab,.gcql-mode-tab,.adm2-tab,.dh-subnav-btn,.dh-ql-tab,.ns-subtab,.lcnv-subtab,.bh-ql-tab):not(#_){height:34px!important;min-height:34px!important}
 }
@@ -118,10 +118,7 @@ body.ns18-shell .ns18 :is(.stat-lbl,.dash-kpi-lbl,.ns-stat-lbl,.bh-ql-stat .l,.l
 
 /* Bán hàng (máy tính): 3 khung Live / Lịch sử / Dashboard bị luật display:grid!important
    ép HIỆN cùng lúc → chữ "Hiện không có phiên…" chồng lên nhau. Khung đang ẩn phải ẩn. */
-#page-banhang.ns18 #bh-view-qlbh > .bh-ql-content[style*="none"]:not(#_),
-body.ns18-shell #bh-ql-content-history[style*="none"]:not(#_),
-body.ns18-shell #bh-ql-content-live[style*="none"]:not(#_){display:none!important}
-body.ns18-shell .bh-ql-content > div:only-child:not(.bh-live-card):not(.bh-hist-card){grid-column:1/-1}
+body.ns18-shell #bh-ql-content-history[style*="none"]:not(#_),body.ns18-shell #bh-ql-content-live[style*="none"]:not(#_){display:none!important}
 
 /* Lịch ca quản lý (máy tính): tab + thẻ số + ô tìm chỉ chiếm nửa trái → giãn đủ ngang như băng tiêu đề */
 /* Máy tính: các khối bị giới hạn 420–820px (tab, lọc, thẻ số) trong khi băng tiêu đề tràn ngang

@@ -58,10 +58,7 @@
 
 /* ─── VIEW QLBH: header + tab ─── */
 
-#page-banhang.ns18 .bh-ql-tab{color:var(--ink-2)}
-#page-banhang.ns18 .bh-ql-tab.active{color:var(--teal-deep)!important;border-bottom-color:var(--teal)!important;font-weight:800}
 #page-banhang.ns18 .bh-ql-tab-count{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
-#page-banhang.ns18 .bh-ql-tab.active .bh-ql-tab-count{background:var(--teal-deep)!important;color:#fff!important}
 
 /* ─── VIEW QLBH: filter ─── */
 
@@ -77,7 +74,7 @@
 #page-banhang.ns18 .bh-ql-bulk-text strong{color:var(--magenta)!important}
 
 /* ─── VIEW QLBH: nội dung (live / lịch sử / dashboard) ─── */
-#page-banhang.ns18 .bh-ql-content{padding:0}
+
 #page-banhang.ns18 .bh-live-card{background:var(--surface)!important;border:1px solid var(--line)!important;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent)!important;background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent))!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
 #page-banhang.ns18 .bh-live-card.hot{border-left-color:var(--magenta)!important;background:var(--pink-card)!important}
 #page-banhang.ns18 .bh-live-card.has-yc{border-left-color:var(--gold)!important;background:#FCF6E9!important}
