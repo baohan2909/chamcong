@@ -12,7 +12,7 @@
  *   4. User bấm → skipWaiting + reload
  */
 
-const CACHE_VERSION = 'nonson-v19.0';
+const CACHE_VERSION = 'nonson-v19.1';
 const CACHE_NAME = `nonson-cache-${CACHE_VERSION}`;
 // [ỔN ĐỊNH v18.49] Cache RIÊNG cho model khuôn mặt (self-host ~7.8MB) — BỀN qua mọi lần deploy
 // (KHÔNG bị xoá khi đổi CACHE_VERSION). Chỉ đổi khi CHÍNH model đổi → khỏi tải lại 7.8MB mỗi deploy.
@@ -100,6 +100,13 @@ self.addEventListener('fetch', event => {
     return;
   }
   
+  // [v19.1] css/js của app (có ?v=) → dùng NGAY bản trong máy, đồng thời hỏi lại máy chủ ngầm.
+  //   Tên kho đệm đổi theo CACHE_VERSION nên bản mới luôn nạp tệp mới (mỗi lần phát hành PHẢI nâng ?v=).
+  if (url.origin === self.location.origin && url.search.indexOf('v=') > 0 && /\.(css|js)$/i.test(url.pathname)) {
+    event.respondWith(staleWhileRevalidate(req));
+    return;
+  }
+
   // Default: try cache, fallback network
   event.respondWith(
     caches.match(req).then(r => r || fetch(req))
