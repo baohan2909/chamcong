@@ -302,6 +302,13 @@ body.ns18-shell #page-lichca.ns18 .lc-header{border-radius:var(--r)!important;}
     margin-left:0!important;margin-right:0!important;
   }
 }
+/* hộp hướng dẫn tab Đơn nghỉ (inline hồng legacy) — thẳng lề + màu v18 */
+#page-lichca.ns18 #lcnv-sub-nghi > div[style*="border:1px solid color-mix(in srgb,#C2185B 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#C2185B 7%,transparent),color-mix(in srgb,#C2185B 7%,transparent))"]{
+  margin:10px 0 0!important;background:var(--pink-card)!important;
+  border-left-color:var(--magenta)!important;border-radius:10px!important;
+  color:var(--ink-2)!important;
+}
+#page-lichca.ns18 #lcnv-sub-nghi > div[style*="border:1px solid color-mix(in srgb,#C2185B 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#C2185B 7%,transparent),color-mix(in srgb,#C2185B 7%,transparent))"] strong{color:var(--magenta)!important}
 
 /* ── U1. NAV THÁNG/TUẦN "TRẦN" đồng bộ cả cụm (pattern 23-fix của trang QL)
    — trang NV cũng bỏ card to, căn giữa, nút vuông-bo 34px. ── */

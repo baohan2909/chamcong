@@ -72,7 +72,7 @@ def boc(s, tep, a, b, ctx, lop, cha, luats):
             j = bo_qua(s, j) or j + 1
         if j >= b or s[j] == ';': muc.append(('khac', i, j + 1, None)); i = j + 1; continue
         ten = sach(s[i:j]); k = dong_ngoac(s, j)
-        if ten.startswith('--') or ';' in ten: muc.append(('rac', i, k + 1, None)); i = k + 1; continue   # bộ chọn hỏng → trình duyệt bỏ cả luật
+        if ten.startswith('--') or ';' in re.sub(r'"[^"]*"|\'[^\']*\'', '', ten): muc.append(('rac', i, k + 1, None)); i = k + 1; continue   # bộ chọn hỏng → trình duyệt bỏ cả luật
         if ten.startswith('@'):
             kh = Khoi(); kh.tep, kh.dau, kh.cuoi, kh.ten = tep, i, k + 1, ten
             if re.match(r'@media|@supports|@layer', ten):
