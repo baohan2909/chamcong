@@ -1395,18 +1395,20 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'adm2-sua-log-modal';
-    modal.className = 'ns-hop-phu ns-hop-phu-rong'; modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px';
+    modal.className = 'ns-hop-phu nsh-nen'; modal.style.cssText = 'display:none;z-index:9999';
     modal.innerHTML = `
-      <div style="background:#fff;border-radius:14px;max-width:850px;width:100%;margin:20px auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.2)">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #E5E7EB">
-          <div style="order:0">
-            <div style="font-size:12px;color:#6B7280;margin-bottom:2px" id="adm2-sua-log-sub">--</div>
-            <div style="font-size:16px;font-weight:600;color:#111827" id="adm2-sua-log-title">Sửa lịch chấm công</div>
-          </div>
-          <button class="adm2-btn adm2-btn-ghost ns-hop-x" aria-label="Đóng" onclick="adm2CloseSuaLog()" style="padding:4px 8px;order:99;margin-left:auto">✕</button>
+      <div class="nsh-hop rong" role="dialog" aria-modal="true" aria-labelledby="adm2-sua-log-title">
+        <div class="nsh-hop-dau">
+          <div><h3 id="adm2-sua-log-title">Sửa lịch chấm công</h3><div class="nsh-muc-phu" id="adm2-sua-log-sub">--</div></div>
+          <button class="nsh-icon" aria-label="Đóng" onclick="adm2CloseSuaLog()"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
-        <div id="adm2-sua-log-body"><div class="adm2-empty">Đang tải...</div></div>
+        <div class="nsh-hop-than" id="adm2-sua-log-body"><div class="nsh-trong">Đang tải...</div></div>
+        <div class="nsh-hop-chan">
+          <button class="nsh-nut phu" onclick="adm2CloseSuaLog()">Đóng</button>
+          <button class="nsh-nut phu" onclick="adm2ThemLogPrompt()">+ Thêm log thiếu</button>
+        </div>
       </div>`;
+    modal.addEventListener('click', e => { if (e.target === modal) adm2CloseSuaLog(); });
     document.body.appendChild(modal);
   }
   modal.style.display = 'flex';
@@ -1442,7 +1444,8 @@ function adm2CloseSuaLog() {
 
 async function adm2LoadSuaLogBody() {
   const body = document.getElementById('adm2-sua-log-body');
-  body.innerHTML = '<div class="adm2-empty">Đang tải...</div>';
+  const _khoa = _suaLogState.maNV + '|' + _suaLogState.ngay;   // [v19] tải lại cùng ngày → giữ nội dung cũ (mờ), không nháy
+  if (body.dataset.khoa === _khoa) body.classList.add('gcx-dang-tai'); else body.innerHTML = '<div class="nsh-trong">Đang tải...</div>';
   window._suaChDirty = {};   // [v18.210] reset cờ "đã chọn lại ô cửa hàng" mỗi lần dựng lại danh sách
   try {
     const d = await adm2Rpc('fn_admin_get_logs_ngay', { p_ma_nv: _suaLogState.maNV, p_ngay: _suaLogState.ngay });
@@ -1514,7 +1517,7 @@ async function adm2LoadSuaLogBody() {
     // [v18.102] Ẩn log tự chuyển khi đổi trưởng ca (không cho sửa/hiển thị trong modal Sửa lịch)
     const _logsView = logs.filter(l => !_autoTcById[l.id]);
     const logsHtml = _logsView.length === 0
-      ? '<div class="adm2-empty">Chưa có log chấm công nào trong ngày</div>'
+      ? '<div class="nsh-trong">Chưa có log chấm công nào trong ngày</div>'
       : _logsView.map(l => {
         // [v10.85] Hiển thị value ban đầu: nếu là Đội SALE → tag tím
         const initVal = l.maCH ? ((l.tenCH || l.maCH) + ' (' + l.maCH + ')') : '';
@@ -1531,85 +1534,61 @@ async function adm2LoadSuaLogBody() {
         const _logCbs = cbByCC[l.id] || [];
         const cbBadges = _logCbs.map(cb => {
           const tt = cb.trang_thai;
-          const c  = tt==='DA_DUYET' ? '#15803D' : tt==='TU_CHOI' ? '#B91C1C' : '#B45309';
-          const bg = tt==='DA_DUYET' ? '#DCFCE7' : tt==='TU_CHOI' ? '#FEE2E2' : '#FEF3C7';
+          const c  = tt==='DA_DUYET' ? 'dat' : tt==='TU_CHOI' ? 'loi' : 'cho';
           const _lan = (cb.loai_canh_bao === 'BỔ SUNG CA' && bsLanById[cb.id]) ? (' · Lần ' + bsLanById[cb.id]) : '';
-          return `<span style="display:inline-block;padding:2px 8px;border-radius:5px;background:${bg};color:${c};font-size:10.5px;font-weight:600;margin:3px 4px 0 0">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
+          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
         }).join('');
         return `
-        <div class="adm2-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px;background:#F9FAFB;margin-bottom:8px;border-radius:8px;border:1px solid #E5E7EB">
-          <div style="display:flex;flex-direction:column;align-items:stretch;gap:8px">
-            <div style="flex:1;min-width:200px">
-              <div style="font-weight:600;font-size:13px">${l.loaiText} · ${l.gio}</div>
-              <div style="font-size:11px;color:#6B7280">${chHtml} · ${l.xacNhan} · ${l.soCB} CB</div>
-              ${cbBadges ? `<div style="margin-top:2px">${cbBadges}</div>` : ''}
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center">
-              <input type="time" id="sua-gio-${l.id}" value="${l.gio}" style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;flex:0 0 auto">
-              <select id="sua-loai-${l.id}" style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px">
+        <div class="gcx-log">
+          <div class="gcx-log-dau">
+            <div class="nsh-dong-chu"><b>${l.loaiText} · ${l.gio}</b><span>${chHtml} · ${l.xacNhan} · ${l.soCB} CB</span></div>
+            ${cbBadges ? `<div class="gcx-log-nhan">${cbBadges}</div>` : ''}
+          </div>
+          <div class="gcx-log-o">
+            <div class="nsh-truong"><label for="sua-gio-${l.id}">Giờ</label><input type="time" class="nsh-o" id="sua-gio-${l.id}" value="${l.gio}"></div>
+            <div class="nsh-truong"><label for="sua-loai-${l.id}">Loại ca</label><select class="nsh-o" id="sua-loai-${l.id}">
                 ${LOAI_OPTIONS.map(o => `<option value="${o}" ${o===l.loai?'selected':''}>${LOAI_TEXT[o]}</option>`).join('')}
-              </select>
-              <div style="position:relative;flex:0 0 auto">
-                <input type="text" id="sua-ch-inp-${l.id}" value="${adm2Esc(initVal)}"
+              </select></div>
+            <div class="nsh-truong gcx-o-ch"><label for="sua-ch-inp-${l.id}">Cửa hàng</label><input type="text" class="nsh-o" id="sua-ch-inp-${l.id}" value="${adm2Esc(initVal)}"
                   oninput="suaCHOnInput('${l.id}')" onfocus="suaCHShowSug('${l.id}')" onblur="suaCHHideSug('${l.id}')"
-                  placeholder="Mã CH / Đội SALE" autocomplete="off"
-                  style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;width:160px;box-sizing:border-box">
+                  placeholder="Mã CH / Đội SALE" autocomplete="off">
                 <input type="hidden" id="sua-ch-${l.id}" value="${adm2Esc(l.maCH || '')}">
-                <div id="sua-ch-sug-${l.id}" style="display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.15);margin-top:4px;max-height:240px;overflow-y:auto;z-index:100;min-width:280px"></div>
-              </div>
-              <select id="sua-cv-${l.id}" style="padding:5px 4px;border:1px solid #D1D5DB;border-radius:6px;font-size:11px;max-width:120px">
+                <div class="gcx-sug" id="sua-ch-sug-${l.id}" style="display:none"></div></div>
+            <div class="nsh-truong"><label for="sua-cv-${l.id}">Chức vụ ca</label><select class="nsh-o" id="sua-cv-${l.id}">
                 <option value="">— Chức vụ —</option>
                 ${CV_CA_OPT.map(o => '<option value="'+o+'" '+(o===_cvCa0?'selected':'')+'>'+o+'</option>').join('')}
-              </select>
-              <label title="Đánh dấu trưởng ca" style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#0F766E;cursor:pointer;user-select:none;white-space:nowrap"><input type="checkbox" id="sua-tc-${l.id}" ${_tcMap[l.id]?'checked':''} style="width:15px;height:15px;accent-color:#0F766E;cursor:pointer">TC</label>
-              <div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center">
-                <button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2SuaLog('${l.id}','${_suaLogState.ngay}')">Lưu</button>
-                <button class="adm2-btn adm2-btn-danger adm2-btn-sm" onclick="adm2XoaLog('${l.id}')">Xóa</button>
-                ${(function(){ var cd=_logCbs.filter(function(cb){return cb.trang_thai!=='DA_DUYET';}); return cd.length ? '<button class="adm2-btn adm2-btn-primary adm2-btn-sm" style="background:#0F766E;border-color:#0F766E;white-space:nowrap" onclick="adm2DuyetLogCB(\''+cd.map(function(c){return c.id;}).join(',')+'\')">✓ Duyệt</button>' : ''; })()}
-              </div>
-            </div>
+              </select></div>
           </div>
           <!-- [v10.85] Field CH thực khi đã chọn Đội SALE -->
-          <div id="sua-chthuc-wrap-${l.id}" style="display:${initIsDoi?'':'none'};padding:10px 12px;background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:8px">
-            <label style="display:block;font-size:11px;font-weight:600;color:#115E59;margin-bottom:4px">
-              Cửa hàng NV đang hỗ trợ <span style="color:#DC2626">*</span>
-            </label>
-            <div style="position:relative">
-              <input type="text" id="sua-chthuc-inp-${l.id}" placeholder="Gõ mã CH hoặc tên CH thực tế..." autocomplete="off"
-                oninput="suaCHThucOnInput('${l.id}')" onfocus="suaCHThucShowSug('${l.id}')" onblur="suaCHThucHideSug('${l.id}')"
-                style="width:100%;padding:8px;border:1px solid #D1D5DB;border-radius:6px;font-size:13px;background:#fff;box-sizing:border-box">
+          <div class="gcx-chthuc" id="sua-chthuc-wrap-${l.id}" style="display:${initIsDoi?'':'none'}">
+            <div class="nsh-truong gcx-o-ch">
+              <label for="sua-chthuc-inp-${l.id}">Cửa hàng NV đang hỗ trợ <em class="gcx-sao">*</em></label>
+              <input type="text" class="nsh-o" id="sua-chthuc-inp-${l.id}" placeholder="Gõ mã CH hoặc tên CH thực tế..." autocomplete="off"
+                oninput="suaCHThucOnInput('${l.id}')" onfocus="suaCHThucShowSug('${l.id}')" onblur="suaCHThucHideSug('${l.id}')">
               <input type="hidden" id="sua-chthuc-${l.id}" value="">
-              <div id="sua-chthuc-sug-${l.id}" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.15);margin-top:4px;max-height:240px;overflow-y:auto;z-index:100"></div>
+              <div class="gcx-sug" id="sua-chthuc-sug-${l.id}" style="display:none"></div>
             </div>
-            <div style="font-size:11px;color:#0F766E;margin-top:5px;line-height:1.4">
-              Bản ghi này sẽ lưu vào CH thực, ghi chú prefix "<b>[Đội SALE X] hỗ trợ ...</b>"
-            </div>
+            <div class="gcx-ghi-chu">Bản ghi này sẽ lưu vào CH thực, ghi chú prefix "<b>[Đội SALE X] hỗ trợ ...</b>"</div>
+          </div>
+          <div class="gcx-log-nut">
+            <label class="gcx-tich" title="Đánh dấu trưởng ca"><input type="checkbox" id="sua-tc-${l.id}" ${_tcMap[l.id]?'checked':''}><span>Trưởng ca</span></label>
+            <button class="nsh-nut nguy-phu nho" onclick="adm2XoaLog('${l.id}')">Xóa</button>
+            ${(function(){ var cd=_logCbs.filter(function(cb){return cb.trang_thai!=='DA_DUYET';}); return cd.length ? '<button class="nsh-nut phu nho" onclick="adm2DuyetLogCB(\''+cd.map(function(c){return c.id;}).join(',')+'\')">Duyệt</button>' : ''; })()}
+            <button class="nsh-nut nho" onclick="adm2SuaLog('${l.id}','${_suaLogState.ngay}')">Lưu</button>
           </div>
         </div>`;
       }).join('');
 
     const cbsHtml = cbs.length === 0 ? '' : `
-      <div style="margin-top:16px;padding:10px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px">
-        <div style="font-size:12px;font-weight:600;color:#9A3412;margin-bottom:6px">Cảnh báo trong ngày:</div>
-        ${cbs.map(cb => `
-          <div style="font-size:12px;margin-bottom:4px">
-            <span style="color:${cb.trangThai==='DA_DUYET'?'#16A34A':cb.trangThai==='TU_CHOI'?'#DC2626':'#92400E'};font-weight:600">[${cb.trangThai}]</span>
-            ${adm2Esc(cb.loaiCB)} ${cb.giaiTrinh?'· GT: '+adm2Esc(cb.giaiTrinh):''}
-          </div>`).join('')}
+      <div class="gcx-cb-ngay"><div class="nsh-muc-ten">Cảnh báo trong ngày:</div>
+        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(cb.loaiCB)}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
       </div>`;
 
-    body.innerHTML = `
-      ${logsHtml}
-      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #E5E7EB;flex-wrap:wrap">
-        <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2ThemLogPrompt()">+ Thêm log thiếu</button>
-        <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2CloseSuaLog()">Đóng</button>
-      </div>
-      ${cbsHtml}
-      <div style="margin-top:12px;font-size:11px;color:#9CA3AF">
-        Mọi thao tác sửa đều được ghi <code>audit_log</code> để truy vết.
-      </div>`;
+    body.classList.remove('gcx-dang-tai'); body.dataset.khoa = _khoa;
+    body.innerHTML = `${logsHtml}${cbsHtml}<div class="gcx-ghi-chu">Mọi thao tác sửa đều được ghi <code>audit_log</code> để truy vết.</div>`;
   } catch (e) {
-    body.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: ' + adm2Esc(e.message) + '</div>';
+    body.classList.remove('gcx-dang-tai'); delete body.dataset.khoa;
+    body.innerHTML = '<div class="nsh-bao loi">Lỗi: ' + adm2Esc(e.message) + '</div>';
   }
 }
 
@@ -1696,13 +1675,10 @@ function suaCHShowSug(logId) {
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
     const isDoi = _slLaDiDong(ch.ten_ch || '', ch.ma_ch || '');
-    const tagHtml = isDoi ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>` : '';
-    return `<div onmousedown="event.preventDefault();suaCHPick('${logId}','${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
-       style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${(ch.ten_ch||'').replace(/</g,'&lt;')}${tagHtml}</div>
-      <div style="font-size:10.5px;color:#64748B;margin-top:2px">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
-    </div>`;
+    const tagHtml = isDoi ? '<i>Di động</i>' : '';
+    return `<div class="gcx-sug-dong" onmousedown="event.preventDefault();suaCHPick('${logId}','${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"><div>
+      <b>${(ch.ten_ch||'').replace(/</g,'&lt;')}</b>
+      <span>${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</span></div>${tagHtml}</div>`;
   }).join('');
   sug.style.display = 'block';
 }
@@ -1747,12 +1723,9 @@ function suaCHThucShowSug(logId) {
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch =>
-    `<div onmousedown="event.preventDefault();suaCHThucPick('${logId}','${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
-       style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${(ch.ten_ch||'').replace(/</g,'&lt;')}</div>
-      <div style="font-size:10.5px;color:#64748B;margin-top:2px">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
-    </div>`
+    `<div class="gcx-sug-dong" onmousedown="event.preventDefault();suaCHThucPick('${logId}','${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"><div>
+      <b>${(ch.ten_ch||'').replace(/</g,'&lt;')}</b>
+      <span>${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</span></div></div>`
   ).join('');
   sug.style.display = 'block';
 }
