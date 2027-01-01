@@ -457,13 +457,6 @@ const SETTINGS_SCHEMA = [
     { key:'sys.maintenance_mode',     label:'Chế độ bảo trì (chặn chấm công)', type:'bool', warn:true },
     { key:'sys.maintenance_message',  label:'Thông điệp bảo trì', type:'text' },
   ]},
-  { group: 'checklist', title: 'Kiểm tra cửa hàng', items: [
-    { key:'chk.bat',                  label:'Bật tính năng Kiểm tra cửa hàng', type:'bool' },
-    { key:'chk.nhac_bat',             label:'Bật nhắc cửa hàng chưa gửi checklist', type:'bool' },
-    { key:'chk.gio_nhac',             label:'Giờ nhắc hoàn thành checklist (HH:MM)', type:'text' },
-    { key:'chk.bat_buoc_anh_khan_cap',label:'Bắt buộc ảnh cho sự cố Khẩn cấp', type:'bool' },
-    { key:'chk.tb_quanly',            label:'Gửi thông báo QLNS/Admin khi có vấn đề', type:'bool' },
-  ]},
 ];
 
 let _settingsLoading = false;
@@ -492,7 +485,6 @@ const SETTINGS_GROUP_META = {
   giao_dien:  { icon:'<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>', accent:'#0F766E', tint:'#F0FDFA' },
   he_thong:   { icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>', accent:'#DC2626', tint:'#FEF2F2' },
   hanh_dong:  { icon:'<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>', accent:'#0EA5E9', tint:'#F0F9FF' },
-  checklist:  { icon:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', accent:'#0D9488', tint:'#F0FDFA' },
   lich_ca:    { icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15" r="2" fill="currentColor"/>', accent:'#1D4ED8', tint:'#EFF6FF' },
 };
 
@@ -503,7 +495,6 @@ const SETTINGS_GROUP_LABELS = {
   duyet: 'Thông báo & Duyệt',
   giao_dien: 'Giao diện',
   he_thong: 'Hệ thống',
-  checklist: 'Kiểm tra CH',
   hanh_dong: 'Hành động',
 };
 

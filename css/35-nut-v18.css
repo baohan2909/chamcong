@@ -15,7 +15,7 @@
 body.ns18-shell :is(
   .don-nghi-send, .don-nghi-cancel, .pw-btn, .gt-btn, .app-confirm-btn,
   .bh-md-footer .bh-btn, .adm2-modal-foot .adm2-btn:not(.adm2-btn-sm), .bgql-modal-act .bgql-act,
-  .lc-btn-send, .tn-btn-ok, .yc-bulk-btn, .bsk-refresh, .ls-ph-btn, .dh-btn-tim,
+  .lc-btn-send, .tn-btn-ok, .yc-bulk-btn, .bsk-refresh, .dh-btn-tim,
   #bsc-btn-gui, #bsc-modal button[onclick="dongModalBoSungCa()"],
   #scb-btn-luu, #sua-cb-modal button[onclick="dongModalSuaCB()"],
   #admin-themlog-modal button[onclick="atlConfirm()"],
@@ -30,7 +30,7 @@ body.ns18-shell :is(
   body.ns18-shell :is(
     .don-nghi-send, .don-nghi-cancel, .pw-btn, .gt-btn, .app-confirm-btn,
     .bh-md-footer .bh-btn, .adm2-modal-foot .adm2-btn:not(.adm2-btn-sm), .bgql-modal-act .bgql-act,
-    .lc-btn-send, .tn-btn-ok, .yc-bulk-btn, .bsk-refresh, .ls-ph-btn, .dh-btn-tim,
+    .lc-btn-send, .tn-btn-ok, .yc-bulk-btn, .bsk-refresh, .dh-btn-tim,
     #bsc-btn-gui, #bsc-modal button[onclick="dongModalBoSungCa()"],
     #scb-btn-luu, #sua-cb-modal button[onclick="dongModalSuaCB()"],
     #admin-themlog-modal button[onclick="atlConfirm()"],
@@ -112,14 +112,14 @@ body.ns18-shell .bgql-ms-r:not(#_) button[onclick="bgqlSelectAll()"]{order:1}
 body.ns18-shell div:has(> button[onclick="adm2CloseSuaLog()"]):not(#_) > button[onclick="adm2CloseSuaLog()"]{order:-1}
 
 /* ─── 6. NÚT NHỎ trong thẻ / hàng: 32px, bo 9px, chữ 600 ─── */
-body.ns18-shell :is(.ns-btn-ok, .ns-btn-no, .ls-mini-btn, .btn-mini, .adm2-btn-sm, .nvai-mb-btn, .lsd-btn-mini, .ct-row-del, .ct-reset):not(#_){
+body.ns18-shell :is(.ns-btn-ok, .ns-btn-no, .btn-mini, .adm2-btn-sm, .nvai-mb-btn, .lsd-btn-mini, .ct-row-del, .ct-reset):not(#_){
   min-height:32px!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important;
   border-radius:9px!important;font-weight:600!important;line-height:1.2!important;box-sizing:border-box!important
 }
 body.ns18-shell .ct-row-del:not(#_){min-width:32px!important;display:inline-flex!important;align-items:center;justify-content:center;padding-left:0!important;padding-right:0!important}
 
 /* ─── 7. NÚT TRÊN THANH CÔNG CỤ (đứng cạnh ô nhập/ô chọn 36px): cao bằng ô nhập để thẳng hàng ─── */
-body.ns18-shell :is(.bgql-tool-btn, .bgql-msel-btn, .lsc-btn, .gd-reset-btn, .nvai-new-btn):not(#_){
+body.ns18-shell :is(.bgql-tool-btn, .bgql-msel-btn, .gd-reset-btn, .nvai-new-btn):not(#_){
   min-height:36px!important;height:36px!important;padding-top:0!important;padding-bottom:0!important;
   font-weight:600!important;line-height:1!important;box-sizing:border-box!important;
   display:inline-flex!important;align-items:center;justify-content:center

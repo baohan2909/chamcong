@@ -78,11 +78,6 @@ const PQ_GROUPS = [
     { id:'chiase.gui',    ten:'Chia sẻ bán hàng', gd:true },
     { id:'chiase.quanly', ten:'Quản lý chia sẻ bán hàng' },
   ]},
-  { id:'livestream', ten:'Livestream', quyen:[
-    { id:'livestream.xem',      ten:'Xem Livestream · điểm danh lượt', gd:true },
-    { id:'livestream.kiemsoat', ten:'Kiểm soát Livestream (tần suất / phản hồi / toàn cảnh)' },
-    { id:'livestream.phanhoi',  ten:'Chi tiết phản hồi Livestream' },
-  ]},
   { id:'admin', ten:'Quản trị hệ thống', quyen:[
     { id:'admin.truycap',    ten:'Vào trang Admin (Tổng quan)' },
     { id:'admin.taikhoan',   ten:'Quản lý tài khoản nhân sự', can:['admin.truycap'] },
@@ -102,7 +97,7 @@ const PQ_PRESETS = {
 const PQ_DEF_NV = ['chamcong.tu_cham','giocong.xem_minh','bando.xem','lichca.xem_minh',
                    'donnghi.tao','bangiao.ca','muanon.xem','chuongtrinh.xem','giaodien.dung',
                    // [v18.153] cá nhân/thiết yếu NV-CTV đang thấy hôm nay
-                   'phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
+                   'phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh',
                    'huongdan.xem',    // [v18.170] hướng dẫn chấm công — bật mặc định mọi NV/CTV
                    'hinhanh.gui',     // [v18.232] gửi ảnh cửa hàng
                    'chiase.gui',      // [v18.252] chia sẻ bán hàng
@@ -115,17 +110,17 @@ const PQ_DEFAULT = {
           // [v18.153] QLNS đang thấy hôm nay
           'khuonmat.dangky','bosung.kiemsoat','tn.xem_minh','tu.xem_minh','tu.quanly',
           'hh.xem_minh','hh.quanly',   // [v18.272]
-          'livestream.xem','livestream.kiemsoat','livestream.phanhoi','huongdan.xem'],
+          'huongdan.xem'],
   QLBH:  ['banhang.phien','banhang.dashboard','bangiao.quanly','muanon.xem','muanon.quanly','donnghi.tao',
           'nhansu.giamsat','lichca.hoatdong',
           'nhansu.xem',   // [v18.154] "Tổng quan nhân sự" đổi gate sang nhansu.xem từ v18.32 — bổ sung kẻo bật restrictive là QLBH mất tile
           // [v18.153] QLBH đang thấy hôm nay
-          'khuonmat.dangky','tn.xem_minh','tu.xem_minh','hh.xem_minh','livestream.xem','huongdan.xem'],
+          'khuonmat.dangky','tn.xem_minh','tu.xem_minh','hh.xem_minh','huongdan.xem'],
   CUA_HANG: ['banhang.phien','banhang.dashboard','donhang.nhan','bangiao.ca','muanon.xem','muanon.quanly',
           // [v18.154] các tile QLNS/CUA_HANG mà cửa hàng đang thấy theo vai trò (kẻo bật restrictive là mất)
           'nhansu.xem','lichca.quanly','duyetyc.duyet','nhansu.giamsat','diem.xem',
           // [v18.153] cửa hàng đang thấy hôm nay
-          'giocong.xem_ch','donnghi.xem_ch','livestream.xem','huongdan.xem',
+          'giocong.xem_ch','donnghi.xem_ch','huongdan.xem',
           'hinhanh.gui',    // [v18.232]
           'chiase.gui'],    // [v18.252]
   NV:  PQ_DEF_NV.slice(), CTV: PQ_DEF_NV.slice(),
@@ -172,6 +167,8 @@ let pqTimKq = { chuc_danh:[], nhan_su:[] };  // kết quả autocomplete
 
 // panel quyền
 let pqShowPanel = false;
+// [v19] cấu hình đã lưu có thể còn quyền của phân hệ Livestream đã gỡ → bỏ khi nạp, kẻo đếm thừa
+function pqBoQuyenCu(ds){ return ds.filter(id => String(id).indexOf('livestream.') !== 0); }
 let pqTick = new Set();
 let pqScope = 'canhan';
 let pqKhuVuc = new Set();
@@ -550,7 +547,7 @@ async function pqNapTickTheoGio(){
     const g = pqGio[0];
     if (g.loai === 'chuc_danh'){
       const all = pqAllCD(); const it = all[g.ma] || {};
-      pqTick = new Set(Array.isArray(it.quyen) && it.quyen.length ? it.quyen : pqDefaultFor(g.ma));
+      pqTick = new Set(Array.isArray(it.quyen) && it.quyen.length ? pqBoQuyenCu(it.quyen) : pqDefaultFor(g.ma));
       pqScope = it.pham_vi || pqDefaultScope(g.ma);
       pqKhuVuc = new Set(Array.isArray(it.khu_vuc_phu_trach) ? it.khu_vuc_phu_trach : []);
       pqTenEdit = it.ten_hien_thi || '';
@@ -558,7 +555,7 @@ async function pqNapTickTheoGio(){
       try {
         const { data, error } = await supa.rpc('fn_get_quyen_user', { p_ma: g.ma });
         if (!error && data && data.success !== false){
-          pqTick = new Set(Array.isArray(data.quyen) ? data.quyen : []);
+          pqTick = new Set(Array.isArray(data.quyen) ? pqBoQuyenCu(data.quyen) : []);
           pqScope = data.pham_vi || 'canhan';
           pqKhuVuc = new Set(Array.isArray(data.khu_vuc_phu_trach) ? data.khu_vuc_phu_trach : []);
         } else { pqTick = new Set(); pqScope='canhan'; pqKhuVuc=new Set(); }
