@@ -216,7 +216,11 @@
   #page-chamcong .type-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 @media (min-width:900px) and (max-width:1499px){#page-chamcong .type-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media (max-width:374px){#page-chamcong .ccx-o-anh .ccx-nhan i{display:none!important}#page-chamcong :is(.gps-badge,.selfie-badge){min-width:0!important;padding:0 11px!important}#page-chamcong .cc-hero-time{font-size:37px!important}}
+@media (max-width:374px){#page-chamcong .ccx-o-anh .ccx-nhan i{display:none!important}#page-chamcong :is(.gps-badge,.selfie-badge){min-width:0!important;padding:0 9px!important;font-size:12.5px!important}#page-chamcong .cc-hero-time{font-size:37px!important}
+  /* máy hẹp 360: chữ phụ của 4 thao tác, phong độ và ảnh nằm gọn một dòng */
+  #page-chamcong .type-btn{grid-template-columns:20px minmax(0,1fr)!important;gap:1px 7px!important;padding:8px 4px 8px 9px!important}#page-chamcong .type-btn :is(.t-icon,.t-icon svg){width:20px!important;height:20px!important}#page-chamcong .type-btn .t-sub{letter-spacing:-.015em!important}
+  #page-chamcong .cc-diem{padding:9px 30px 9px 10px!important;gap:10px!important}#page-chamcong .cc-diem-ring{padding:6px 8px!important}#page-chamcong .cc-diem-mota{font-size:12px!important;letter-spacing:-.01em!important}#page-chamcong .cc-diem-xem{right:8px!important}
+  #page-chamcong :is(.gps-btn,.selfie-btn){gap:10px!important}#page-chamcong :is(.gps-icon,.selfie-icon,.selfie-preview){width:38px!important;height:38px!important}#page-chamcong :is(.gps-label,.selfie-text){font-size:14px!important;letter-spacing:-.01em!important}}
 
 /* ═════ 7. TRƯỞNG CA ═════ */
 .nsh-icon.kinh{width:36px!important;height:36px!important;border-color:rgba(255,255,255,.32)!important;background:rgba(255,255,255,.14)!important;color:#fff!important}

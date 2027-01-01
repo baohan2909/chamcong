@@ -222,6 +222,14 @@ button.nsh-dong,.nsh-dong.bam{cursor:pointer}button.nsh-dong:hover,.nsh-dong.bam
   :is(.nsh-tab,.nsh-hop-dau .nsh-icon)::after{content:"";position:absolute;inset:-4px;background:none}
   .nsh-chips{padding-top:5px!important;padding-bottom:5px!important;margin-top:-4px!important;margin-bottom:calc(var(--cach) - 4px)!important}
 }
+/* khung chờ nằm trong một thẻ sẵn có: bỏ viền thẻ con, chỉ còn vạch ngăn (không thẻ lồng thẻ) */
+:is(.nsh-the,.nsh-ds,.gc-table-wrap,.lc-week) .ns18-skel{margin:0!important;padding:0!important}
+:is(.nsh-the,.nsh-ds,.gc-table-wrap,.lc-week) .ns18-skel .sk-card{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+:is(.nsh-the,.nsh-ds,.gc-table-wrap,.lc-week) .ns18-skel .sk-card + .sk-card{border-top:1px solid var(--vien)!important}
+.nsh-o:placeholder-shown{text-overflow:ellipsis}
+/* ô giờ trên điện thoại: bỏ hình đồng hồ của trình duyệt (bấm vào ô vẫn mở bộ chọn) → giờ không bị cắt ở máy hẹp */
+@media (max-width:899px){input[type=time].nsh-o::-webkit-calendar-picker-indicator,.nsh-o input[type=time]::-webkit-calendar-picker-indicator{display:none!important}}
+@media (max-width:374px){.nsh-tab{padding:0 9px!important;font-size:13px!important}select.nsh-o{padding-left:12px!important;padding-right:31px!important;background-position:right 9px center!important}}
 /* JS ẩn bằng style.display='none' hoặc hidden phải luôn thắng khuôn chung */
 :is([class*="nsh-"],.ns18 *):is([style*="display:none"],[style*="display: none"],[hidden]):not(#_){display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

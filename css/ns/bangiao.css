@@ -291,4 +291,5 @@
 @media (min-width:900px){#page-bangiao .chk-quick-ok{flex:none!important}}
 .bgn-loc .nsh-o{min-height:0!important}
 .bg-cf-kv-l{padding:0!important}
+@media (max-width:374px){#page-bangiao .bg-tien-row .bgn-so{width:116px!important;max-width:116px!important;flex:none!important}}
 }

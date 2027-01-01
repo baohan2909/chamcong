@@ -191,6 +191,13 @@
   body.ns18-shell #ns18-bnav .bi.on svg{background:linear-gradient(135deg,#0A1B3A,#1D4A80)!important;stroke:#fff!important;box-shadow:0 0 12px rgba(42,98,159,.4)!important}
   body.ns18-shell #ns18-bnav .bi-dem{top:0!important;left:calc(50% + 5px)!important;min-width:17px!important;height:17px!important;padding:0 4px!important;font-size:10.5px!important;line-height:17px!important;box-shadow:0 0 0 2px #fff!important}
   body.ns18-shell #ns18-bnav.bn6 .bi svg{padding:4px 12px!important}
+  @media (max-width:374px){body.ns18-shell #ns18-bnav.bn6 .bi{font-size:10px!important;letter-spacing:-.02em!important}}
+}
+
+/* đang gõ trên điện thoại, bàn phím chiếm nửa màn: cất thanh dưới + nút dính đáy để ô đang gõ không bị che */
+@media (max-width:899px) and (max-height:560px){
+  body.ns18-shell:has(.page.active :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea):focus) #ns18-bnav{display:none!important}
+  #page-chamcong:has(.ch-input:focus) .submit-wrap{position:static!important}
 }
 
 /* ───── NGĂN "THÊM" ───── */
@@ -219,11 +226,13 @@
 
 /* ───── ĐẦU TRANG (điện thoại) — liền khối navy với băng tên trang ───── */
 @media (max-width:899px){
-  /* vòng cung chạy liền từ thanh đầu xuống băng (#main-app: đủ độ cụ thể thắng luật băng chung có #page-huongdan trong :is) */
-  #main-app .page.ns18.active > :is(.nsh-dau,.cc-hero-page):first-child,
+  /* bản điện thoại của --vong: chỉ giữ chấm sáng ở mép phải, không rơi lên chữ và nút */
+  #main-app,#main-header,.page,#login-screen{--vong:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none'%3E%3Cg stroke='%23A9CBF2' stroke-width='1.6'%3E%3Ccircle cx='500' cy='500' r='92' stroke-opacity='.34'/%3E%3Ccircle cx='500' cy='500' r='170' stroke-opacity='.26'/%3E%3Ccircle cx='500' cy='500' r='258' stroke-opacity='.18'/%3E%3Ccircle cx='500' cy='500' r='356' stroke-opacity='.12'/%3E%3Ccircle cx='500' cy='500' r='464' stroke-opacity='.08'/%3E%3C/g%3E%3Cg fill='%23D6E7FB'%3E%3Ccircle cx='556' cy='661' r='4' fill-opacity='.85'/%3E%3Ccircle cx='639' cy='597' r='4.500' fill-opacity='.9'/%3E%3C/g%3E%3C/svg%3E")}
+  /* vòng cung chạy liền từ thanh đầu xuống băng (:is(#main-app,body): vài trang nằm ngoài #main-app; đủ độ cụ thể thắng luật băng chung có #page-huongdan trong :is) */
+  :is(#main-app,body) .page.ns18.active > :is(.nsh-dau,.cc-hero-page):first-child,
   /* băng nằm trong khối bọc do JS vẽ, và hồ sơ của trang Tài khoản: cùng khuôn tràn viền */
-  #main-app .page.ns18.active > :is(#pd-dau,#cha-root,#cs-root,#chq-root,#csq-root,#bh-view-ch) > :is(.nsh-dau,.cc-hero-page):first-child,
-  #main-app .page.ns18.active > .tk-ho-so:first-child{margin:-14px calc(-1*var(--le)) 18px!important;padding:12px var(--le) 26px!important;border-radius:0 0 26px 26px!important;box-shadow:0 10px 28px rgba(10,27,58,.2)!important;background-color:#0A1B3A!important;background-image:var(--vong),radial-gradient(110% 130% at 98% 118%,rgba(72,132,206,.75) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important;background-repeat:no-repeat!important;background-size:470px 470px,auto,auto!important;background-position:right -150px top -215px,0 0,0 0!important}
+  :is(#main-app,body) .page.ns18.active > :is(#pd-dau,#cha-root,#cs-root,#chq-root,#csq-root,#bh-view-ch) > :is(.nsh-dau,.cc-hero-page):first-child,
+  :is(#main-app,body) .page.ns18.active > .tk-ho-so:first-child{margin:-14px calc(-1*var(--le)) 18px!important;padding:12px var(--le) 26px!important;border-radius:0 0 26px 26px!important;box-shadow:0 10px 28px rgba(10,27,58,.2)!important;background-color:#0A1B3A!important;background-image:var(--vong),radial-gradient(110% 130% at 98% 118%,rgba(72,132,206,.75) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important;background-repeat:no-repeat!important;background-size:470px 470px,auto,auto!important;background-position:right -150px top -215px,0 0,0 0!important}
   body.ns18-shell #main-header{background:var(--vong) right -150px bottom -255px/470px 470px no-repeat #0A1B3A!important}
   body.ns18-shell .cc-header-name{color:#fff!important;font-size:15px!important;line-height:20px!important;font-weight:600!important}
   body.ns18-shell .cc-header-meta{color:rgba(255,255,255,.72)!important;font-size:12.5px!important;line-height:17px!important}

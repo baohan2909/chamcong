@@ -257,4 +257,6 @@ input[type=time].nsh-o::-webkit-date-and-time-value,input[type=date].nsh-o::-web
 :is(#page-giocong,#page-giocong-ql,#page-lichca,#page-lichca-ql,#page-lichhd-ch,#page-lichhd-ql,#gcql-detail-modal,#xdl-modal,#adm2-sua-log-modal) [style*="display:none"][style][style][style],
 :is(#page-giocong,#page-giocong-ql,#page-lichca,#page-lichca-ql,#page-lichhd-ch,#page-lichhd-ql,#gcql-detail-modal,#xdl-modal,#adm2-sua-log-modal) [style*="display: none"][style][style][style],
 :is(#gcql-detail-modal,#xdl-modal,#adm2-sua-log-modal):is([style*="display:none"],[style*="display: none"]){display:none!important}
+/* máy hẹp 360: tên tuần một dòng */
+@media (max-width:374px){.lc-tuan-lbl{font-size:14.5px!important;letter-spacing:-.02em!important}.lc-tuan-nav{gap:6px!important}}
 }

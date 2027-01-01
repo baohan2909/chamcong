@@ -1810,7 +1810,7 @@ window.bgOpenBanGiaoDetail = async function(id){
     const xn = (xnRes.data && xnRes.data[0]) || null;
     document.getElementById('bgdetail-body').innerHTML = bgXacNhanHtml(id, xn) + bgDetailRenderHtml(data) + bgXoaBtnHtml(id, (data.su_vu||[]).length);
   } catch(e){
-    document.getElementById('bgdetail-body').innerHTML = nsLoiHtml(e.message||'');
+    document.getElementById('bgdetail-body').innerHTML = nsLoiHtml(e.message||'', "this.closest('.bgdetail-bg').remove();bgOpenBanGiaoDetail('"+id+"')");
   }
 };
 
