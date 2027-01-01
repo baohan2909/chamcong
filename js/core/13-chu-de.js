@@ -13,7 +13,7 @@
     var el = document.getElementById('tk-xung-ho'); if (!el) return;
     if (typeof SESSION === 'undefined' || !SESSION || SESSION.vaiTro === 'CUA_HANG') { el.innerHTML = ''; return; }
     var dx = dxLay();
-    el.innerHTML = '<div class="nsh-dong"><div class="nsh-dong-chu"><b>Xưng hô trong lời chào</b><span>Cách ứng dụng gọi bạn ở Trang chủ</span></div>'
+    el.innerHTML = '<div class="nsh-dong"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><div class="nsh-dong-chu"><b>Xưng hô trong lời chào</b><span>Cách ứng dụng gọi bạn ở Trang chủ</span></div>'
       + '<div class="nsh-doan">' + ['Anh', 'Chị'].map(function (v) { return '<button type="button" class="' + (dx === v ? 'on' : '') + '" onclick="dxDat(\'' + v + '\')">' + v + '</button>'; }).join('') + '</div></div>';
   };
   // ── CÁCH XƯNG HÔ trong lời chào (v18.239): cột danh_xung ('Anh'|'Chị') ở nhan_vien / quan_ly ──

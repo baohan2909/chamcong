@@ -200,30 +200,7 @@
 @media (max-width:374px){#page-chamcong .ccx-o-anh .ccx-nhan i{display:none!important}#page-chamcong :is(.gps-badge,.selfie-badge){min-width:0!important;padding:0 11px!important}#page-chamcong .cc-hero-time{font-size:37px!important}}
 
 /* ═════ 7. TRƯỞNG CA ═════ */
-.tc-the{display:flex!important;align-items:center!important;gap:12px!important;padding:12px var(--dem)!important;border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important;background:var(--mat)!important;box-shadow:var(--bong)!important}
-.tc-the .nsh-dong-chu > b{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:4px 8px!important;font-size:15px!important;font-weight:700!important}
-.tc-the .nsh-dong-chu > span{font-size:12px!important}.tc-the .nsh-nut{padding:0 12px!important}
-.tc-the .nsh-nhan-tt{font-style:normal!important;height:22px!important}
-.tc-hop{z-index:99999!important}
-.tc-hop p{margin:0 0 14px!important;font-size:14px!important;line-height:21px!important;color:var(--chu-2)!important}
-.tc-hop .nsh-hop-than > p:last-child{margin-bottom:0!important}
-.tc-hop .nsh-ds{box-shadow:none!important}.tc-hop .nsh-ds:last-child{margin:0!important}
-.tc-hop .nsh-dong-ic{font-weight:700!important}
-.ccx-gs{position:fixed!important;inset:0!important;z-index:9000!important;display:flex!important;flex-direction:column!important;padding:calc(14px + env(safe-area-inset-top)) var(--le) 0!important;background:var(--nen)!important}
-.ccx-gs > *{width:100%!important;max-width:1100px!important;margin-left:auto!important;margin-right:auto!important;flex:none!important}
-#tcgs-overlay.ccx-gs > .nsh-dau{flex-wrap:nowrap!important;margin:0 auto var(--cach)!important}
-.ccx-gs > .nsh-dau > .nsh-hang{flex-wrap:nowrap!important}
-.ccx-gs #tcgs-controls{padding:0!important;display:block!important}
-.ccx-gs #tcgs-body{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;padding:0 0 24px!important}
-.ccx-gs #tcgs-body > .nsh-ds > .nsh-dong{margin:0!important;padding:11px var(--dem)!important}
 .nsh-icon.kinh{width:36px!important;height:36px!important;border-color:rgba(255,255,255,.32)!important;background:rgba(255,255,255,.14)!important;color:#fff!important}
-.ccx-gs-tim{position:relative!important;margin:0 0 var(--cach)!important}
-.ccx-gs-tim > .nsh-icon{position:absolute!important;right:4px!important;top:50%!important;transform:translateY(-50%)!important;width:34px!important;height:34px!important;border:0!important;background:transparent!important}
-.ccx-gs-tim #tcgs-search-dd{position:absolute!important;z-index:20!important;top:calc(100% + 6px)!important;left:0!important;right:0!important;max-height:280px!important;overflow-y:auto!important;padding:10px!important;border:1px solid var(--vien-2)!important;border-radius:var(--bo-o)!important;background:var(--mat)!important;box-shadow:var(--bong-2)!important}
-.ccx-gs-muc{padding:10px!important;border-radius:var(--bo-nho)!important;font-size:14px!important;color:var(--chu)!important;cursor:pointer!important}.ccx-gs-muc:hover{background:var(--n-50)!important}.ccx-gs-muc small{color:var(--chu-3)!important}
-.ccx-gs .nsh-so.bam{cursor:pointer!important}.ccx-gs .nsh-so.on{border-color:var(--n-700)!important;box-shadow:0 0 0 1px var(--n-700)!important}
-.ccx-gs-tc{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;color:var(--chu-2)!important}.ccx-gs-tc svg{width:14px!important;height:14px!important;color:var(--n-700)!important}
-@media (max-width:899px){.ccx-gs .nsh-so-luoi{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}.ccx-gs .nsh-so{padding:10px 6px!important;align-items:center!important;text-align:center!important;justify-content:space-between!important}.ccx-gs .nsh-so > span{font-size:12px!important}.ccx-gs .nsh-so > b{font-size:20px!important;line-height:25px!important}}
 
 /* ═════ 8. HỘP XÁC NHẬN · CHỌN LẠI CỬA HÀNG · GIẢI TRÌNH ═════ */
 :is(.app-confirm-bd,.gps-modal-bd){background:rgba(7,19,48,.52)!important;backdrop-filter:none!important}

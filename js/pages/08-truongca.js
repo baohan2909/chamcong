@@ -10,6 +10,8 @@ let _tcPollTimer = null;
 let _tcTickTimer = null;
 const TC_FLAG_SVG='<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>';
 
+const _tcSvg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+
 function tcToday(){ return new Date().toISOString().substring(0,10); }
 function tcLaToi(){ return !!(_tcState.tc && SESSION && _tcState.tc.ma_nv===SESSION.ma); }
 function tcStoreTen(){ if(_tcState.tenCh) return _tcState.tenCh; const el=document.getElementById('input-ch-display'); return el?(el.value||''):''; }
@@ -106,14 +108,11 @@ function tcUpdateHero(){
 }
 
 // ── Thẻ chức danh Trưởng ca (dùng ở Chấm công + Bán hàng) — khuôn .tc-the trong css/ns/chamcong.css ──
-const TC_MUI='<svg class="nsh-mui" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-const TC_CO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+TC_FLAG_SVG+'</svg>';
-const TC_DONG='<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
 function tcCardHtml(coNutChuyen){
   const ten = escHtml((_tcState.tc && _tcState.tc.ten) || '');
-  return `<div class="tc-the"><span class="nsh-dong-ic">${TC_CO}</span>
-    <span class="nsh-dong-chu"><span>Trưởng ca · Phụ trách cửa hàng</span><b>${ten}${coNutChuyen?'<i class="nsh-nhan-tt">Bạn</i>':''}</b></span>
-    ${coNutChuyen?'<button type="button" class="nsh-nut phu nho" onclick="tcOpenTransfer()">Chuyển</button>':''}</div>`;
+  return `<div class="tc-the"><div class="tc-the-ic">${_tcSvg(TC_FLAG_SVG)}</div>
+    <div class="tc-the-chu"><span>Trưởng ca · Phụ trách cửa hàng</span><b>${ten}${coNutChuyen?'<i>BẠN</i>':''}</b></div>
+    ${coNutChuyen?'<button type="button" class="nsh-nut kinh nho" onclick="tcOpenTransfer()">Chuyển</button>':''}</div>`;
 }
 
 function tcRenderBanner(){
@@ -182,34 +181,34 @@ async function tcCheckDialogBeforeSubmit(proceed){
 
 function tcCloseModal(){ const m=document.getElementById('tc-modal-root'); if(m) m.remove(); }
 
-// Khung hộp nổi chung của Trưởng ca
-function _tcHop(tieuDe, dong, than, chan){
-  tcCloseModal();
-  const root=document.createElement('div'); root.id='tc-modal-root'; root.className='nsh-nen tc-hop';
-  root.innerHTML=`<div class="nsh-hop" role="dialog" aria-modal="true">
-    <div class="nsh-hop-dau"><h3>${tieuDe}</h3>${dong?`<button type="button" class="nsh-icon" aria-label="Đóng" onclick="${dong}()">${TC_DONG}</button>`:''}</div>
-    <div class="nsh-hop-than">${than}</div>${chan?`<div class="nsh-hop-chan">${chan}</div>`:''}</div>`;
-  if(dong) root.onclick=e=>{ if(e.target===root) window[dong](); };
-  document.body.appendChild(root);
+function _tcHopHtml(tieu, than, chan, dong){
+  return `<div class="nsh-hop" role="dialog" aria-label="${tieu}"><div class="nsh-hop-dau"><h3>${tieu}</h3>${dong?`<button type="button" class="nsh-icon" aria-label="Đóng" onclick="${dong}()">${PD_IC.x}</button>`:''}</div><div class="nsh-hop-than">${than}</div>${chan?`<div class="nsh-hop-chan">${chan}</div>`:''}</div>`;
+}
+function _tcDsNguoi(ds, ham){
+  return '<div class="nsh-ds">'+ds.map(p=>`<button type="button" class="nsh-dong" onclick="${ham}('${escHtml(p.ma_nv)}',this.getAttribute('data-ten'))" data-ten="${escHtml(p.ten||p.ma_nv)}"><span class="nsh-dong-ic">${escHtml((p.ten||'?').trim().charAt(0)||'?')}</span><span class="nsh-dong-chu"><b>${escHtml(p.ten||p.ma_nv)}</b><span>${escHtml(p.ma_nv)} · đang trong ca</span></span>${PD_IC.mui}</button>`).join('')+'</div>';
 }
 
 function tcAskDialog(onYes, onNo){
-  _tcHop('Bạn có phải Trưởng ca hiện tại không?', '', '<p>Ca này chưa có Trưởng ca. Chọn "Là Trưởng ca" nếu bạn chịu trách nhiệm chính trong ca.</p>',
-    '<button type="button" id="tc-ask-no" class="nsh-nut phu">Không</button><button type="button" id="tc-ask-yes" class="nsh-nut">Là Trưởng ca</button>');
+  tcCloseModal();
+  const root=document.createElement('div'); root.id='tc-modal-root';
+  root.className='nsh-nen'; root.style.zIndex=99999;
+  root.innerHTML=_tcHopHtml('Bạn có phải Trưởng ca hiện tại không?',
+    '<p class="nsh-muc-phu">Ca này chưa có Trưởng ca. Chọn "Là Trưởng ca" nếu bạn chịu trách nhiệm chính trong ca.</p>',
+    '<button type="button" class="nsh-nut phu" id="tc-ask-no">Không</button><button type="button" class="nsh-nut" id="tc-ask-yes">Là Trưởng ca</button>');
+  document.body.appendChild(root);
   document.getElementById('tc-ask-yes').onclick=()=>{ tcCloseModal(); onYes&&onYes(); };
   document.getElementById('tc-ask-no').onclick=()=>{ tcCloseModal(); onNo&&onNo(); };
 }
 
 function tcOpenTransfer(){
   const others=(_tcState.dangCa||[]).filter(p=>p.ma_nv!==SESSION.ma);
-  const list=others.length
-    ? '<div class="nsh-ds">'+others.map(p=>`<button class="nsh-dong bam" onclick="tcDoTransfer('${escHtml(p.ma_nv)}',this.getAttribute('data-ten'))" data-ten="${escHtml(p.ten||p.ma_nv)}">
-        <span class="nsh-dong-ic">${escHtml((p.ten||'?').trim().charAt(0)||'?')}</span>
-        <span class="nsh-dong-chu"><b>${escHtml(p.ten||p.ma_nv)}</b><span>${escHtml(p.ma_nv)} · đang trong ca</span></span>
-        ${TC_MUI}
-      </button>`).join('')+'</div>'
-    : '<div class="nsh-trong">Chưa có nhân viên nào khác đang trong ca tại cửa hàng này để nhận Trưởng ca.</div>';
-  _tcHop('Chuyển Trưởng ca', 'tcCloseModal', '<p>Chọn người nhận (phải đang trong ca tại cửa hàng). Người nhận thành Trưởng ca ngay, hệ thống tự chốt giờ.</p>'+list);
+  const root=document.createElement('div'); root.id='tc-modal-root';
+  root.className='nsh-nen'; root.style.zIndex=99999;
+  root.onclick=e=>{ if(e.target===root) tcCloseModal(); };
+  root.innerHTML=_tcHopHtml('Chuyển Trưởng ca',
+    '<p class="nsh-muc-phu">Chọn người nhận (phải đang trong ca tại cửa hàng). Người nhận thành Trưởng ca ngay, hệ thống tự chốt giờ.</p>'+
+    (others.length ? _tcDsNguoi(others,'tcDoTransfer') : '<div class="nsh-trong">Chưa có nhân viên nào khác đang trong ca tại cửa hàng này để nhận Trưởng ca.</div>'), '', 'tcCloseModal');
+  document.body.appendChild(root);
 }
 
 async function tcDoTransfer(denMaNv, denTen){
@@ -234,16 +233,16 @@ async function tcDoTransfer(denMaNv, denTen){
 let _tcRaCtx=null;
 function tcAskRaCaTransfer(others, go, cancel){
   _tcRaCtx={go,cancel};
-  const list=others.map(p=>`<button class="nsh-dong bam" onclick="tcRaCaPick('${escHtml(p.ma_nv)}',this.getAttribute('data-ten'))" data-ten="${escHtml(p.ten||p.ma_nv)}">
-        <span class="nsh-dong-ic">${escHtml((p.ten||'?').trim().charAt(0)||'?')}</span>
-        <span class="nsh-dong-chu"><b>${escHtml(p.ten||p.ma_nv)}</b><span>${escHtml(p.ma_nv)} · đang trong ca</span></span>
-        ${TC_MUI}
-      </button>`).join('');
-  _tcHop('Bạn đang là Trưởng ca', 'tcRaCaCancel', `<p>Chọn cách ra ca. Nếu cửa hàng còn người làm, hãy <b>chuyển quyền Trưởng ca</b> cho người ở lại.</p>
-    <div class="ccx-nhan">Chuyển cho người đang trong ca</div><div class="nsh-ds">${list}</div>
-    <div class="ccx-nhan">Hoặc</div>
-    <div class="nsh-ds"><button type="button" class="nsh-dong bam" onclick="tcRaCaSkip()"><span class="nsh-dong-ic">${ccIcThaoTac('Ra ca')}</span>
-      <span class="nsh-dong-chu"><b>Ra ca — không chuyển Trưởng ca</b><span>Chỉ kết thúc ca của bạn, không bàn giao cho ai</span></span>${TC_MUI}</button></div>`);
+  tcCloseModal();
+  const root=document.createElement('div'); root.id='tc-modal-root';
+  root.className='nsh-nen'; root.style.zIndex=99999;
+  root.onclick=e=>{ if(e.target===root) tcRaCaCancel(); };
+  root.innerHTML=_tcHopHtml('Bạn đang là Trưởng ca',
+    '<p class="nsh-muc-phu">Chọn cách ra ca. Nếu cửa hàng còn người làm, hãy <b>chuyển quyền Trưởng ca</b> cho người ở lại.</p>'+
+    '<div class="nsh-nhan pd-nhan">Chuyển cho người đang trong ca</div>'+_tcDsNguoi(others,'tcRaCaPick')+
+    '<div class="nsh-nhan pd-nhan">Hoặc</div><div class="nsh-ds"><button type="button" class="nsh-dong" onclick="tcRaCaSkip()"><span class="nsh-dong-ic">'+_tcSvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')+'</span><span class="nsh-dong-chu"><b>Ra ca — không chuyển Trưởng ca</b><span>Chỉ kết thúc ca của bạn, không bàn giao cho ai</span></span>'+PD_IC.mui+'</button></div>',
+    '', 'tcRaCaCancel');
+  document.body.appendChild(root);
 }
 async function tcRaCaPick(denMaNv, denTen){
   const ctx=_tcRaCtx; tcCloseModal();
@@ -264,32 +263,21 @@ function tcRaCaCancel(){ const ctx=_tcRaCtx; tcCloseModal(); if(ctx) ctx.cancel(
 // ════════════════════════════════════════════════════════════════════
 // [v17.38] GIÁM SÁT TRƯỞNG CA TOÀN CHUỖI (QL/Admin)
 // ════════════════════════════════════════════════════════════════════
-let _tcGsData=null, _tcGsKhu='all', _tcGsCh=null, _tcGsQuick='all', _tcGsSearchTimer;
-function tcOpenGiamSat(){
-  let ov=document.getElementById('tcgs-overlay');
-  if(!ov){ ov=document.createElement('div'); ov.id='tcgs-overlay'; document.body.appendChild(ov); }
-  ov.className='ccx-gs';
-  ov.innerHTML=`
-    <div class="nsh-dau nsh-dau-hang">
-      <div><div class="nsh-dau-ten">Trưởng ca toàn chuỗi</div><div class="nsh-dau-mo" id="tcgs-sub">Hôm nay</div></div>
-      <div class="nsh-hang"><button type="button" class="nsh-nut kinh nho" onclick="tcGsReload()">Tải lại</button>
-      <button type="button" class="nsh-icon kinh" aria-label="Đóng" onclick="document.getElementById('tcgs-overlay').remove()">${TC_DONG}</button></div>
-    </div>
-    <div id="tcgs-controls"></div>
-    <div id="tcgs-body"><div class="nsh-trong">Đang tải...</div></div>`;
-  _tcGsKhu='all'; _tcGsCh=null; _tcGsQuick='all'; tcGsReload();
-}
+//  [v19] là tab "Giám sát trưởng ca" trong trang Theo dõi phong độ (khung: pd* ở js/pages/12-theodoi.js)
+let _tcGsData=null, _tcGsKhu='all', _tcGsCh=null, _tcGsQuick='all', _tcGsSearchTimer, _tcGsLuot=0;
+function tcOpenGiamSat(){ pdMoTab('gs'); }
+function tcGsKhoiTao(){ _tcGsKhu='all'; _tcGsCh=null; _tcGsQuick='all'; tcGsReload(); }
 async function tcGsReload(){
   const body=document.getElementById('tcgs-body'); if(!body) return;
-  if(!_tcGsData) body.innerHTML='<div class="nsh-trong">Đang tải...</div>';
+  const luot=++_tcGsLuot; pdDangTai(body);
   try{
     const { data, error } = await supa.rpc('fn_truong_ca_toan_chuoi',{p_ngay:tcToday(), p_ma_ch:(typeof _laCuaHang==='function'&&_laCuaHang())?(SESSION.cuaHangMa||null):null});  // [v18.29] CH chỉ xem cửa hàng mình
-    if(error||!data){ body.innerHTML=nsLoiHtml('Lỗi tải dữ liệu.'); return; }
-    _tcGsData=data;
+    if(luot!==_tcGsLuot) return;
+    if(error||!data){ pdXongTai(body, nsLoiHtml('Lỗi tải dữ liệu.','tcGsReload()')); return; }
     // [v18.140] Ẩn trưởng ca có phân quyền khỏi tài khoản cửa hàng (nếu ds_tc có mã NV)
-    if (typeof _laCuaHang === 'function' && _laCuaHang() && typeof _locPhanQuyenCH === 'function' && _tcGsData && Array.isArray(_tcGsData.cua_hang)){
+    if (typeof _laCuaHang === 'function' && _laCuaHang() && typeof _locPhanQuyenCH === 'function' && Array.isArray(data.cua_hang)){
       try { if (typeof _loadMaPhanQuyenSet === 'function') await _loadMaPhanQuyenSet(); } catch(e){}
-      _tcGsData.cua_hang.forEach(s => {
+      data.cua_hang.forEach(s => {
         if (Array.isArray(s.ds_tc)) {
           const _n0 = s.ds_tc.length;
           s.ds_tc = _locPhanQuyenCH(s.ds_tc, t => t.ma_nv || t.maNV);
@@ -297,46 +285,50 @@ async function tcGsReload(){
         }
       });
     }
+    if(luot!==_tcGsLuot) return;
+    _tcGsData=data; pdXongTai(body);
     tcGsRender();
-  }catch(e){ body.innerHTML=nsLoiHtml('Lỗi kết nối.'); }
+  }catch(e){ if(luot===_tcGsLuot) pdXongTai(body, nsLoiHtml('Lỗi kết nối.','tcGsReload()')); }
 }
 function tcGsRender(){
   const ctr=document.getElementById('tcgs-controls');
   const body=document.getElementById('tcgs-body');
   if(!body||!_tcGsData) return;
   const all=Array.isArray(_tcGsData.cua_hang)?_tcGsData.cua_hang:[];
-  const sub=document.getElementById('tcgs-sub'); if(sub) sub.textContent=all.length+' cửa hàng đang mở';
+  pdMoTa('gs', 'Hôm nay · '+all.length+' cửa hàng đang mở');
   let scope=all;
   if(_tcGsKhu!=='all') scope=scope.filter(s=>s.khu_vuc===_tcGsKhu);
   if(_tcGsCh) scope=scope.filter(s=>s.ma_ch===_tcGsCh);
   const cntCo=scope.filter(s=>(s.so_tc||0)>=1).length;
   const cntChua=scope.filter(s=>(s.so_tc||0)===0).length;
   const cntLoi=scope.filter(s=>(s.so_tc||0)>=2).length;
-  const hasSearch=!!_tcGsCh;
-  const card=(q,label,val,mau)=>`<button type="button" class="nsh-so bam ${val?mau:''}${_tcGsQuick===q?' on':''}" onclick="tcGsQuick('${q}')"><span>${label}</span><b>${val}</b></button>`;
+  const hasSearch=!!_tcGsCh || _tcGsKhu!=='all';
+  const kvs=[...new Set(all.map(s=>s.khu_vuc).filter(k=>k&&k!=='—'))].sort((a,b)=>a.localeCompare(b,'vi'));
+  const card=(q,label,val,lop)=>`<button type="button" class="nsh-so pd-so-bam ${val?lop:''}${_tcGsQuick===q?' on':''}" aria-pressed="${_tcGsQuick===q}" onclick="tcGsQuick('${q}')"><span>${label}</span><b>${val}</b></button>`;
   if(ctr) ctr.innerHTML=`
-    <div class="ccx-gs-tim">
-      <input type="text" class="nsh-o tim" value="${escHtml(tcGsSearchLabel())}" oninput="tcGsSearchInput(this.value)" onfocus="tcGsSearchInput(this.value)" placeholder="Tìm khu vực / cửa hàng" autocomplete="off">
-      <div id="tcgs-search-dd" style="display:none"></div>
-      ${hasSearch?`<button type="button" class="nsh-icon" aria-label="Bỏ tìm" onclick="tcGsSearchClear()">${TC_DONG}</button>`:''}
+    <div class="nsh-loc pd-loc">
+      <div class="full pd-tim">
+        <input type="text" class="nsh-o tim" value="${escHtml(tcGsSearchLabel())}" oninput="tcGsSearchInput(this.value)" onfocus="tcGsSearchInput(this.value)" placeholder="Tìm khu vực / cửa hàng" aria-label="Tìm khu vực / cửa hàng" autocomplete="off">
+        ${hasSearch?`<button type="button" class="pd-xoa" aria-label="Bỏ tìm" onclick="tcGsSearchClear()">${PD_IC.x}</button>`:''}
+        <div id="tcgs-search-dd" class="pd-goi-y" style="display:none"></div>
+      </div>
+      <select class="nsh-o pd-mot" aria-label="Khu vực" onchange="tcGsPickKhu(this.value)"><option value="all">Mọi khu vực</option>${kvs.map(k=>`<option value="${escHtml(k)}"${_tcGsKhu===k?' selected':''}>${escHtml(k)}</option>`).join('')}</select>
     </div>
     <div class="nsh-so-luoi">
-      ${card('all','Tất cả',scope.length,'')}
-      ${card('co','Có TC',cntCo,'dat')}
-      ${card('chua','Chưa có TC',cntChua,'cho')}
-      ${card('loi','Lỗi 2+ TC',cntLoi,'loi')}
+      ${card('all','Tất cả',scope.length,'')}${card('co','Có TC',cntCo,'dat')}${card('chua','Chưa có TC',cntChua,'cho')}${card('loi','Lỗi 2+ TC',cntLoi,'loi')}
     </div>`;
   let list=scope;
   if(_tcGsQuick==='co') list=list.filter(s=>(s.so_tc||0)>=1);
   else if(_tcGsQuick==='chua') list=list.filter(s=>(s.so_tc||0)===0);
   else if(_tcGsQuick==='loi') list=list.filter(s=>(s.so_tc||0)>=2);
-  if(!list.length){ body.innerHTML='<div class="nsh-trong">Không có cửa hàng phù hợp.</div>'; return; }
-  body.innerHTML='<div class="nsh-ds">'+list.map(s=>{
-    const n=s.so_tc||0;
-    const badge=`<span class="nsh-nhan-tt ${n>=2?'loi':n===1?'dat':'cho'}">${n?n+' TC':'Chưa có TC'}</span>`;
-    const tcLines=(Array.isArray(s.ds_tc)?s.ds_tc:[]).map(t=>`<span class="ccx-gs-tc">${TC_CO}<b>${escHtml(t.ten||'')}</b> · vào ${escHtml(t.gio_vao||'--')}</span>`).join('');
-    return `<div class="nsh-dong"><span class="nsh-dong-chu"><b>${escHtml(s.ten_ch||s.ma_ch)}</b>
-      <span>${escHtml(s.ma_ch)}${s.khu_vuc&&s.khu_vuc!=='—'?' · '+escHtml(s.khu_vuc):''} · ${s.so_dang_ca||0} người trong ca</span>${tcLines}</span>${badge}</div>`;
+  if(!list.length){ body.innerHTML='<div class="nsh-ds">'+pdTrong('Không có cửa hàng phù hợp.')+'</div>'; return; }
+  body.innerHTML='<div class="nsh-luoi pd-gs-luoi">'+list.map(s=>{
+    const n=s.so_tc||0, ds=Array.isArray(s.ds_tc)?s.ds_tc:[];
+    return `<div class="nsh-the pd-ch">
+      <div class="pd-hai-dau"><div class="nsh-dong-chu"><b>${escHtml(s.ten_ch||s.ma_ch)}</b><span>${escHtml(s.ma_ch)}${s.khu_vuc&&s.khu_vuc!=='—'?' · '+escHtml(s.khu_vuc):''} · ${s.so_dang_ca||0} người trong ca</span></div>
+      <span class="nsh-nhan-tt ${n>=2?'loi':n===1?'dat':'cho'}">${n?n+' TC':'Chưa có TC'}</span></div>
+      ${ds.length?'<div class="pd-tc">'+ds.map(t=>`<div>${_tcSvg(TC_FLAG_SVG)}<span><b>${escHtml(t.ten||'')}</b> · vào ${escHtml(t.gio_vao||'--')}</span></div>`).join('')+'</div>':''}
+    </div>`;
   }).join('')+'</div>';
 }
 function tcGsSearchLabel(){
@@ -355,12 +347,12 @@ window.tcGsSearchInput=function(kw){
     const chMap=new Map();
     all.forEach(s=>{ if(s.ma_ch&&!chMap.has(s.ma_ch)){ const t=s.ten_ch||s.ma_ch; if(t.nsCo(low)||String(s.ma_ch).nsCo(low)) chMap.set(s.ma_ch,t); }});
     const chs=[...chMap.entries()].slice(0,6);
-    const lbl=t=>`<div class="ccx-nhan">${t}</div>`;
-    const it=(act,html)=>`<div class="ccx-gs-muc" onclick="${act}">${html}</div>`;
+    const lbl=t=>`<div class="pd-goi-muc">${t}</div>`;
+    const it=(act,html)=>`<button type="button" onclick="${act}">${html}</button>`;
     let html='';
     if(kvs.length) html+=lbl('Khu vực')+kvs.map(k=>it(`tcGsPickKhu('${escHtml(k)}')`,escHtml(k))).join('');
     if(chs.length) html+=lbl('Cửa hàng')+chs.map(([m,t])=>it(`tcGsPickCh('${escHtml(String(m))}')`,`<b>${escHtml(t)}</b> <small>${escHtml(String(m))}</small>`)).join('');
-    if(!html) html='<div class="nsh-trong">Không tìm thấy</div>';
+    if(!html) html='<div class="pd-goi-muc">Không tìm thấy</div>';
     dd.innerHTML=html; dd.style.display='';
   },160);
 };

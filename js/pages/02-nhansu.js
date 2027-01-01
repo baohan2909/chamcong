@@ -189,7 +189,9 @@ async function taiLichCaQL(){
   if(typeof _chanXemNS==='function' && _chanXemNS()) return;   // [v18.29] ADMIN/QLNS + CH (xem, lọc client theo cửa hàng); roster read-only không có nút
   if(!lcqlTuan)lcqlTuan=_tuanISO(new Date());
   document.getElementById('lcql-tuan-lbl').textContent=_tuanLabel(lcqlTuan);
-  document.getElementById('lcql-list').innerHTML='<div class="ns-empty">Đang tải...</div>';
+  const _ds=document.getElementById('lcql-list');
+  if(_ds.querySelector('.gcx-nhom')) _ds.classList.add('gcx-dang-tai');   // [v19] giữ danh sách cũ (mờ) tới khi có dữ liệu mới → không nháy
+  else _ds.innerHTML='<div class="nsh-trong">Đang tải...</div>';
   const tuanClean = lcqlTuan.replace('W','');
   const parts = tuanClean.split('-');
   const year = parseInt(parts[0]); const week = parseInt(parts[1]);
@@ -290,7 +292,7 @@ async function taiLichCaQL(){
     const nvs = new Set(_lcqlAllData.map(d=>d.maNV));
     _lcqlUpdateStats(kvs.size, chs.size, nvs.size);
   }).catch(()=>{
-    document.getElementById('lcql-list').innerHTML='<div class="ns-empty">Lỗi kết nối.</div>';
+    _ds.classList.remove('gcx-dang-tai'); _ds.innerHTML='<div class="nsh-trong">Lỗi kết nối.</div>';
   });
   const now=new Date();
   document.getElementById('lcql-updated').textContent='Cập nhật lúc '+pad(now.getHours())+':'+pad(now.getMinutes());
@@ -314,35 +316,29 @@ function setLCQLMode(mode){
 function renderLCQL(){
   const data = _lcqlAllData;
   const list = document.getElementById('lcql-list');
-  if(!data.length){ list.innerHTML='<div class="ns-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Chưa có lịch ca / đơn nghỉ.</div>'; return; }
+  list.classList.remove('gcx-dang-tai');
+  if(!data.length){ list.innerHTML='<div class="nsh-trong"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Chưa có lịch ca / đơn nghỉ.</div>'; return; }
   const q = ((document.getElementById('lcql-search')||{}).value||'').toLowerCase();
   const filtered = q ? data.filter(d => (d.tenNV||'').nsCo(q)||(d.maNV||'').nsCo(q)||(d.tenCH||'').nsCo(q)||(d.maCH||'').nsCo(q)||(d.khuVuc||'').nsCo(q)) : data;
   const dow=['CN','T2','T3','T4','T5','T6','T7'];
   const _dl=d=>{const dt=new Date(d.ngay);return dow[dt.getDay()]+' '+d.ngay.substring(8)+'/'+d.ngay.substring(5,7);};
-  // SVG icons
-  const _icoCheck = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"/></svg>';
-  const _icoX     = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  const _icoWait  = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
   const _tt=d=>{
     const t=d.trangThai;
-    if (t==='DA_DUYET') return `<span style="color:#0F6E56;font-weight:600;font-size:11px">${_icoCheck} Đã duyệt</span>`;
-    if (t==='TU_CHOI')  return `<span style="color:#DC2626;font-weight:600;font-size:11px">${_icoX} Từ chối</span>`;
-    if (t==='CHO_DUYET')return `<span style="color:#F59E0B;font-weight:600;font-size:11px">${_icoWait} Chờ duyệt</span>`;
-    if (t==='DA_GUI')   return `<span style="color:#64748B;font-weight:400;font-size:11px">Đã gửi</span>`;
-    return `<span style="color:#94A3B8;font-size:11px">—</span>`;
+    if (t==='DA_DUYET') return '<span class="nsh-nhan-tt dat">Đã duyệt</span>';
+    if (t==='TU_CHOI')  return '<span class="nsh-nhan-tt loi">Từ chối</span>';
+    if (t==='CHO_DUYET')return '<span class="nsh-nhan-tt cho">Chờ duyệt</span>';
+    if (t==='DA_GUI')   return '<span class="nsh-nhan-tt mo">Đã gửi</span>';
+    return '<span class="nsh-nhan-tt mo">—</span>';
   };
+  // [v19] Khuôn mở gập + dòng ngày dùng chung cho cả 3 chế độ (Khu vực / Cửa hàng / Nhân sự)
+  const _mui='<svg class="nsh-mui" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const _nhom=(cap,truoc,ten,ma,phu,so,than)=>`<div class="gcx-nhom ${cap}"><div class="gcx-dau" onclick="this.parentElement.classList.toggle('open')">${truoc||''}<div class="nsh-dong-chu"><b>${ten}${ma?` <small>${ma}</small>`:''}</b>${phu?`<span>${phu}</span>`:''}</div><span class="gcx-so">${so}</span>${_mui}</div><div class="gcx-than">${than}</div></div>`;
   const _dr=d=>{
-    const tenCH = (d.loai === 'Nghỉ phép') ? '' : (d.tenCH || d.maCH || '');
-    const gio = (d.loai === 'Nghỉ phép') ? '' : d.gio;
-    return `<div style="display:grid;grid-template-columns:130px 1fr 95px 100px;gap:8px;padding:6px 10px;font-size:11.5px;border-bottom:1px solid #F1F5F9;align-items:center"><span style="color:#0F172A;font-weight:400">${_dl(d)} · <span style="color:#64748B;font-weight:400">${d.loai}</span></span><span style="color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${tenCH}</span><span style="color:#64748B;text-align:right;font-variant-numeric:tabular-nums">${gio}</span><span style="text-align:right">${_tt(d)}</span></div>`;
+    const nghi = d.loai === 'Nghỉ phép';
+    const tenCH = nghi ? '' : (d.tenCH || d.maCH || '');
+    return `<div class="gcx-dong"><b>${_dl(d)}</b><span class="noi">${escHtml(d.loai||'')}${tenCH?' · '+escHtml(tenCH):''}</span><span class="gio">${nghi?'':d.gio}</span>${_tt(d)}</div>`;
   };
-  const _tog=`onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'"`;
-  const _togP=`onclick="this.parentElement.classList.toggle('open')"`;
-  // SVG: location pin, store, user, calendar, chevron
-  const _icoKV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
-  const _icoCH = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0369A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
-  const _icoNV = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-  const _icoCal= '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+  const _ngayNV=days=>days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('');
   // [v10.85 YC#2] Sort KV theo thứ tự: Hà Nội, Bắc Trung Bộ, Trung Tây Nguyên, HCM, Đông Nam Bộ, Tây Nam Bộ, còn lại
   const _kvSortLich = (a, b) => {
     const ORDER = ['hà nội', 'bắc trung', 'trung tây nguyên', 'hồ chí minh', 'đông nam', 'tây nam'];
@@ -357,49 +353,29 @@ function renderLCQL(){
     if (ia !== ib) return ia - ib;
     return (a || '').localeCompare(b || '', 'vi');
   };
-  // [v10.85] Mỗi KV 1 màu — style action card: nền tint nhạt + chữ đậm + viền mỏng
-  const LCQL_KV_COLORS = {
-    'Hà Nội':         { accent:'#0284C7', tint:'#F0F9FF', bd:'#BAE6FD' },
-    'Bắc Trung Bộ':   { accent:'#0F6E56', tint:'#ECFDF5', bd:'#A7F3D0' },
-    'Trung Tây Nguyên':{ accent:'#0D9488', tint:'#F0FDFA', bd:'#99F6E4' },
-    'Hồ Chí Minh':    { accent:'#DC2626', tint:'#FEF2F2', bd:'#FECACA' },
-    'Đông Nam Bộ':    { accent:'#D97706', tint:'#FFFBEB', bd:'#FDE68A' },
-    'Tây Nam Bộ':     { accent:'#BE185D', tint:'#FDF2F8', bd:'#FBCFE8' },
-    'Khác':           { accent:'#475569', tint:'#F8FAFC', bd:'#E2E8F0' },
-  };
-  // [v18] NS00490: mọi khu vực dùng 1 tông teal (bỏ màu lòe loẹt); legacy giữ màu riêng
-  const _kvc = (kv) => (typeof SESSION !== 'undefined' && SESSION && SESSION.ma === 'NS00490')
-    ? { accent:'#1E5F63', tint:'#FFFFFF', bd:'#E6E2D8' }
-    : (LCQL_KV_COLORS[kv] || LCQL_KV_COLORS['Khác']);
-  let html='<style>.lcql-kv-group.open>.lcql-kv-body{display:block!important}.lcql-kv-group{border-radius:12px;margin-bottom:10px;overflow:hidden;transition:transform .15s,box-shadow .15s}.lcql-kv-group:hover{transform:translateX(2px);box-shadow:0 4px 14px -4px rgba(15,23,42,.1)}</style>';
+  let html='';
   if(lcqlMode==='kv'){
     const g={};filtered.forEach(d=>{if(!g[d.khuVuc])g[d.khuVuc]={};if(!g[d.khuVuc][d.maCH])g[d.khuVuc][d.maCH]={ten:d.tenCH,nvs:{}};if(!g[d.khuVuc][d.maCH].nvs[d.maNV])g[d.khuVuc][d.maCH].nvs[d.maNV]={ten:d.tenNV,days:[]};g[d.khuVuc][d.maCH].nvs[d.maNV].days.push(d);});
     Object.keys(g).sort(_kvSortLich).forEach(kv=>{
       const cks=Object.keys(g[kv]).sort();
       const totalNV = new Set();
       cks.forEach(ck => Object.keys(g[kv][ck].nvs).forEach(nk => totalNV.add(nk)));
-      const c = _kvc(kv);
-      html+=`<div class="lcql-kv-group" style="border:none"><div ${_togP} style="cursor:pointer;padding:13px 14px;background:${c.tint};color:${c.accent};border:1px solid color-mix(in srgb,${c.accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${c.accent} 7%,transparent),color-mix(in srgb,${c.accent} 7%,transparent));display:flex;align-items:center;gap:10px;font-weight:600;font-size:13.5px;transition:filter .15s" onmouseover="this.style.filter='brightness(.97)'" onmouseout="this.style.filter=''"><span style="display:inline-flex;width:14px;height:14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span style="flex:1">${escHtml(kv)}</span><span style="font-size:11.5px;font-weight:600;opacity:.75">${cks.length} CH · ${totalNV.size} NV</span></div><div class="lcql-kv-body" style="display:none;padding:8px">`;
-      cks.forEach(ck=>{
+      html+=_nhom('kv','',escHtml(kv),'','',`${cks.length} CH · ${totalNV.size} NV`,cks.map(ck=>{
         const ci=g[kv][ck];
         const nks=Object.keys(ci.nvs).sort();
-        html+=`<div style="background:#fff;border:none;border-radius:10px;margin-bottom:6px;overflow:hidden"><div ${_tog} style="cursor:pointer;padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#0F172A;background:${c.tint}">${_icoCH}<span style="flex:1">${escHtml(ci.ten)} <span style="font-weight:400;color:#94A3B8;font-size:11px">${escHtml(ck)}</span></span><span style="font-size:11px;font-weight:600;color:${c.accent}">${nks.length} NV</span></div><div style="display:none;padding:6px 8px 8px 8px;background:#fff">`;
-        nks.forEach(nk=>{
+        return _nhom('ch','',escHtml(ci.ten),escHtml(ck),'',`${nks.length} NV`,nks.map(nk=>{
           const ni=ci.nvs[nk];
-          html+=`<div style="margin-bottom:5px"><div ${_tog} style="cursor:pointer;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #E5E7EB;display:flex;align-items:center;gap:8px;font-size:12px">${_renderAvatar(nk, ni.ten, 32)}<span style="flex:1;color:#0F172A;font-weight:400">${escHtml(ni.ten)} <span style="color:#94A3B8;font-weight:400;font-size:11px">${escHtml(nk)}</span></span><span style="color:#64748B;font-size:11px;font-weight:600">${ni.days.length} ngày</span></div><div style="display:none;padding:4px 0 4px 4px">${ni.days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('')}</div></div>`;
-        });
-        html+=`</div></div>`;
-      });
-      html+=`</div></div>`;
+          return _nhom('nv',_renderAvatar(nk, ni.ten, 32),escHtml(ni.ten),escHtml(nk),'',`${ni.days.length} ngày`,_ngayNV(ni.days));
+        }).join(''));
+      }).join(''));
     });
   } else if(lcqlMode==='ch'){
     const g={};filtered.forEach(d=>{if(!g[d.maCH])g[d.maCH]={ten:d.tenCH,kv:d.khuVuc,nvs:{},allDays:[]};if(!g[d.maCH].nvs[d.maNV])g[d.maCH].nvs[d.maNV]={ten:d.tenNV,days:[]};g[d.maCH].nvs[d.maNV].days.push(d);g[d.maCH].allDays.push(d);});
     Object.keys(g).sort().forEach(ck=>{const ci=g[ck];const nks=Object.keys(ci.nvs).sort();
-      const c = _kvc(ci.kv);
       const chBodyId = 'ch-body-' + ck.replace(/[^A-Za-z0-9]/g,'');
       let nvHtml = '';
       nks.forEach(nk=>{const ni=ci.nvs[nk];const _soNgay = new Set(ni.days.map(x=>x.ngay)).size;
-        nvHtml += `<div style="margin-bottom:5px"><div ${_tog} style="cursor:pointer;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid ${c.bd};display:flex;align-items:center;gap:8px;font-size:12px">${_renderAvatar(nk, ni.ten, 32)}<span style="flex:1;color:#0F172A;font-weight:400">${escHtml(ni.ten)} <span style="color:#94A3B8;font-weight:400;font-size:11px">${escHtml(nk)}</span></span><span style="color:#64748B;font-size:11px;font-weight:600">${_soNgay} ngày</span></div><div style="display:none;padding:4px 0 4px 4px">${ni.days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('')}</div></div>`;
+        nvHtml += _nhom('nv',_renderAvatar(nk, ni.ten, 32),escHtml(ni.ten),escHtml(nk),'',`${_soNgay} ngày`,_ngayNV(ni.days));
       });
       const ngayMap = {};
       ci.allDays.forEach(d=>{ if(!ngayMap[d.ngay]) ngayMap[d.ngay]=[]; ngayMap[d.ngay].push(d); });
@@ -409,30 +385,27 @@ function renderLCQL(){
         const items = ngayMap[ng] || [];
         const uniqueNV = new Set(items.map(x=>x.maNV)).size;
         const dt = new Date(ng); const dowLbl = dow[dt.getDay()];
-        dayHtml += `<div style="margin-bottom:5px"><div ${_tog} style="cursor:pointer;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid ${c.bd};display:flex;align-items:center;gap:8px;font-size:12px">${_icoCal}<span style="flex:1;color:#0F172A"><strong>${dowLbl} ${ng.substring(8)}/${ng.substring(5,7)}</strong></span><span style="color:#64748B;font-size:11px;font-weight:600">${uniqueNV} NV · ${items.length} slot</span></div><div style="display:none;padding:4px 0 4px 4px">${items.sort((a,b)=>(a.tenNV||'').localeCompare(b.tenNV||'','vi')).map(d=>{
-          const tenCH = (d.loai === 'Nghỉ phép') ? '' : (d.tenCH || d.maCH || '');
-          const gio = (d.loai === 'Nghỉ phép') ? '' : d.gio;
-          return `<div style="display:grid;grid-template-columns:auto 160px 1fr 95px 100px;gap:8px;padding:6px 10px;font-size:11.5px;border-bottom:1px solid #F1F5F9;align-items:center">${_renderAvatar(d.maNV, d.tenNV, 28)}<span style="color:#0F172A;font-weight:400">${escHtml(d.tenNV)} <span style="color:#94A3B8;font-weight:400;font-size:10.5px">${escHtml(d.maNV)}</span></span><span style="color:#64748B">${d.loai}</span><span style="color:#64748B;text-align:right;font-variant-numeric:tabular-nums">${gio}</span><span style="text-align:right">${_tt(d)}</span></div>`;
-        }).join('')}</div></div>`;
+        dayHtml += _nhom('nv','',`${dowLbl} ${ng.substring(8)}/${ng.substring(5,7)}`,'','',`${uniqueNV} NV · ${items.length} slot`,items.sort((a,b)=>(a.tenNV||'').localeCompare(b.tenNV||'','vi')).map(d=>
+          `<div class="gcx-dong nguoi">${_renderAvatar(d.maNV, d.tenNV, 28)}<div class="nsh-dong-chu"><b>${escHtml(d.tenNV)} <small>${escHtml(d.maNV)}</small></b><span>${escHtml(d.loai||'')}${(d.loai !== 'Nghỉ phép' && d.gio)?' · '+d.gio:''}</span></div>${_tt(d)}</div>`
+        ).join('') || '<div class="gcx-dong">—</div>');
       });
-      html+=`<div class="lcql-kv-group" style="border:none"><div ${_togP} style="cursor:pointer;padding:12px 14px;background:${c.tint};color:${c.accent};border:1px solid color-mix(in srgb,${c.accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${c.accent} 7%,transparent),color-mix(in srgb,${c.accent} 7%,transparent));display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;transition:filter .15s" onmouseover="this.style.filter='brightness(.97)'" onmouseout="this.style.filter=''"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span style="flex:1">${escHtml(ci.ten)} <span style="font-weight:400;opacity:.7;font-size:11.5px">${escHtml(ck)}</span></span><span style="font-size:11px;font-weight:600;opacity:.75">${escHtml(ci.kv||'')} · ${nks.length} NV</span></div><div class="lcql-kv-body" style="display:none;padding:8px">
-        <div style="display:flex;gap:5px;margin-bottom:10px;font-size:11.5px">
-          <button onclick="lcqlCHViewSwitch('${chBodyId}','nv',this)" class="lcql-ch-view active" style="padding:6px 12px;border-radius:7px;border:1.5px solid ${c.accent};background:${c.accent};color:#fff;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:5px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Theo NV</button>
-          <button onclick="lcqlCHViewSwitch('${chBodyId}','day',this)" class="lcql-ch-view" style="padding:6px 12px;border-radius:7px;border:1.5px solid #E5E7EB;background:#fff;color:#374151;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:5px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Theo ngày</button>
+      html+=_nhom('kv','',escHtml(ci.ten),escHtml(ck),escHtml(ci.kv||''),`${nks.length} NV`,`
+        <div class="nsh-doan gcx-xem">
+          <button onclick="lcqlCHViewSwitch('${chBodyId}','nv',this)" class="lcql-ch-view on">Theo NV</button>
+          <button onclick="lcqlCHViewSwitch('${chBodyId}','day',this)" class="lcql-ch-view">Theo ngày</button>
         </div>
         <div id="${chBodyId}-nv" class="lcql-ch-pane">${nvHtml}</div>
-        <div id="${chBodyId}-day" class="lcql-ch-pane" style="display:none">${dayHtml}</div>
-      </div></div>`;
+        <div id="${chBodyId}-day" class="lcql-ch-pane" style="display:none">${dayHtml}</div>`);
     });
   } else {
     // [v10.85 YC#4] Mode NV: avatar lớn 40, body xanh nhạt
     const g={};filtered.forEach(d=>{if(!g[d.maNV])g[d.maNV]={ten:d.tenNV,ch:d.tenCH,maCH:d.maCH,kv:d.khuVuc,days:[]};g[d.maNV].days.push(d);});
     Object.keys(g).sort((a,b)=>(g[a].ten||'').localeCompare(g[b].ten||'','vi')).forEach(nk=>{
       const ni=g[nk];const _soNgay = new Set(ni.days.map(x=>x.ngay)).size;
-      html+=`<div class="lcql-kv-group"><div ${_togP} style="cursor:pointer;padding:12px 14px;background:#fff;display:flex;align-items:center;gap:12px;font-size:13px">${_renderAvatar(nk, ni.ten, 40)}<span style="flex:1"><strong style="color:#0F172A">${escHtml(ni.ten)}</strong> <span style="color:#94A3B8;font-size:11.5px;font-weight:400">${escHtml(nk)}</span><div style="font-size:11px;color:#64748B;margin-top:2px">${escHtml(ni.ch||'')}</div></span><span style="font-size:11px;color:#0F6E56;font-weight:600;background:#DCFCE7;padding:3px 10px;border-radius:99px">${_soNgay} ngày</span></div><div class="lcql-kv-body" style="display:none;padding:4px 8px 8px 8px;background:#F0FDF4">${ni.days.sort((a,b)=>a.ngay.localeCompare(b.ngay)).map(_dr).join('')}</div></div>`;
+      html+=_nhom('kv',_renderAvatar(nk, ni.ten, 40),escHtml(ni.ten),escHtml(nk),escHtml(ni.ch||''),`${_soNgay} ngày`,_ngayNV(ni.days));
     });
   }
-  list.innerHTML = html || '<div class="ns-empty">Không tìm thấy.</div>';
+  list.innerHTML = html ? `<div class="gcx-khung-ds">${html}</div>` : '<div class="nsh-trong">Không tìm thấy.</div>';
   try { if (window._avatarLoadedAll) _patchAvatars(); } catch(e){}
 }
 
@@ -445,18 +418,7 @@ function toggleAccKV(kv){
 function lcqlCHViewSwitch(chBodyId, view, btn){
   document.getElementById(chBodyId+'-nv').style.display = (view==='nv') ? '' : 'none';
   document.getElementById(chBodyId+'-day').style.display = (view==='day') ? '' : 'none';
-  // Cập nhật style nút
-  const parent = btn.parentElement;
-  parent.querySelectorAll('.lcql-ch-view').forEach(b=>{
-    b.style.background = 'white';
-    b.style.color = '';
-    b.style.borderColor = '#e5e7eb';
-    b.classList.remove('active');
-  });
-  btn.style.background = 'var(--green-m)';
-  btn.style.color = 'white';
-  btn.style.borderColor = 'var(--green-m)';
-  btn.classList.add('active');
+  btn.parentElement.querySelectorAll('.lcql-ch-view').forEach(b=>b.classList.toggle('on', b===btn));
 }
 function toggleAccCH(kv,maCH){
   const key=kv+'_'+maCH;

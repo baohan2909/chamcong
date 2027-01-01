@@ -210,13 +210,11 @@ var _NS_MO_LUC = Date.now();   // [v18.258] thời điểm trang vừa tải
     // UI: disable + đổi text
     const originalText = btn.textContent;
     btn.disabled = true;
-    btn.style.opacity = '0.6';
     btn.textContent = 'Đang kiểm tra...';
     
     if (!_swReg) {
       _showCheckToast('Không thể kiểm tra, vui lòng tải lại trang', 'error');
       btn.disabled = false;
-      btn.style.opacity = '1';
       btn.textContent = originalText;
       return;
     }
@@ -249,29 +247,12 @@ var _NS_MO_LUC = Date.now();   // [v18.258] thời điểm trang vừa tải
       _showCheckToast('Không thể kiểm tra. Vui lòng thử lại sau', 'error');
     } finally {
       btn.disabled = false;
-      btn.style.opacity = '1';
       btn.textContent = originalText;
     }
   };
   
-  // Toast nhỏ feedback
-  function _showCheckToast(msg, type) {
-    // Reuse existing toast nếu có, hoặc tạo mới
-    let t = document.getElementById('_pwa-check-toast');
-    if (!t) {
-      t = document.createElement('div');
-      t.id = '_pwa-check-toast';
-      t.style.cssText = 'position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:400;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-width:90vw;text-align:center;opacity:0;transition:opacity .25s;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;';
-      document.body.appendChild(t);
-    }
-    if (type === 'success') t.style.background = '#059669';
-    else if (type === 'error') t.style.background = '#DC2626';
-    else t.style.background = '#0F172A';
-    t.textContent = msg;
-    t.style.opacity = '1';
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => { t.style.opacity = '0'; }, 3000);
-  }
+  // Toast nhỏ feedback — dùng chung nsToast
+  function _showCheckToast(msg, type) { if (typeof nsToast === 'function') nsToast(msg, type); }
 })();
 
 // ════════════════════════════════════════════════════════════════════════

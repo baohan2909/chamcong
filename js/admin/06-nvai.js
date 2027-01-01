@@ -97,7 +97,7 @@ async function nvaiLoadSessions(){
     nvaiRenderSessionList();
   } catch(e){
     const box = document.getElementById('nvai-session-list');
-    if (box) box.innerHTML = `<div class="ns-empty" style="color:#DC2626;font-size:11.5px">Lỗi: ${escHtml(e.message)}</div>`;
+    if (box) box.innerHTML = `<div class="nvai-rong loi">Lỗi: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -105,7 +105,7 @@ function nvaiRenderSessionList(){
   const box = document.getElementById('nvai-session-list');
   if (!box) return;
   if (nvaiSessionList.length === 0) {
-    box.innerHTML = '<div class="ns-empty" style="font-size:11.5px">Chưa có cuộc nào</div>';
+    box.innerHTML = '<div class="nvai-rong">Chưa có cuộc nào</div>';
     return;
   }
   box.innerHTML = nvaiSessionList.map(s => {
@@ -115,7 +115,7 @@ function nvaiRenderSessionList(){
     return `<div class="nvai-sess-row ${isActive?'active':''}" onclick="nvaiOpenSession('${s.id}')">
       <div class="nvai-sess-ttl">${escHtml(s.tieu_de || 'Không tên')}</div>
       <div class="nvai-sess-meta">${tStr} · ${s.message_count||0} tin</div>
-      <button class="nvai-sess-del" onclick="event.stopPropagation(); nvaiDeleteSession('${s.id}')" title="Xóa">✕</button>
+      <button class="nvai-sess-del" onclick="event.stopPropagation(); nvaiDeleteSession('${s.id}')" title="Xóa" aria-label="Xóa cuộc hội thoại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
     </div>`;
   }).join('');
 }
@@ -159,7 +159,7 @@ window.nvaiOpenSession = async function(sid){
     nvaiMessages = data.messages || [];
     nvaiRenderSessionList();
     nvaiRenderMessages();
-  } catch(e){ showToast('⚠ ' + e.message, 'warn'); }
+  } catch(e){ showToast(e.message, 'warn'); }
 };
 
 window.nvaiDeleteSession = async function(sid){
@@ -169,7 +169,7 @@ window.nvaiDeleteSession = async function(sid){
     if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
     if (nvaiCurrentSession && nvaiCurrentSession.id === sid) nvaiNewChat();
     await nvaiLoadSessions();
-  } catch(e){ showToast('⚠ ' + e.message, 'warn'); }
+  } catch(e){ showToast(e.message, 'warn'); }
 };
 
 function nvaiRenderMessages(){

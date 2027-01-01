@@ -35,8 +35,11 @@ let bgqlStatsRange = 'today'; // 'today' | 'week' | 'month' | 'custom'
 //  ENTRY
 // ═════════════════════════════════════════════════════════════════════════
 function bgqlInitPage(){
+  bgqlApQuyenTab();
+  const moTab = window._bgqlMoTab; window._bgqlMoTab = null;   // [v19] mở thẳng một tab (mucBGOpen)
+  if (moTab) { bgqlSwitchSub(moTab); return; }
   // [v13.27] Giữ tab + cache khi user switch tab về rồi quay lại
-  if (bgqlSuVuCache !== null && document.getElementById('bgql-sub-suvu')) {
+  if ((bgqlSuVuCache !== null || bgqlSub === 'muc') && document.getElementById('bgql-sub-suvu')) {
     // Chỉ refresh badge tab counts (không clear cache)
     bgqlSwitchSub(bgqlSub || 'suvu');
     return;
@@ -44,14 +47,24 @@ function bgqlInitPage(){
   bgqlSub = 'suvu';
   bgqlSuVuCache = null;
   bgqlTimelineCache = null;
-  bgqlSwitchSub('suvu');
+  bgqlSwitchSub(bgqlChiCoMuc() ? 'muc' : 'suvu');
+}
+// [v19] Tab "Mục kiểm tra" theo ĐÚNG quyền của ô "Mục kiểm tra bàn giao" trên trang chủ.
+//   Người chỉ có quyền mục kiểm tra (không có quyền Bàn giao quản lý) → chỉ thấy tab đó.
+function bgqlCoQuyen(quyen, roles){ return typeof _hubItemVisible === 'function' && _hubItemVisible({ roles: roles, quyen: quyen }); }
+function bgqlChiCoMuc(){ return bgqlCoQuyen('bangiao.muckiemtra', ['QLNS']) && !bgqlCoQuyen('bangiao.quanly', ['QLNS','QLBH']); }
+function bgqlApQuyenTab(){
+  const chiMuc = bgqlChiCoMuc();
+  ['suvu','timeline','stats','aibc','print'].forEach(s => { const t = document.getElementById('bgql-subtab-'+s); if (t) t.style.display = chiMuc ? 'none' : ''; });
+  const m = document.getElementById('bgql-subtab-muc'); if (m) m.style.display = bgqlCoQuyen('bangiao.muckiemtra', ['QLNS']) ? '' : 'none';
 }
 window.bgqlInitPage = bgqlInitPage;
 
 function bgqlSwitchSub(sub){
   bgqlSub = sub;
+  if (sub !== 'suvu' && bgqlMultiSelectMode) { bgqlForceExitMultiSelect(); }   // [v19] thanh chọn nhiều không treo sang tab khác
   if (sub !== 'suvu') bgqlStopSvTimer();   // dừng đồng hồ sự vụ khi rời tab (chống rò rỉ interval)
-  ['suvu','timeline','stats','aibc','print'].forEach(s => {
+  ['suvu','timeline','stats','aibc','print','muc'].forEach(s => {
     const tab = document.getElementById('bgql-subtab-'+s);
     const body = document.getElementById('bgql-sub-'+s);
     if (tab) tab.classList.toggle('active', s===sub);
@@ -62,6 +75,7 @@ function bgqlSwitchSub(sub){
   if (sub==='stats') bgqlLoadStats();
   if (sub==='aibc') bgqlLoadAiBaoCao();
   if (sub==='print') bgqlLoadPrint();
+  if (sub==='muc' && typeof mucBGLoad === 'function') mucBGLoad();
 }
 window.bgqlSwitchSub = bgqlSwitchSub;
 
@@ -70,7 +84,7 @@ window.bgqlSwitchSub = bgqlSwitchSub;
 // ═════════════════════════════════════════════════════════════════════════
 async function bgqlLoadSuVu(){
   const list = document.getElementById('bgql-suvu-list');
-  list.innerHTML = '<div class="ns-empty">Đang tải...</div>';
+  if (!bgqlSuVuCache) list.innerHTML = '<div class="ns-empty">Đang tải...</div>';   // [v19] đã có dữ liệu thì giữ tới khi có bản mới
   try {
     const { data, error } = await supa.rpc('fn_su_vu_list', {
       p_ma_ch: null, p_limit: 1000000, p_offset: 0
@@ -85,7 +99,7 @@ async function bgqlLoadSuVu(){
     bgqlRenderSuVuFilters();
     bgqlRenderSuVuList();
   } catch(e){
-    list.innerHTML = '<div class="ns-empty" style="color:#DC2626">Lỗi: '+e.message+'</div>';
+    list.innerHTML = nsLoiHtml(e.message, 'bgqlLoadSuVu()');
   }
 }
 
@@ -129,74 +143,57 @@ function bgqlRenderSuVuFilters(){
   const xlList = [...new Map(allRaw.filter(s=>s.nguoi_xu_ly_ma).map(s=>[s.nguoi_xu_ly_ma, s.nguoi_xu_ly_ten||s.nguoi_xu_ly_ma])).entries()].sort((a,b)=>(a[1]||'').localeCompare(b[1]||'','vi'));
   // [v13.91] Nút Chọn nhiều — mọi quản lý (ADMIN/QLNS/QLBH), chỉ tab "suvu"
   const isAdmin = (typeof SESSION !== 'undefined' && SESSION && ['ADMIN','QLNS','QLBH'].includes(SESSION.vaiTro));
-  const multiBtn = (isAdmin && bgqlInnerTab === 'suvu') ? 
-    `<button class="bgql-act bgql-act-ghost bgql-msel-btn" onclick="bgqlToggleMultiSelect()">
-      ${bgqlMultiSelectMode?'Đóng chọn':'Chọn nhiều'}
-    </button>` : '';
+  const multiBtn = (isAdmin && bgqlInnerTab === 'suvu') ?
+    `<button class="nsh-nut phu nho${bgqlMultiSelectMode?' dang':''}" onclick="bgqlToggleMultiSelect()">${_bgSvg('<path d="M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M4 20l1.500 1.500L8 19M12 6h8M12 13h8M12 20h8"/>')}${bgqlMultiSelectMode?'Đóng chọn':'Chọn nhiều'}</button>` : '';
 
   if (bgqlInnerTab === 'suvu') {
+    const ngDai = bgqlSvTimeRange==='custom';
     cont.innerHTML = `
-      <div class="bgql-flt-row bgql-flt-3">
-        <select class="bg-tl-dropdown" onchange="bgqlSetFilterDD('muc_do', this.value)">
+      <div class="nsh-loc bgn-loc">
+        <div class="full bgn-tim">
+          <input type="text" class="nsh-o tim" placeholder="Cửa hàng / khu vực" value="${escHtml(bgqlSvSearchLabel())}" oninput="bgqlSvSearchInput(this.value)" onfocus="bgqlSvSearchInput(this.value)">
+          <div class="bgn-goiy" id="bgql-sv-search-dd" style="display:none"></div>
+          ${(bgqlSuVuFilter.ma_ch || (bgqlSuVuFilter.khu_vuc&&bgqlSuVuFilter.khu_vuc!=='all')) ? `<button class="bgn-tim-x" onclick="bgqlSvSearchClear()" aria-label="Xóa">${BG_IC.x}</button>` : ''}
+        </div>
+        <select class="nsh-o" onchange="bgqlSetFilterDD('muc_do', this.value)">
           <option value="all"${bgqlSuVuFilter.muc_do==='all'?' selected':''}>Mức độ: Tất cả</option>
           <option value="KHAN_CAP"${bgqlSuVuFilter.muc_do==='KHAN_CAP'?' selected':''}>Khẩn cấp</option>
           <option value="QUAN_TRONG"${bgqlSuVuFilter.muc_do==='QUAN_TRONG'?' selected':''}>Quan trọng</option>
           <option value="CAN_THIET"${bgqlSuVuFilter.muc_do==='CAN_THIET'?' selected':''}>Cần thiết</option>
         </select>
-        <button class="bgql-nhom-toggle" id="bgql-st-toggle" onclick="bgqlToggleStatusPanel()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          <span>${(function(){ var sel=Array.isArray(bgqlSuVuFilter.trang_thai)?bgqlSuVuFilter.trang_thai:[]; if(!sel.length) return 'Tất cả ('+allMd.length+')'; var m={tre:'Quá hạn',dang_xu_ly:'Đang xử lý',cho_ch_xac_nhan:'Chờ CH xác nhận',hoan_tat:'Hoàn tất',huy:'Đã hủy'}; return sel.length===1?(m[sel[0]]||sel[0]):(sel.length+' trạng thái'); })()}</span>
-          <span class="bgql-nhom-badge" id="bgql-st-badge"${(Array.isArray(bgqlSuVuFilter.trang_thai)&&bgqlSuVuFilter.trang_thai.length)?'':' style="display:none"'}>${(Array.isArray(bgqlSuVuFilter.trang_thai)&&bgqlSuVuFilter.trang_thai.length)?bgqlGetFilteredSuVu().length:''}</span>
-          <svg class="bgql-nhom-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <button class="bgql-nhom-toggle" id="bgql-nhom-toggle" onclick="bgqlToggleNhomPanel()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          <span>Hạng mục</span>
-          <span class="bgql-nhom-badge" id="bgql-nhom-badge"${bgqlSuVuFilter.muc_con.length?'':' style="display:none"'}>${bgqlSuVuFilter.muc_con.length||''}</span>
-          <svg class="bgql-nhom-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-      </div>
-      <div class="bgql-nhom-panel" id="bgql-st-panel" style="display:none">
-        ${bgqlRenderStatusPanel()}
-        <button class="bgql-nhom-done" onclick="bgqlToggleStatusPanel()">Xong</button>
-      </div>
-      <div class="bgql-nhom-panel" id="bgql-nhom-panel" style="display:none">
-        ${bgqlRenderHmTree()}
-        <button class="bgql-nhom-done" onclick="bgqlToggleNhomPanel()">Xong</button>
-      </div>
-      <div class="bgql-flt-row bgql-flt-3">
-        <select class="bg-tl-dropdown" onchange="bgqlSetSvTime(this.value)">
+        <button class="nsh-o bgn-mo" id="bgql-st-toggle" onclick="bgqlToggleStatusPanel()"><span>${(function(){ var sel=Array.isArray(bgqlSuVuFilter.trang_thai)?bgqlSuVuFilter.trang_thai:[]; if(!sel.length) return 'Tất cả ('+allMd.length+')'; var m={tre:'Quá hạn',dang_xu_ly:'Đang xử lý',cho_ch_xac_nhan:'Chờ CH xác nhận',hoan_tat:'Hoàn tất',huy:'Đã hủy'}; return sel.length===1?(m[sel[0]]||sel[0]):(sel.length+' trạng thái'); })()}</span><i class="bgql-nhom-badge" id="bgql-st-badge"${(Array.isArray(bgqlSuVuFilter.trang_thai)&&bgqlSuVuFilter.trang_thai.length)?'':' style="display:none"'}>${(Array.isArray(bgqlSuVuFilter.trang_thai)&&bgqlSuVuFilter.trang_thai.length)?bgqlGetFilteredSuVu().length:''}</i></button>
+        <button class="nsh-o bgn-mo" id="bgql-nhom-toggle" onclick="bgqlToggleNhomPanel()"><span>Hạng mục</span><i class="bgql-nhom-badge" id="bgql-nhom-badge"${bgqlSuVuFilter.muc_con.length?'':' style="display:none"'}>${bgqlSuVuFilter.muc_con.length||''}</i></button>
+        <select class="nsh-o" onchange="bgqlSetSvTime(this.value)">
           <option value="all"${bgqlSvTimeRange==='all'?' selected':''}>Mọi lúc</option>
           <option value="today"${bgqlSvTimeRange==='today'?' selected':''}>Hôm nay</option>
           <option value="7d"${bgqlSvTimeRange==='7d'?' selected':''}>7 ngày qua</option>
           <option value="30d"${bgqlSvTimeRange==='30d'?' selected':''}>30 ngày qua</option>
-          <option value="custom"${bgqlSvTimeRange==='custom'?' selected':''}>Khoảng ngày</option>
+          <option value="custom"${ngDai?' selected':''}>Khoảng ngày</option>
         </select>
-        <div class="bgql-stats-search">
-          <input type="text" class="bg-tl-dropdown bgql-stats-search-input" placeholder="Cửa hàng / khu vực" value="${escHtml(bgqlSvSearchLabel())}" oninput="bgqlSvSearchInput(this.value)" onfocus="bgqlSvSearchInput(this.value)">
-          <div class="bgql-stats-search-dd" id="bgql-sv-search-dd" style="display:none"></div>
-          ${(bgqlSuVuFilter.ma_ch || (bgqlSuVuFilter.khu_vuc&&bgqlSuVuFilter.khu_vuc!=='all')) ? `<button class="bgql-stats-search-clear" onclick="bgqlSvSearchClear()">✕</button>` : ''}
-        </div>
-        <select class="bg-tl-dropdown" onchange="bgqlSetSort(this.value)">
+        ${xlList.length ? `<select class="nsh-o" onchange="bgqlSetNguoiXuLy(this.value)">
+          <option value="all"${bgqlSuVuFilter.nguoi_xu_ly==='all'?' selected':''}>Mọi người xử lý</option>
+          ${xlList.map(([ma,ten])=>`<option value="${escHtml(ma)}"${bgqlSuVuFilter.nguoi_xu_ly===ma?' selected':''}>${escHtml(ten)}</option>`).join('')}
+        </select>` : ''}
+        <select class="nsh-o${xlList.length?'':' full-dt'}" onchange="bgqlSetSort(this.value)">
           <option value="muc_do"${bgqlSuVuSort==='muc_do'?' selected':''}>Sắp: Mức độ</option>
           <option value="cua_hang"${bgqlSuVuSort==='cua_hang'?' selected':''}>Sắp: Cửa hàng</option>
           <option value="thoi_gian"${bgqlSuVuSort==='thoi_gian'?' selected':''}>Sắp: Ngày gửi</option>
           <option value="thoi_han"${bgqlSuVuSort==='thoi_han'?' selected':''}>Sắp: Thời hạn</option>
         </select>
+        ${ngDai ? `<input type="date" class="nsh-o" aria-label="Từ ngày" value="${bgqlSvCustomFrom||''}" onchange="bgqlSetSvCustomFrom(this.value)">
+        <input type="date" class="nsh-o" aria-label="Đến ngày" value="${bgqlSvCustomTo||''}" onchange="bgqlSetSvCustomTo(this.value)">` : ''}
+        <div class="bgn-bang" id="bgql-st-panel" style="display:none">
+          ${bgqlRenderStatusPanel()}
+          <button class="nsh-nut nho" onclick="bgqlToggleStatusPanel()">Xong</button>
+        </div>
+        <div class="bgn-bang cay" id="bgql-nhom-panel" style="display:none">
+          ${bgqlRenderHmTree()}
+          <button class="nsh-nut nho" onclick="bgqlToggleNhomPanel()">Xong</button>
+        </div>
       </div>
-      ${xlList.length ? `<div class="bgql-flt-row">
-        <select class="bg-tl-dropdown" onchange="bgqlSetNguoiXuLy(this.value)">
-          <option value="all"${bgqlSuVuFilter.nguoi_xu_ly==='all'?' selected':''}>Người xử lý: Tất cả</option>
-          ${xlList.map(([ma,ten])=>`<option value="${escHtml(ma)}"${bgqlSuVuFilter.nguoi_xu_ly===ma?' selected':''}>${escHtml(ten)}</option>`).join('')}
-        </select>
-      </div>` : ''}
-      ${bgqlSvTimeRange==='custom' ? `<div class="bgql-flt-row">
-        <input type="date" class="bg-tl-dropdown" value="${bgqlSvCustomFrom||''}" onchange="bgqlSetSvCustomFrom(this.value)">
-        <input type="date" class="bg-tl-dropdown" value="${bgqlSvCustomTo||''}" onchange="bgqlSetSvCustomTo(this.value)">
-      </div>` : ''}
-      <div class="bgql-flt-row bgql-tool-3">
+      <div class="bgn-cong-cu">
         ${multiBtn||''}
-        <button class="bgql-act bgql-act-ghost bgql-tool-btn" onclick="bgqlExportSuVu()">Xuất Excel</button>
+        <button class="nsh-nut phu nho" onclick="bgqlExportSuVu()">${_bgSvg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}Xuất Excel</button>
       </div>
     `;
   } else if (bgqlInnerTab === 'tienchi') {
@@ -445,10 +442,10 @@ function bgqlRenderSuVuList(){
   });
 
   if (arr.length === 0){
-    list.innerHTML = '<div class="ns-empty">Không có sự vụ phù hợp.</div>';
+    list.innerHTML = '<div class="nsh-trong">Không có sự vụ phù hợp.</div>';
     return;
   }
-  list.innerHTML = arr.map(bgqlSuVuCardHtml).join('');
+  list.innerHTML = '<div class="bgn-ds">' + arr.map(bgqlSuVuCardHtml).join('') + '</div>';
   bgqlStartSvTimer();
 }
 
@@ -486,36 +483,31 @@ function bgqlStopSvTimer(){ if (_bgqlSvTimer){ clearInterval(_bgqlSvTimer); _bgq
 // [v13.73] Badge "tuổi" sự vụ — mở bao lâu / xử lý mất bao lâu
 function bgqlSuVuAge(s){
   const created = new Date(s.created_at);
-  if (s.trang_thai === 'HUY') return `<span class="bgql-age cancel">Đã hủy</span>`;
+  if (s.trang_thai === 'HUY') return '';   // đã có nhãn "Đã hủy" bên phải
   if (s.trang_thai === 'HOAN_TAT') {
     const end = s.thoi_gian_dong ? new Date(s.thoi_gian_dong) : new Date();
     const days = Math.max(0, Math.round((end - created)/86400000));
-    return `<span class="bgql-age done">Xử lý ${days===0?'trong ngày':days+' ngày'}</span>`;
+    return `<span class="bgn-sv-tuoi">Xử lý ${days===0?'trong ngày':days+' ngày'}</span>`;
   }
   const days = Math.floor((Date.now() - created)/86400000);
-  const overdue = s.deadline_xu_ly && new Date(s.deadline_xu_ly) < new Date();
-  const cls = (overdue || days>4) ? 'hot' : (days>=2 ? 'warm' : 'cool');
-  return `<span class="bgql-age ${cls}">Mở ${days===0?'hôm nay':days+' ngày'}${overdue?' · quá hạn':''}</span>`;
+  return `<span class="bgn-sv-tuoi">Mở ${days===0?'hôm nay':days+' ngày'}</span>`;
 }
 
 // [v17.45] Badge SỐ NGÀY CÒN LẠI to rõ — làm tròn, đặt giữa card-head, màu theo độ gấp
 function bgqlSuVuDaysLeft(s){
   if (!s.deadline_xu_ly || ['DA_XU_LY_XONG','HOAN_TAT','HUY'].includes(s.trang_thai)) return '';
   const days = (new Date(s.deadline_xu_ly).getTime() - Date.now()) / 86400000;
-  let txt, bg, fg;
+  let txt, mau;
   if (days < 0){
     const od = -days;
-    txt = od < 1 ? 'Quá hạn' : `Quá hạn ${Math.round(od)} ngày`;
-    bg = '#FEE2E2'; fg = '#B91C1C';
+    txt = od < 1 ? 'Quá hạn' : `Quá hạn ${Math.round(od)} ngày`; mau = 'loi';
   } else if (days < 1){
-    txt = 'Còn dưới 1 ngày'; bg = '#FFEDD5'; fg = '#C2410C';
+    txt = 'Còn dưới 1 ngày'; mau = 'cho';
   } else {
     const d = Math.round(days);
-    txt = `Còn ${d} ngày`;
-    if (d <= 2){ bg = '#FEF3C7'; fg = '#B45309'; }
-    else { bg = '#DCF3E8'; fg = '#0F6E56'; }
+    txt = `Còn ${d} ngày`; mau = d <= 2 ? 'cho' : 'mo';
   }
-  return `<span style="margin-left:auto;background:${bg};color:${fg};font-size:13px;font-weight:800;padding:3px 11px;border-radius:99px;white-space:nowrap">${txt}</span>`;
+  return `<span class="nsh-nhan-tt ${mau}">${txt}</span>`;
 }
 // [v17.2] Đường tiến độ 4 mốc CÓ TÊN NGƯỜI (giống bảng cơ động)
 // [v18.162] Gộp ngày giờ vào TỪNG mốc trên trục (bỏ hàng mốc rời bgqlSuVuMocNgay):
@@ -538,35 +530,13 @@ function bgqlSuVuProgress(s){
     { lbl:'Xử lý',     name: xlName,                                 reached:daXuLy,  active:daXuLy && !hoanTat, t:s.thoi_gian_xu_ly_xong },
     { lbl:'Hoàn tất',  name: htName,                                 reached:hoanTat, t:s.thoi_gian_dong }
   ];
-  return `<div style="display:flex;margin-top:11px;border-top:1px solid #EEF2F6;padding-top:11px">
-    ${steps.map((st,i)=>{
-      const last = i===steps.length-1;
-      const dotColor = st.reached ? (st.active ? '#D97706' : '#1D9E75') : '#CBD5E1';
-      const leftLine = i===0 ? 'transparent' : (steps[i].reached ? '#1D9E75' : '#E2E8F0');
-      const rightLine = last ? 'transparent' : (steps[i+1].reached ? '#1D9E75' : '#E2E8F0');
-      const mocT = fmtMoc(st.t);
-      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0">
-        <div style="display:flex;align-items:center;width:100%">
-          <div style="flex:1;height:2px;background:${leftLine}"></div>
-          <div style="width:10px;height:10px;border-radius:50%;background:${dotColor};flex:none"></div>
-          <div style="flex:1;height:2px;background:${rightLine}"></div>
-        </div>
-        <div style="font-size:11px;font-weight:600;color:${st.reached?'#0F2E45':'#94A3B8'};margin-top:5px">${st.lbl}</div>
-        <div style="font-size:10.5px;color:#475569;line-height:1.3;margin-top:3px;word-break:break-word">${escHtml(st.name)}</div>
-        <div style="font-size:9.5px;color:#94A3B8;line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums">${mocT || '—'}</div>
-      </div>`;
-    }).join('')}
-  </div>`;
+  return bgTienTrinhHtml(steps.map(st=>({ lbl:st.lbl, names:[st.name], reached:st.reached, active:st.active, t:fmtMoc(st.t) })));
 }
 
 function bgqlSuVuCardHtml(s){
-  const mdLbl = { KHAN_CAP:'Khẩn cấp', QUAN_TRONG:'Quan trọng', CAN_THIET:'Cần thiết' }[s.muc_do]||s.muc_do;
-  // [v13.34] Bỏ icon — chỉ dùng màu nền + chữ
   // Tag trạng thái: CHỈ hiển thị các status "kết thúc/cần action", bỏ DA_PHAN_HOI/DA_TIEP_NHAN/DANG_XU_LY
   const stLbl = { HOAN_TAT:'Hoàn tất', HUY:'Đã hủy' }[s.trang_thai] || '';
   const isOpen = !['HOAN_TAT','HUY'].includes(s.trang_thai);
-  const accent = s.muc_do==='KHAN_CAP'?'#DC2626':s.muc_do==='QUAN_TRONG'?'#D97706':'#1B4965';
-  
   // [v13.35] Workflow mới — bỏ Tiếp nhận + Bắt đầu xử lý
   // MOI_TAO        → "Phản hồi & xử lý" + "Hủy"
   // DANG_XU_LY     → "Cập nhật phản hồi" + "Đóng (hoàn tất)"
@@ -577,13 +547,13 @@ function bgqlSuVuCardHtml(s){
   if (_chiXemSuVu) {
     actions = '';
   } else if (s.trang_thai === 'MOI_TAO') {
-    actions = `<button class="bgql-act bgql-act-secondary" onclick="event.stopPropagation();bgqlOpenPhanHoi('${s.id}')">Phản hồi & xử lý</button>
-               <button class="bgql-act bgql-act-ghost" onclick="event.stopPropagation();bgqlHuy('${s.id}')">Hủy</button>`;
+    actions = `<button class="nsh-nut nguy-phu" onclick="event.stopPropagation();bgqlHuy('${s.id}')">Hủy</button>
+               <button class="nsh-nut" onclick="event.stopPropagation();bgqlOpenPhanHoi('${s.id}')">Phản hồi & xử lý</button>`;
   } else if (isProcessing) {
-    actions = `<button class="bgql-act bgql-act-secondary" onclick="event.stopPropagation();bgqlOpenPhanHoi('${s.id}')">Phản hồi</button>
-               <button class="bgql-act bgql-act-ghost" onclick="event.stopPropagation();bgqlOpenPhanHoi('${s.id}','xl')">Đổi người</button>
-               <button class="bgql-act bgql-act-ghost" onclick="event.stopPropagation();bgqlOpenPhanHoi('${s.id}','deadline')">Gia hạn</button>
-               <button class="bgql-act bgql-act-success" onclick="event.stopPropagation();bgqlHoanTat('${s.id}')">Hoàn tất</button>`;
+    actions = `<button class="nsh-nut phu" onclick="event.stopPropagation();bgqlOpenPhanHoi('${s.id}')">Phản hồi</button>
+               <button class="nsh-nut phu" onclick="event.stopPropagation();bgqlOpenPhanHoi('${s.id}','xl')">Đổi người</button>
+               <button class="nsh-nut phu" onclick="event.stopPropagation();bgqlOpenPhanHoi('${s.id}','deadline')">Gia hạn</button>
+               <button class="nsh-nut" onclick="event.stopPropagation();bgqlHoanTat('${s.id}')">Hoàn tất</button>`;
   }
 
   let deadline = '';
@@ -592,39 +562,24 @@ function bgqlSuVuCardHtml(s){
     const now = new Date();
     const past = dt < now && isOpen;
     const showCount = isOpen && !['DA_XU_LY_XONG'].includes(s.trang_thai);
-    deadline = `<div class="bgql-deadline${past?' past':''}">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      Hạn: ${pad(dt.getDate())}/${pad(dt.getMonth()+1)} ${pad(dt.getHours())}:${pad(dt.getMinutes())}
-      ${showCount ? `<span class="bgql-dl-count" data-deadline="${escHtml(s.deadline_xu_ly)}">—</span>`
-                  : (past?'<span style="color:#DC2626;font-weight:800;margin-left:4px">QUÁ HẠN</span>':'')}
-    </div>`;
+    deadline = `<div class="bgql-deadline bgn-han${past?' past':''}">${BG_IC.gio}<span>Hạn: <b>${pad(dt.getDate())}/${pad(dt.getMonth()+1)} ${pad(dt.getHours())}:${pad(dt.getMinutes())}</b>${showCount ? `<span class="bgql-dl-count" data-deadline="${escHtml(s.deadline_xu_ly)}">—</span>` : (past?' · QUÁ HẠN':'')}</span></div>`;
   }
 
-  // [v13.36] Checkbox multi-select cho ADMIN
-  const isAdmin = (typeof SESSION !== 'undefined' && SESSION && SESSION.vaiTro === 'ADMIN');
-  const checkbox = isAdmin && bgqlMultiSelectMode ? 
-    `<input type="checkbox" class="bgql-card-cbx" 
+  // [v13.36] Ô đánh dấu khi đang chọn nhiều (chỉ quản lý bật được chế độ này)
+  const checkbox = bgqlMultiSelectMode ?
+    `<input type="checkbox" class="bgql-card-cbx" aria-label="Chọn sự vụ"
       ${bgqlSelectedIds.has(s.id)?'checked':''}
       onclick="event.stopPropagation(); bgqlToggleSelect('${s.id}')">` : '';
 
-  return `<div class="bgql-card ${bgqlSelectedIds.has(s.id)?'bgql-card-selected':''}" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent))" onclick="if(!event.target.closest('.bgql-act,.bgql-card-actions,.bgql-card-cbx,a,button,input,textarea,select')){ if(bgqlMultiSelectMode){bgqlToggleSelect('${s.id}')} else {bgqlOpenSuVuDetail('${s.id}')} }">
-    ${checkbox}
-    <div class="bgql-card-head">
-      <span class="bgql-md-tag bgql-md-${s.muc_do||'CAN_THIET'}">${mdLbl}</span>
-      ${stLbl?`<span class="bgql-st-tag ${isOpen?'open':'closed'}">${stLbl}</span>`:''}
-      ${bgqlSuVuDaysLeft(s)}
-      ${bgqlSuVuAge(s)}
-    </div>
-    <div class="bgql-card-title">${escHtml(s.tieu_de)}</div>
-    <div class="bgql-card-meta"><b>${escHtml(s.ten_ch_snapshot||s.ma_ch||'?')}</b> · ${bgqlFmtTimeShort(s.created_at)}${s.ma_sv?` · <span style="color:#94A3B8">#${escHtml(s.ma_sv)}</span>`:''}</div>
-    ${s.mo_ta?`<div class="bgql-card-desc"><span>Chi tiết:</span> ${escHtml((s.mo_ta||'').replace(/\s+/g,' ').trim().slice(0,160))}${(s.mo_ta||'').trim().length>160?'…':''}</div>`:''}
+  return `<div class="nsh-the bam bgn-sv${bgqlSelectedIds.has(s.id)?' on':''}" onclick="if(!event.target.closest('a,button,input,textarea,select')){ if(bgqlMultiSelectMode){bgqlToggleSelect('${s.id}')} else {bgqlOpenSuVuDetail('${s.id}')} }">
+    <div class="bgn-sv-dau">${checkbox}${bgNhanMucDo(s.muc_do||'CAN_THIET')}${bgqlSuVuAge(s)}<span class="bgn-day"></span>${bgqlSuVuDaysLeft(s)}${bgNhanTrangThai(s.trang_thai, stLbl)}</div>
+    <div class="bgn-sv-ten">${escHtml(s.tieu_de)}</div>
+    <div class="bgn-sv-phu"><b>${escHtml(s.ten_ch_snapshot||s.ma_ch||'?')}</b> · ${bgqlFmtTimeShort(s.created_at)}${s.ma_sv?` · #${escHtml(s.ma_sv)}`:''}</div>
+    ${s.mo_ta?`<div class="bgn-sv-mo"><span>Chi tiết:</span> ${escHtml((s.mo_ta||'').replace(/\s+/g,' ').trim().slice(0,160))}${(s.mo_ta||'').trim().length>160?'…':''}</div>`:''}
     ${bgqlSuVuProgress(s)}
-    ${s.phan_hoi_xu_ly?`<div class="bgql-reply">
-      <div class="bgql-reply-l">Phản hồi · ${escHtml(s.nguoi_phu_trach_ten||'QL')}</div>
-      <div class="bgql-reply-txt">${escHtml(s.phan_hoi_xu_ly).slice(0,300)}</div>
-      ${deadline}
-    </div>`:deadline}
-    ${actions?`<div class="bgql-actions">${actions}</div>`:''}
+    ${s.phan_hoi_xu_ly?`<div class="bgn-sv-dap"><b>Phản hồi · ${escHtml(s.nguoi_phu_trach_ten||'QL')}</b><div>${escHtml(s.phan_hoi_xu_ly.slice(0,300))}</div></div>`:''}
+    ${deadline}
+    ${actions?`<div class="bgn-sv-nut">${actions}</div>`:''}
   </div>`;
 }
 
@@ -641,7 +596,7 @@ function bgqlFmtTimeShort(s){
 //  ACTIONS — Tiếp nhận, Bắt đầu, Hoàn tất, Hủy
 // ═════════════════════════════════════════════════════════════════════════
 window.bgqlTiepNhan = async function(id){
-  if (!confirm('Tiếp nhận sự vụ này?')) return;
+  if (!await bgHoi('Tiếp nhận sự vụ này?', 'Tiếp nhận sự vụ', 'Tiếp nhận')) return;
   if (window._svActing) return; window._svActing = true;
   try {
     const { data, error } = await supa.rpc('fn_su_vu_tiep_nhan', {
@@ -667,7 +622,7 @@ window.bgqlBatDau = async function(id){
 };
 window.bgqlHoanTat = async function(id){
   if (typeof _laCuaHang==='function' && _laCuaHang()){ if(typeof showToast==='function') showToast('Tài khoản cửa hàng chỉ được xem','warn'); return; }  // [v18.28]
-  const note = prompt('Ghi chú đóng sự vụ (tùy chọn):', '');
+  const note = await _mucBGPrompt('Ghi chú đóng sự vụ (tùy chọn):', '', 'Hoàn tất');
   if (note === null) return;
   if (window._svActing) return; window._svActing = true;
   try {
@@ -683,7 +638,7 @@ window.bgqlHoanTat = async function(id){
 };
 window.bgqlHuy = async function(id){
   if (typeof _laCuaHang==='function' && _laCuaHang()){ if(typeof showToast==='function') showToast('Tài khoản cửa hàng chỉ được xem','warn'); return; }  // [v18.28]
-  const reason = prompt('Lý do hủy:', '');
+  const reason = await _mucBGPrompt('Lý do hủy:', '', 'Hủy sự vụ');
   if (!reason || !reason.trim()) return;
   if (window._svActing) return; window._svActing = true;
   try {
@@ -719,54 +674,44 @@ window.bgqlOpenPhanHoi = function(id, focusField){
   }) : '';
 
   const m = document.createElement('div');
-  m.className = 'bgql-modal-bg';
+  m.className = 'nsh-nen bgql-modal-bg';
+  m.onclick = e => { if (e.target === m) m.remove(); };
   m.innerHTML = `
-    <div class="bgql-modal">
-      <div class="bgql-modal-head">
-        <div class="bgql-modal-ttl">Phản hồi & xử lý sự vụ</div>
-        <button class="bgql-modal-x" onclick="this.closest('.bgql-modal-bg').remove()">✕</button>
+    <div class="nsh-hop">
+      <div class="nsh-hop-dau">
+        <h3>Phản hồi & xử lý sự vụ</h3>
+        <button class="nsh-icon" aria-label="Đóng" onclick="this.closest('.bgql-modal-bg').remove()">${BG_IC.x}</button>
       </div>
-      <div class="bgql-modal-body">
-        <div class="bgql-modal-sv">
-          <div style="font-weight:600;color:#0F172A;margin-bottom:4px">${escHtml(sv.tieu_de)}</div>
-          <div style="font-size:12px;color:#64748B">${escHtml(sv.ten_ch_snapshot||sv.ma_ch||'')} · ${escHtml(sv.nguoi_tao_ten||'')}${sv.ma_sv?` · <b style="color:#0F2E45">${escHtml(sv.ma_sv)}</b>`:''}</div>
+      <div class="nsh-hop-than">
+        <div class="bgn-tomtat">
+          <b>${escHtml(sv.tieu_de)}</b>
+          <span>${escHtml(sv.ten_ch_snapshot||sv.ma_ch||'')} · ${escHtml(sv.nguoi_tao_ten||'')}${sv.ma_sv?` · ${escHtml(sv.ma_sv)}`:''}</span>
         </div>
-
-        <label class="bgql-modal-label">Nội dung phản hồi <span style="color:#DC2626">*</span></label>
-        <textarea id="bgql-ph-noidung" class="bgql-modal-input" rows="4"
-          placeholder="Hướng xử lý / lệnh điều phối / tài liệu kèm theo...">${escHtml(sv.phan_hoi_xu_ly||'')}</textarea>
-
-        <label class="bgql-modal-label">Người trực tiếp xử lý</label>
-        <div class="bgql-xl-wrap">
-          <input type="text" id="bgql-ph-xl-search" class="bgql-modal-input bgql-xl-search"
+        <div class="nsh-truong"><label for="bgql-ph-noidung">Nội dung phản hồi <em>*</em></label>
+          <textarea id="bgql-ph-noidung" class="nsh-o" rows="4"
+            placeholder="Hướng xử lý / lệnh điều phối / tài liệu kèm theo...">${escHtml(sv.phan_hoi_xu_ly||'')}</textarea></div>
+        <div class="nsh-truong bgql-xl-wrap"><label for="bgql-ph-xl-search">Người trực tiếp xử lý</label>
+          <input type="text" id="bgql-ph-xl-search" class="nsh-o tim"
             placeholder="Gõ mã hoặc tên (NV+QL)..." autocomplete="off"
             value="${escHtml(existingXL)}"
             oninput="bgqlSearchNguoiXuLy(this.value)" onfocus="bgqlSearchNguoiXuLy(this.value)">
-          <input type="hidden" id="bgql-ph-xl-data" value='${existingXLData}'>
+          <input type="hidden" id="bgql-ph-xl-data" value="${escHtml(existingXLData)}">
           <div class="bgql-xl-dropdown" id="bgql-xl-dropdown" style="display:none"></div>
+          <small>Người xử lý có thể là nhân viên cửa hàng hoặc quản lý đội cơ động.</small>
           ${existingXL ? `<div class="bgql-xl-selected" id="bgql-xl-selected">
             <span><b>${escHtml(existingXL)}</b>${sv.nguoi_xu_ly_ch?` · ${escHtml(sv.nguoi_xu_ly_ch)}`:''} <small>(${sv.nguoi_xu_ly_loai||'NV'})</small></span>
-            <button onclick="bgqlClearNguoiXuLy()" class="bgql-xl-clear">✕</button>
+            <button onclick="bgqlClearNguoiXuLy()" class="bgql-xl-clear" aria-label="Bỏ chọn">${BG_IC.x}</button>
           </div>` : ''}
         </div>
-        <div style="font-size:11px;color:#64748B;margin-top:4px;margin-bottom:14px">
-          Người xử lý có thể là nhân viên cửa hàng hoặc quản lý đội cơ động.
-        </div>
-
-        <label class="bgql-modal-label">Deadline xử lý <span style="color:#DC2626">*</span></label>
-        <input type="datetime-local" id="bgql-ph-deadline" class="bgql-modal-input bgql-modal-dl"
-          value="${defStr}" step="900">
-        <div style="font-size:11px;color:#64748B;margin-top:-4px;margin-bottom:14px">
-          Toàn bộ NV của CH + tài khoản CH sẽ nhận thông báo kèm deadline này.
-        </div>
-
-        <div class="bgql-modal-act">
-          <button class="bgql-act bgql-act-ghost" onclick="this.closest('.bgql-modal-bg').remove()">Hủy</button>
-          <button class="bgql-act bgql-act-secondary" id="bgql-ph-submit" onclick="bgqlSubmitPhanHoi('${id}')">Gửi phản hồi</button>
-        </div>
+        <div class="nsh-truong"><label for="bgql-ph-deadline">Deadline xử lý <em>*</em></label>
+          <input type="datetime-local" id="bgql-ph-deadline" class="nsh-o" value="${defStr}" step="900">
+          <small>Toàn bộ NV của CH + tài khoản CH sẽ nhận thông báo kèm deadline này.</small></div>
       </div>
-    </div>
-  `;
+      <div class="nsh-hop-chan">
+        <button class="nsh-nut phu" onclick="this.closest('.bgql-modal-bg').remove()">Hủy</button>
+        <button class="nsh-nut" id="bgql-ph-submit" onclick="bgqlSubmitPhanHoi('${id}')">Gửi phản hồi</button>
+      </div>
+    </div>`;
   document.body.appendChild(m);
   setTimeout(()=>{
     var _f = focusField==='xl' ? 'bgql-ph-xl-search' : focusField==='deadline' ? 'bgql-ph-deadline' : 'bgql-ph-noidung';
@@ -823,7 +768,7 @@ window.bgqlSelectNguoiXuLy = function(it){
     wrap.appendChild(sel);
   }
   sel.innerHTML = `<span><b>${escHtml(it.ten)}</b>${it.ch_or_role?` · ${escHtml(it.ch_or_role)}`:''} <small>(${it.loai})</small></span>
-    <button onclick="bgqlClearNguoiXuLy()" class="bgql-xl-clear">✕</button>`;
+    <button onclick="bgqlClearNguoiXuLy()" class="bgql-xl-clear" aria-label="Bỏ chọn">${BG_IC.x}</button>`;
 };
 
 window.bgqlClearNguoiXuLy = function(){
@@ -877,7 +822,8 @@ window.bgqlSubmitPhanHoi = async function(id){
 // ═════════════════════════════════════════════════════════════════════════
 async function bgqlLoadTimeline(){
   const list = document.getElementById('bgql-timeline-list');
-  list.innerHTML = bgqlRenderTimelineHeader() + '<div class="ns-empty">Đang tải...</div>';
+  if (!bgqlTimelineCache) list.innerHTML = bgqlRenderTimelineHeader() + '<div class="ns-empty">Đang tải...</div>';
+  else list.classList.add('bgn-cho');   // [v19] giữ nội dung cũ, làm mờ nhẹ khi nạp lại
   try {
     const { from, to } = bgqlTimelineGetRange();
     const { data, error } = await supa.rpc('fn_ban_giao_timeline_ql', {
@@ -903,9 +849,9 @@ async function bgqlLoadTimeline(){
     } catch(e){ /* non-blocking */ }
     bgqlRenderTimeline();
   } catch(e){
-    list.innerHTML = bgqlRenderTimelineHeader() + 
-      `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    list.innerHTML = bgqlRenderTimelineHeader() + nsLoiHtml(e.message, 'bgqlLoadTimeline()');
   }
+  list.classList.remove('bgn-cho');
 }
 
 // [v13.32] Refactor Timeline QL — 2 mode Đơn/Ảnh giống NV
@@ -937,46 +883,36 @@ function bgqlRenderTimelineHeader(){
   const tongAnh = all.reduce((s, b) => s + ((b.anh_urls && b.anh_urls.length) || 0), 0);
   
   return `
-    <div class="bg-tl-mode-tabs">
-      <button class="bg-tl-mode ${bgqlTLMode==='don'?'active':''}" onclick="bgqlSetTLMode('don')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        Đơn <span class="bg-tl-mode-c">${tongDon}</span>
-      </button>
-      <button class="bg-tl-mode ${bgqlTLMode==='anh'?'active':''}" onclick="bgqlSetTLMode('anh')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        Ảnh <span class="bg-tl-mode-c">${tongAnh}</span>
-      </button>
-    </div>
-    <div class="bg-tl-filters-row">
-      <select class="bg-tl-dropdown" onchange="bgqlSetTLRange(this.value)">
+    <div class="nsh-loc bgn-loc bgn-loc-tl">
+      <div class="nsh-doan bgn-doan full-dt">
+        <button class="${bgqlTLMode==='don'?'on':''}" onclick="bgqlSetTLMode('don')">Đơn ${tongDon}</button>
+        <button class="${bgqlTLMode==='anh'?'on':''}" onclick="bgqlSetTLMode('anh')">Ảnh ${tongAnh}</button>
+      </div>
+      <div class="full bgn-tim">
+        <input type="text" class="nsh-o tim" placeholder="Cửa hàng / khu vực" value="${escHtml(bgqlTlSearchLabel())}" oninput="bgqlTlSearchInput(this.value)" onfocus="bgqlTlSearchInput(this.value)">
+        <div class="bgn-goiy" id="bgql-tl-search-dd" style="display:none"></div>
+        ${(bgqlTimelineFilter.ma_ch || (bgqlTimelineFilter.khu_vuc&&bgqlTimelineFilter.khu_vuc!=='all')) ? `<button class="bgn-tim-x" onclick="bgqlTlSearchClear()" aria-label="Xóa">${BG_IC.x}</button>` : ''}
+      </div>
+      <select class="nsh-o" onchange="bgqlSetTLRange(this.value)">
         <option value="today"${bgqlTLRange==='today'?' selected':''}>Hôm nay</option>
         <option value="7d"${bgqlTLRange==='7d'?' selected':''}>7 ngày qua</option>
         <option value="30d"${bgqlTLRange==='30d'?' selected':''}>30 ngày qua</option>
         <option value="custom"${bgqlTLRange==='custom'?' selected':''}>Tự chọn khoảng…</option>
       </select>
-      <select class="bg-tl-dropdown" onchange="bgqlSetTLCond(this.value)">
-        <option value="all"${bgqlTLCond==='all'?' selected':''}>Tình trạng: Tất cả</option>
-        <option value="binh_thuong"${bgqlTLCond==='binh_thuong'?' selected':''}>Bình thường</option>
-        <option value="co_su_vu"${bgqlTLCond==='co_su_vu'?' selected':''}>Có sự vụ</option>
-        <option value="KHAN_CAP"${bgqlTLCond==='KHAN_CAP'?' selected':''}>Khẩn cấp</option>
-      </select>
-    </div>
-    <div class="bg-tl-filters-row">
-      <select class="bg-tl-dropdown" onchange="bgqlSetTLSort(this.value)">
+      <select class="nsh-o" onchange="bgqlSetTLSort(this.value)">
         <option value="moi"${bgqlTLSort==='moi'?' selected':''}>Mới nhất</option>
         <option value="cu"${bgqlTLSort==='cu'?' selected':''}>Cũ nhất</option>
         <option value="suvu"${bgqlTLSort==='suvu'?' selected':''}>Nhiều sự vụ</option>
       </select>
-      <div class="bgql-stats-search">
-        <input type="text" class="bg-tl-dropdown bgql-stats-search-input" placeholder="Cửa hàng / khu vực" value="${escHtml(bgqlTlSearchLabel())}" oninput="bgqlTlSearchInput(this.value)" onfocus="bgqlTlSearchInput(this.value)">
-        <div class="bgql-stats-search-dd" id="bgql-tl-search-dd" style="display:none"></div>
-        ${(bgqlTimelineFilter.ma_ch || (bgqlTimelineFilter.khu_vuc&&bgqlTimelineFilter.khu_vuc!=='all')) ? `<button class="bgql-stats-search-clear" onclick="bgqlTlSearchClear()">✕</button>` : ''}
-      </div>
+      <select class="nsh-o full-dt" onchange="bgqlSetTLCond(this.value)">
+        <option value="all"${bgqlTLCond==='all'?' selected':''}>Mọi tình trạng</option>
+        <option value="binh_thuong"${bgqlTLCond==='binh_thuong'?' selected':''}>Bình thường</option>
+        <option value="co_su_vu"${bgqlTLCond==='co_su_vu'?' selected':''}>Có sự vụ</option>
+        <option value="KHAN_CAP"${bgqlTLCond==='KHAN_CAP'?' selected':''}>Khẩn cấp</option>
+      </select>
+      ${bgqlTLRange === 'custom' ? `<input type="date" class="nsh-o" aria-label="Từ ngày" value="${bgqlTLCustomFrom||''}" onchange="bgqlSetTLCustomFrom(this.value)">
+      <input type="date" class="nsh-o" aria-label="Đến ngày" value="${bgqlTLCustomTo||''}" onchange="bgqlSetTLCustomTo(this.value)">` : ''}
     </div>
-    ${bgqlTLRange === 'custom' ? `<div class="bg-tl-filters-row">
-      <input type="date" class="bg-tl-dropdown" value="${bgqlTLCustomFrom||''}" onchange="bgqlSetTLCustomFrom(this.value)">
-      <input type="date" class="bg-tl-dropdown" value="${bgqlTLCustomTo||''}" onchange="bgqlSetTLCustomTo(this.value)">
-    </div>` : ''}
   `;
 }
 
@@ -1046,7 +982,7 @@ function bgqlRenderTimeline(){
   const header = bgqlRenderTimelineHeader();
   let bodyHtml;
   if (arr.length === 0) {
-    bodyHtml = '<div class="ns-empty">Không có biên bản phù hợp.</div>';
+    bodyHtml = '<div class="nsh-trong">Không có biên bản phù hợp.</div>';
   } else if (bgqlTLMode === 'anh') {
     bodyHtml = bgqlRenderTLAnh(arr.filter(b => b.anh_urls && b.anh_urls.length));
   } else {
@@ -1056,7 +992,7 @@ function bgqlRenderTimeline(){
 }
 
 function bgqlRenderTLDon(arr){
-  if (arr.length === 0) return '<div class="ns-empty">Không có biên bản.</div>';
+  if (arr.length === 0) return '<div class="nsh-trong">Không có biên bản.</div>';
   // Group by ngày
   const byDay = {};
   arr.forEach(b => {
@@ -1066,43 +1002,13 @@ function bgqlRenderTLDon(arr){
   const days = Object.keys(byDay).sort((a,b)=>b.localeCompare(a));
   return days.map(d => `
     <div class="bg-tl-daysep">${bgqlFmtDayVN(d)} · ${byDay[d].length} biên bản</div>
-    ${byDay[d].map(bgqlTLCardHtml).join('')}
+    <div class="bgn-ds">${byDay[d].map(bgqlTLCardHtml).join('')}</div>
   `).join('');
 }
 
 function bgqlTLCardHtml(b){
-  const time = b.gio_ban_giao ? String(b.gio_ban_giao).slice(0,5) : '';
-  const tien = bgFmtVN(b.tien_tong||0);
-  const soAnh = b.so_anh || 0;
-  const soSV = b.so_su_vu || 0;
-  const soKhan = b.so_su_vu_khan || 0;
-  const soKD = b.so_item_khong_dat || 0;
-  const accent = soKhan > 0 ? '#DC2626' : soSV > 0 ? '#F97316' : '#10B981';
-  
-  let thumbsHtml = '';
-  if (b.anh_urls && b.anh_urls.length > 0){
-    const show = b.anh_urls.slice(0, 3);
-    thumbsHtml = `<div class="bg-tl-thumbs">
-      ${show.map(url => `<div class="bg-tl-thumb" onclick="event.stopPropagation(); bgViewImage('${escHtml(url)}')"><img src="${escHtml(url)}" loading="lazy"></div>`).join('')}
-      ${b.anh_urls.length > 3 ? `<div class="bg-tl-thumb bg-tl-thumb-more">+${b.anh_urls.length-3}</div>` : ''}
-    </div>`;
-  }
-
-  return `<div class="bg-tl-card" onclick="bgOpenBanGiaoDetail('${b.id}')" style="border:1px solid color-mix(in srgb,${accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${accent} 7%,transparent),color-mix(in srgb,${accent} 7%,transparent))">
-    <div class="bg-tl-head">
-      <div class="bg-tl-time">${time}</div>
-      <div class="bg-tl-by">${escHtml(b.ten_ch_snapshot||b.ma_ch)} · ${escHtml(b.nguoi_ban_giao_ten||'?')}</div>
-      ${b._xn?'<div class="bg-tl-tag xn-ok">Đã xác nhận</div>':'<div class="bg-tl-tag xn-cho">Chưa xác nhận</div>'}
-      ${soKhan>0?`<div class="bg-tl-tag khan">${soKhan} khẩn cấp</div>`:''}
-    </div>
-    <div class="bg-tl-metrics">
-      <div class="bg-tl-metric"><div class="bg-tl-metric-v">${tien}<span style="font-size:11px;font-weight:600;opacity:.7"> đ</span></div><div class="bg-tl-metric-l">Tổng tiền</div></div>
-      <div class="bg-tl-metric"><div class="bg-tl-metric-v" style="${soKD>0?'color:#DC2626':''}">${soKD}</div><div class="bg-tl-metric-l">Không đạt</div></div>
-      <div class="bg-tl-metric"><div class="bg-tl-metric-v" style="${soSV>0?'color:#F97316':''}">${soSV}</div><div class="bg-tl-metric-l">Sự vụ</div></div>
-      <div class="bg-tl-metric"><div class="bg-tl-metric-v">${soAnh}</div><div class="bg-tl-metric-l">Ảnh</div></div>
-    </div>
-    ${thumbsHtml}
-  </div>`;
+  return bgTheBienBanHtml(b, `<b>${escHtml(b.ten_ch_snapshot||b.ma_ch)}</b> · ${escHtml(b.nguoi_ban_giao_ten||'?')}`,
+    b._xn ? '<span class="nsh-nhan-tt dat">Đã xác nhận</span>' : '<span class="nsh-nhan-tt cho">Chưa xác nhận</span>');
 }
 
 function bgqlRenderTLAnh(arr){
@@ -1116,7 +1022,7 @@ function bgqlRenderTLAnh(arr){
       khan: (b.so_su_vu_khan||0) > 0
     }));
   });
-  if (items.length === 0) return '<div class="ns-empty">Không có ảnh phù hợp.</div>';
+  if (items.length === 0) return '<div class="nsh-trong">Không có ảnh phù hợp.</div>';
   const byDay = {};
   items.forEach(it => {
     if (!byDay[it.ngay]) byDay[it.ngay] = [];
@@ -1129,7 +1035,7 @@ function bgqlRenderTLAnh(arr){
       ${byDay[d].map(it => `
         <div class="bg-tl-anh-cell${it.khan?' khan':''}" onclick="bgViewImage('${escHtml(it.url)}')">
           <img src="${escHtml(it.url)}" loading="lazy">
-          <div class="bg-tl-anh-meta">${(it.time||'').slice(0,5)} · ${escHtml((it.ch||'').slice(0,18))}</div>
+          <div class="bg-tl-anh-meta">${(it.time||'').slice(0,5)} · ${escHtml(it.ch||'')}</div>
         </div>
       `).join('')}
     </div>
@@ -1175,7 +1081,8 @@ function bgqlStatsStripHuy(data){
 async function bgqlLoadStats(){
   const cont = document.getElementById('bgql-stats-content');
   if (!cont) return;
-  cont.innerHTML = bgqlRenderStatsTopBar() + '<div class="ns-empty">Đang tính...</div>';
+  if (!bgqlStatsData) cont.innerHTML = bgqlRenderStatsTopBar() + '<div class="ns-empty">Đang tải...</div>';
+  else cont.classList.add('bgn-cho');
   try {
     const { from, to } = bgqlRangeToDates(bgqlStatsRange);
     const { data, error } = await supa.rpc('fn_bg_thong_ke_ch', {
@@ -1186,9 +1093,9 @@ async function bgqlLoadStats(){
     bgqlStatsData = bgqlStatsStripHuy(data || {});
     bgqlRenderStats();
   } catch(e){
-    cont.innerHTML = bgqlRenderStatsTopBar() + 
-      `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    cont.innerHTML = bgqlRenderStatsTopBar() + nsLoiHtml(e.message, 'bgqlLoadStats()');
   }
+  cont.classList.remove('bgn-cho');
 }
 
 function bgqlRangeToDates(r){
@@ -1218,8 +1125,17 @@ function bgqlRenderStatsTopBar(){
   // [v13.35] Gộp KV + CH thành 1 ô search autocomplete
   const searchVal = bgqlStatsSearchLabel || '';
   return `
-    <div class="bgql-flt-row">
-      <select class="bg-tl-dropdown" onchange="bgqlSetStatsRange(this.value)">
+    <div class="nsh-loc bgn-loc bgn-loc-3">
+      <div class="full bgn-tim">
+        <input type="text" class="nsh-o tim"
+          placeholder="Tìm khu vực / cửa hàng..."
+          value="${escHtml(searchVal)}"
+          oninput="bgqlStatsSearchInput(this.value)"
+          onfocus="bgqlStatsSearchInput(this.value)">
+        <div class="bgn-goiy" id="bgql-stats-search-dd" style="display:none"></div>
+        ${(bgqlStatsKhuVuc || bgqlStatsMaCh) ? `<button class="bgn-tim-x" onclick="bgqlStatsSearchClear()" aria-label="Xóa">${BG_IC.x}</button>` : ''}
+      </div>
+      <select class="nsh-o" onchange="bgqlSetStatsRange(this.value)">
         <option value="all"${bgqlStatsRange==='all'?' selected':''}>Mọi lúc</option>
         <option value="today"${bgqlStatsRange==='today'?' selected':''}>Hôm nay</option>
         <option value="day"${bgqlStatsRange==='day'?' selected':''}>Chọn ngày</option>
@@ -1227,28 +1143,21 @@ function bgqlRenderStatsTopBar(){
         <option value="month"${bgqlStatsRange==='month'?' selected':''}>30 ngày qua</option>
         <option value="custom"${bgqlStatsRange==='custom'?' selected':''}>Khoảng ngày</option>
       </select>
-      <div class="bgql-stats-search">
-        <input type="text" class="bg-tl-dropdown bgql-stats-search-input" 
-          placeholder="Tìm khu vực / cửa hàng..." 
-          value="${escHtml(searchVal)}"
-          oninput="bgqlStatsSearchInput(this.value)"
-          onfocus="bgqlStatsSearchInput(this.value)">
-        <div class="bgql-stats-search-dd" id="bgql-stats-search-dd" style="display:none"></div>
-        ${(bgqlStatsKhuVuc || bgqlStatsMaCh) ? `<button class="bgql-stats-search-clear" onclick="bgqlStatsSearchClear()">✕</button>` : ''}
-      </div>
+      <select class="nsh-o" onchange="bgqlSetStatsSort(this.value)">
+        <option value="suvu"${bgqlStatsSort==='suvu'?' selected':''}>Nhiều sự vụ</option>
+        <option value="khan"${bgqlStatsSort==='khan'?' selected':''}>Nhiều khẩn cấp</option>
+        <option value="ten"${bgqlStatsSort==='ten'?' selected':''}>Tên cửa hàng</option>
+        <option value="khu_vuc"${bgqlStatsSort==='khu_vuc'?' selected':''}>Khu vực</option>
+      </select>
+      ${bgqlStatsRange === 'day' ? `<input type="date" class="nsh-o full-dt" aria-label="Chọn ngày" value="${bgqlStatsDay||''}" onchange="bgqlSetStatsDay(this.value)">` : ''}
+      ${bgqlStatsRange === 'custom' ? `<input type="date" class="nsh-o" aria-label="Từ ngày" value="${bgqlStatsCustomFrom||''}" onchange="bgqlSetStatsCustomFrom(this.value)">
+      <input type="date" class="nsh-o" aria-label="Đến ngày" value="${bgqlStatsCustomTo||''}" onchange="bgqlSetStatsCustomTo(this.value)">` : ''}
     </div>
-    <div class="bgql-flt-row">
-      <button class="bgql-act bgql-act-ghost bgql-tool-btn" onclick="bgqlOpenHeatmap()">CH hay có vấn đề</button>
-      <button class="bgql-act bgql-act-ghost bgql-tool-btn" onclick="bgqlExportThongKe()">Xuất Excel</button>
-      ${(typeof SESSION!=='undefined' && SESSION && SESSION.vaiTro==='ADMIN') ? `<button class="bgql-act bgql-act-ghost bgql-tool-btn" onclick="bgqlOpenDigestConfig()">Cấu hình AI sáng</button>` : ''}
+    <div class="bgn-cong-cu">
+      <button class="nsh-nut phu nho" onclick="bgqlOpenHeatmap()">CH hay có vấn đề</button>
+      <button class="nsh-nut phu nho" onclick="bgqlExportThongKe()">Xuất Excel</button>
+      ${(typeof SESSION!=='undefined' && SESSION && SESSION.vaiTro==='ADMIN') ? `<button class="nsh-nut phu nho" onclick="bgqlOpenDigestConfig()">Cấu hình AI sáng</button>` : ''}
     </div>
-    ${bgqlStatsRange === 'day' ? `<div class="bgql-flt-row">
-      <input type="date" class="bg-tl-dropdown" value="${bgqlStatsDay||''}" onchange="bgqlSetStatsDay(this.value)">
-    </div>` : ''}
-    ${bgqlStatsRange === 'custom' ? `<div class="bgql-flt-row">
-      <input type="date" class="bg-tl-dropdown" value="${bgqlStatsCustomFrom||''}" onchange="bgqlSetStatsCustomFrom(this.value)">
-      <input type="date" class="bg-tl-dropdown" value="${bgqlStatsCustomTo||''}" onchange="bgqlSetStatsCustomTo(this.value)">
-    </div>` : ''}
   `;
 }
 
@@ -1350,31 +1259,14 @@ function bgqlRenderStats(){
   if (statsSortFn) dsFiltered = dsFiltered.slice().sort(statsSortFn);
 
   cont.innerHTML = bgqlRenderStatsTopBar() + `
-    <div class="bgql-stats-compact">
-      <div class="bgql-stat-c ${bgqlStatsCardFilter==='da_gui'?'active':''} stat-ok" onclick="bgqlSetStatsCard('da_gui')">
-        <div class="bgql-stat-c-v">${tt.da_gui||0}<span class="bgql-stat-c-vs">/${tt.tong_ch||0}</span></div>
-        <div class="bgql-stat-c-l">Đã gửi</div>
-      </div>
-      <div class="bgql-stat-c ${bgqlStatsCardFilter==='chua_gui'?'active':''} stat-warn" onclick="bgqlSetStatsCard('chua_gui')">
-        <div class="bgql-stat-c-v">${tt.chua_gui||0}</div>
-        <div class="bgql-stat-c-l">Chưa gửi</div>
-      </div>
-      <div class="bgql-stat-c ${bgqlStatsCardFilter==='co_sv'?'active':''} stat-bad" onclick="bgqlSetStatsCard('co_sv')">
-        <div class="bgql-stat-c-v">${tt.co_su_vu||0}</div>
-        <div class="bgql-stat-c-l">Có sự vụ</div>
-      </div>
+    <div class="nsh-so-luoi bgn-so-3">
+      <button class="nsh-so dat${bgqlStatsCardFilter==='da_gui'?' on':''}" onclick="bgqlSetStatsCard('da_gui')"><span>Đã gửi</span><b>${tt.da_gui||0}<i>/${tt.tong_ch||0}</i></b></button>
+      <button class="nsh-so cho${bgqlStatsCardFilter==='chua_gui'?' on':''}" onclick="bgqlSetStatsCard('chua_gui')"><span>Chưa gửi</span><b>${tt.chua_gui||0}</b></button>
+      <button class="nsh-so loi${bgqlStatsCardFilter==='co_sv'?' on':''}" onclick="bgqlSetStatsCard('co_sv')"><span>Có sự vụ</span><b>${tt.co_su_vu||0}</b></button>
     </div>
-    <div class="bgql-flt-row" style="margin-top:10px">
-      <select class="bg-tl-dropdown" onchange="bgqlSetStatsSort(this.value)">
-        <option value="suvu"${bgqlStatsSort==='suvu'?' selected':''}>Sắp: Nhiều sự vụ</option>
-        <option value="khan"${bgqlStatsSort==='khan'?' selected':''}>Sắp: Nhiều khẩn cấp</option>
-        <option value="ten"${bgqlStatsSort==='ten'?' selected':''}>Sắp: Tên cửa hàng</option>
-        <option value="khu_vuc"${bgqlStatsSort==='khu_vuc'?' selected':''}>Sắp: Khu vực</option>
-      </select>
-    </div>
-    <div class="bgql-stats-chlist">
+    <div class="nsh-ds">
       ${dsFiltered.length === 0 
-        ? '<div class="ns-empty">Không có cửa hàng phù hợp.</div>'
+        ? '<div class="nsh-trong">Không có cửa hàng phù hợp.</div>'
         : dsFiltered.map(c => bgqlChRowHtml(c, c.ma_ch === bgqlStatsOpenedCh)).join('')
       }
     </div>
@@ -1388,26 +1280,23 @@ function bgqlChRowHtml(c, opened){
   
   let statusBadge;
   if (isChuaGui) {
-    statusBadge = '<span class="bgql-ch-badge bgql-ch-badge-warn">Chưa gửi</span>';
+    statusBadge = '<span class="nsh-nhan-tt cho">Chưa gửi</span>';
   } else if (isKhan) {
-    statusBadge = `<span class="bgql-ch-badge bgql-ch-badge-khan">${c.so_su_vu_khan} khẩn · ${c.so_su_vu} sự vụ</span>`;
+    statusBadge = `<span class="nsh-nhan-tt loi">${c.so_su_vu_khan} khẩn · ${c.so_su_vu} sự vụ</span>`;
   } else if (hasSV) {
-    statusBadge = `<span class="bgql-ch-badge bgql-ch-badge-sv">${c.so_su_vu} sự vụ</span>`;
+    statusBadge = `<span class="nsh-nhan-tt cho">${c.so_su_vu} sự vụ</span>`;
   } else {
-    statusBadge = '<span class="bgql-ch-badge bgql-ch-badge-ok">Bình thường</span>';
+    statusBadge = '<span class="nsh-nhan-tt dat">Bình thường</span>';
   }
   
   return `
-    <div class="bgql-ch-row${opened?' opened':''}" onclick="bgqlOpenChDetail('${c.ma_ch}')">
-      <div class="bgql-ch-row-head">
-        <div class="bgql-ch-row-info">
-          <div class="bgql-ch-row-name">${escHtml(c.ten_ch||c.ma_ch)}</div>
-          <div class="bgql-ch-row-meta">${escHtml(c.ma_ch)}${c.khu_vuc?' · '+escHtml(c.khu_vuc):''}</div>
-        </div>
+    <div class="bgn-ch-dong${opened?' mo':''}">
+      <div class="nsh-dong${hasSV?' bam':''}" onclick="bgqlOpenChDetail('${c.ma_ch}')">
+        <div class="nsh-dong-chu"><b>${escHtml(c.ten_ch||c.ma_ch)}</b><span>${escHtml(c.ma_ch)}${c.khu_vuc?' · '+escHtml(c.khu_vuc):''}</span></div>
         ${statusBadge}
-        ${hasSV ? `<svg class="bgql-ch-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>` : ''}
+        ${hasSV ? BG_IC.xuong : ''}
       </div>
-      ${opened && hasSV ? `<div class="bgql-ch-row-detail">
+      ${opened && hasSV ? `<div class="bgn-ch-ct">
         ${(c.su_vu_ds||[]).map(sv => bgqlSvDetailHtml(sv)).join('')}
       </div>` : ''}
     </div>
@@ -1415,20 +1304,14 @@ function bgqlChRowHtml(c, opened){
 }
 
 function bgqlSvDetailHtml(sv){
-  const mdMap = { 'KHAN_CAP':'Khẩn cấp', 'QUAN_TRONG':'Quan trọng', 'CAN_THIET':'Cần thiết' };
   const stMap = { 'MOI_TAO':'Mới tạo', 'DA_TIEP_NHAN':'Đã tiếp nhận', 'DANG_XU_LY':'Đang xử lý', 'DA_PHAN_HOI':'Đã phản hồi', 'DA_XU_LY_XONG':'Chờ CH xác nhận', 'HOAN_TAT':'Hoàn tất', 'HUY':'Đã hủy' };
-  const mdClass = sv.muc_do === 'KHAN_CAP' ? 'khan' : sv.muc_do === 'QUAN_TRONG' ? 'qt' : 'ct';
   const t = sv.created_at ? new Date(sv.created_at).toLocaleString('vi-VN', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
   return `
-    <div class="bgql-sv-mini" onclick="event.stopPropagation(); bgqlOpenSuVuDetail('${sv.id}')" style="cursor:pointer">
-      <div class="bgql-sv-mini-head">
-        <span class="bgql-sv-mini-md ${mdClass}">${mdMap[sv.muc_do]||sv.muc_do}</span>
-        <span class="bgql-sv-mini-st" data-st="${sv.trang_thai||''}">${stMap[sv.trang_thai]||sv.trang_thai}</span>
-        <span class="bgql-sv-mini-time">${t}</span>
-      </div>
-      <div class="bgql-sv-mini-title">${escHtml(sv.tieu_de||'')}</div>
-      ${sv.mo_ta ? `<div class="bgql-sv-mini-desc">${escHtml(sv.mo_ta)}</div>` : ''}
-      ${sv.phan_hoi_xu_ly ? `<div class="bgql-sv-mini-reply"><b>QL phản hồi:</b> ${escHtml(sv.phan_hoi_xu_ly)}${sv.deadline_xu_ly?` · Deadline: ${new Date(sv.deadline_xu_ly).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''}</div>` : ''}
+    <div class="bgn-sv-con" onclick="event.stopPropagation(); bgqlOpenSuVuDetail('${sv.id}')">
+      <div class="bgn-sv-dau">${bgNhanMucDo(sv.muc_do)}<span class="bgn-sv-phu">${t}</span><span class="bgn-day"></span>${bgNhanTrangThai(sv.trang_thai, stMap[sv.trang_thai]||sv.trang_thai)}</div>
+      <div class="bgn-sv-ten">${escHtml(sv.tieu_de||'')}</div>
+      ${sv.mo_ta ? `<div class="bgn-sv-mo">${escHtml(sv.mo_ta)}</div>` : ''}
+      ${sv.phan_hoi_xu_ly ? `<div class="bgn-sv-dap"><b>QL phản hồi:</b> ${escHtml(sv.phan_hoi_xu_ly)}${sv.deadline_xu_ly?` · Deadline: ${new Date(sv.deadline_xu_ly).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''}</div>` : ''}
     </div>
   `;
 }
@@ -1467,7 +1350,7 @@ let bgqlPrintFilterTT = 'all';    // [v13.70] 'all' | 'MOI_TAO' | 'DANG_XU_LY' |
 
 async function bgqlLoadPrint(){
   const cont = document.getElementById('bgql-print-content');
-  cont.innerHTML = bgqlRenderPrintHeader() + '<div class="ns-empty">Đang tải biên bản...</div>';
+  if (!bgqlPrintCache) cont.innerHTML = bgqlRenderPrintHeader() + '<div class="ns-empty">Đang tải biên bản...</div>';
   
   try {
     // Tính range ngày
@@ -1512,8 +1395,7 @@ async function bgqlLoadPrint(){
     } catch(e){ /* non-blocking */ }
     bgqlRenderPrintList();
   } catch(e){
-    cont.innerHTML = bgqlRenderPrintHeader() + 
-      `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    cont.innerHTML = bgqlRenderPrintHeader() + nsLoiHtml(e.message, 'bgqlLoadPrint()');
   }
 }
 
@@ -1544,59 +1426,47 @@ function bgqlRenderPrintHeader(){
     .sort((a,b) => a[1].localeCompare(b[1], 'vi'));
   
   return `
-    <div class="bgql-print-bar">
-      <div class="bgql-print-bar-left">
-        <select class="bg-tl-dropdown" onchange="bgqlPrintSetRange(this.value)">
+    <div class="nsh-loc bgn-loc bgn-loc-3">
+        <select class="nsh-o" onchange="bgqlPrintSetRange(this.value)">
           <option value="today"${bgqlPrintRange==='today'?' selected':''}>Hôm nay</option>
           <option value="7d"${bgqlPrintRange==='7d'?' selected':''}>7 ngày qua</option>
           <option value="30d"${bgqlPrintRange==='30d'?' selected':''}>30 ngày qua</option>
           <option value="custom"${bgqlPrintRange==='custom'?' selected':''}>Tự chọn khoảng…</option>
         </select>
-        <select class="bg-tl-dropdown" onchange="bgqlPrintSetLayout(this.value)">
-          <option value="1"${bgqlPrintLayout==='1'?' selected':''}>1 ảnh / trang (mặc định)</option>
+        <select class="nsh-o" onchange="bgqlPrintSetLayout(this.value)">
+          <option value="1"${bgqlPrintLayout==='1'?' selected':''}>1 ảnh / trang</option>
           <option value="2"${bgqlPrintLayout==='2'?' selected':''}>2 ảnh / trang</option>
           <option value="4"${bgqlPrintLayout==='4'?' selected':''}>4 ảnh / trang</option>
         </select>
-      </div>
-      <div class="bgql-print-bar-left" style="margin-top:8px">
-        <select class="bg-tl-dropdown" onchange="bgqlPrintSetSV(this.value)">
+        <select class="nsh-o" onchange="bgqlPrintSetSV(this.value)">
           <option value="all"${bgqlPrintFilterSV==='all'?' selected':''}>Sự vụ: Tất cả</option>
           <option value="co"${bgqlPrintFilterSV==='co'?' selected':''}>Có sự vụ</option>
           <option value="binh_thuong"${bgqlPrintFilterSV==='binh_thuong'?' selected':''}>Bình thường</option>
         </select>
-        <select class="bg-tl-dropdown" onchange="bgqlPrintSetTT(this.value)">
-          <option value="all"${bgqlPrintFilterTT==='all'?' selected':''}>Trạng thái: Tất cả</option>
+        <select class="nsh-o" onchange="bgqlPrintSetTT(this.value)">
+          <option value="all"${bgqlPrintFilterTT==='all'?' selected':''}>Mọi trạng thái</option>
           <option value="MOI_TAO"${bgqlPrintFilterTT==='MOI_TAO'?' selected':''}>Chưa xử lý</option>
           <option value="DANG_XU_LY"${bgqlPrintFilterTT==='DANG_XU_LY'?' selected':''}>Đang xử lý</option>
           <option value="HOAN_TAT"${bgqlPrintFilterTT==='HOAN_TAT'?' selected':''}>Hoàn tất</option>
         </select>
-      </div>
       ${bgqlPrintRange === 'custom' ? `
-      <div class="bgql-print-bar-left" style="margin-top:8px">
-        <input type="date" class="bg-tl-dropdown" value="${bgqlPrintCustomFrom||''}" onchange="bgqlPrintSetCustomFrom(this.value)" placeholder="Từ ngày">
-        <input type="date" class="bg-tl-dropdown" value="${bgqlPrintCustomTo||''}" onchange="bgqlPrintSetCustomTo(this.value)" placeholder="Đến ngày">
-      </div>` : ''}
+        <input type="date" class="nsh-o" value="${bgqlPrintCustomFrom||''}" onchange="bgqlPrintSetCustomFrom(this.value)" placeholder="Từ ngày">
+        <input type="date" class="nsh-o" value="${bgqlPrintCustomTo||''}" onchange="bgqlPrintSetCustomTo(this.value)" placeholder="Đến ngày">
+      ` : ''}
       ${khuVucs.length>1 || chList.length>1 ? `
-      <div class="bgql-print-bar-left" style="margin-top:8px">
-        ${khuVucs.length>1 ? `<select class="bg-tl-dropdown" onchange="bgqlPrintSetKV(this.value)">
+        ${khuVucs.length>1 ? `<select class="nsh-o" onchange="bgqlPrintSetKV(this.value)">
           <option value="">Mọi khu vực</option>
           ${khuVucs.map(k=>`<option value="${escHtml(k)}"${bgqlPrintFilterKV===k?' selected':''}>${escHtml(k)}</option>`).join('')}
         </select>` : ''}
-        ${chList.length>1 ? `<select class="bg-tl-dropdown" onchange="bgqlPrintSetCH(this.value)">
+        ${chList.length>1 ? `<select class="nsh-o" onchange="bgqlPrintSetCH(this.value)">
           <option value="">Mọi cửa hàng</option>
           ${chList.map(([k,v])=>`<option value="${escHtml(k)}"${bgqlPrintFilterCH===k?' selected':''}>${escHtml(v)}</option>`).join('')}
         </select>` : ''}
-      </div>` : ''}
-      <div class="bgql-print-bar-right" style="margin-top:8px">
-        <button class="bgql-act bgql-act-ghost" onclick="bgqlPrintToggleAll()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          Chọn tất cả
-        </button>
-        <button class="bgql-act bgql-act-primary" id="bgql-print-btn" onclick="bgqlDoPrint()" disabled>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          In <span id="bgql-print-count" style="font-weight:800">0</span>
-        </button>
-      </div>
+      ` : ''}
+    </div>
+    <div class="bgn-cong-cu">
+      <button class="nsh-nut phu nho" onclick="bgqlPrintToggleAll()">${_bgSvg('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}Chọn tất cả</button>
+      <button class="nsh-nut nho" id="bgql-print-btn" onclick="bgqlDoPrint()" disabled>${_bgSvg('<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>')}<span>In <b id="bgql-print-count">0</b></span></button>
     </div>
   `;
 }
@@ -1630,7 +1500,7 @@ function bgqlRenderPrintList(){
   
   if (arr.length === 0){
     cont.innerHTML = bgqlRenderPrintHeader() + 
-      '<div class="ns-empty">Không có biên bản trong khoảng thời gian này.</div>';
+      '<div class="nsh-trong">Không có biên bản trong khoảng thời gian này.</div>';
     return;
   }
   
@@ -1638,27 +1508,21 @@ function bgqlRenderPrintList(){
   arr.sort((a,b) => (a.ten_ch||'').localeCompare(b.ten_ch||'', 'vi'));
   
   cont.innerHTML = bgqlRenderPrintHeader() + `
-    <div class="bgql-print-list">
+    <div class="bgn-ds">
       ${arr.map(ch => {
         const checked = bgqlPrintSelectedCH.has(ch.ma_ch);
         const previewImgs = [];
         ch.bg_list.forEach(bg => bg.anh_urls.forEach(u => previewImgs.push(u)));
         const showImgs = previewImgs.slice(0, 4);
         return `
-          <div class="bgql-print-card${checked?' selected':''}" onclick="bgqlPrintToggleCH('${ch.ma_ch}')">
-            <div class="bgql-print-card-check">
-              <div class="bgql-print-checkbox${checked?' checked':''}">
-                ${checked ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-              </div>
+          <div class="nsh-the bam bgn-in${checked?' on':''}" role="checkbox" aria-checked="${checked}" onclick="bgqlPrintToggleCH('${ch.ma_ch}')">
+            <div class="bgn-in-dau">
+              <span class="bgn-tich${checked?' on':''}">${checked ? _bgSvg('<path d="M20 6L9 17l-5-5"/>') : ''}</span>
+              <div class="nsh-dong-chu"><b>${escHtml(ch.ten_ch||ch.ma_ch)}</b><span>${escHtml(ch.ma_ch)} · ${ch.bg_list.length} biên bản · ${ch.total_anh} ảnh</span></div>
             </div>
-            <div class="bgql-print-card-info">
-              <div class="bgql-print-card-name">${escHtml(ch.ten_ch||ch.ma_ch)}</div>
-              <div class="bgql-print-card-meta">${escHtml(ch.ma_ch)} · ${ch.bg_list.length} biên bản · ${ch.total_anh} ảnh</div>
-            </div>
-            <div class="bgql-print-card-thumbs">
-              ${showImgs.map((u,i) => `<div class="bgql-print-thumb" onclick="event.stopPropagation(); bgqlPrintOpenGallery('${ch.ma_ch}', ${i})"><img src="${u}" loading="lazy"></div>`).join('')}
-              ${previewImgs.length > 4 ? `<div class="bgql-print-thumb bgql-print-thumb-more" onclick="event.stopPropagation(); bgqlPrintOpenGallery('${ch.ma_ch}', 4)">+${previewImgs.length-4}</div>` : ''}
-            </div>
+            ${showImgs.length?`<div class="bgn-anh bon">
+              ${showImgs.map((u,i) => `<button type="button" aria-label="Xem ảnh" onclick="event.stopPropagation(); bgqlPrintOpenGallery('${ch.ma_ch}', ${i})"><img src="${u}" loading="lazy" alt="">${i===3&&previewImgs.length>4?`<span>+${previewImgs.length-4}</span>`:''}</button>`).join('')}
+            </div>`:''}
           </div>
         `;
       }).join('')}
@@ -1707,7 +1571,6 @@ function bgqlPrintUpdateBtnState(){
   });
   cnt.textContent = totalAnh;
   btn.disabled = totalAnh === 0;
-  btn.style.opacity = totalAnh === 0 ? '.5' : '1';
 }
 
 // ─── [v13.70] GALLERY ẢNH — xem ảnh CH, vuốt/bấm qua lại mượt như iPhone ──
@@ -1961,7 +1824,7 @@ async function bgqlLoadTienChi(){
     bgqlRenderSuVuFilters();  // Refresh filters với cache mới
     bgqlRenderTienChiList();
   } catch(e){
-    list.innerHTML = `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    list.innerHTML = nsLoiHtml(e.message, 'bgqlLoadTienChi()');
   }
 }
 
@@ -1981,7 +1844,7 @@ function bgqlRenderTienChiList(){
   }
 
   if (arr.length === 0){
-    list.innerHTML = '<div class="ns-empty">Không có khoản chi trong khoảng thời gian này.</div>';
+    list.innerHTML = '<div class="nsh-trong">Không có khoản chi trong khoảng thời gian này.</div>';
     return;
   }
   // Tổng tiền chi
@@ -2052,7 +1915,7 @@ window.bgqlOpenSuVuDetail = async function(sv_id){
     if (!data || !data.ok) throw new Error((data && data.error) || 'Không tải được');
     bgqlRenderSuVuDetail(data);
   } catch(e){
-    body.innerHTML = `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    body.innerHTML = `<div class="nsh-bao loi">Lỗi: ${escHtml(e.message)}</div>`;
   }
 };
 
@@ -2070,7 +1933,6 @@ function bgqlRenderSuVuDetail(d){
   const bg = d.bien_ban;
   const anhBg = d.anh_bien_ban || [];
   
-  const mdMap = { 'KHAN_CAP':'Khẩn cấp', 'QUAN_TRONG':'Quan trọng', 'CAN_THIET':'Cần thiết' };
   const stMap = { 'MOI_TAO':'Mới tạo', 'DA_TIEP_NHAN':'Đã tiếp nhận', 'DANG_XU_LY':'Đang xử lý', 'DA_PHAN_HOI':'Đã phản hồi', 'DA_XU_LY_XONG':'Chờ CH xác nhận', 'HOAN_TAT':'Hoàn tất', 'HUY':'Đã hủy' };
   const loaiMap = {
     'TAI_SAN_KHONG_DAT':'Tài sản không đạt',
@@ -2078,8 +1940,6 @@ function bgqlRenderSuVuDetail(d){
     'HANG_HOA':'Hàng hóa',
     'KHAC':'Khác'
   };
-  const mdClass = sv.muc_do === 'KHAN_CAP' ? 'khan' : sv.muc_do === 'QUAN_TRONG' ? 'qt' : 'ct';
-  
   // Timeline events — [v13.35] Workflow mới
   const events = [];
   if (sv.created_at) events.push({ type:'created', time:sv.created_at, label:'Tạo sự vụ', by:sv.nguoi_tao_ten, role:sv.nguoi_tao_chuc_vu });
@@ -2098,99 +1958,41 @@ function bgqlRenderSuVuDetail(d){
   // [v13.33] Nút xóa chỉ hiển thị cho ADMIN
   const isAdmin = SESSION && SESSION.vaiTro === 'ADMIN';
   const deleteBtn = isAdmin ? `
-    <button class="bgql-svd-del" onclick="bgqlDeleteSuVu('${sv.id}')" title="Xóa sự vụ">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-    </button>
+    <button class="nsh-nut nguy-phu full" onclick="bgqlDeleteSuVu('${sv.id}')">${BG_IC.thung}Xóa sự vụ</button>
   ` : '';
-  
+  const luoiAnh = ds => `<div class="bgn-anh">${ds.map(url => `<button type="button" aria-label="Xem ảnh" onclick="bgViewImage('${escHtml(url)}')"><img src="${escHtml(url)}" loading="lazy" alt=""></button>`).join('')}</div>`;
+
   body.innerHTML = `
-    <!-- HEADER -->
-    <div class="bgql-svd-header">
-      <div class="bgql-svd-header-row">
-        <div class="bgql-svd-tags">
-          <span class="bgql-sv-mini-md ${mdClass}">${mdMap[sv.muc_do]||sv.muc_do}</span>
-          <span class="bgql-sv-mini-st" data-st="${sv.trang_thai||''}">${stMap[sv.trang_thai]||sv.trang_thai}</span>
-          ${sv.ma_sv?`<span class="bgql-svd-masv">${escHtml(sv.ma_sv)}</span>`:''}
-        </div>
-        ${deleteBtn}
-      </div>
-      <div class="bgql-svd-tieude">${escHtml(sv.tieu_de||'(không có tiêu đề)')}</div>
-      <div class="bgql-svd-ch">${escHtml(sv.ten_ch_snapshot || sv.ma_ch)} · ${escHtml(sv.ma_ch)}</div>
-      ${sv.nguoi_xu_ly_ten ? `<div class="bgql-svd-xl">
-        <span class="bgql-svd-xl-l">Người xử lý:</span>
-        <b>${escHtml(sv.nguoi_xu_ly_ten)}</b>${sv.nguoi_xu_ly_ch?` · ${escHtml(sv.nguoi_xu_ly_ch)}`:''}
-        ${sv.nguoi_xu_ly_loai?`<small>(${sv.nguoi_xu_ly_loai})</small>`:''}
-      </div>` : ''}
-    </div>
+    <div class="bgn-sv-dau">${bgNhanMucDo(sv.muc_do)}${sv.ma_sv?`<span class="bgn-sv-phu">${escHtml(sv.ma_sv)}</span>`:''}<span class="bgn-day"></span>${bgNhanTrangThai(sv.trang_thai, stMap[sv.trang_thai]||sv.trang_thai)}</div>
+    <div class="bgn-sv-ten lon">${escHtml(sv.tieu_de||'(không có tiêu đề)')}</div>
+    <div class="bgn-sv-phu">${escHtml(sv.ten_ch_snapshot || sv.ma_ch)} · ${escHtml(sv.ma_ch)}</div>
+    ${sv.nguoi_xu_ly_ten ? `<div class="bgn-sv-phu">Người xử lý: <b>${escHtml(sv.nguoi_xu_ly_ten)}</b>${sv.nguoi_xu_ly_ch?` · ${escHtml(sv.nguoi_xu_ly_ch)}`:''}${sv.nguoi_xu_ly_loai?` (${escHtml(sv.nguoi_xu_ly_loai)})`:''}</div>` : ''}
 
-    <!-- TIMELINE EVENTS -->
-    ${events.length > 0 ? `<div class="bgql-svd-section">
-      <div class="bgql-svd-section-l">Diễn biến</div>
-      <div class="bgql-svd-timeline">
-        ${events.map((ev, i) => `
-          <div class="bgql-svd-event bgql-svd-ev-${ev.type}">
-            <div class="bgql-svd-ev-dot"></div>
-            ${i < events.length - 1 ? '<div class="bgql-svd-ev-line"></div>' : ''}
-            <div class="bgql-svd-ev-body">
-              <div class="bgql-svd-ev-label">${ev.label}</div>
-              <div class="bgql-svd-ev-time">${fmtT(ev.time)}${ev.by ? ` · ${escHtml(ev.by)}` : ''}${ev.role ? ` (${escHtml(ev.role)})` : ''}</div>
-            </div>
-          </div>
-        `).join('')}
+    ${sv.mo_ta ? `<div class="bgn-muc"><div class="bgn-nhan">Mô tả</div><div class="bgn-sv-mo">${escHtml(sv.mo_ta)}</div></div>` : ''}
+
+    ${anhSv.length > 0 ? `<div class="bgn-muc"><div class="bgn-nhan">Ảnh đính kèm sự vụ · ${anhSv.length}</div>${luoiAnh(anhSv)}</div>` : ''}
+
+    ${(sv.phan_hoi_xu_ly || anhPh.length > 0) ? `<div class="bgn-muc"><div class="bgn-nhan">Phản hồi từ QL</div>
+      ${sv.phan_hoi_xu_ly ? `<div class="bgn-sv-dap">${escHtml(sv.phan_hoi_xu_ly)}</div>` : ''}
+      ${sv.deadline_xu_ly ? `<div class="bgn-han">${BG_IC.gio}<span>Deadline: <b>${fmtT(sv.deadline_xu_ly)}</b></span></div>` : ''}
+      ${sv.nguoi_phu_trach_ten ? `<div class="bgn-sv-phu">${escHtml(sv.nguoi_phu_trach_ten)}${sv.thoi_gian_phan_hoi ? ` · ${fmtT(sv.thoi_gian_phan_hoi)}` : ''}</div>` : ''}
+      ${anhPh.length > 0 ? luoiAnh(anhPh) : ''}
+    </div>` : ''}
+
+    ${events.length > 0 ? `<div class="bgn-muc"><div class="bgn-nhan">Diễn biến</div>${bgMocDocHtml(events.map(ev => ({ lbl: ev.label, t: fmtT(ev.time), who: (ev.by||'') + (ev.role ? ` (${ev.role})` : '') })))}</div>` : ''}
+
+    ${sv.trang_thai === 'HOAN_TAT' && sv.nguoi_dong_ten ? `<div class="bgn-muc"><div class="bgn-nhan">Đã đóng</div>
+      <div class="nsh-bao dat"><span>${escHtml(sv.nguoi_dong_ten)}${sv.nguoi_dong_vai_tro ? ` (${escHtml(sv.nguoi_dong_vai_tro)})` : ''} · ${fmtT(sv.thoi_gian_dong)}${sv.ghi_chu_dong ? `<br>${escHtml(sv.ghi_chu_dong)}` : ''}</span></div>
+    </div>` : ''}
+
+    ${bg ? `<div class="bgn-muc"><div class="bgn-nhan">Biên bản gốc</div>
+      <div class="bgn-goc" onclick="bgqlCloseSuVuDetail(); bgOpenBanGiaoDetail('${bg.id}')">
+        <div class="nsh-dong-chu"><b>${(bg.gio_ban_giao||'').slice(0,5)} · ${bg.ngay_ban_giao}</b><span>Người gửi: ${escHtml(bg.nguoi_ban_giao_ten||'?')}</span><span>Tổng tiền: ${bgFmtVN(bg.tien_tong||0)} đ</span></div>
+        ${anhBg.length > 0 ? `<div class="bgn-goc-anh">${anhBg.slice(0,2).map(url => `<img src="${escHtml(url)}" loading="lazy" alt="">`).join('')}${anhBg.length > 2 ? `<span>+${anhBg.length-2}</span>` : ''}</div>` : ''}
+        ${BG_IC.mui}
       </div>
     </div>` : ''}
-
-    <!-- MÔ TẢ + SỐ LIỆU -->
-    ${sv.mo_ta ? `<div class="bgql-svd-section">
-      <div class="bgql-svd-section-l">Mô tả</div>
-      <div class="bgql-svd-mota">${escHtml(sv.mo_ta)}</div>
-    </div>` : ''}
-    
-
-    <!-- ẢNH SỰ VỤ -->
-    ${anhSv.length > 0 ? `<div class="bgql-svd-section">
-      <div class="bgql-svd-section-l">Ảnh đính kèm sự vụ · ${anhSv.length}</div>
-      <div class="bgql-svd-gallery">
-        ${anhSv.map(url => `<div class="bgql-svd-gal-cell" onclick="bgViewImage('${escHtml(url)}')"><img src="${escHtml(url)}" loading="lazy"></div>`).join('')}
-      </div>
-    </div>` : ''}
-
-    <!-- PHẢN HỒI QL -->
-    ${(sv.phan_hoi_xu_ly || anhPh.length > 0) ? `<div class="bgql-svd-section bgql-svd-reply">
-      <div class="bgql-svd-section-l">Phản hồi từ QL</div>
-      ${sv.phan_hoi_xu_ly ? `<div class="bgql-svd-reply-text">${escHtml(sv.phan_hoi_xu_ly)}</div>` : ''}
-      ${sv.deadline_xu_ly ? `<div class="bgql-svd-reply-dl">Deadline: <b>${fmtT(sv.deadline_xu_ly)}</b></div>` : ''}
-      ${sv.nguoi_phu_trach_ten ? `<div class="bgql-svd-reply-by">- ${escHtml(sv.nguoi_phu_trach_ten)}${sv.thoi_gian_phan_hoi ? ` · ${fmtT(sv.thoi_gian_phan_hoi)}` : ''}</div>` : ''}
-      ${anhPh.length > 0 ? `<div class="bgql-svd-gallery" style="margin-top:8px">
-        ${anhPh.map(url => `<div class="bgql-svd-gal-cell" onclick="bgViewImage('${escHtml(url)}')"><img src="${escHtml(url)}" loading="lazy"></div>`).join('')}
-      </div>` : ''}
-    </div>` : ''}
-
-    <!-- ĐÓNG SỰ VỤ -->
-    ${sv.trang_thai === 'HOAN_TAT' && sv.nguoi_dong_ten ? `<div class="bgql-svd-section bgql-svd-closed">
-      <div class="bgql-svd-section-l">Đã đóng</div>
-      <div class="bgql-svd-closed-by">${escHtml(sv.nguoi_dong_ten)}${sv.nguoi_dong_vai_tro ? ` (${escHtml(sv.nguoi_dong_vai_tro)})` : ''} · ${fmtT(sv.thoi_gian_dong)}</div>
-      ${sv.ghi_chu_dong ? `<div class="bgql-svd-closed-note">${escHtml(sv.ghi_chu_dong)}</div>` : ''}
-    </div>` : ''}
-
-    <!-- BIÊN BẢN GỐC -->
-    ${bg ? `<div class="bgql-svd-section bgql-svd-bg">
-      <div class="bgql-svd-section-l">Biên bản gốc</div>
-      <div class="bgql-svd-bg-card" onclick="bgqlCloseSuVuDetail(); bgOpenBanGiaoDetail('${bg.id}')">
-        <div class="bgql-svd-bg-info">
-          <div class="bgql-svd-bg-time">${(bg.gio_ban_giao||'').slice(0,5)} · ${bg.ngay_ban_giao}</div>
-          <div class="bgql-svd-bg-by">Người gửi: <b>${escHtml(bg.nguoi_ban_giao_ten||'?')}</b></div>
-          <div class="bgql-svd-bg-tien">Tổng tiền: <b>${bgFmtVN(bg.tien_tong||0)} đ</b></div>
-        </div>
-        ${anhBg.length > 0 ? `<div class="bgql-svd-bg-thumbs">
-          ${anhBg.slice(0,3).map(url => `<div class="bgql-svd-bg-thumb"><img src="${escHtml(url)}" loading="lazy"></div>`).join('')}
-          ${anhBg.length > 3 ? `<div class="bgql-svd-bg-thumb-more">+${anhBg.length-3}</div>` : ''}
-        </div>` : ''}
-        <div class="bgql-svd-bg-arrow">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-        </div>
-      </div>
-    </div>` : ''}
+    ${deleteBtn?`<div class="bgn-muc">${deleteBtn}</div>`:''}
   `;
 }
 
@@ -2200,7 +2002,7 @@ window.bgqlDeleteSuVu = async function(sv_id){
     showToast('Chỉ ADMIN được xóa sự vụ', 'warn');
     return;
   }
-  if (!confirm('Xóa sự vụ này? Hành động KHÔNG thể hoàn tác.')) return;
+  if (!await bgHoi('Xóa sự vụ này? Hành động KHÔNG thể hoàn tác.', 'Xóa sự vụ', 'Xóa', true)) return;
   try {
     const { data, error } = await supa.rpc('fn_su_vu_delete', {
       p_id: sv_id, p_ma_nv: SESSION.ma
@@ -2292,7 +2094,7 @@ function bgqlRenderMultiSelectBar(){
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'bgql-multiselect-bar';
-    bar.className = 'bgql-multiselect-bar';
+    bar.className = 'bgn-chon';
     document.body.appendChild(bar);
   }
   if (listEl) listEl.classList.add('bgql-ms-on');
@@ -2307,12 +2109,12 @@ function bgqlRenderMultiSelectBar(){
   
   const isAdminReal = (typeof SESSION !== 'undefined' && SESSION && SESSION.vaiTro === 'ADMIN');
   bar.innerHTML = `
-    <div class="bgql-ms-l">Đã chọn <b>${sel}</b> / ${total}</div>
-    <div class="bgql-ms-r">
-      <button class="bgql-act bgql-act-ghost" onclick="bgqlSelectAll()">${allSelected?'Bỏ chọn':'Tất cả'}</button>
-      <button class="bgql-act bgql-act-primary" onclick="bgqlBulkPhanHoi()">Phản hồi</button>
-      ${isAdminReal ? `<button class="bgql-act bgql-act-danger" onclick="bgqlDeleteBulkConfirm()">${bgqlDeleteArmed ? 'Xóa?' : 'Xóa'}</button>` : ''}
-      <button class="bgql-act bgql-act-ghost" onclick="bgqlToggleMultiSelect()">Hủy</button>
+    <div class="bgn-chon-so">Đã chọn <b>${sel}</b> / ${total}</div>
+    <div class="bgn-chon-nut">
+      <button class="nsh-nut kinh nho" onclick="bgqlToggleMultiSelect()">Hủy</button>
+      <button class="nsh-nut kinh nho" onclick="bgqlSelectAll()">${allSelected?'Bỏ chọn':'Tất cả'}</button>
+      ${isAdminReal ? `<button class="nsh-nut nguy nho" onclick="bgqlDeleteBulkConfirm()">${bgqlDeleteArmed ? 'Xóa?' : 'Xóa'}</button>` : ''}
+      <button class="nsh-nut nho sang" onclick="bgqlBulkPhanHoi()">Phản hồi</button>
     </div>
   `;
 }
@@ -2362,27 +2164,29 @@ window.bgqlBulkPhanHoi = function(){
   const pad = x => String(x).padStart(2,'0');
   const defStr = `${def.getFullYear()}-${pad(def.getMonth()+1)}-${pad(def.getDate())}T${pad(def.getHours())}:${pad(def.getMinutes())}`;
   const m = document.createElement('div');
-  m.className = 'bgql-modal-bg';
+  m.className = 'nsh-nen bgql-modal-bg';
+  m.onclick = e => { if (e.target === m) m.remove(); };
   m.innerHTML = `
-    <div class="bgql-modal">
-      <div class="bgql-modal-head">
-        <div class="bgql-modal-ttl">Phản hồi ${n} sự vụ cùng lúc</div>
-        <button class="bgql-modal-x" onclick="this.closest('.bgql-modal-bg').remove()">✕</button>
+    <div class="nsh-hop">
+      <div class="nsh-hop-dau">
+        <h3>Phản hồi ${n} sự vụ cùng lúc</h3>
+        <button class="nsh-icon" aria-label="Đóng" onclick="this.closest('.bgql-modal-bg').remove()">${BG_IC.x}</button>
       </div>
-      <div class="bgql-modal-body">
-        <div style="font-size:12px;color:#64748B;margin-bottom:14px;background:#F4FBF8;border:1px solid #DCF3E8;border-radius:10px;padding:10px 12px">Nội dung, người xử lý và deadline dưới đây sẽ áp dụng cho cả <b>${n}</b> sự vụ đã chọn.</div>
-        <label class="bgql-modal-label">Nội dung phản hồi <span style="color:#DC2626">*</span></label>
-        <textarea id="bgql-ph-noidung" class="bgql-modal-input" rows="4" placeholder="Hướng xử lý chung cho các sự vụ này..."></textarea>
-        <label class="bgql-modal-label">Người trực tiếp xử lý</label>
-        <div class="bgql-xl-wrap">
-          <input type="text" id="bgql-ph-xl-search" class="bgql-modal-input bgql-xl-search" placeholder="Gõ mã hoặc tên (NV+QL)..." autocomplete="off" oninput="bgqlSearchNguoiXuLy(this.value)" onfocus="bgqlSearchNguoiXuLy(this.value)">
+      <div class="nsh-hop-than">
+        <div class="nsh-bao"><span>Nội dung, người xử lý và deadline dưới đây sẽ áp dụng cho cả <b>${n}</b> sự vụ đã chọn.</span></div>
+        <div class="nsh-truong"><label for="bgql-ph-noidung">Nội dung phản hồi <em>*</em></label>
+          <textarea id="bgql-ph-noidung" class="nsh-o" rows="4" placeholder="Hướng xử lý chung cho các sự vụ này..."></textarea></div>
+        <div class="nsh-truong bgql-xl-wrap"><label for="bgql-ph-xl-search">Người trực tiếp xử lý</label>
+          <input type="text" id="bgql-ph-xl-search" class="nsh-o tim" placeholder="Gõ mã hoặc tên (NV+QL)..." autocomplete="off" oninput="bgqlSearchNguoiXuLy(this.value)" onfocus="bgqlSearchNguoiXuLy(this.value)">
           <input type="hidden" id="bgql-ph-xl-data" value="">
           <div class="bgql-xl-dropdown" id="bgql-xl-dropdown" style="display:none"></div>
-        </div>
-        <div style="font-size:11px;color:#64748B;margin-top:4px;margin-bottom:14px">Cùng một người xử lý sẽ được gán cho tất cả sự vụ đã chọn.</div>
-        <label class="bgql-modal-label">Deadline xử lý <span style="color:#DC2626">*</span></label>
-        <input type="datetime-local" id="bgql-ph-deadline" class="bgql-modal-input bgql-modal-dl" value="${defStr}" step="900">
-        <button id="bgql-ph-submit" class="bgql-modal-submit" onclick="bgqlSubmitPhanHoiBulk()" style="margin-top:16px">Gửi phản hồi cho ${n} sự vụ</button>
+          <small>Cùng một người xử lý sẽ được gán cho tất cả sự vụ đã chọn.</small></div>
+        <div class="nsh-truong"><label for="bgql-ph-deadline">Deadline xử lý <em>*</em></label>
+          <input type="datetime-local" id="bgql-ph-deadline" class="nsh-o" value="${defStr}" step="900"></div>
+      </div>
+      <div class="nsh-hop-chan">
+        <button class="nsh-nut phu" onclick="this.closest('.bgql-modal-bg').remove()">Hủy</button>
+        <button class="nsh-nut" id="bgql-ph-submit" onclick="bgqlSubmitPhanHoiBulk()">Gửi phản hồi cho ${n} sự vụ</button>
       </div>
     </div>`;
   document.body.appendChild(m);
@@ -2437,23 +2241,21 @@ window.bgqlOpenHeatmap = async function(){
     const { data, error } = await supa.rpc('fn_bg_heatmap_ch', {});
     if (error) throw error;
     const arr = Array.isArray(data) ? data : [];
-    if (arr.length === 0) { body.innerHTML = '<div class="ns-empty">Chưa có dữ liệu sự vụ 30 ngày qua.</div>'; return; }
-    body.innerHTML = arr.map((c, i) => `
-      <div class="bgql-hm-row" onclick="bgqlOpenThietBi('${escHtml(c.ma_ch)}','${escHtml(c.ten_ch||c.ma_ch)}')">
-        <div class="bgql-hm-rank ${i<3?'top':''}">${i+1}</div>
-        <div class="bgql-hm-main">
-          <div class="bgql-hm-ten">${escHtml(c.ten_ch||c.ma_ch)}</div>
-          <div class="bgql-hm-sub">${escHtml(c.ma_ch)}${c.khu_vuc?' · '+escHtml(c.khu_vuc):''}</div>
-          ${(c.lap_lai && c.lap_lai.length>0)?`<div class="bgql-hm-rep">${c.lap_lai.map(l=>`<span>${escHtml(l.ten)} ×${l.so_lan}</span>`).join('')}</div>`:''}
+    if (arr.length === 0) { body.innerHTML = '<div class="nsh-trong">Chưa có dữ liệu sự vụ 30 ngày qua.</div>'; return; }
+    body.innerHTML = '<div class="bgn-phang">' + arr.map((c, i) => `
+      <div class="nsh-dong bam" onclick="bgqlOpenThietBi('${escHtml(c.ma_ch)}','${escHtml(c.ten_ch||c.ma_ch)}')">
+        <div class="bgn-hang-so${i<3?' dau':''}">${i+1}</div>
+        <div class="nsh-dong-chu">
+          <b>${escHtml(c.ten_ch||c.ma_ch)}</b>
+          <span>${escHtml(c.ma_ch)}${c.khu_vuc?' · '+escHtml(c.khu_vuc):''}</span>
+          ${(c.lap_lai && c.lap_lai.length>0)?`<span>${c.lap_lai.map(l=>`${escHtml(l.ten)} ×${l.so_lan}`).join(' · ')}</span>`:''}
         </div>
-        <div class="bgql-hm-nums">
-          <div class="bgql-hm-num"><b>${c.tong_su_vu}</b><small>sự vụ</small></div>
-          ${c.so_khan>0?`<div class="bgql-hm-num khan"><b>${c.so_khan}</b><small>khẩn</small></div>`:''}
-        </div>
+        <div class="bgn-cap-so"><div><b>${c.tong_su_vu}</b><small>sự vụ</small></div>${c.so_khan>0?`<div class="loi"><b>${c.so_khan}</b><small>khẩn</small></div>`:''}</div>
+        ${BG_IC.mui}
       </div>
-    `).join('');
+    `).join('') + '</div>';
   } catch(e){
-    body.innerHTML = `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    body.innerHTML = `<div class="nsh-bao loi">Lỗi: ${escHtml(e.message)}</div>`;
   }
 };
 
@@ -2472,22 +2274,17 @@ window.bgqlOpenThietBi = async function(ma_ch, ten_ch){
     const { data, error } = await supa.rpc('fn_thiet_bi_history', { p_ma_ch: ma_ch });
     if (error) throw error;
     const arr = Array.isArray(data) ? data : [];
-    if (arr.length === 0) { body.innerHTML = '<div class="ns-empty">CH này không có hạng mục hư hỏng trong 6 tháng.</div>'; return; }
-    body.innerHTML = `<div style="font-size:12px;color:#64748B;margin-bottom:12px">Thống kê tài sản hư hỏng 6 tháng gần nhất. Hạng mục từ 3 lần trở lên nên cân nhắc thay mới.</div>` +
+    if (arr.length === 0) { body.innerHTML = '<div class="nsh-trong">CH này không có hạng mục hư hỏng trong 6 tháng.</div>'; return; }
+    body.innerHTML = `<div class="nsh-bao"><span>Thống kê tài sản hư hỏng 6 tháng gần nhất. Hạng mục từ 3 lần trở lên nên cân nhắc thay mới.</span></div><div class="bgn-phang">` +
       arr.map(t => `
-      <div class="bgql-tb-row${t.canh_bao_thay_moi?' canh-bao':''}">
-        <div class="bgql-tb-head">
-          <div class="bgql-tb-ten">${escHtml(t.hang_muc)}</div>
-          <div class="bgql-tb-count${t.canh_bao_thay_moi?' do':''}">${t.so_lan} lần</div>
-        </div>
-        ${t.canh_bao_thay_moi?'<div class="bgql-tb-warn">Hư lặp lại nhiều - đề xuất thay mới thay vì sửa</div>':''}
-        <div class="bgql-tb-list">
-          ${(t.chi_tiet||[]).slice(0,5).map(c=>`<div class="bgql-tb-item">${c.ngay} · ${escHtml(c.mo_ta||'')} <span class="bgql-tb-st">${c.trang_thai==='HOAN_TAT'?'Đã xử lý':'Đang mở'}</span></div>`).join('')}
-        </div>
+      <div class="bgn-tb">
+        <div class="bgn-sv-dau"><b class="bgn-sv-ten">${escHtml(t.hang_muc)}</b><span class="bgn-day"></span><span class="nsh-nhan-tt${t.canh_bao_thay_moi?' loi':''}">${t.so_lan} lần</span></div>
+        ${t.canh_bao_thay_moi?'<div class="bgn-tb-nhac">Hư lặp lại nhiều - đề xuất thay mới thay vì sửa</div>':''}
+        ${(t.chi_tiet||[]).slice(0,5).map(c=>`<div class="bgn-tb-d"><span>${c.ngay} · ${escHtml(c.mo_ta||'')}</span><small class="${c.trang_thai==='HOAN_TAT'?'dat':'cho'}">${c.trang_thai==='HOAN_TAT'?'Đã xử lý':'Đang mở'}</small></div>`).join('')}
       </div>
-    `).join('');
+    `).join('') + '</div>';
   } catch(e){
-    body.innerHTML = `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    body.innerHTML = `<div class="nsh-bao loi">Lỗi: ${escHtml(e.message)}</div>`;
   }
 };
 
@@ -2666,45 +2463,35 @@ async function bgqlRenderDigestConfig(){
     const loaiLabel = { NGUOI:'Người', ROLE:'Vai trò', BO_PHAN:'Bộ phận' };
 
     body.innerHTML = `
-      <div class="bgql-dg-info">
-        AI đọc toàn bộ biên bản và sự vụ 24h qua, gửi bản phân tích chi tiết lúc 7h sáng mỗi ngày. Số tiền chỉ hiển thị khi có lệch tiền.
+      <div class="nsh-bao"><span>AI đọc toàn bộ biên bản và sự vụ 24h qua, gửi bản phân tích chi tiết lúc 7h sáng mỗi ngày. Số tiền chỉ hiển thị khi có lệch tiền.</span></div>
+      <div class="bgn-hang">
+        <div class="bgn-hang-ten">Trạng thái: <b class="${enabled?'bgn-dat':''}">${enabled?'Đang bật':'Đã tắt'}</b></div>
+        <button class="nsh-nut nho${enabled?' phu':''}" onclick="bgqlDigestToggle(${!enabled})">${enabled?'Tắt digest':'Bật digest'}</button>
       </div>
-
-      <div class="bgql-dg-toggle">
-        <span>Trạng thái: <b class="${enabled?'on':'off'}">${enabled?'Đang bật':'Đã tắt'}</b></span>
-        <button class="bgql-act ${enabled?'bgql-act-ghost':'bgql-act-primary'}" onclick="bgqlDigestToggle(${!enabled})">${enabled?'Tắt digest':'Bật digest'}</button>
+      <div class="bgn-muc"><div class="bgn-nhan">Người nhận hiện tại (${list.length})</div>
+        ${list.length===0 ? '<div class="nsh-trong">Chưa có người nhận nào.</div>' :
+          '<div class="bgn-phang">' + list.map(r => `
+            <div class="nsh-dong">
+              <div class="nsh-dong-chu"><b>${escHtml(r.ten_hien_thi||r.gia_tri)}</b><span>${loaiLabel[r.loai]||r.loai}${!r.active?' · đã tắt':''}</span></div>
+              <button class="nsh-icon nguy" onclick="bgqlDigestRemove('${r.id}')" aria-label="Xóa">${BG_IC.thung}</button>
+            </div>`).join('') + '</div>'}
       </div>
-
-      <div class="bgql-dg-sec-ttl">Người nhận hiện tại (${list.length})</div>
-      <div class="bgql-dg-list">
-        ${list.length===0 ? '<div class="ns-empty">Chưa có người nhận nào.</div>' :
-          list.map(r => `
-            <div class="bgql-dg-row">
-              <div class="bgql-dg-row-l">
-                <span class="bgql-dg-badge ${r.loai}">${loaiLabel[r.loai]||r.loai}</span>
-                <span class="bgql-dg-name">${escHtml(r.ten_hien_thi||r.gia_tri)}</span>
-                ${!r.active?'<span class="bgql-dg-off">đã tắt</span>':''}
-              </div>
-              <button class="bgql-dg-del" onclick="bgqlDigestRemove('${r.id}')" title="Xóa">✕</button>
-            </div>
-          `).join('')}
-      </div>
-
-      <div class="bgql-dg-sec-ttl">Thêm người nhận</div>
-      <div class="bgql-dg-add">
-        <select class="bg-tl-dropdown" id="bgql-dg-loai" onchange="bgqlDigestLoaiChange()">
-          <option value="NGUOI">Người cụ thể</option>
-          <option value="ROLE">Theo vai trò</option>
-          <option value="BO_PHAN">Theo bộ phận</option>
-        </select>
-        <div id="bgql-dg-value-wrap">
-          <input type="text" class="bg-tl-dropdown" id="bgql-dg-search" placeholder="Tìm theo tên hoặc mã..." oninput="bgqlDigestSearchPerson(this.value)" autocomplete="off">
-          <div id="bgql-dg-search-results" class="bgql-dg-results"></div>
+      <div class="bgn-muc"><div class="bgn-nhan">Thêm người nhận</div>
+        <div class="bgn-cot">
+          <select class="nsh-o" id="bgql-dg-loai" onchange="bgqlDigestLoaiChange()">
+            <option value="NGUOI">Người cụ thể</option>
+            <option value="ROLE">Theo vai trò</option>
+            <option value="BO_PHAN">Theo bộ phận</option>
+          </select>
+          <div id="bgql-dg-value-wrap" class="bgn-cot">
+            <input type="text" class="nsh-o tim" id="bgql-dg-search" placeholder="Tìm theo tên hoặc mã..." oninput="bgqlDigestSearchPerson(this.value)" autocomplete="off">
+            <div id="bgql-dg-search-results" class="bgn-kq"></div>
+          </div>
         </div>
       </div>
     `;
   } catch(e){
-    body.innerHTML = `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    body.innerHTML = `<div class="nsh-bao loi">Lỗi: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -2713,14 +2500,14 @@ window.bgqlDigestLoaiChange = function(){
   const wrap = document.getElementById('bgql-dg-value-wrap');
   if (!wrap) return;
   if (loai === 'NGUOI') {
-    wrap.innerHTML = `<input type="text" class="bg-tl-dropdown" id="bgql-dg-search" placeholder="Tìm theo tên hoặc mã..." oninput="bgqlDigestSearchPerson(this.value)" autocomplete="off">
-      <div id="bgql-dg-search-results" class="bgql-dg-results"></div>`;
+    wrap.innerHTML = `<input type="text" class="nsh-o tim" id="bgql-dg-search" placeholder="Tìm theo tên hoặc mã..." oninput="bgqlDigestSearchPerson(this.value)" autocomplete="off">
+      <div id="bgql-dg-search-results" class="bgn-kq"></div>`;
   } else {
     const opts = loai === 'ROLE' ? (bgqlDigestOptions.roles||[]) : (bgqlDigestOptions.bo_phan||[]);
-    wrap.innerHTML = `<select class="bg-tl-dropdown" id="bgql-dg-select">
+    wrap.innerHTML = `<select class="nsh-o" id="bgql-dg-select">
         ${opts.length===0?'<option value="">(không có)</option>':opts.map(o=>`<option value="${escHtml(o)}">${escHtml(o)}</option>`).join('')}
       </select>
-      <button class="bgql-act bgql-act-primary" style="margin-top:8px;width:100%" onclick="bgqlDigestAddRoleOrDept()">Thêm</button>`;
+      <button class="nsh-nut full" onclick="bgqlDigestAddRoleOrDept()">Thêm</button>`;
   }
 };
 
@@ -2734,9 +2521,9 @@ window.bgqlDigestSearchPerson = function(kw){
     try {
       const { data } = await supa.rpc('fn_search_nguoi_xu_ly', { p_keyword: kw, p_limit: 8 });
       const arr = Array.isArray(data) ? data : [];
-      box.innerHTML = arr.length===0 ? '<div class="bgql-dg-noresult">Không tìm thấy</div>' :
-        arr.map(p => `<div class="bgql-dg-result-item" onclick="bgqlDigestAddPerson('${escHtml(p.ma)}','${escHtml((p.ten||'').replace(/'/g,''))}')">
-          <b>${escHtml(p.ten)}</b> <span>${escHtml(p.ma)}${p.ch_or_role?' · '+escHtml(p.ch_or_role):''}</span>
+      box.innerHTML = arr.length===0 ? '<div class="bgql-stats-dd-empty">Không tìm thấy</div>' :
+        arr.map(p => `<div class="bgql-stats-dd-it" onclick="bgqlDigestAddPerson('${escHtml(p.ma)}','${escHtml((p.ten||'').replace(/'/g,''))}')">
+          <b>${escHtml(p.ten)}</b> <small>${escHtml(p.ma)}${p.ch_or_role?' · '+escHtml(p.ch_or_role):''}</small>
         </div>`).join('');
     } catch(e){ box.innerHTML = ''; }
   }, 250);
@@ -2764,7 +2551,7 @@ async function bgqlDigestDoAdd(loai, giaTri, ten){
 }
 
 window.bgqlDigestRemove = async function(id){
-  if (!confirm('Xóa người nhận này khỏi danh sách digest?')) return;
+  if (!await bgHoi('Xóa người nhận này khỏi danh sách digest?', 'Xóa người nhận', 'Xóa', true)) return;
   try {
     const { data, error } = await supa.rpc('fn_digest_recipient_remove', { p_ma_nv: SESSION.ma, p_id: id });
     if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
@@ -2804,30 +2591,27 @@ function bgqlRenderAibcUI(){
   if (!cont) return;
   const isAdmin = (typeof SESSION !== 'undefined' && SESSION && SESSION.vaiTro === 'ADMIN');
   if (!isAdmin) {
-    cont.innerHTML = '<div class="ns-empty">Tính năng dành cho ADMIN.</div>';
+    cont.innerHTML = '<div class="nsh-trong">Tính năng dành cho ADMIN.</div>';
     return;
   }
   const isCustom = bgqlAibcSelectedRange === 'custom';
   cont.innerHTML = `
-    <div class="aibc-range-grid">
-      <button class="aibc-range ${bgqlAibcSelectedRange==='today'?'active':''}" onclick="bgqlAibcSetRange('today')">Hôm nay</button>
-      <button class="aibc-range ${bgqlAibcSelectedRange==='7d'?'active':''}" onclick="bgqlAibcSetRange('7d')">7 ngày</button>
-      <button class="aibc-range ${bgqlAibcSelectedRange==='30d'?'active':''}" onclick="bgqlAibcSetRange('30d')">30 ngày</button>
-      <button class="aibc-range ${isCustom?'active':''}" onclick="bgqlAibcSetRange('custom')">Tùy chọn</button>
+    <div class="nsh-the bgn-ai">
+      <div class="nsh-doan bgn-doan">
+        <button class="${bgqlAibcSelectedRange==='today'?'on':''}" onclick="bgqlAibcSetRange('today')">Hôm nay</button>
+        <button class="${bgqlAibcSelectedRange==='7d'?'on':''}" onclick="bgqlAibcSetRange('7d')">7 ngày</button>
+        <button class="${bgqlAibcSelectedRange==='30d'?'on':''}" onclick="bgqlAibcSetRange('30d')">30 ngày</button>
+        <button class="${isCustom?'on':''}" onclick="bgqlAibcSetRange('custom')">Tùy chọn</button>
+      </div>
+      ${isCustom ? `<div class="bgn-ngay">
+        <input type="date" class="nsh-o" id="aibc-from" aria-label="Từ ngày" value="${bgqlAibcCustomFrom||''}" onchange="bgqlAibcCustomFrom=this.value">
+        <span>đến</span>
+        <input type="date" class="nsh-o" id="aibc-to" aria-label="Đến ngày" value="${bgqlAibcCustomTo||''}" onchange="bgqlAibcCustomTo=this.value">
+      </div>` : ''}
+      <button class="nsh-nut full" onclick="bgqlAibcGenerate()" ${bgqlAibcGenerating?'disabled':''}>${bgqlAibcGenerating ? 'AI đang phân tích...' : 'Tạo báo cáo AI ngay'}</button>
+      <div class="bgn-chu-nho">Mất khoảng 20-40 giây. AI dùng Claude Sonnet để phân tích chi tiết.</div>
     </div>
-
-    ${isCustom ? `<div class="aibc-custom-row">
-      <input type="date" class="bg-tl-dropdown" id="aibc-from" value="${bgqlAibcCustomFrom||''}" onchange="bgqlAibcCustomFrom=this.value">
-      <span class="aibc-custom-sep">đến</span>
-      <input type="date" class="bg-tl-dropdown" id="aibc-to" value="${bgqlAibcCustomTo||''}" onchange="bgqlAibcCustomTo=this.value">
-    </div>` : ''}
-
-    <button class="aibc-gen-btn ${bgqlAibcGenerating?'busy':''}" onclick="bgqlAibcGenerate()" ${bgqlAibcGenerating?'disabled':''}>
-      ${bgqlAibcGenerating ? 'AI đang phân tích...' : 'Tạo báo cáo AI ngay'}
-    </button>
-    <div class="aibc-hint">Mất khoảng 20-40 giây. AI dùng Claude Sonnet để phân tích chi tiết.</div>
-
-    <div class="aibc-sec-ttl">Lịch sử báo cáo</div>
+    <div class="nsh-muc"><h3>Lịch sử báo cáo</h3></div>
     <div id="aibc-history-list"><div class="ns-empty">Đang tải...</div></div>
   `;
 }
@@ -2846,7 +2630,7 @@ async function bgqlAibcLoadHistory(){
     bgqlAibcRenderHistory();
   } catch(e){
     const box = document.getElementById('aibc-history-list');
-    if (box) box.innerHTML = `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    if (box) box.innerHTML = nsLoiHtml(e.message, 'bgqlAibcLoadHistory()');
   }
 }
 
@@ -2855,18 +2639,18 @@ function bgqlAibcRenderHistory(){
   if (!box) return;
   const arr = bgqlAibcCache || [];
   if (arr.length === 0) {
-    box.innerHTML = '<div class="ns-empty">Chưa có báo cáo nào. Bấm "Tạo báo cáo AI ngay" để bắt đầu.</div>';
+    box.innerHTML = '<div class="nsh-trong">Chưa có báo cáo nào. Bấm "Tạo báo cáo AI ngay" để bắt đầu.</div>';
     return;
   }
-  box.innerHTML = arr.map(r => {
+  box.innerHTML = '<div class="nsh-ds">' + arr.map(r => {
     const t = new Date(r.created_at);
     const tStr = pad(t.getHours())+':'+pad(t.getMinutes())+' '+pad(t.getDate())+'/'+pad(t.getMonth()+1)+'/'+t.getFullYear();
-    return `<div class="aibc-his-row" onclick="bgqlAibcOpenReport('${r.id}')">
-      <div class="aibc-his-ttl">${escHtml(r.tieu_de)}</div>
-      <div class="aibc-his-meta">${tStr} · ${escHtml(r.nguoi_tao_ten||r.nguoi_tao_ma)}</div>
-      <div class="aibc-his-preview">${escHtml(r.preview||'')}...</div>
-    </div>`;
-  }).join('');
+    return `<button class="nsh-dong" onclick="bgqlAibcOpenReport('${r.id}')">
+      <span class="nsh-dong-ic">${BG_IC.ghi}</span>
+      <span class="nsh-dong-chu"><b>${escHtml(r.tieu_de)}</b><span>${tStr} · ${escHtml(r.nguoi_tao_ten||r.nguoi_tao_ma)}</span>${r.preview?`<span>${escHtml(r.preview)}...</span>`:''}</span>
+      ${BG_IC.mui}
+    </button>`;
+  }).join('') + '</div>';
 }
 
 window.bgqlAibcGenerate = async function(){
@@ -2940,29 +2724,29 @@ function bgqlAibcShowReport(r){
   if (modal) modal.remove();
   modal = document.createElement('div');
   modal.id = 'aibc-report-modal';
-  modal.className = 'ai-digest-modal-bg';
+  modal.className = 'nsh-nen';
   const isAdmin = SESSION && SESSION.vaiTro === 'ADMIN';
   const t = new Date(r.created_at);
   const tStr = pad(t.getHours())+':'+pad(t.getMinutes())+' '+pad(t.getDate())+'/'+pad(t.getMonth()+1)+'/'+t.getFullYear();
   const safeBody = escHtml(r.noi_dung).replace(/\n/g, '<br>');
   modal.innerHTML = `
-    <div class="ai-digest-modal">
-      <div class="ai-digest-head">
-        <div class="ai-digest-ttl">${escHtml(r.tieu_de)}</div>
-        <button class="ai-digest-x" onclick="document.getElementById('aibc-report-modal').remove()">✕</button>
+    <div class="nsh-hop">
+      <div class="nsh-hop-dau">
+        <h3>${escHtml(r.tieu_de)}</h3>
+        <button class="nsh-icon" aria-label="Đóng" onclick="document.getElementById('aibc-report-modal').remove()">${BG_IC.x}</button>
       </div>
-      <div class="ai-digest-body">${safeBody}</div>
-      <div class="ai-digest-foot">
-        <span>Tạo lúc ${tStr} · ${escHtml(r.nguoi_tao_ten||'?')}</span>
-        ${isAdmin && r.id ? `<button class="aibc-del-btn" onclick="bgqlAibcDeleteReport('${r.id}')">Xóa báo cáo</button>` : ''}
+      <div class="nsh-hop-than">
+        <div class="bgn-bai">${safeBody}</div>
+        <div class="bgn-chu-nho">Tạo lúc ${tStr} · ${escHtml(r.nguoi_tao_ten||'?')}</div>
       </div>
+      ${isAdmin && r.id ? `<div class="nsh-hop-chan"><button class="nsh-nut nguy-phu" onclick="bgqlAibcDeleteReport('${r.id}')">Xóa báo cáo</button></div>` : ''}
     </div>`;
   modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
   document.body.appendChild(modal);
 }
 
 window.bgqlAibcDeleteReport = async function(id){
-  if (!confirm('Xóa báo cáo này? Không thể hoàn tác.')) return;
+  if (!await bgHoi('Xóa báo cáo này? Không thể hoàn tác.', 'Xóa báo cáo', 'Xóa', true)) return;
   try {
     const { data, error } = await supa.rpc('fn_report_delete', { p_id: id, p_ma_nv: SESSION.ma });
     if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
@@ -3020,7 +2804,7 @@ window.bgqlToggleStatusOpt = function(v){
 };
 function bgqlRefreshStatusPanel(){
   const p = document.getElementById('bgql-st-panel');
-  if (p) p.innerHTML = bgqlRenderStatusPanel() + '<button class="bgql-nhom-done" onclick="bgqlToggleStatusPanel()">Xong</button>';
+  if (p) p.innerHTML = bgqlRenderStatusPanel() + '<button class="nsh-nut nho" onclick="bgqlToggleStatusPanel()">Xong</button>';
   const sel = Array.isArray(bgqlSuVuFilter.trang_thai) ? bgqlSuVuFilter.trang_thai : [];
   const b = document.getElementById('bgql-st-badge');
   if (b){ if (sel.length){ b.style.display=''; b.textContent = bgqlGetFilteredSuVu().length; } else b.style.display='none'; }
@@ -3073,7 +2857,7 @@ function bgqlRenderHmTree(){
 }
 function bgqlRefreshHmPanel(){
   const p = document.getElementById('bgql-nhom-panel');
-  if (p) p.innerHTML = bgqlRenderHmTree() + '<button class="bgql-nhom-done" onclick="bgqlToggleNhomPanel()">Xong</button>';
+  if (p) p.innerHTML = bgqlRenderHmTree() + '<button class="nsh-nut nho" onclick="bgqlToggleNhomPanel()">Xong</button>';
   const b = document.getElementById('bgql-nhom-badge');
   const n = (bgqlSuVuFilter.muc_con||[]).length;
   if (b) { if (n) { b.style.display=''; b.textContent = n; } else b.style.display='none'; }

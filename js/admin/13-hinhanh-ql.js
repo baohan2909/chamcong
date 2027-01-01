@@ -10,7 +10,7 @@ const _chq = { ds: [], tai: false, loi: '', q: '', kv: '', loc: 'all', sx: 'kv',
 function chqInitPage(){
   const root = document.getElementById('chq-root'); if (!root) return;
   if (!coQuyen('hinhanh.quanly')) {
-    root.innerHTML = '<div class="cha-trong-tb">Bạn không có quyền xem mục này.</div>';
+    root.innerHTML = '<div class="cha-trong-tb nsh-ds nsh-trong">Bạn không có quyền xem mục này.</div>';
     return;
   }
   _chqKhung();
@@ -49,16 +49,16 @@ window.chqTai = chqTai;
 function _chqKhung(){
   const root = document.getElementById('chq-root');
   root.innerHTML =
-    '<div class="cc-hero-page"><div class="cc-hero-page-label">Cửa hàng · Quản trị</div><div class="cc-hero-page-title">Hình ảnh cửa hàng</div></div>' +
-    '<div class="chq-the-g" id="chq-tiles"></div>' +
-    '<div class="toolbar chq-bar">' +
-      '<div class="search">' + CHA.ic.tim + '<input type="search" id="chq-q" placeholder="Tìm cửa hàng" value="' + CHA.esc(_chq.q) + '" oninput="chqTim(this.value)"></div>' +
-      '<select class="sel-btn" id="chq-kv" onchange="chqKv(this.value)"><option value="">Tất cả khu vực</option></select>' +
-      '<select class="sel-btn" id="chq-sx" onchange="chqSx(this.value)">' +
+    '<div class="cc-hero-page"><div class="cc-hero-page-title">Hình ảnh cửa hàng</div></div>' +
+    '<div class="chq-the-g nsh-so-luoi" id="chq-tiles"></div>' +
+    '<div class="chq-bar">' +
+      '<input type="search" class="nsh-o tim" id="chq-q" aria-label="Tìm cửa hàng" placeholder="Tìm cửa hàng" value="' + CHA.esc(_chq.q) + '" oninput="chqTim(this.value)">' +
+      '<select class="nsh-o" id="chq-kv" aria-label="Khu vực" onchange="chqKv(this.value)"><option value="">Tất cả khu vực</option></select>' +
+      '<select class="nsh-o" id="chq-sx" aria-label="Sắp xếp" onchange="chqSx(this.value)">' +
         '<option value="kv">Theo khu vực</option><option value="moi">Mới cập nhật</option><option value="cu">Lâu chưa cập nhật</option>' +
       '</select>' +
-      '<label class="chq-chk" id="chq-tatca"><input type="checkbox" onchange="chqChonTatCa(this.checked)"><span class="chq-box"></span><span class="chq-chk-t">Chọn tất cả</span></label>' +
-      '<button type="button" class="btn btn-ai chq-in" id="chq-in" onclick="chqIn()" disabled>' + CHA.ic.in + '<span>In ảnh</span></button>' +
+      '<label class="chq-chk" id="chq-tatca"><input type="checkbox" onchange="chqChonTatCa(this.checked)"><span class="chq-box">' + CHA.ic.ok + '</span><span class="chq-chk-t">Chọn tất cả</span></label>' +
+      '<button type="button" class="nsh-nut chq-in" id="chq-in" onclick="chqIn()" disabled>' + CHA.ic.in + '<span>In ảnh</span></button>' +
     '</div>' +
     '<div id="chq-luoi"></div>';
   const sx = document.getElementById('chq-sx'); if (sx) sx.value = _chq.sx;
@@ -99,19 +99,19 @@ function _chqBoLoc(){
 function _chqVeLuoi(){
   const luoi = document.getElementById('chq-luoi'); if (!luoi) return;
   const e = CHA.esc;
-  if (_chq.tai && !_chq.ds.length) { luoi.innerHTML = '<div class="cha-trong-tb">Đang tải…</div>'; return; }
+  if (_chq.tai && !_chq.ds.length) { luoi.innerHTML = '<div class="cha-trong-tb nsh-ds nsh-trong">Đang tải…</div>'; return; }
   if (_chq.loi) {
-    luoi.innerHTML = '<div class="cha-trong-tb"><div class="cha-loi">' + e(_chq.loi) + '</div><button type="button" class="btn btn-ai" onclick="chqTai()">Tải lại</button></div>';
+    luoi.innerHTML = '<div class="cha-trong-tb nsh-ds nsh-trong">' + CHA.ic.loi + e(_chq.loi) + '<button type="button" class="nsh-nut phu nho" onclick="chqTai()">Tải lại</button></div>';
     return;
   }
   const { ds, dem } = _chqBoLoc();
   _chq.dungCu = ds;
   const tiles = document.getElementById('chq-tiles');
   if (tiles) {
-    const o = (k, n, t) => '<button type="button" class="the-g' + (_chq.loc === k ? ' on' : '') + '" onclick="chqLoc(\'' + k + '\')"><div class="the-g-n">' + n + '</div><div class="the-g-t">' + t + '</div></button>';
+    const o = (k, n, t) => '<button type="button" class="nsh-so chq-so' + (_chq.loc === k ? ' on' : '') + '" aria-pressed="' + (_chq.loc === k) + '" onclick="chqLoc(\'' + k + '\')"><span>' + t + '</span><b>' + n + '</b></button>';
     tiles.innerHTML = o('all', dem.all, 'Cửa hàng') + o('co', dem.co, 'Đã có ảnh') + o('chua', dem.chua, 'Chưa có ảnh') + o('cu', dem.cu, 'Quá ' + CHQ_NGAY_CU + ' ngày');
   }
-  if (!ds.length) { luoi.innerHTML = '<div class="cha-trong-tb">Không có cửa hàng phù hợp.</div>'; _chqVeChon(); return; }
+  if (!ds.length) { luoi.innerHTML = '<div class="cha-trong-tb nsh-ds nsh-trong">Không có cửa hàng phù hợp.</div>'; _chqVeChon(); return; }
   luoi.innerHTML = '<div class="chq-luoi">' + ds.map(x => {
     const a = x.anh, on = _chq.chon.has(x.ma_ch), m = e(x.ma_ch).replace(/'/g, '');
     if (!a) {
@@ -192,10 +192,10 @@ function _chqVeCt(){
   const nguon = a.vua_chup === true ? 'Chụp trực tiếp' : a.vua_chup === false ? 'Ảnh có sẵn trong máy' : '';
   const goc = (a.rong && a.cao) ? e(a.rong) + ' × ' + e(a.cao) + (a.bytes_goc ? ' · ' + e(CHA.mb(a.bytes_goc)) : '') : '';
   _chqModal().innerHTML =
-    '<div class="bsk-ov chq-ov" onclick="if(event.target===this)chqDong()"><div class="bsk-modal chq-modal">' +
-      '<div class="bsk-mhead"><div class="nm">' + e(ch.ten_ch) + '</div><div class="mt">' + e([ch.khu_vuc, ch.ma_ch].filter(Boolean).join(' · ')) + '</div>' +
-        '<button type="button" class="bsk-mx chq-x" aria-label="Đóng" onclick="chqDong()">×</button></div>' +
-      '<div class="bsk-mbody chq-ct">' +
+    '<div class="nsh-nen chq-ov" onclick="if(event.target===this)chqDong()"><div class="nsh-hop rong chq-modal" role="dialog" aria-modal="true">' +
+      '<div class="nsh-hop-dau"><div><h3>' + e(ch.ten_ch) + '</h3><div class="nsh-muc-phu">' + e([ch.khu_vuc, ch.ma_ch].filter(Boolean).join(' · ')) + '</div></div>' +
+        '<button type="button" class="nsh-icon" aria-label="Đóng" onclick="chqDong()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
+      '<div class="nsh-hop-than chq-ct">' +
         '<a class="chq-ct-anh" href="' + e(CHA.url(a.path_in)) + '" target="_blank" rel="noopener" onclick="if(window.nsXemAnh){event.preventDefault();nsXemAnh([{src:this.href,ten:' + e(JSON.stringify(ch.ten_ch || '')) + '}],0);}"><img src="' + e(CHA.url(a.path_in)) + '" alt=""></a>' +
         '<div class="chq-ct-tt">' +
           dong('Chụp lúc', e(CHA.ngayGio(a.chup_luc)) + (guiTre ? ' <small>(gửi ' + e(CHA.ngayGio(a.gui_luc)) + ')</small>' : '')) +
@@ -206,14 +206,14 @@ function _chqVeCt(){
           dong('Ảnh gốc', goc) +
           dong('Thiết bị', e(CHA.thietBi(a.thiet_bi))) +
         '</div>' +
-        '<div class="chq-ct-nut">' +
-          '<a class="btn btn-ghost" href="' + e(CHA.url(a.path_goc, true)) + '">' + ic.tai + 'Tải ảnh gốc</a>' +
-          '<button type="button" class="btn btn-ai" onclick="chqInMot()">' + ic.in + 'In ảnh này</button>' +
-          '<button type="button" class="btn btn-danger" onclick="chqAn()">' + ic.an + 'Ẩn ảnh</button>' +
-        '</div>' +
-        (_chqCt.ds.length > 1 ? '<div class="card-section chq-ct-lsh">Lịch sử · ' + _chqCt.ds.length + ' ảnh</div><div class="chq-ct-ls">' +
+        (_chqCt.ds.length > 1 ? '<div class="nsh-muc-ten chq-ct-lsh">Lịch sử · ' + _chqCt.ds.length + ' ảnh</div><div class="chq-ct-ls">' +
           _chqCt.ds.map((x, i) => '<button type="button" class="chq-ct-ls-o' + (i === _chqCt.i ? ' on' : '') + '" onclick="chqXemAnh(' + i + ')">' +
             '<img loading="lazy" src="' + e(CHA.url(x.path_nho)) + '" alt=""><span>' + e(CHA.ngayGio(x.gui_luc).slice(0, 10)) + '</span></button>').join('') + '</div>' : '') +
+      '</div>' +
+      '<div class="nsh-hop-chan chq-ct-nut">' +
+        '<button type="button" class="nsh-nut nguy-phu" onclick="chqAn()">' + ic.an + 'Ẩn ảnh</button>' +
+        '<a class="nsh-nut phu" href="' + e(CHA.url(a.path_goc, true)) + '">' + ic.tai + 'Tải ảnh gốc</a>' +
+        '<button type="button" class="nsh-nut" onclick="chqInMot()">' + ic.in + 'In ảnh này</button>' +
       '</div>' +
     '</div></div>';
 }

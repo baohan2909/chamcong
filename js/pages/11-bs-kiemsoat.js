@@ -46,17 +46,17 @@ function _bscShowGrace(d){
   const diem = (d.diem!=null)?d.diem:'—'; const owed = d.owed_tt||0;
   const root = _bscGateRoot();
   root.innerHTML =
-    '<div class="bsg-ov ns-hop-phu" style="position:fixed;inset:0;z-index:12000;background:rgba(10,10,12,.78);display:flex;align-items:center;justify-content:center;padding:20px">'+
-      '<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">'+
-        '<div style="width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#FEF3C7;display:grid;place-items:center;font-size:30px">⚠️</div>'+
-        '<div style="font-size:18px;font-weight:800;color:#92400E">Cảnh báo kiểm soát</div>'+
-        '<div style="font-size:13px;color:#374151;line-height:1.6;margin:10px 0 4px">Điểm <b>'+diem+'/10</b> — bạn còn <b>'+owed+' lỗi</b> cần nộp <b>giải trình + biên bản giấy (có ảnh)</b>. Nộp cho từng lỗi ở mục Theo dõi phong độ.</div>'+
-        '<div style="font-size:12.5px;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:10px 12px;margin:12px 0;line-height:1.55">'+
-          'Lần này bạn được chấm công sau <b id="bsg-count">30</b> giây — <b>CHỈ 1 LẦN DUY NHẤT</b>.<br>'+
-          'Nếu chưa nộp đủ biên bản, <b>lần chấm công sau sẽ bị CHẶN HOÀN TOÀN</b>.</div>'+
-        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B45309,#D97706);color:#fff;border:none;border-radius:11px;font-weight:600;font-size:14px;cursor:pointer">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
-        '<button id="bsg-proceed" disabled onclick="_bscQuaAnHan()" style="width:100%;padding:12px;background:#E5E7EB;color:#9CA3AF;border:none;border-radius:11px;font-weight:600;font-size:14px;cursor:not-allowed">Chờ 30 giây…</button>'+
-      '</div></div>';
+    '<div class="bsg-ov nsh-nen"><div class="nsh-hop dyc-cong cho">'+
+      '<div class="nsh-hop-than">'+
+        '<div class="dyc-cong-ic">'+DYC_IC.canh+'</div>'+
+        '<h3>Cảnh báo kiểm soát</h3>'+
+        '<p>Điểm <b>'+diem+'/10</b> — bạn còn <b>'+owed+' lỗi</b> cần nộp <b>giải trình + biên bản giấy (có ảnh)</b>. Nộp cho từng lỗi ở mục Theo dõi phong độ.</p>'+
+        '<div class="nsh-bao loi"><span>Lần này bạn được chấm công sau <b id="bsg-count">30</b> giây — <b>CHỈ 1 LẦN DUY NHẤT</b>. Nếu chưa nộp đủ biên bản, <b>lần chấm công sau sẽ bị CHẶN HOÀN TOÀN</b>.</span></div>'+
+      '</div>'+
+      '<div class="nsh-hop-chan dyc-chan-doc">'+
+        '<button type="button" class="nsh-nut" onclick="_bscToiTheoDoi()">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
+        '<button type="button" class="nsh-nut phu" id="bsg-proceed" disabled onclick="_bscQuaAnHan()">Chờ 30 giây…</button>'+
+      '</div></div></div>';
   let n = 30;
   if (_bscCountIv) clearInterval(_bscCountIv);
   _bscCountIv = setInterval(function(){
@@ -65,7 +65,7 @@ function _bscShowGrace(d){
     if (n <= 0){
       clearInterval(_bscCountIv); _bscCountIv = null;
       const b = document.getElementById('bsg-proceed');
-      if (b){ b.disabled=false; b.textContent='Chấm công lần này (ân hạn)'; b.style.background='var(--td-grad,linear-gradient(135deg,#0F6E56,#1D9E75))'; b.style.color='#fff'; b.style.cursor='pointer'; }
+      if (b){ b.disabled=false; b.textContent='Chấm công lần này (ân hạn)'; }
     }
   }, 1000);
 }
@@ -74,14 +74,16 @@ function _bscShowBlock(d){
   const diem = (d.diem!=null)?d.diem:'—'; const owed = d.owed_tt||0;
   const root = _bscGateRoot();
   root.innerHTML =
-    '<div class="bsg-ov ns-hop-phu" style="position:fixed;inset:0;z-index:12000;background:rgba(10,10,12,.82);display:flex;align-items:center;justify-content:center;padding:20px">'+
-      '<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">'+
-        '<div style="width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#FEE2E2;display:grid;place-items:center;font-size:30px">⛔</div>'+
-        '<div style="font-size:18px;font-weight:800;color:#991B1B">Không thể chấm công</div>'+
-        '<div style="font-size:13px;color:#374151;line-height:1.6;margin:10px 0 14px">Bạn đã dùng lần ân hạn nhưng còn <b>'+owed+' lỗi</b> chưa nộp giải trình + biên bản (điểm '+diem+'/10). Vui lòng nộp cho từng lỗi ở mục Theo dõi phong độ để tiếp tục chấm công — nếu không sẽ bị <b>xử lý kỷ luật</b>.</div>'+
-        '<button onclick="_bscToiTheoDoi()" style="width:100%;padding:12px;margin-bottom:9px;background:linear-gradient(135deg,#B91C1C,#DC2626);color:#fff;border:none;border-radius:11px;font-weight:600;font-size:14px;cursor:pointer">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
-        '<button onclick="_bscDongCong()" style="width:100%;padding:11px;background:#F3F4F6;color:#374151;border:none;border-radius:11px;font-weight:600;font-size:13.5px;cursor:pointer">Đóng</button>'+
-      '</div></div>';
+    '<div class="bsg-ov nsh-nen"><div class="nsh-hop dyc-cong loi">'+
+      '<div class="nsh-hop-than">'+
+        '<div class="dyc-cong-ic">'+DYC_IC.cam+'</div>'+
+        '<h3>Không thể chấm công</h3>'+
+        '<p>Bạn đã dùng lần ân hạn nhưng còn <b>'+owed+' lỗi</b> chưa nộp giải trình + biên bản (điểm '+diem+'/10). Vui lòng nộp cho từng lỗi ở mục Theo dõi phong độ để tiếp tục chấm công — nếu không sẽ bị <b>xử lý kỷ luật</b>.</p>'+
+      '</div>'+
+      '<div class="nsh-hop-chan dyc-chan-doc">'+
+        '<button type="button" class="nsh-nut" onclick="_bscToiTheoDoi()">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
+        '<button type="button" class="nsh-nut phu" onclick="_bscDongCong()">Đóng</button>'+
+      '</div></div></div>';
 }
 function _bscDongCong(){ const r=document.getElementById('bsg-root'); if(r)r.innerHTML=''; if(_bscCountIv){clearInterval(_bscCountIv);_bscCountIv=null;} _bscPending=null; _bscbbEventKey=null; }
 // [v18.93] Cổng chấm công → nộp giải trình + biên bản THEO TỪNG LỖI ở Theo dõi phong độ
@@ -122,32 +124,26 @@ function bscbbMo(loai, eventKey){
   const nut = laBB ? 'Nộp biên bản' : 'Nộp tường trình';
   const root = _bscGateRoot();
   root.innerHTML =
-    '<div class="bsg-ov ns-hop-phu" style="position:fixed;inset:0;z-index:12100;background:rgba(10,10,12,.72);display:flex;align-items:flex-end;justify-content:center;padding:0">'+
-      '<div style="background:#fff;border-radius:16px 16px 0 0;max-width:460px;width:100%;padding:18px;max-height:92vh;overflow-y:auto">'+
-        '<div class="ns-hop-keo" style="width:36px;height:4px;background:#D1D5DB;border-radius:2px;margin:0 auto 12px"></div>'+
-        '<div style="font-size:16px;font-weight:800;color:#111827;margin-bottom:3px">'+tieu+'</div>'+
-        '<div style="font-size:12px;color:#6B7280;margin-bottom:12px">'+moTa+'</div>'+
-        '<textarea id="bsbb-nd" rows="4" placeholder="'+(laBB?'Nội dung biên bản / cam kết…':'Nội dung giải trình lỗi / cam kết cải thiện…')+'" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #D1D5DB;border-radius:8px;font-size:13px;resize:none"></textarea>'+
-        '<div style="margin-top:10px">'+
-          '<label style="display:inline-flex;align-items:center;gap:7px;padding:9px 13px;background:#EEF6F5;border:1px solid #99F6E4;border-radius:9px;color:#0F766E;font-size:12.5px;font-weight:600;cursor:pointer">📎 '+(laBB?'Chọn ảnh biên bản (bắt buộc)':'Chọn ảnh')+'<input type="file" accept="image/*" multiple style="display:none" onchange="bscbbChonAnh(this)"></label>'+
-          '<span id="bsbb-anh-ten" style="font-size:11.5px;color:#059669;margin-left:8px"></span>'+
-        '</div>'+
-        '<div id="bsbb-anh-grid" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>'+
-        '<div id="bsbb-err" style="display:none;color:#DC2626;font-size:12px;margin-top:8px;padding:8px;background:#FEF2F2;border-radius:6px"></div>'+
-        '<div style="display:flex;gap:8px;margin-top:14px">'+
-          '<button onclick="_bscDongCong()" style="flex:1;padding:12px;background:#F3F4F6;color:#374151;border:none;border-radius:8px;font-weight:400;font-size:14px;cursor:pointer">Hủy</button>'+
-          '<button id="bsbb-gui" onclick="bscbbGui()" style="flex:2;padding:12px;background:var(--td-grad,linear-gradient(135deg,#0F6E56,#1D9E75));color:#fff;border:none;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer">'+nut+'</button>'+
-        '</div>'+
-      '</div></div>';
+    '<div class="bsg-ov nsh-nen"><div class="nsh-hop">'+
+      '<div class="nsh-hop-dau"><h3>'+tieu+'</h3><button type="button" class="nsh-icon" aria-label="Đóng" onclick="_bscDongCong()">'+DYC_IC.x+'</button></div>'+
+      '<div class="nsh-hop-than">'+
+        '<div class="nsh-muc-phu dyc-mo">'+moTa+'</div>'+
+        '<div class="nsh-truong"><textarea id="bsbb-nd" class="nsh-o" rows="4" aria-label="'+tieu+'" placeholder="'+(laBB?'Nội dung biên bản / cam kết…':'Nội dung giải trình lỗi / cam kết cải thiện…')+'"></textarea></div>'+
+        '<label class="dyc-chon-anh">'+DYC_IC.anh+'<span>'+(laBB?'Chọn ảnh biên bản (bắt buộc)':'Chọn ảnh')+'</span><input type="file" accept="image/*" multiple style="display:none" onchange="bscbbChonAnh(this)"></label>'+
+        '<span id="bsbb-anh-ten" class="dyc-chu-dat"></span>'+
+        '<div id="bsbb-anh-grid" class="dyc-anh-luoi"></div>'+
+      '</div>'+
+      '<div id="bsbb-err" class="dyc-loi-chan" style="display:none"></div>'+
+      '<div class="nsh-hop-chan">'+
+        '<button type="button" class="nsh-nut phu" onclick="_bscDongCong()">Hủy</button>'+
+        '<button type="button" class="nsh-nut" id="bsbb-gui" onclick="bscbbGui()">'+nut+'</button>'+
+      '</div></div></div>';
   setTimeout(function(){ const t=document.getElementById('bsbb-nd'); if(t)t.focus(); }, 80);
 }
 function _bscbbRenderAnhs(){
   const g = document.getElementById('bsbb-anh-grid'); if (!g) return;
   g.innerHTML = _bscbbAnhs.map(function(a,i){
-    return '<div style="position:relative;width:76px;height:76px">'+
-      '<img src="'+(a.dataUrl||'')+'" style="width:76px;height:76px;border-radius:9px;border:1px solid #E5E7EB;object-fit:cover">'+
-      '<button type="button" onclick="bscbbXoaAnh('+i+')" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#DC2626;color:#fff;border:2px solid #fff;font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center">×</button>'+
-      '</div>';
+    return '<div class="dyc-anh"><img src="'+(a.dataUrl||'')+'" alt="Ảnh '+(i+1)+'"><button type="button" aria-label="Xóa ảnh" onclick="bscbbXoaAnh('+i+')">'+DYC_IC.x+'</button></div>';
   }).join('');
   const ten = document.getElementById('bsbb-anh-ten');
   if (ten) ten.textContent = _bscbbAnhs.length ? ('✓ '+_bscbbAnhs.length+' ảnh') : '';
@@ -218,48 +214,52 @@ function _bskThangDefault(){ var d=new Date(); return d.getFullYear()+'-'+String
 
 function bskInitPage(){
   var root=document.getElementById('bsk-root'); if(!root) return;
-  if(!_bskCoQuyen()){ root.innerHTML='<div class="bsk-card"><div class="bsk-empty">Chức năng dành cho Quản trị &amp; QLNS.</div></div>'; return; }
+  if(!_bskCoQuyen()){ root.innerHTML='<div class="nsh-the nsh-trong">Chức năng dành cho Quản trị &amp; QLNS.</div>'; return; }
   if(!_bskThang) _bskThang=_bskThangDefault();
   root.innerHTML=
-    '<div class="bsk-bar">'+
-      '<label>Tháng <input type="month" id="bsk-thang" value="'+_bskThang+'" onchange="bskDoiThang(this.value)"></label>'+
-      '<button type="button" class="bsk-refresh" onclick="bskReload()">↻ Làm mới</button>'+
+    '<div class="nsh-loc bsk-loc">'+
+      '<input type="month" class="nsh-o" id="bsk-thang" aria-label="Tháng" value="'+_bskThang+'" onchange="bskDoiThang(this.value)">'+
+      '<button type="button" class="nsh-nut phu" onclick="bskReload()">'+DYC_IC.tai+'Làm mới</button>'+
+      '<select class="nsh-o full bsk-chi-dt" id="bsk-sap" aria-label="Sắp xếp" onchange="bskSapDT(this.value)"><option value="">Thứ tự mặc định</option><option value="diem:1">Điểm nhỏ → lớn</option><option value="diem:-1">Điểm lớn → nhỏ</option><option value="so_lan_bs:-1">Bổ sung công nhiều → ít</option><option value="ten_ch:1">Cửa hàng A → Z</option><option value="ten_nv:1">Nhân viên A → Z</option></select>'+
     '</div>'+
-    '<div id="bsk-tq" class="bsk-tiles"></div>'+
-    '<div id="bsk-filter" class="bsk-chips"></div>'+
+    '<div id="bsk-tq" class="nsh-so-luoi bsk-so"></div>'+
+    '<div id="bsk-filter" class="nsh-chips"></div>'+
     '<div id="bsk-list"></div>';
   bskReload();
 }
 function bskDoiThang(v){ _bskThang=v||_bskThangDefault(); bskReload(); }
 async function bskReload(){
   if(_bskBusy) return; _bskBusy=true;
-  var list=document.getElementById('bsk-list'); if(list)list.innerHTML='<div class="bsk-card"><div class="bsk-empty">Đang tải…</div></div>';
+  var list=document.getElementById('bsk-list'); if(list){ if(list.querySelector('.nsh-ds')) list.classList.add('dyc-cho-tai'); else list.innerHTML='<div class="nsh-the nsh-trong">Đang tải…</div>'; }
   try{
     var r=await supa.rpc('fn_bs_ks_list',{p_ma_admin:SESSION.ma,p_thang:_bskThang,p_trang_thai:null});
     var d=r.data||{};
-    if(d.ok===false){ if(list)list.innerHTML='<div class="bsk-card"><div class="bsk-empty">'+_bscEsc(d.error||'Không có quyền')+'</div></div>'; _bskBusy=false; return; }
+    if(list)list.classList.remove('dyc-cho-tai');
+    if(d.ok===false){ if(list)list.innerHTML='<div class="nsh-the nsh-trong">'+_bscEsc(d.error||'Không có quyền')+'</div>'; _bskBusy=false; return; }
     _bskData=d; _bskRenderTQ(d.tong_quan||{}); _bskRenderFilter(); _bskRenderList();
-  }catch(e){ if(list)list.innerHTML='<div class="bsk-card"><div class="bsk-empty">Lỗi tải: '+_bscEsc((e&&e.message)||'')+'</div></div>'; }
+  }catch(e){ if(list){ list.classList.remove('dyc-cho-tai'); list.innerHTML='<div class="nsh-the nsh-trong">Lỗi tải: '+_bscEsc((e&&e.message)||'')+'</div>'; } }
   _bskBusy=false;
 }
-function _bskTile(n,l,c){ return '<div class="bsk-tile"><b style="color:'+c+'">'+n+'</b><span>'+l+'</span></div>'; }
+function _bskTile(n,l,c){ return '<div class="nsh-so '+c+'"><span>'+l+'</span><b>'+n+'</b></div>'; }
 function _bskRenderTQ(t){ var el=document.getElementById('bsk-tq'); if(!el)return;
-  el.innerHTML=_bskTile(t.so_nv||0,'NV có lỗi','var(--magenta)')
-    +_bskTile(t.cho_xu_ly||0,'Chờ xử lý','var(--amber)')
-    +_bskTile(t.da_xu_ly||0,'Đã xử lý','var(--green-m)')
-    +_bskTile((t.nhac_nho||0)+(t.nhac_nho_bb||0),'Nhắc nhở','var(--teal-deep)')
-    +_bskTile(t.ky_luat||0,'Kỷ luật','var(--red)'); }
+  el.innerHTML=_bskTile(t.so_nv||0,'NV có lỗi','')
+    +_bskTile(t.cho_xu_ly||0,'Chờ xử lý','cho')
+    +_bskTile(t.da_xu_ly||0,'Đã xử lý','dat')
+    +_bskTile((t.nhac_nho||0)+(t.nhac_nho_bb||0),'Nhắc nhở','')
+    +_bskTile(t.ky_luat||0,'Kỷ luật','loi'); }
 function _bskRenderFilter(){ var el=document.getElementById('bsk-filter'); if(!el)return;
   var chips=[['all','Tất cả'],['CHO_XU_LY','Chờ xử lý'],['DA_XU_LY','Đã xử lý']];
   el.innerHTML=chips.map(function(c){
-    return '<button type="button" class="'+(_bskFilter===c[0]?'on':'')+'" onclick="bskLoc(\''+c[0]+'\')">'+c[1]+'</button>';
+    return '<button type="button" class="nsh-chip '+(_bskFilter===c[0]?'on':'')+'" onclick="bskLoc(\''+c[0]+'\')">'+c[1]+'</button>';
   }).join(''); }
 function bskLoc(f){ _bskFilter=f; _bskRenderFilter(); _bskRenderList(); }
-function _bskChip(tt){ var m={CHO_XU_LY:['cho','Chờ xử lý'],DA_XU_LY:['ok','Đã xử lý'],KY_LUAT:['kl','Kỷ luật'],DA_DUYET:['ok','Đã duyệt'],DA_NOP:['cho','Chờ xử lý'],MIEN:['mien','Miễn']}[tt]||['mien',tt];
-  return '<span class="bsk-st '+m[0]+'">'+_bscEsc(m[1])+'</span>'; }
+function _bskChip(tt){ var m={CHO_XU_LY:['cho','Chờ xử lý'],DA_XU_LY:['dat','Đã xử lý'],KY_LUAT:['loi','Kỷ luật'],DA_DUYET:['dat','Đã duyệt'],DA_NOP:['cho','Chờ xử lý'],MIEN:['mo','Miễn']}[tt]||['mo',tt];
+  return '<span class="nsh-nhan-tt '+m[0]+'">'+_bscEsc(m[1])+'</span>'; }
 // Màu điểm theo ngưỡng luật: ≤5 đỏ · 6 vàng · ≥7 xanh
-function _bskDiemColor(v){ return (v!=null&&v<=5)?'var(--red)':(v!=null&&v<=6)?'var(--amber)':'var(--green-m)'; }
-function _bskHFLabel(hf){ return hf&&BSK_HF[hf] ? '<span class="bsk-hf-tag '+BSK_HF[hf][1]+'">'+BSK_HF[hf][0]+'</span>' : '<span class="bsk-hf-none">—</span>'; }
+function _bskDiemLop(v){ return (v!=null&&v<=5)?'loi':(v!=null&&v<=6)?'cho':'dat'; }
+function _bskHFLabel(hf){ return hf&&BSK_HF[hf] ? '<span class="bsk-hf-chu '+BSK_HF[hf][1]+'">'+BSK_HF[hf][0]+'</span>' : '<span class="bsk-hf-chu">—</span>'; }
+// [v19] Điện thoại xem dạng danh sách → chọn cách sắp xếp bằng ô chọn
+function bskSapDT(v){ var p=String(v||'').split(':'); _bskSortKey=p[0]||null; _bskSortDir=Number(p[1])||1; _bskRenderList(); }
 // [v18.125] Bấm tiêu đề cột → sắp xếp; bấm lại cột đó → đảo chiều A→Z / Z→A
 function bskSort(key){
   if(!key) return;
@@ -269,7 +269,7 @@ function bskSort(key){
 function _bskRenderList(){
   var el=document.getElementById('bsk-list'); if(!el||!_bskData)return;
   var ds=(_bskData.ds||[]).filter(function(x){ return _bskFilter==='all' || x.trang_thai===_bskFilter; });
-  if(!ds.length){ el.innerHTML='<div class="bsk-card"><div class="bsk-empty">Không có nhân viên '+(_bskFilter==='all'?'':'khớp lọc')+' trong tháng.</div></div>'; return; }
+  if(!ds.length){ el.innerHTML='<div class="nsh-the nsh-trong">'+DYC_IC.don+'Không có nhân viên '+(_bskFilter==='all'?'':'khớp lọc')+' trong tháng.</div>'; return; }
   // [v18.125] sắp xếp theo cột đang chọn (số: Điểm/Bổ sung công so numeric; còn lại so chuỗi tiếng Việt)
   if(_bskSortKey){
     var k=_bskSortKey, dir=_bskSortDir, numK={diem:1,so_lan_bs:1};
@@ -281,22 +281,27 @@ function _bskRenderList(){
   }
   var rows=ds.map(function(x){
     return '<tr onclick="bskOpenNV(\''+_bscEsc(x.ma_nv)+'\')">'+
-      '<td class="l">'+_bscEsc(x.ten_ch||'—')+'</td>'+
-      '<td class="l"><div class="bsk-nv">'+_bscEsc(x.ten_nv||x.ma_nv)+'<small>'+_bscEsc(x.ma_nv)+'</small></div></td>'+
-      '<td><span class="bsk-diem" style="color:'+_bskDiemColor(x.diem)+'">'+(x.diem!=null?x.diem:'—')+'</span></td>'+
+      '<td class="trai">'+_bscEsc(x.ten_ch||'—')+'</td>'+
+      '<td class="trai"><b>'+_bscEsc(x.ten_nv||x.ma_nv)+'</b><small>'+_bscEsc(x.ma_nv)+'</small></td>'+
+      '<td><b class="bsk-diem '+_bskDiemLop(x.diem)+'">'+(x.diem!=null?x.diem:'—')+'</b></td>'+
       '<td>'+(x.so_lan_bs||0)+'</td>'+
       '<td>'+_bskHFLabel(x.hinh_thuc)+'</td>'+
-      '<td>'+_bskChip(x.trang_thai)+'</td>'+
-      '<td class="bsk-go">›</td></tr>';
+      '<td>'+_bskChip(x.trang_thai)+'</td></tr>';
   }).join('');
-  var heads=[['Cửa hàng','l','ten_ch'],['Nhân viên','l','ten_nv'],['Điểm','','diem'],['Bổ sung công','','so_lan_bs'],['Hình thức xử lý','','hinh_thuc'],['Trạng thái','','trang_thai'],['','',null]];
-  el.innerHTML='<div class="bsk-card"><div class="bsk-scroll"><table class="bsk-table">'+
+  var dong=ds.map(function(x){
+    return '<button type="button" class="nsh-dong" onclick="bskOpenNV(\''+_bscEsc(x.ma_nv)+'\')">'+
+      '<span class="bsk-o-diem '+_bskDiemLop(x.diem)+'"><b>'+(x.diem!=null?x.diem:'—')+'</b><small>điểm</small></span>'+
+      '<span class="nsh-dong-chu"><b>'+_bscEsc(x.ten_nv||x.ma_nv)+'</b><span>'+_bscEsc(x.ma_nv)+' · '+_bscEsc(x.ten_ch||'—')+'</span>'+
+      '<span>Bổ sung công '+(x.so_lan_bs||0)+(x.hinh_thuc&&BSK_HF[x.hinh_thuc]?' · '+BSK_HF[x.hinh_thuc][0]:'')+'</span></span>'+
+      _bskChip(x.trang_thai)+'</button>';
+  }).join('');
+  var heads=[['Cửa hàng','trai','ten_ch'],['Nhân viên','trai','ten_nv'],['Điểm','','diem'],['Bổ sung công','','so_lan_bs'],['Hình thức xử lý','','hinh_thuc'],['Trạng thái','','trang_thai']];
+  el.innerHTML='<div class="nsh-ds bsk-chi-dt">'+dong+'</div><div class="nsh-bang-khung bsk-chi-pc"><table class="nsh-bang bsk-bang">'+
     '<thead><tr>'+heads.map(function(h){
-      if(!h[2]) return '<th class="'+h[1]+'"></th>';
       var ar=(_bskSortKey===h[2])?(_bskSortDir>0?' ▲':' ▼'):'';
-      return '<th class="'+h[1]+'" onclick="bskSort(\''+h[2]+'\')" style="cursor:pointer;user-select:none" title="Bấm để sắp xếp">'+h[0]+ar+'</th>';
+      return '<th class="'+h[1]+'" onclick="bskSort(\''+h[2]+'\')" title="Bấm để sắp xếp">'+h[0]+ar+'</th>';
     }).join('')+'</tr></thead>'+
-    '<tbody>'+rows+'</tbody></table></div></div>';
+    '<tbody>'+rows+'</tbody></table></div>';
 }
 // ─── Chi tiết NV (PORTAL ra body, xem note v18.73/74) ───
 function _bskModalRoot(){
@@ -305,12 +310,16 @@ function _bskModalRoot(){
   return r;
 }
 function _bskKeyEsc(e){ if(e.key==='Escape') bskCloseNV(); }
+function _bskDauHop(ten,phu){ return '<div class="nsh-hop-dau"><div><h3>'+ten+'</h3>'+(phu?'<div class="nsh-muc-phu">'+phu+'</div>':'')+'</div><button type="button" class="nsh-icon" aria-label="Đóng" onclick="bskCloseNV()">'+DYC_IC.x+'</button></div>'; }
+let _bskMoLuot=0;   // [v19] đóng hộp / mở người khác khi đang tải → bỏ kết quả cũ
 async function bskOpenNV(maNV){
+  var luot=++_bskMoLuot;
   var ov=_bskModalRoot();
-  ov.innerHTML='<div class="bsk-ov"><div class="bsk-modal"><div class="bsk-mbody"><div class="bsk-empty">Đang tải hồ sơ…</div></div></div></div>';
+  ov.innerHTML='<div class="nsh-nen" onclick="if(event.target===this)bskCloseNV()"><div class="nsh-hop rong bsk-hop">'+_bskDauHop(_bscEsc(maNV),'')+'<div class="nsh-hop-than"><div class="nsh-trong">Đang tải hồ sơ…</div></div></div></div>';
   document.addEventListener('keydown',_bskKeyEsc);
   try{
     var r=await supa.rpc('fn_bs_ks_detail',{p_ma_admin:SESSION.ma,p_ma_nv:maNV,p_thang:_bskThang});
+    if(luot!==_bskMoLuot) return;
     // [v18.124] RPC lỗi/timeout → supabase trả {data:null,error} (KHÔNG ném exception). Phải bắt r.error;
     //   nếu bỏ qua sẽ render rỗng "—/0 lỗi/Không còn lỗi" gây HIỂU NHẦM NV sạch lỗi → dễ chốt xử lý nhầm.
     if(r.error || !r.data){ _bskRenderLoi(maNV, (r.error&&r.error.message)||''); return; }
@@ -318,23 +327,18 @@ async function bskOpenNV(maNV){
     if(d.ok===false){ bskCloseNV(); if(typeof showToast==='function')showToast(d.error||'Lỗi','warn'); return; }
     _bskCurD=d; _bskFinalPick=(d.chot&&d.chot.hinh_thuc)||null; d._finalNote=(d.chot&&d.chot.phan_hoi)||'';
     _bskRenderDetail();
-  }catch(e){ _bskRenderLoi(maNV, (e&&e.message)||''); }
+  }catch(e){ if(luot===_bskMoLuot) _bskRenderLoi(maNV, (e&&e.message)||''); }
 }
 // [v18.124] Màn lỗi tải hồ sơ (thay vì vẽ modal rỗng) — có nút Thử lại
 function _bskRenderLoi(maNV, msg){
   var ov=document.getElementById('bsk-modal-root'); if(!ov) return;
   var to=/57014|timeout|canceling statement|quá tải/i.test(msg||'');
-  ov.innerHTML='<div class="bsk-ov" onclick="if(event.target===this)bskCloseNV()"><div class="bsk-modal"><div class="bsk-mbody">'+
-    '<button type="button" class="bsk-mx" aria-label="Đóng" onclick="bskCloseNV()">×</button>'+
-    '<div class="bsk-empty" style="text-align:center;padding:26px 14px">'+
-      '<div style="font-size:34px">⚠️</div>'+
-      '<div style="font-weight:800;margin-top:6px;color:#B91C1C">Không tải được hồ sơ lỗi</div>'+
-      '<div style="font-size:12px;color:#6B7280;margin-top:6px;line-height:1.5">'+(to?'Máy chủ quá tải (hết thời gian chờ). ĐÂY KHÔNG PHẢI nhân viên sạch lỗi — vui lòng bấm Thử lại.':'Có lỗi khi tải hồ sơ. Vui lòng thử lại.')+'</div>'+
-      '<button type="button" onclick="bskOpenNV(\''+_bscEsc(maNV)+'\')" style="margin-top:15px;padding:10px 22px;background:var(--td-grad,linear-gradient(135deg,#0F6E56,#1D9E75));color:#fff;border:none;border-radius:9px;font-weight:600;cursor:pointer">↻ Thử lại</button>'+
-    '</div>'+
-  '</div></div></div>';
+  ov.innerHTML='<div class="nsh-nen" onclick="if(event.target===this)bskCloseNV()"><div class="nsh-hop">'+_bskDauHop('Không tải được hồ sơ lỗi','')+
+    '<div class="nsh-hop-than"><div class="nsh-trong">'+DYC_IC.canh+(to?'Máy chủ quá tải (hết thời gian chờ). ĐÂY KHÔNG PHẢI nhân viên sạch lỗi — vui lòng bấm Thử lại.':'Có lỗi khi tải hồ sơ. Vui lòng thử lại.')+'</div></div>'+
+    '<div class="nsh-hop-chan"><button type="button" class="nsh-nut" onclick="bskOpenNV(\''+_bscEsc(maNV)+'\')">Thử lại</button></div></div></div>';
 }
 function bskCloseNV(){
+  _bskMoLuot++;
   var ov=document.getElementById('bsk-modal-root'); if(ov)ov.innerHTML='';
   document.removeEventListener('keydown',_bskKeyEsc);
   _bskCurD=null; _bskFinalPick=null;
@@ -352,97 +356,91 @@ function _bskSyncNotes(){
 function _bskEvPills(e){
   var dnn = (!e.hinh_thuc && !e.da_mien && !!e.mac_dinh_nn);
   var lbl = (e.loai==='BO_SUNG') ? ('Mặc định: Nhắc nhở (bổ sung ca lần '+(e.bs_lan||'')+')') : 'Mặc định: Nhắc nhở';
-  return '<div class="bsk-hf">'+BSK_HF_LIST.map(function(hf){
+  return '<div class="bsk-chon">'+BSK_HF_LIST.map(function(hf){
     var on=((e.hinh_thuc===hf[0]) || (dnn && hf[0]==='NHAC_NHO'))?(' on '+BSK_HF[hf[0]][1]):'';
-    return '<button type="button" class="bsk-hf-pill'+on+'" onclick="bskSetEvent(\''+_bscEsc(e.event_key)+'\',\''+hf[0]+'\')">'+hf[1]+'</button>';
-  }).join('')+'</div>'+(dnn?'<div style="font-size:10.5px;color:#0F766E;margin-top:3px">'+lbl+'</div>':'');
+    return '<button type="button" class="bsk-vien'+on+'" onclick="bskSetEvent(\''+_bscEsc(e.event_key)+'\',\''+hf[0]+'\')">'+hf[1]+'</button>';
+  }).join('')+'</div>'+(dnn?'<div class="nsh-muc-phu">'+lbl+'</div>':'');
 }
 // [v18.88] Giải trình/biên bản gắn ĐÚNG 1 lỗi (admin xem, chỉ đọc). Chỉ hiện ở lỗi cần giải trình.
 function _bskEvGiaiTrinh(e){
   var gt = e.giai_trinh || [];
   // [v18.93] ĐÃ nộp → luôn hiện (kể cả lỗi Nhắc nhở); chưa nộp → chỉ hiện "chưa nộp" với lỗi Chờ
   if(!gt.length && !e.can_giai_trinh) return '';
-  var head = '<div style="margin-top:9px;font-size:11px;font-weight:800;color:#B45309">Giải trình / biên bản NV'+(gt.length?'':' — <span style="color:#DC2626">chưa nộp</span>')+'</div>';
+  var head = '<div class="nsh-nhan bsk-gt-nhan">Giải trình / biên bản NV'+(gt.length?'':' — <span class="dyc-sao">chưa nộp</span>')+'</div>';
   var body = gt.map(function(b){
     var anhs=(b.anh_urls&&b.anh_urls.length)?b.anh_urls:(b.anh_url?[b.anh_url]:[]);
-    return '<div class="bsk-bb" style="margin-top:6px">'+
-      '<div class="bsk-bb-top"><span class="bsk-tag bb">Biên bản</span><span class="bsk-bb-khi">'+_bscEsc(b.khi||'')+'</span></div>'+
-      '<div class="bsk-bb-nd">'+_bscEsc(b.noi_dung||'')+'</div>'+
-      (anhs.length?'<div class="bsk-bb-anhs">'+anhs.map(function(u){return '<a href="'+_bscEsc(u)+'" target="_blank" rel="noopener"><img class="bsk-bb-anh" src="'+_bscEsc(u)+'" alt="Ảnh"></a>';}).join('')+'</div>':'')+
+    return '<div class="bsk-bb"><div class="bsk-bb-dau"><b>'+'Biên bản'+'</b><span>'+_bscEsc(b.khi||'')+'</span></div>'+
+      '<div class="bsk-bb-chu">'+_bscEsc(b.noi_dung||'')+'</div>'+
+      (anhs.length?'<div class="dyc-anh-luoi">'+anhs.map(function(u){return '<a class="dyc-anh" href="'+_bscEsc(u)+'" target="_blank" rel="noopener"><img src="'+_bscEsc(u)+'" alt="Ảnh"></a>';}).join('')+'</div>':'')+
       '</div>';
   }).join('');
   return head + body;
 }
 function _bskFinalPills(){
-  return '<div class="bsk-hf">'+BSK_HF_LIST.map(function(hf){
+  return '<div class="bsk-chon">'+BSK_HF_LIST.map(function(hf){
     var on=(_bskFinalPick===hf[0])?(' on '+BSK_HF[hf[0]][1]):'';
-    return '<button type="button" class="bsk-hf-pill'+on+'" onclick="bskChotPick(\''+hf[0]+'\')">'+hf[1]+'</button>';
+    return '<button type="button" class="bsk-vien'+on+'" onclick="bskChotPick(\''+hf[0]+'\')">'+hf[1]+'</button>';
   }).join('')+'</div>';
 }
 function _bskRenderDetail(){
   var ov=document.getElementById('bsk-modal-root'); var d=_bskCurD; if(!ov||!d)return;
-  var LOAI={TUONG_TRINH:['tt','Tường trình'],BIEN_BAN:['bb','Biên bản'],KY_LUAT:['kl','Kỷ luật']};
+  var thanCu=ov.querySelector('.nsh-hop-than'), cuon=thanCu?thanCu.scrollTop:0;   // [v19] chọn hình thức → vẽ lại nhưng giữ chỗ đang xem
+  var LOAI={TUONG_TRINH:'Tường trình',BIEN_BAN:'Biên bản',KY_LUAT:'Kỷ luật'};
   var LOAI_SK={QUEN_RA:'Quên ra ca',QUEN_VAO:'Quên vào ca',THIEU_LICH:'Thiếu lịch ca',THIEU_ANH:'Thiếu ảnh nón',THIEU_BANGIAO:'Thiếu bàn giao',BO_SUNG:'Bổ sung ca'};
-  var h='<div class="bsk-ov" onclick="if(event.target===this)bskCloseNV()">'+
-    '<div class="bsk-modal">'+
-      '<div class="bsk-mhead">'+
-        '<button type="button" class="bsk-mx" aria-label="Đóng" onclick="bskCloseNV()">×</button>'+
-        '<div class="nm">'+_bscEsc(d.ten_nv||d.ma_nv)+'</div>'+
-        '<div class="mt">'+_bscEsc(d.ma_nv)+' · Tháng '+_bscEsc(d.thang||'')+'</div>'+
-        '<div class="bsk-mstat">'+
-          '<div><b style="color:'+((d.diem!=null&&d.diem<=5)?'#FFD9D9':'inherit')+'">'+(d.diem!=null?d.diem:'—')+'<i>/10</i></b><span>Điểm</span></div>'+
-          '<div><b>'+(d.so_lan_bs||0)+'</b><span>Bổ sung công</span></div>'+
-          '<div><b>'+(d.so_loi||0)+'</b><span>Số lỗi</span></div>'+
-        '</div>'+
-      '</div>'+
-      '<div class="bsk-mbody">';
+  var h='<div class="nsh-nen" onclick="if(event.target===this)bskCloseNV()"><div class="nsh-hop rong bsk-hop">'+
+    _bskDauHop(_bscEsc(d.ten_nv||d.ma_nv), _bscEsc(d.ma_nv)+' · Tháng '+_bscEsc(d.thang||''))+
+    '<div class="nsh-hop-than">'+
+      '<div class="dyc-hai-so">'+
+        '<div class="'+_bskDiemLop(d.diem)+'"><b>'+(d.diem!=null?d.diem:'—')+'<small>/10</small></b><span>Điểm</span></div>'+
+        '<div><b>'+(d.so_lan_bs||0)+'</b><span>Bổ sung công</span></div>'+
+        '<div><b>'+(d.so_loi||0)+'</b><span>Số lỗi</span></div>'+
+      '</div>';
   // ── mỗi lỗi 1 dòng + hình thức xử lý + phản hồi ──
   var sk=d.su_kien||[];
   var conLoi=sk.filter(function(e){return !e.da_mien;});
-  h+='<div class="bsk-sec"><div class="bsk-h3">Sự kiện trừ điểm — xử lý từng lỗi ('+conLoi.length+')</div>';
-  if(!conLoi.length){ h+='<div class="bsk-none">Không còn lỗi cần xử lý.</div>'; }
+  h+='<div class="bsk-sec"><div class="nsh-muc-ten">Sự kiện trừ điểm — xử lý từng lỗi ('+conLoi.length+')</div>';
+  if(!conLoi.length){ h+='<div class="nsh-muc-phu">Không còn lỗi cần xử lý.</div>'; }
   sk.forEach(function(e){
     if(e.da_mien){
-      h+='<div class="bsk-ev mien"><div class="bsk-ev-top"><b>'+_bscEsc(LOAI_SK[e.loai]||e.loai)+'</b>'+
-        '<span class="bsk-ev-ngay">'+_bscEsc(e.ngay||'')+'</span><em>đã miễn</em></div>'+
-        '<div class="bsk-ev-mota">'+_bscEsc(e.mo_ta||'')+'</div></div>';
+      h+='<div class="bsk-ev mien"><div class="bsk-ev-dau"><b>'+_bscEsc(LOAI_SK[e.loai]||e.loai)+'</b>'+
+        '<span>'+_bscEsc(e.ngay||'')+'</span><span class="nsh-nhan-tt mo">đã miễn</span></div>'+
+        '<div class="bsk-ev-mo">'+_bscEsc(e.mo_ta||'')+'</div></div>';
       return;
     }
-    h+='<div class="bsk-ev"><div class="bsk-ev-top"><b>'+_bscEsc(LOAI_SK[e.loai]||e.loai)+((e.loai==='BO_SUNG'&&e.bs_lan)?(' · Lần '+e.bs_lan):'')+'</b>'+
-      '<span class="bsk-ev-ngay">'+_bscEsc(e.ngay||'')+'</span></div>'+
-      '<div class="bsk-ev-mota">'+_bscEsc(e.mo_ta||'')+'</div>'+
+    h+='<div class="bsk-ev"><div class="bsk-ev-dau"><b>'+_bscEsc(LOAI_SK[e.loai]||e.loai)+((e.loai==='BO_SUNG'&&e.bs_lan)?(' · Lần '+e.bs_lan):'')+'</b>'+
+      '<span>'+_bscEsc(e.ngay||'')+'</span></div>'+
+      '<div class="bsk-ev-mo">'+_bscEsc(e.mo_ta||'')+'</div>'+
       _bskEvPills(e)+
       _bskEvGiaiTrinh(e)+
-      '<input class="bsk-ev-note" data-key="'+_bscEsc(e.event_key)+'" placeholder="Phản hồi cho nhân viên (nếu có)…" value="'+_bscEsc(e.phan_hoi||'')+'" onchange="bskEventNote(\''+_bscEsc(e.event_key)+'\',this)">'+
+      '<input class="nsh-o bsk-ev-note" data-key="'+_bscEsc(e.event_key)+'" placeholder="Phản hồi cho nhân viên (nếu có)…" value="'+_bscEsc(e.phan_hoi||'')+'" onchange="bskEventNote(\''+_bscEsc(e.event_key)+'\',this)">'+
       '</div>';
   });
   h+='</div>';
   // ── hình thức xử lý CUỐI (áp ra bảng ngoài) ──
-  h+='<div class="bsk-sec bsk-final"><div class="bsk-h3">Hình thức xử lý cuối cùng</div>'+
-    '<div class="bsk-final-hint">Chọn 1 hình thức áp cho nhân viên này (hiện ở bảng ngoài + gửi thông báo cho NV).</div>'+
+  h+='<div class="bsk-sec"><div class="nsh-muc-ten">Hình thức xử lý cuối cùng</div>'+
+    '<div class="nsh-muc-phu">Chọn 1 hình thức áp cho nhân viên này (hiện ở bảng ngoài + gửi thông báo cho NV).</div>'+
     _bskFinalPills()+
-    '<textarea id="bsk-final-note" rows="2" placeholder="Ghi chú/phản hồi chung cho nhân viên…">'+_bscEsc(d._finalNote||'')+'</textarea>'+
-    '<div class="bsk-final-act">'+
-      (d.chot&&d.chot.hinh_thuc?'<button type="button" class="bsk-bochot" onclick="bskBoChot()">Bỏ chốt</button>':'')+
-      '<button type="button" class="bsk-chot" onclick="bskChot()">✓ Chốt xử lý</button>'+
-    '</div>'+
-    (d.chot&&d.chot.khi?'<div class="bsk-chot-info">Đã chốt: '+_bskHFLabel(d.chot.hinh_thuc)+' · '+_bscEsc(d.chot.nguoi_xu_ly||'')+' · '+_bscEsc(d.chot.khi)+'</div>':'')+
+    '<textarea id="bsk-final-note" class="nsh-o" rows="2" placeholder="Ghi chú/phản hồi chung cho nhân viên…">'+_bscEsc(d._finalNote||'')+'</textarea>'+
+    (d.chot&&d.chot.khi?'<div class="nsh-muc-phu bsk-da-chot">Đã chốt: '+_bskHFLabel(d.chot.hinh_thuc)+' · '+_bscEsc(d.chot.nguoi_xu_ly||'')+' · '+_bscEsc(d.chot.khi)+'</div>':'')+
   '</div>';
   // ── tường trình / biên bản NV đã nộp ──
   var bb=d.bien_ban||[];
-  h+='<div class="bsk-sec"><div class="bsk-h3">Tường trình · Biên bản NV đã nộp ('+bb.length+')</div>';
-  if(!bb.length){ h+='<div class="bsk-none">Chưa nộp tường trình/biên bản nào.</div>'; }
-  bb.forEach(function(b){ var lo=LOAI[b.loai]||['mien',b.loai];
+  h+='<div class="bsk-sec"><div class="nsh-muc-ten">Tường trình · Biên bản NV đã nộp ('+bb.length+')</div>';
+  if(!bb.length){ h+='<div class="nsh-muc-phu">Chưa nộp tường trình/biên bản nào.</div>'; }
+  bb.forEach(function(b){
     var anhs=(b.anh_urls&&b.anh_urls.length)?b.anh_urls:(b.anh_url?[b.anh_url]:[]);
-    h+='<div class="bsk-bb">'+
-      '<div class="bsk-bb-top"><span class="bsk-tag '+lo[0]+'">'+_bscEsc(lo[1])+'</span>'+
-        '<span class="bsk-bb-khi">'+_bscEsc(b.khi||'')+'</span></div>'+
-      '<div class="bsk-bb-nd">'+_bscEsc(b.noi_dung||'')+'</div>'+
-      (anhs.length?'<div class="bsk-bb-anhs">'+anhs.map(function(u){return '<a href="'+_bscEsc(u)+'" target="_blank" rel="noopener"><img class="bsk-bb-anh" src="'+_bscEsc(u)+'" alt="Ảnh"></a>';}).join('')+'</div>':'')+
+    h+='<div class="bsk-bb"><div class="bsk-bb-dau"><b>'+_bscEsc(LOAI[b.loai]||b.loai)+'</b><span>'+_bscEsc(b.khi||'')+'</span></div>'+
+      '<div class="bsk-bb-chu">'+_bscEsc(b.noi_dung||'')+'</div>'+
+      (anhs.length?'<div class="dyc-anh-luoi">'+anhs.map(function(u){return '<a class="dyc-anh" href="'+_bscEsc(u)+'" target="_blank" rel="noopener"><img src="'+_bscEsc(u)+'" alt="Ảnh"></a>';}).join('')+'</div>':'')+
       '</div>';
   });
-  h+='</div></div></div></div>';
+  h+='</div></div>'+
+    '<div class="nsh-hop-chan">'+
+      (d.chot&&d.chot.hinh_thuc?'<button type="button" class="nsh-nut phu" onclick="bskBoChot()">Bỏ chốt</button>':'')+
+      '<button type="button" class="nsh-nut" onclick="bskChot()">'+DYC_IC.tick+'Chốt xử lý</button>'+
+    '</div></div></div>';
   ov.innerHTML=h;
+  var than=ov.querySelector('.nsh-hop-than'); if(than) than.scrollTop=cuon;
 }
 // QLNS chọn hình thức xử lý cho 1 lỗi (bấm lại = bỏ chọn)
 async function bskSetEvent(eventKey, code){
@@ -486,7 +484,7 @@ async function bskBoChot(){
 /* Globals */
 window.bskInitPage=bskInitPage; window.bskReload=bskReload; window.bskDoiThang=bskDoiThang;
 window.bskLoc=bskLoc; window.bskOpenNV=bskOpenNV; window.bskCloseNV=bskCloseNV;
-window.bskSort=bskSort;   // [v18.125] sắp xếp bảng khi bấm tiêu đề
+window.bskSapDT=bskSapDT; window.bskSort=bskSort;   // [v18.125] sắp xếp bảng khi bấm tiêu đề
 window.bskSetEvent=bskSetEvent; window.bskEventNote=bskEventNote;
 window.bskChotPick=bskChotPick; window.bskChot=bskChot; window.bskBoChot=bskBoChot;
 window._bscGateVaoCa = _bscGateVaoCa;

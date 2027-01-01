@@ -1,7 +1,7 @@
 /* ============================================================
    16-khoi-dong.js — [v19] MỞ APP MỘT LẦN, KHÔNG GIẬT
    Trước: màn đăng nhập vẽ trước → vào app → nhảy trang → menu dựng lại 3 lần → tự nạp lại tới 2 lần.
-   Nay: <head> gắn lớp 'co-phien' + 'dang-mo' nếu đã có phiên → màn đăng nhập không bao giờ vẽ ra;
+   Nay: <head> luôn gắn 'dang-mo' (màn chờ), thêm 'co-phien' nếu đã có phiên → màn đăng nhập không bao giờ vẽ ra;
         màn chờ #ns-cho che tới khi trang đầu, quyền và cài đặt đã sẵn sàng, rồi tan đi MỘT lần.
    ============================================================ */
 (function () {
@@ -22,11 +22,14 @@
   };
   // Về màn đăng nhập trong cùng trang (không nạp lại)
   window.nsVeDangNhap = function (loi) {
-    H.classList.remove('co-phien', 'dang-mo');
+    H.classList.remove('co-phien');
     ['main-app', 'main-header'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
     if (typeof ns18TearDownShell === 'function') { try { ns18TearDownShell(); } catch (e) {} }
     var l = document.getElementById('login-screen'); if (l) l.style.display = 'flex';
     if (loi) { var er = document.getElementById('login-err'); if (er) { er.textContent = loi; er.classList.add('login-info'); er.style.display = 'block'; } }
+    // màn chờ tan vào màn đăng nhập (cùng nền navy) — không chớp giao diện chưa kịp nạp
+    var c = document.getElementById('ns-cho');
+    if (c && H.classList.contains('dang-mo')) { c.classList.add('tan'); setTimeout(function () { if (!dang) { H.classList.remove('dang-mo'); c.classList.remove('tan'); } }, 230); }
   };
   // Hỏi bản mới NGAY Ở MÀN ĐĂNG NHẬP (chưa gõ gì) → không phải nạp lại sau khi vừa vào app
   window.nsKiemBanTruocDangNhap = function () {
