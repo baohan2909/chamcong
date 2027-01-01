@@ -16,7 +16,7 @@ function adm2InitPage() {
   var _ok = (typeof coQuyen === 'function') ? coQuyen('admin.truycap') : (SESSION && SESSION.vaiTro === 'ADMIN');
   if (!SESSION || !_ok) {
     document.querySelector('#page-admin .adm2-wrap').innerHTML =
-      '<div class="adm2-empty">Không có quyền truy cập.</div>';
+      '<div class="adm2-empty nsh-trong">Không có quyền truy cập.</div>';
     return;
   }
   adm2ApplyTabPerms();   // ẩn tab không được cấp + chọn tab hợp lệ
@@ -62,6 +62,7 @@ function adm2SwitchTab(tab) {
   document.querySelectorAll('.adm2-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.adm2-pane').forEach(p => p.classList.remove('active'));
   document.getElementById('adm2-pane-' + tab).classList.add('active');
+  { const t = document.querySelector('.adm2-tab.active'); if (t) t.parentNode.scrollLeft = t.offsetLeft - t.parentNode.offsetLeft - 60; }   // [v19] điện thoại: kéo tab đang chọn vào tầm nhìn
 
   if (tab === 'tongquan') { adm2LoadDashboard(); adm2StopPhienAutoRefresh(); adm2StopLiveTimer(); }
   if (tab === 'taikhoan') { adm2StopPhienAutoRefresh(); adm2StopLiveTimer(); adm2SearchAcc(); }
@@ -89,11 +90,7 @@ function adm2FmtDuration(min) {
 
 // ─── Toast ────────────────────────────────────────────────
 function adm2Toast(msg, type) {
-  const t = document.createElement('div');
-  t.className = 'adm2-toast' + (type ? ' ' + type : '');
-  t.textContent = msg;
-  document.body.appendChild(t);
-  setTimeout(() => { t.style.opacity='0'; setTimeout(() => t.remove(), 200); }, 2400);
+  nsToast(msg, type || 'info');   // [v19] chung một kiểu thông báo nhỏ
 }
 
 // ─── Modal custom (thay prompt/alert/confirm) ─────────────
@@ -101,22 +98,19 @@ function adm2Modal(opts) {
   // opts: { title, sub, type:'prompt'|'select'|'confirm', value, options, okLabel, danger, onOk }
   return new Promise(resolve => {
     const bg = document.createElement('div');
-    bg.className = 'adm2-modal-bg';
+    bg.className = 'nsh-nen adm2-hop-nen';
     const inputHtml = opts.type === 'prompt'
-      ? `<input class="adm2-modal-input" id="adm2-modal-input" type="${opts.password ? 'text' : 'text'}" value="${adm2Esc(opts.value || '')}" placeholder="${adm2Esc(opts.placeholder || '')}" />`
+      ? `<input class="nsh-o" id="adm2-modal-input" type="${opts.password ? 'text' : 'text'}" value="${adm2Esc(opts.value || '')}" placeholder="${adm2Esc(opts.placeholder || '')}" />`
       : opts.type === 'select'
-        ? `<select class="adm2-modal-select" id="adm2-modal-input">${(opts.options||[]).map(o => `<option value="${adm2Esc(o.value)}"${o.value===opts.value?' selected':''}>${adm2Esc(o.label || o.value)}</option>`).join('')}</select>`
+        ? `<select class="nsh-o" data-ns-thuong id="adm2-modal-input">${(opts.options||[]).map(o => `<option value="${adm2Esc(o.value)}"${o.value===opts.value?' selected':''}>${adm2Esc(o.label || o.value)}</option>`).join('')}</select>`
         : '';
     bg.innerHTML = `
-      <div class="adm2-modal" onclick="event.stopPropagation()">
-        <div class="adm2-modal-head">
-          <div class="adm2-modal-title">${adm2Esc(opts.title || '')}</div>
-          ${opts.sub ? `<div class="adm2-modal-sub">${adm2Esc(opts.sub)}</div>` : ''}
-        </div>
-        ${inputHtml ? `<div class="adm2-modal-body">${inputHtml}</div>` : ''}
-        <div class="adm2-modal-foot">
-          <button class="adm2-btn adm2-btn-secondary" id="adm2-modal-cancel">Hủy</button>
-          <button class="adm2-btn ${opts.danger ? 'adm2-btn-danger' : 'adm2-btn-primary'}" id="adm2-modal-ok">${adm2Esc(opts.okLabel || 'OK')}</button>
+      <div class="nsh-hop nho" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+        <div class="nsh-hop-dau"><h3>${adm2Esc(opts.title || '')}</h3><button type="button" class="nsh-icon" id="adm2-modal-x" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+        <div class="nsh-hop-than">${opts.sub ? `<p class="nsh-hop-mo">${adm2Esc(opts.sub)}</p>` : ''}${inputHtml}</div>
+        <div class="nsh-hop-chan">
+          <button type="button" class="nsh-nut phu" id="adm2-modal-cancel">Hủy</button>
+          <button type="button" class="nsh-nut${opts.danger ? ' nguy' : ''}" id="adm2-modal-ok">${adm2Esc(opts.okLabel || 'OK')}</button>
         </div>
       </div>
     `;
@@ -124,7 +118,7 @@ function adm2Modal(opts) {
     const inp = bg.querySelector('#adm2-modal-input');
     if (inp) setTimeout(() => inp.focus(), 50);
     const close = (val) => { bg.remove(); resolve(val); };
-    bg.querySelector('#adm2-modal-cancel').onclick = () => close(null);
+    bg.querySelector('#adm2-modal-cancel').onclick = bg.querySelector('#adm2-modal-x').onclick = () => close(null);
     bg.querySelector('#adm2-modal-ok').onclick = () => close(inp ? inp.value : true);
     bg.onclick = () => close(null);
     if (inp) inp.onkeydown = e => { if (e.key === 'Enter') close(inp.value); };
@@ -145,47 +139,47 @@ async function adm2Rpc(fn, params) {
 
 // ─── 1. DASHBOARD - các stat card ─────────────────────────
 const ADM2_STATS_CONFIG = [
-  // key, label, icon (svg path), color, click handler
-  { key:'nv', label:'Nhân viên', color:'blue',
+  // key, label, icon (svg path), click handler
+  { key:'nv', label:'Nhân viên',
     icon:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     value: d => d.nv_active, suffix: d => '/' + d.nv_total, detail:'nv' },
-  { key:'ql', label:'Quản lý', color:'teal',
+  { key:'ql', label:'Quản lý',
     icon:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     value: d => d.ql_active, suffix: d => '/' + d.ql_total, detail:'ql' },
-  { key:'ch', label:'Cửa hàng', color:'emerald',
+  { key:'ch', label:'Cửa hàng',
     icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
     value: d => d.ch_active, suffix: d => '/' + d.ch_total, detail:'ch' },
-  { key:'mk', label:'Đã đổi mật khẩu', color:'slate',
+  { key:'mk', label:'Đã đổi mật khẩu',
     icon:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     value: d => d.nv_da_doi_mk, detail:'mk' },
-  { key:'cc', label:'Chấm công hôm nay', color:'blue',
+  { key:'cc', label:'Chấm công hôm nay',
     icon:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
     value: d => d.cc_hom_nay, detail:'cc' },
-  { key:'cb', label:'Duyệt chấm công', color:'amber',
+  { key:'cb', label:'Duyệt chấm công',
     icon:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
     value: d => d.cb_chua_duyet, warn: d => d.cb_chua_duyet > 0, detail:'cb' },
-  { key:'phien_mo', label:'Phiên đang mở', color:'amber',
+  { key:'phien_mo', label:'Phiên đang mở',
     icon:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
     value: d => d.phien_dang_mo, warn: d => d.phien_dang_mo > 0, detail:'phien_mo' },
-  { key:'phien_today', label:'Phiên hôm nay', color:'emerald',
+  { key:'phien_today', label:'Phiên hôm nay',
     icon:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
     value: d => d.phien_da_mua_hom_nay, suffix: d => '/' + d.phien_hom_nay, detail:'phien_today' },
-  { key:'dn', label:'Duyệt nghỉ phép', color:'rose',
+  { key:'dn', label:'Duyệt nghỉ phép',
     icon:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
     value: d => d.don_nghi_cho_duyet, warn: d => d.don_nghi_cho_duyet > 0, detail:'dn' },
   // [v10.85] NV chưa kết thúc ca ngày trước
-  { key:'chua_ra_ca', label:'Ca tự động đóng', color:'amber',
+  { key:'chua_ra_ca', label:'Ca tự động đóng',
     icon:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/><path d="M3.5 3.5l17 17" stroke-width="1.5" opacity="0.5"/>',
     value: d => d.chua_ket_thuc_ca || 0, warn: d => (d.chua_ket_thuc_ca||0) > 0, detail:'chua_ra_ca' },
   // [v10.85] Card Settings
-  { key:'settings', label:'Cài đặt hệ thống', color:'slate',
+  { key:'settings', label:'Cài đặt hệ thống',
     icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
-    value: d => '⚙', warn: d => false, detail:'settings' },
+    value: d => SETTINGS_SCHEMA.reduce((n, g) => n + g.items.length, 0), suffix: d => ' tuỳ chọn', warn: d => false, detail:'settings' },
 ];
 
 async function adm2LoadDashboard() {
   const el = document.getElementById('adm2-stats');
-  el.innerHTML = '<div class="adm2-empty" style="grid-column:1/-1">Đang tải...</div>';
+  if (!el.children.length) el.innerHTML = '<div class="adm2-empty nsh-trong">Đang tải...</div>';   // [v19] giữ số cũ tới khi có số mới
   try {
     const data = await adm2Rpc('fn_admin_dashboard', { p_admin: SESSION.ma });
     const d = data.data; ADM2.dashboardData = d;
@@ -210,20 +204,15 @@ async function adm2LoadDashboard() {
       const sfx = s.suffix ? s.suffix(d) : '';
       const cls = s.warn && s.warn(d) ? 'warn' : '';
       return `
-        <div class="adm2-stat" onclick="adm2OpenDetail('${s.detail}')">
-          <div class="adm2-stat-chev">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-          </div>
-          <div class="adm2-stat-icon ${s.color}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg>
-          </div>
-          <div class="adm2-stat-label">${s.label}</div>
-          <div class="adm2-stat-value ${cls}">${val}<span class="adm2-stat-suffix">${sfx}</span></div>
-        </div>
+        <button type="button" class="adm2-stat${s.detail === ADM2.activeDetail ? ' on' : ''}" data-key="${s.detail}" onclick="adm2OpenDetail('${s.detail}')">
+          <span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg></span>
+          <span class="adm2-stat-chu"><span class="adm2-stat-label">${s.label}</span><b class="adm2-stat-value ${cls}">${val}<small>${sfx}</small></b></span>
+          <svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
       `;
     }).join('');
   } catch (e) {
-    el.innerHTML = '<div class="adm2-empty" style="color:#DC2626;grid-column:1/-1">Lỗi: ' + adm2Esc(e.message) + '</div>';
+    el.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: ' + adm2Esc(e.message) + '</div>';
   }
 }
 
@@ -231,6 +220,7 @@ async function adm2LoadDashboard() {
 function adm2CloseDetail() {
   document.getElementById('adm2-detail-wrap').innerHTML = '';
   ADM2.activeDetail = null;
+  document.querySelectorAll('.adm2-stat.on').forEach(b => b.classList.remove('on'));
   // [v5.3] Nếu không còn card trên trang → tắt timer cho đỡ tốn CPU
   if (!document.querySelector('#adm2-phien-list .bh-live-card, #adm2-detail-body .bh-live-card')) {
     adm2StopLiveTimer();
@@ -240,21 +230,22 @@ function adm2CloseDetail() {
 function adm2OpenDetail(key) {
   if (ADM2.activeDetail === key) { adm2CloseDetail(); return; }
   ADM2.activeDetail = key;
+  document.querySelectorAll('.adm2-stat').forEach(b => b.classList.toggle('on', b.dataset.key === key));
   const w = document.getElementById('adm2-detail-wrap');
   w.innerHTML = `
     <div class="adm2-detail">
       <div class="adm2-detail-head">
         <div class="adm2-detail-title" id="adm2-detail-title">Đang tải...</div>
-        <button class="adm2-detail-close" onclick="adm2CloseDetail()">
+        <button type="button" class="adm2-detail-close nsh-icon" aria-label="Đóng" onclick="adm2CloseDetail()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="adm2-detail-body" id="adm2-detail-body">
-        <div class="adm2-empty">Đang tải...</div>
+        <div class="adm2-empty nsh-trong">Đang tải...</div>
       </div>
     </div>
   `;
-  w.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  w.scrollIntoView({ behavior:'smooth', block:'start' });
 
   // Dispatch theo key
   const titleEl = document.getElementById('adm2-detail-title');
@@ -283,7 +274,7 @@ async function adm2DetailListAcc(loai, statusFilter, bodyEl) {
     let list = data.data || [];
     if (statusFilter) list = list.filter(a => String(a.trang_thai||'').toUpperCase() !== 'ACTIVE');
     adm2RenderAccRows(list, bodyEl);
-  } catch (e) { bodyEl.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 async function adm2DetailDaDoiMK(bodyEl) {
@@ -291,7 +282,7 @@ async function adm2DetailDaDoiMK(bodyEl) {
     const data = await adm2Rpc('fn_admin_search_account', { p_admin: SESSION.ma, p_keyword:'', p_loai:'ALL', p_limit:500 });
     const list = (data.data || []).filter(a => a.da_doi_mk);
     adm2RenderAccRows(list, bodyEl);
-  } catch (e) { bodyEl.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 // [v10.85] Ca bị hệ thống tự đóng (AUTO-CLOSED) — filter click + lọc ngày
@@ -315,16 +306,16 @@ async function adm2DetailChuaRaCa(bodyEl) {
       supa.from('cham_cong').select('ma_nv, ngay, thoi_gian')
         .eq('nguon', 'BO_SUNG_NV').eq('loai', 'RA_CA').lt('ngay', yToday).gte('ngay', yMin)
     ]);
-    if (acRes.error) { bodyEl.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: ' + adm2Esc(acRes.error.message) + '</div>'; return; }
+    if (acRes.error) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: ' + adm2Esc(acRes.error.message) + '</div>'; return; }
     const data = acRes.data || [];
-    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty">✓ Không có ca nào bị tự động đóng trong 30 ngày</div>'; return; }
+    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">✓ Không có ca nào bị tự động đóng trong 30 ngày</div>'; return; }
     const boSungMap = {};
     (bsRes.data||[]).forEach(r => { boSungMap[r.ma_nv + '_' + r.ngay] = r.thoi_gian; });
     // [v10.85] Build doiMap để detect đội sale
     window._doiSaleMap = _buildDoiSaleMap(data);
     _craRawData = { data, boSungMap, yMin: yMin, yMax: yToday };
     _craRenderBody(bodyEl);
-  } catch (e) { bodyEl.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: ' + adm2Esc(e.message) + '</div>'; }
+  } catch (e) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: ' + adm2Esc(e.message) + '</div>'; }
 }
 
 function _craSetFilter(f){ _craFilter = (_craFilter === f) ? 'all' : f; _craRenderBody(document.getElementById('adm2-detail-body')); }
@@ -353,27 +344,12 @@ function _craRenderBody(bodyEl){
   if (_craFilter === 'da')   shown = shown.filter(r => boSungMap[r.ma_nv + '_' + r.ngay]);
   if (_craFilter === 'chua') shown = shown.filter(r => !boSungMap[r.ma_nv + '_' + r.ngay]);
 
-  const cardDa = `<div onclick="_craSetFilter('da')" style="flex:1;cursor:pointer;background:${_craFilter==='da'?'#059669':'#ECFDF5'};border:1.5px solid ${_craFilter==='da'?'#059669':'#A7F3D0'};border-radius:10px;padding:10px;text-align:center;transition:.15s">
-      <div style="font-size:20px;font-weight:600;color:${_craFilter==='da'?'#fff':'#059669'}">${soDaBS}</div>
-      <div style="font-size:11px;color:${_craFilter==='da'?'#fff':'#047857'};font-weight:600">Đã bổ sung lại</div>
-    </div>`;
-  const cardChua = `<div onclick="_craSetFilter('chua')" style="flex:1;cursor:pointer;background:${_craFilter==='chua'?'#D97706':'#FEF3C7'};border:1.5px solid ${_craFilter==='chua'?'#D97706':'#FDE68A'};border-radius:10px;padding:10px;text-align:center;transition:.15s">
-      <div style="font-size:20px;font-weight:600;color:${_craFilter==='chua'?'#fff':'#D97706'}">${soChuaBS}</div>
-      <div style="font-size:11px;color:${_craFilter==='chua'?'#fff':'#B45309'};font-weight:600">Chưa bổ sung</div>
-    </div>`;
-
-  let html = `<div style="display:flex;gap:8px;margin-bottom:10px">${cardDa}${cardChua}</div>`;
-  // Bộ lọc ngày
-  html += `<div style="display:flex;gap:6px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
-    <span style="font-size:11px;color:#6B7280;font-weight:600">Từ</span>
-    <input type="date" id="cra-tu" value="${_craTuNgay}" onchange="_craSetNgay()" style="flex:1;min-width:120px;padding:7px 8px;border:1px solid #D1D5DB;border-radius:7px;font-size:12px">
-    <span style="font-size:11px;color:#6B7280;font-weight:600">đến</span>
-    <input type="date" id="cra-den" value="${_craDenNgay}" onchange="_craSetNgay()" style="flex:1;min-width:120px;padding:7px 8px;border:1px solid #D1D5DB;border-radius:7px;font-size:12px">
-    ${(_craTuNgay||_craDenNgay)?`<button onclick="_craResetNgay()" style="padding:7px 10px;border:1px solid #E5E7EB;background:#F9FAFB;border-radius:7px;font-size:11px;cursor:pointer;color:#6B7280">Xóa lọc</button>`:''}
-  </div>`;
+  const nutLoc = (k, n, ten) => `<button type="button" class="nsh-chip${_craFilter===k?' on':''}" onclick="_craSetFilter('${k}')">${ten}<i>${n}</i></button>`;
+  let html = `<div class="adm2-loc"><div class="nsh-chips">${nutLoc('da', soDaBS, 'Đã bổ sung lại')}${nutLoc('chua', soChuaBS, 'Chưa bổ sung')}</div>
+    <div class="adm2-khoang"><input type="date" id="cra-tu" aria-label="Từ ngày" class="nsh-o" value="${_craTuNgay}" onchange="_craSetNgay()"><span class="adm2-khoang-den">đến</span><input type="date" id="cra-den" aria-label="Đến ngày" class="nsh-o" value="${_craDenNgay}" onchange="_craSetNgay()">${(_craTuNgay||_craDenNgay)?`<button type="button" class="nsh-nut nho phu" onclick="_craResetNgay()">Xóa lọc</button>`:''}</div></div>`;
 
   if (!shown.length) { 
-    bodyEl.innerHTML = html + '<div class="adm2-empty">Không có ca nào khớp bộ lọc.</div>';
+    bodyEl.innerHTML = html + '<div class="adm2-empty nsh-trong">Không có ca nào khớp bộ lọc.</div>';
     return;
   }
 
@@ -393,26 +369,14 @@ function _craRenderBody(bodyEl){
       const bsThoiGian = boSungMap[r.ma_nv + '_' + r.ngay];
       const daBS = !!bsThoiGian;
       const gioRa = daBS ? new Date(bsThoiGian).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Ho_Chi_Minh' }) : '';
-      const badge = daBS
-        ? `<span style="font-size:10.5px;font-weight:600;color:#047857;background:#D1FAE5;padding:3px 9px;border-radius:99px;white-space:nowrap">✓ Đã bổ sung ${gioRa}</span>`
-        : `<span style="font-size:10.5px;font-weight:600;color:#B45309;background:#FEF3C7;padding:3px 9px;border-radius:99px;white-space:nowrap">Chưa bổ sung</span>`;
-      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #F1F5F9">
-        ${_renderAvatar(r.ma_nv, r.ten_nv_snapshot || r.ma_nv, 32)}
-        <div style="flex:1;min-width:0">
-          <div style="font-size:13px;font-weight:600;color:#0F172A">${adm2Esc(r.ten_nv_snapshot || r.ma_nv)} <span style="font-size:11px;font-weight:400;color:#94A3B8">${r.ma_nv}</span></div>
-          <div style="font-size:11.5px;color:#64748B">${r.ten_ch_snapshot ? _fmtChVoiDoiSale(r.ma_nv, r.ten_ch_snapshot, r.ngay, r.ma_ch) : adm2Esc(r.ma_ch || '')} · Vào ${gioVao}</div>
-        </div>
+      const badge = daBS ? `<span class="nsh-nhan-tt dat">Đã bổ sung ${gioRa}</span>` : `<span class="nsh-nhan-tt cho">Chưa bổ sung</span>`;
+      return `<div class="nsh-dong">
+        ${_renderAvatar(r.ma_nv, r.ten_nv_snapshot || r.ma_nv, 36)}
+        <span class="nsh-dong-chu"><b>${adm2Esc(r.ten_nv_snapshot || r.ma_nv)}</b><span>${r.ma_nv} · ${r.ten_ch_snapshot ? _fmtChVoiDoiSale(r.ma_nv, r.ten_ch_snapshot, r.ngay, r.ma_ch) : adm2Esc(r.ma_ch || '')} · Vào ${gioVao}</span></span>
         ${badge}
       </div>`;
     }).join('');
-    return `<div style="margin-bottom:12px">
-      <div style="display:flex;align-items:center;gap:7px;padding:8px 4px;font-size:12.5px;font-weight:600;color:#0F172A">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span style="flex:1">${header}</span>
-        <span style="font-size:11px;font-weight:600;color:#64748B">${byDay[ng].length} ca</span>
-      </div>
-      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden">${rows}</div>
-    </div>`;
+    return `<div class="adm2-ngay"><b>${header}</b><span>${byDay[ng].length} ca</span></div>${rows}`;
   }).join('');
   bodyEl.innerHTML = html;
 }
@@ -479,13 +443,13 @@ let _settingsActiveGroup = 'cham_cong';
 let _settingsSearchQ = '';
 
 const SETTINGS_GROUP_META = {
-  cham_cong:  { icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', accent:'#0F6E56', tint:'#ECFDF5' },
-  nghi_phep:  { icon:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>', accent:'#BE185D', tint:'#FDF2F8' },
-  duyet:      { icon:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>', accent:'#D97706', tint:'#FFFBEB' },
-  giao_dien:  { icon:'<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>', accent:'#0F766E', tint:'#F0FDFA' },
-  he_thong:   { icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>', accent:'#DC2626', tint:'#FEF2F2' },
-  hanh_dong:  { icon:'<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>', accent:'#0EA5E9', tint:'#F0F9FF' },
-  lich_ca:    { icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15" r="2" fill="currentColor"/>', accent:'#1D4ED8', tint:'#EFF6FF' },
+  cham_cong:  { icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' },
+  nghi_phep:  { icon:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>' },
+  duyet:      { icon:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>' },
+  giao_dien:  { icon:'<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>' },
+  he_thong:   { icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>' },
+  hanh_dong:  { icon:'<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>' },
+  lich_ca:    { icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15" r="2" fill="currentColor"/>' },
 };
 
 const SETTINGS_GROUP_LABELS = {
@@ -530,8 +494,8 @@ function _settingsRenderPage(){
   const navItems = SETTINGS_SCHEMA.map(g => {
     const meta = SETTINGS_GROUP_META[g.group] || {};
     const isActive = g.group === _settingsActiveGroup;
-    return `<button class="set-nav-item ${isActive?'active':''}" onclick="_settingsSwitchGroup('${g.group}')" style="${isActive?'--accent:'+meta.accent+';--tint:'+meta.tint+';':''}">
-      <span class="set-nav-icon" style="${isActive?'background:'+meta.tint+';color:'+meta.accent+';':''}">
+    return `<button class="set-nav-item ${isActive?'active':''}" onclick="_settingsSwitchGroup('${g.group}')">
+      <span class="set-nav-icon">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${meta.icon||''}</svg>
       </span>
       <span class="set-nav-label">${SETTINGS_GROUP_LABELS[g.group] || g.title}</span>
@@ -541,8 +505,8 @@ function _settingsRenderPage(){
 
   // Mục Actions luôn ở cuối sidebar
   const actionMeta = SETTINGS_GROUP_META.hanh_dong;
-  const navActions = `<button class="set-nav-item ${_settingsActiveGroup==='hanh_dong'?'active':''}" onclick="_settingsSwitchGroup('hanh_dong')" style="${_settingsActiveGroup==='hanh_dong'?'--accent:'+actionMeta.accent+';--tint:'+actionMeta.tint+';':''}">
-    <span class="set-nav-icon" style="${_settingsActiveGroup==='hanh_dong'?'background:'+actionMeta.tint+';color:'+actionMeta.accent+';':''}">
+  const navActions = `<button class="set-nav-item ${_settingsActiveGroup==='hanh_dong'?'active':''}" onclick="_settingsSwitchGroup('hanh_dong')">
+    <span class="set-nav-icon">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${actionMeta.icon}</svg>
     </span>
     <span class="set-nav-label">${SETTINGS_GROUP_LABELS.hanh_dong}</span>
@@ -556,7 +520,6 @@ function _settingsRenderPage(){
   page.innerHTML = `
     <div class="settings-page-inner">
       <header class="set-header">
-        <div class="set-header-bg"></div>
         <div class="set-header-content">
           <button class="set-close-btn" onclick="_settingsClosePage()" aria-label="Đóng">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -593,6 +556,7 @@ function _settingsSwitchGroup(g){
   _settingsActiveGroup = g;
   _settingsSearchQ = '';
   _settingsRenderPage();
+  try { const on = document.querySelector('#settings-page .set-nav-item.active'); on.parentNode.scrollLeft = on.offsetLeft - 60; } catch(e){}   // [v19] điện thoại: giữ tab đang chọn trong tầm nhìn
 }
 
 function _settingsOnSearch(q){
@@ -619,8 +583,8 @@ function _settingsRenderSearch(q){
     });
   });
   if (!matches.length) {
-    return `<div class="set-empty">
-      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    return `<div class="set-empty nsh-trong">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <div>Không tìm thấy cài đặt nào khớp "${escHtml(q)}"</div>
     </div>`;
   }
@@ -661,21 +625,21 @@ function _settingsCardHtml(item, cur, meta, groupBadge){
       <span class="set-switch-track"></span>
     </label>`;
   } else if (item.type === 'number') {
-    inputHtml = `<input type="number" id="set-inp-${safeKey}" value="${cur}" ${item.min!=null?'min="'+item.min+'"':''} ${item.max!=null?'max="'+item.max+'"':''} oninput="_setMarkDirty('${key}')" class="set-input set-input-num">`;
+    inputHtml = `<input type="number" id="set-inp-${safeKey}" value="${cur}" ${item.min!=null?'min="'+item.min+'"':''} ${item.max!=null?'max="'+item.max+'"':''} oninput="_setMarkDirty('${key}')" class="set-input set-input-num nsh-o">`;
   } else {
-    inputHtml = `<input type="text" id="set-inp-${safeKey}" value="${escHtml(String(cur))}" oninput="_setMarkDirty('${key}')" class="set-input">`;
+    inputHtml = `<input type="text" id="set-inp-${safeKey}" value="${escHtml(String(cur))}" oninput="_setMarkDirty('${key}')" class="set-input nsh-o">`;
   }
   const warnCls = item.warn ? 'is-warn' : '';
   const groupBadgeHtml = groupBadge
     ? `<span class="set-card-group-badge">${escHtml(groupBadge.replace(/^[^A-Za-zÀ-ỹ]+/, '').trim())}</span>`
     : '';
   const defLabel = defVal !== undefined ? `<span class="set-card-default">Mặc định: ${defVal}</span>` : '';
-  return `<div class="set-card ${warnCls}" id="set-card-${safeKey}" style="--accent:${meta.accent||'#0F6E56'}" data-key="${escHtml(key)}" data-type="${item.type}">
+  return `<div class="set-card ${warnCls}" id="set-card-${safeKey}" data-key="${escHtml(key)}" data-type="${item.type}">
     <div class="set-card-info">
       ${groupBadgeHtml}
       <div class="set-card-title">${escHtml(item.label)}</div>
       ${item.hint ? '<div class="set-card-hint">'+escHtml(item.hint)+'</div>' : ''}
-      <div style="display:flex;align-items:center;gap:8px;margin-top:5px">
+      <div class="set-card-ma">
         <code class="set-card-key">${escHtml(item.key)}</code>
         ${defLabel}
       </div>
@@ -683,8 +647,8 @@ function _settingsCardHtml(item, cur, meta, groupBadge){
     <div class="set-card-right">
       <div class="set-card-control">${inputHtml}</div>
       <div class="set-card-actions">
-        <button class="set-btn-save" id="set-save-${safeKey}" onclick="_setSave('${key}')" disabled>Kích hoạt</button>
-        <button class="set-btn-reset" id="set-reset-${safeKey}" onclick="_setReset('${key}')" ${isDefault?'disabled':''}>Mặc định</button>
+        <button class="set-btn-save nsh-nut nho" id="set-save-${safeKey}" onclick="_setSave('${key}')" disabled>Kích hoạt</button>
+        <button class="set-btn-reset nsh-nut nho phu" id="set-reset-${safeKey}" onclick="_setReset('${key}')" ${isDefault?'disabled':''}>Mặc định</button>
       </div>
     </div>
   </div>`;
@@ -757,28 +721,28 @@ async function _setReset(key){
 
 function _settingsRenderActions(){
   const actions = [
-    { key:'logout',   title:'Force logout toàn bộ user', desc:'Đẩy tất cả user ra ngoài, buộc đăng nhập lại', color:'#DC2626', tint:'#FEF2F2', danger:true,
+    { key:'logout',   title:'Force logout toàn bộ user', desc:'Đẩy tất cả user ra ngoài, buộc đăng nhập lại', danger:true,
       icon:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
       onclick:'settingsForceLogoutAll(this)' },
-    { key:'cache',    title:'Bump cache version', desc:'Buộc browser của mọi user xoá cache, tải lại bản mới nhất', color:'#0EA5E9', tint:'#F0F9FF',
+    { key:'cache',    title:'Bump cache version', desc:'Buộc browser của mọi user xoá cache, tải lại bản mới nhất',
       icon:'<polyline points="23 4 23 10 17 10"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/>',
       onclick:'settingsBumpCacheVersion(this)' },
-    { key:'cron',     title:'Áp dụng giờ auto-close mới', desc:'Reschedule cron job theo cài đặt cc.auto_close_gio', color:'#0F766E', tint:'#F0FDFA',
+    { key:'cron',     title:'Áp dụng giờ auto-close mới', desc:'Reschedule cron job theo cài đặt cc.auto_close_gio',
       icon:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
       onclick:'settingsRescheduleAutoClose(this)' },
-    { key:'quota',    title:'Reset quota bổ sung ca', desc:'Đặt lại số lần bổ sung ca cho 1 NV trong tháng', color:'#D97706', tint:'#FFFBEB',
+    { key:'quota',    title:'Reset quota bổ sung ca', desc:'Đặt lại số lần bổ sung ca cho 1 NV trong tháng',
       icon:'<path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
       onclick:'settingsResetQuotaModal(this)' },
-    { key:'sync',     title:'Đồng bộ NV/CH từ Sheet', desc:'Kéo lại danh sách nhân viên và cửa hàng từ Google Sheet', color:'#0F6E56', tint:'#ECFDF5',
+    { key:'sync',     title:'Đồng bộ NV/CH từ Sheet', desc:'Kéo lại danh sách nhân viên và cửa hàng từ Google Sheet',
       icon:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
       onclick:'settingsSyncDanhSach(this)' },
-    { key:'cc_csv',   title:'Tải xuống Excel — Chấm công', desc:'Xuất file Excel (.xlsx) chấm công theo tháng', color:'#0F6E56', tint:'#ECFDF5',
+    { key:'cc_csv',   title:'Tải xuống Excel — Chấm công', desc:'Xuất file Excel (.xlsx) chấm công theo tháng',
       icon:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
       onclick:'settingsDownloadCCExcel(this)' },
-    { key:'bh_csv',   title:'Tải xuống Excel — Bán hàng', desc:'Xuất file Excel (.xlsx) phiên bán hàng theo tháng', color:'#BE185D', tint:'#FDF2F8',
+    { key:'bh_csv',   title:'Tải xuống Excel — Bán hàng', desc:'Xuất file Excel (.xlsx) phiên bán hàng theo tháng',
       icon:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
       onclick:'settingsDownloadBHExcel(this)' },
-    { key:'audit',    title:'Audit log thao tác admin', desc:'Xem lịch sử các thay đổi trong hệ thống', color:'#475569', tint:'#F1F5F9',
+    { key:'audit',    title:'Audit log thao tác admin', desc:'Xem lịch sử các thay đổi trong hệ thống',
       icon:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
       onclick:'settingsViewAuditLog(this)' },
   ];
@@ -786,7 +750,7 @@ function _settingsRenderActions(){
   return `
     <div class="set-actions-grid">
       ${actions.map(a => `
-        <button class="set-action-card ${a.danger?'is-danger':''}" onclick="${a.onclick}" style="--accent:${a.color};--tint:${a.tint}">
+        <button class="set-action-card ${a.danger?'is-danger':''}" onclick="${a.onclick}">
           <div class="set-action-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${a.icon}</svg>
           </div>
@@ -828,14 +792,12 @@ function _setActionBusy(btn, busy, busyText){
   if (busy) {
     btn._origHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.style.opacity = '0.7';
     btn.style.pointerEvents = 'none';
     btn.innerHTML = `<div class="set-action-icon"><svg class="set-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg></div>
       <div class="set-action-text"><div class="set-action-title">${busyText || 'Đang xử lý...'}</div><div class="set-action-desc">Vui lòng đợi</div></div>`;
   } else {
     if (btn._origHtml) btn.innerHTML = btn._origHtml;
     btn.disabled = false;
-    btn.style.opacity = '';
     btn.style.pointerEvents = '';
   }
 }
@@ -873,7 +835,7 @@ async function settingsBumpCacheVersion(btn){
 }
 
 async function settingsResetQuotaModal(btn){
-  const maNV = prompt('Nhập mã NV cần reset quota bổ sung ca (tháng hiện tại):');
+  const maNV = await adm2Modal({ title:'Reset quota bổ sung ca', sub:'Nhập mã NV cần reset quota bổ sung ca (tháng hiện tại)', type:'prompt', placeholder:'VD: NS01727', okLabel:'Reset' });
   if (!maNV) return;
   _setActionBusy(btn, true, 'Đang reset quota...');
   try {
@@ -981,7 +943,8 @@ async function _xlsxDownload(filename, sheetName, rows){
 }
 
 async function settingsDownloadCCExcel(btn){
-  const thang = prompt('Nhập tháng (YYYY-MM, để trống = tháng hiện tại):', '');
+  const thang = await adm2Modal({ title:'Chọn tháng cần tải', sub:'Nhập tháng (YYYY-MM, để trống = tháng hiện tại)', type:'prompt', placeholder:'YYYY-MM', okLabel:'Tải xuống' });
+  if (thang === null) return;
   let yyyyMm = thang ? thang.trim() : null;
   if (!yyyyMm) {
     const d = new Date();
@@ -1023,7 +986,8 @@ async function settingsDownloadCCExcel(btn){
 }
 
 async function settingsDownloadBHExcel(btn){
-  const thang = prompt('Nhập tháng (YYYY-MM, để trống = tháng hiện tại):', '');
+  const thang = await adm2Modal({ title:'Chọn tháng cần tải', sub:'Nhập tháng (YYYY-MM, để trống = tháng hiện tại)', type:'prompt', placeholder:'YYYY-MM', okLabel:'Tải xuống' });
+  if (thang === null) return;
   let yyyyMm = thang ? thang.trim() : null;
   if (!yyyyMm) {
     const d = new Date();
@@ -1074,49 +1038,36 @@ async function settingsViewAuditLog(btn){
       return;
     }
     const list = data.data || [];
-    const html = `<div style="max-height:70vh;overflow-y:auto">
-      ${list.length === 0 ? '<div class="adm2-empty">Chưa có log</div>' :
-        list.map(l => {
-          const t = new Date(l.thoi_gian).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-          const old = l.gia_tri_cu ? JSON.stringify(l.gia_tri_cu) : '';
-          const moi = l.gia_tri_moi ? JSON.stringify(l.gia_tri_moi) : '';
-          return `<div style="padding:10px 12px;border-bottom:1px solid #F1F5F9;font-size:12px">
-            <div style="display:flex;justify-content:space-between;margin-bottom:3px">
-              <strong style="color:#1D4ED8">${escHtml(l.hanh_dong)}</strong>
-              <span style="color:#94A3B8;font-size:11px">${t}</span>
-            </div>
-            <div style="color:#475569">${escHtml(l.nguoi||'')} → <strong>${escHtml(l.doi_tuong||'')}</strong></div>
-            ${old ? '<div style="font-size:11px;color:#94A3B8;margin-top:3px">Cũ: <code>'+escHtml(old)+'</code></div>' : ''}
-            ${moi ? '<div style="font-size:11px;color:#059669;margin-top:1px">Mới: <code>'+escHtml(moi)+'</code></div>' : ''}
-            ${l.ghi_chu ? '<div style="font-size:11px;color:#64748B;margin-top:3px">'+escHtml(l.ghi_chu)+'</div>' : ''}
-          </div>`;
-        }).join('')
-      }
-    </div>`;
-    // Mở modal đơn giản
+    const html = list.length === 0 ? '<div class="nsh-trong">Chưa có log</div>' : list.map(l => {
+      const t = new Date(l.thoi_gian).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+      const old = l.gia_tri_cu ? JSON.stringify(l.gia_tri_cu) : '';
+      const moi = l.gia_tri_moi ? JSON.stringify(l.gia_tri_moi) : '';
+      return `<div class="adm2-nk"><div class="adm2-nk-dau"><b>${escHtml(l.hanh_dong)}</b><span>${t}</span></div>
+        <div>${escHtml(l.nguoi||'')} → <b>${escHtml(l.doi_tuong||'')}</b></div>
+        ${old ? '<div class="adm2-nk-gt">Cũ: <code>'+escHtml(old)+'</code></div>' : ''}
+        ${moi ? '<div class="adm2-nk-gt">Mới: <code>'+escHtml(moi)+'</code></div>' : ''}
+        ${l.ghi_chu ? '<div class="adm2-nk-gt">'+escHtml(l.ghi_chu)+'</div>' : ''}</div>`;
+    }).join('');
     let modal = document.getElementById('audit-log-modal');
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'audit-log-modal';
-      modal.className = 'ns-hop-phu'; modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+      modal.className = 'nsh-nen'; modal.style.zIndex = '99999';
       modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
       document.body.appendChild(modal);
     }
-    modal.innerHTML = `<div style="background:#fff;border-radius:14px;max-width:600px;width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden">
-      <div style="padding:14px 18px;border-bottom:1px solid #E5E7EB;display:flex;align-items:center"><strong class="ns-hop-tieu" style="flex:1">Audit log thao tác admin</strong><button class="ns-hop-x" aria-label="Đóng" onclick="document.getElementById('audit-log-modal').style.display='none'" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B">×</button></div>
-      <div style="flex:1;overflow-y:auto">${html}</div>
-    </div>`;
+    modal.innerHTML = `<div class="nsh-hop" role="dialog" aria-modal="true"><div class="nsh-hop-dau"><h3>Audit log thao tác admin</h3><button type="button" class="nsh-icon" aria-label="Đóng" onclick="document.getElementById('audit-log-modal').style.display='none'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+      <div class="nsh-hop-than">${html}</div></div>`;
     modal.style.display = 'flex';
   } catch(e) { _setActionBusy(btn, false); showToast('⚠ ' + e.message, 'warn'); }
 }
 
 function adm2RenderAccRows(list, bodyEl) {
-  if (!list.length) { bodyEl.innerHTML = '<div class="adm2-empty">Không có dữ liệu</div>'; return; }
+  if (!list.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">Không có dữ liệu</div>'; return; }
   bodyEl.innerHTML = list.map(a => adm2AccRowHtml(a)).join('');
 }
 
 function adm2AccRowHtml(a) {
-  const cls = a.loai.toLowerCase();
   const stCls = String(a.trang_thai||'').toUpperCase()==='ACTIVE' ? 'active' : 'inactive';
   const pwHtml = a.mat_khau_plain
     ? `<span class="adm2-pw">${adm2Esc(a.mat_khau_plain)}</span>`
@@ -1127,25 +1078,18 @@ function adm2AccRowHtml(a) {
   return `
     <div class="adm2-row">
       <div class="adm2-row-main">
-        <div class="adm2-row-title">
-          <span class="adm2-badge ${cls}">${a.loai}</span>
-          ${adm2Esc(a.ma)} · ${adm2Esc(a.ten)}
-        </div>
+        <div class="adm2-row-title">${adm2Esc(a.ten)}</div>
         <div class="adm2-row-sub">
-          <span class="adm2-badge role">${adm2Esc(a.vai_tro)}</span>
-          <span class="adm2-badge ${stCls}">${adm2Esc(a.trang_thai)}</span>
-          ${a.khu_vuc ? ' · ' + adm2Esc(a.khu_vuc) : ''}
-          ${a.cua_hang && a.loai==='NV' ? ' · ' + adm2Esc(a.cua_hang) : ''}
-          ${a.so_dien_thoai ? ' · ' + adm2Esc(a.so_dien_thoai) : ''}
+          ${[a.ma, a.khu_vuc, a.loai==='NV' ? a.cua_hang : '', a.so_dien_thoai].filter(Boolean).map(adm2Esc).join(' · ')}
         </div>
-        ${pwHtml}
+        <div class="adm2-row-nhan"><span class="nsh-nhan-tt">${adm2Esc(a.vai_tro)}</span><span class="nsh-nhan-tt ${stCls==='active'?'dat':'mo'}">${adm2Esc(a.trang_thai)}</span>${pwHtml}</div>
       </div>
       <div class="adm2-row-actions">
         <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2ActSetPw('${a.loai}','${adm2Esc(a.ma)}')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           Đặt MK
         </button>
-        <button class="adm2-btn adm2-btn-warn adm2-btn-sm" onclick="adm2ActResetPw('${a.loai}','${adm2Esc(a.ma)}')">
+        <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2ActResetPw('${a.loai}','${adm2Esc(a.ma)}')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           Reset
         </button>
@@ -1172,19 +1116,20 @@ async function adm2DetailCCHomNay(bodyEl) {
       .select('id, thoi_gian, ngay, ma_nv, ten_nv_snapshot, ma_ch, ten_ch_snapshot, loai, xac_nhan, ghi_chu, device_info')
       .gte('thoi_gian', iso).order('thoi_gian', { ascending:false }).limit(200);
     if (error) throw error;
-    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty">Chưa có chấm công nào hôm nay</div>'; return; }
+    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">Chưa có chấm công nào hôm nay</div>'; return; }
     // [v10.85] Build doiMap từ chính data hôm nay
     window._doiSaleMap = _buildDoiSaleMap(data);
     const loaiMap = { VAO_CA:'Vào ca', RA_CA:'Ra ca', RA_GIUA_CA:'Ra giữa ca', VAO_GIUA_CA:'Vào giữa ca' };
     bodyEl.innerHTML = data.map(r => `
       <div class="adm2-row">
         <div class="adm2-row-main">
-          <div class="adm2-row-title">${adm2Esc(r.ten_nv_snapshot || r.ma_nv)} <span class="adm2-row-sub" style="font-weight:400">· ${adm2Esc(loaiMap[r.loai] || r.loai)}</span></div>
+          <div class="adm2-row-title">${adm2Esc(r.ten_nv_snapshot || r.ma_nv)}</div>
           <div class="adm2-row-sub">${adm2FmtTime(r.thoi_gian)} · ${r.ten_ch_snapshot ? _fmtChVoiDoiSale(r.ma_nv, r.ten_ch_snapshot, r.ngay, r.ma_ch) : adm2Esc(r.ma_ch || '')}</div>
         </div>
+        <span class="nsh-nhan-tt">${adm2Esc(loaiMap[r.loai] || r.loai)}</span>
       </div>
     `).join('');
-  } catch (e) { bodyEl.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 // Detail: cảnh báo chưa duyệt
@@ -1195,31 +1140,22 @@ let _adm2DnFilter = 'CHO_DUYET';
 async function adm2DetailCanhBao(bodyEl) {
   // Wrap bodyEl với tab filter
   bodyEl.innerHTML = `
-    <div style="display:flex;gap:4px;margin-bottom:10px;padding:4px;background:#F3F4F6;border-radius:8px">
-      <button class="adm2-cb-tab" data-cb-filter="CHO_DUYET" onclick="adm2SetCBFilter('CHO_DUYET')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:#F59E0B;color:white">Chờ duyệt</button>
-      <button class="adm2-cb-tab" data-cb-filter="DA_DUYET" onclick="adm2SetCBFilter('DA_DUYET')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Đã duyệt</button>
-      <button class="adm2-cb-tab" data-cb-filter="TU_CHOI" onclick="adm2SetCBFilter('TU_CHOI')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Từ chối</button>
-      <button class="adm2-cb-tab" data-cb-filter="ALL" onclick="adm2SetCBFilter('ALL')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Tất cả</button>
-    </div>
-    <div id="adm2-cb-listbody"><div class="adm2-empty">Đang tải...</div></div>
+    <div class="adm2-loc"><div class="nsh-tabs"><button type="button" class="nsh-tab adm2-cb-tab${_adm2CbFilter==='CHO_DUYET'?' on':''}" data-cb-filter="CHO_DUYET" onclick="adm2SetCBFilter('CHO_DUYET')">Chờ duyệt</button><button type="button" class="nsh-tab adm2-cb-tab${_adm2CbFilter==='DA_DUYET'?' on':''}" data-cb-filter="DA_DUYET" onclick="adm2SetCBFilter('DA_DUYET')">Đã duyệt</button><button type="button" class="nsh-tab adm2-cb-tab${_adm2CbFilter==='TU_CHOI'?' on':''}" data-cb-filter="TU_CHOI" onclick="adm2SetCBFilter('TU_CHOI')">Từ chối</button><button type="button" class="nsh-tab adm2-cb-tab${_adm2CbFilter==='ALL'?' on':''}" data-cb-filter="ALL" onclick="adm2SetCBFilter('ALL')">Tất cả</button></div></div>
+    <div id="adm2-cb-listbody"><div class="adm2-empty nsh-trong">Đang tải...</div></div>
   `;
   await adm2LoadCBList();
 }
 
 function adm2SetCBFilter(filter){
   _adm2CbFilter = filter;
-  document.querySelectorAll('.adm2-cb-tab').forEach(b=>{
-    const active = b.dataset.cbFilter === filter;
-    b.style.background = active ? '#F59E0B' : 'transparent';
-    b.style.color = active ? 'white' : '#6B7280';
-  });
+  document.querySelectorAll('.adm2-cb-tab').forEach(b => b.classList.toggle('on', b.dataset.cbFilter === filter));
   adm2LoadCBList();
 }
 
 async function adm2LoadCBList(){
   const el = document.getElementById('adm2-cb-listbody');
   if(!el) return;
-  el.innerHTML = '<div class="adm2-empty">Đang tải...</div>';
+  if (!el.querySelector('.adm2-muc')) el.innerHTML = '<div class="adm2-empty nsh-trong">Đang tải...</div>';
   try {
     // [v10.85] Đảm bảo NV list đã load để biết đội sale
     if (typeof _lsdNVList !== 'undefined' && !_lsdNVList && typeof _lsdLoadNVList === 'function') {
@@ -1232,56 +1168,50 @@ async function adm2LoadCBList(){
     // ALL: không filter
     const { data, error } = await q.order('created_at', { ascending:false }).limit(200);
     if (error) throw error;
-    if (!data.length) { el.innerHTML = '<div class="adm2-empty">Không có cảnh báo nào</div>'; return; }
+    if (!data.length) { el.innerHTML = '<div class="adm2-empty nsh-trong">Không có cảnh báo nào</div>'; return; }
     // [v10.85] Build map đội sale từ cham_cong supplement (canh_bao không có device_info)
     window._doiSaleMap = await _loadDoiSaleMapForRecords(data);
     el.innerHTML = data.map(r => {
       const isRequireFix = (r.loai_canh_bao === 'SAI CA' || r.loai_canh_bao === 'THIẾU CA');
       const badge = isRequireFix
-        ? '<span style="display:inline-block;padding:2px 6px;background:#FEF3C7;color:#92400E;border-radius:4px;font-size:10px;font-weight:600;margin-left:4px">CẦN SỬA GIỜ</span>'
+        ? '<span class="nsh-nhan-tt cho">Cần sửa giờ</span>'
         : '';
       // Badge trạng thái
       let ttBadge = '';
-      if (r.trang_thai === 'DA_DUYET') ttBadge = '<span style="background:#DCFCE7;color:#16A34A;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px">✓ ĐÃ DUYỆT</span>';
-      else if (r.trang_thai === 'TU_CHOI') ttBadge = '<span style="background:#FEE2E2;color:#DC2626;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px">✗ TỪ CHỐI</span>';
-      else ttBadge = '<span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px">CHỜ DUYỆT</span>';
+      if (r.trang_thai === 'DA_DUYET') ttBadge = '<span class="nsh-nhan-tt dat">Đã duyệt</span>';
+      else if (r.trang_thai === 'TU_CHOI') ttBadge = '<span class="nsh-nhan-tt loi">Từ chối</span>';
+      else ttBadge = '<span class="nsh-nhan-tt cho">Chờ duyệt</span>';
       
       const isDuyetRoi = r.trang_thai === 'DA_DUYET' || r.trang_thai === 'TU_CHOI';
       // Admin có quyền sửa lại đơn đã xử lý
       const actions = `
-        <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2OpenSuaLog('${r.ma_nv}','${r.ngay}','${r.id}')">✎ Sửa lịch</button>
-        ${r.trang_thai !== 'DA_DUYET' ? `<button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2DuyetCanhBao('${r.id}','${r.loai_canh_bao}')">✓ Duyệt</button>` : ''}
-        ${r.trang_thai !== 'TU_CHOI' ? `<button class="adm2-btn adm2-btn-sm" style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5" onclick="adm2TuChoiCanhBao('${r.id}')">✗ Từ chối</button>` : ''}
-        ${isDuyetRoi ? `<button class="adm2-btn adm2-btn-sm" style="background:#F3F4F6;color:#374151;border:1px solid #D1D5DB" onclick="adm2RevertCanhBao('${r.id}')">↺ Đặt lại Chờ duyệt</button>` : ''}
+        <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2OpenSuaLog('${r.ma_nv}','${r.ngay}','${r.id}')">Sửa lịch</button>
+        ${r.trang_thai !== 'DA_DUYET' ? `<button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2DuyetCanhBao('${r.id}','${r.loai_canh_bao}')">Duyệt</button>` : ''}
+        ${r.trang_thai !== 'TU_CHOI' ? `<button class="adm2-btn adm2-btn-danger adm2-btn-sm" onclick="adm2TuChoiCanhBao('${r.id}')">Từ chối</button>` : ''}
+        ${isDuyetRoi ? `<button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2RevertCanhBao('${r.id}')">Đặt lại Chờ duyệt</button>` : ''}
       `;
       
-      const noiDung = r.noi_dung ? `<div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.4">${adm2Esc(r.noi_dung)}</div>` : '';
-      const giaiTrinh = r.giai_trinh ? `<div style="background:#FFFBEB;border:1px solid color-mix(in srgb,#F59E0B 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#F59E0B 7%,transparent),color-mix(in srgb,#F59E0B 7%,transparent));padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong style="color:#92400E">GT:</strong> ${adm2Esc(r.giai_trinh)}</div>` : '';
-      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border:1px solid color-mix(in srgb,#94A3B8 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#94A3B8 7%,transparent),color-mix(in srgb,#94A3B8 7%,transparent));padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
-      const nguoiDuyet = r.nguoi_duyet ? `<div style="font-size:10px;color:#9CA3AF;margin-top:4px">Người duyệt: <strong>${adm2Esc(r.nguoi_duyet)}</strong> · ${r.thoi_gian_duyet ? adm2FmtTime(r.thoi_gian_duyet) : ''}</div>` : '';
+      const noiDung = r.noi_dung ? `<p>${adm2Esc(r.noi_dung)}</p>` : '';
+      const giaiTrinh = r.giai_trinh ? `<div class="adm2-trich"><b>Giải trình:</b> ${adm2Esc(r.giai_trinh)}</div>` : '';
+      const ghiChu = r.ghi_chu_duyet ? `<div class="adm2-trich"><b>QLNS:</b> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
+      const nguoiDuyet = r.nguoi_duyet ? `<small>Người duyệt: <b>${adm2Esc(r.nguoi_duyet)}</b> · ${r.thoi_gian_duyet ? adm2FmtTime(r.thoi_gian_duyet) : ''}</small>` : '';
       
       return `
-      <div class="adm2-row" id="adm2-cb-${r.id}" style="flex-direction:column;align-items:stretch;padding:12px;border:1px solid #E5E7EB;border-radius:10px;background:white;margin-bottom:8px">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
-          <div style="flex:1;min-width:0">
-            <div style="font-size:13px;font-weight:600;color:#0F172A">${adm2Esc(r.ten_nv_snapshot || r.ma_nv)} · <strong>${adm2Esc(r.loai_canh_bao || '')}</strong>${badge}</div>
-            <div style="font-size:11px;color:#6B7280;margin-top:2px">${adm2Esc(r.ngay)}${r.gio_chamcong ? ' · '+String(r.gio_chamcong).substring(0,5) : ''}${r.ten_ch_snapshot ? ' · ' + (typeof _fmtChVoiDoiSale === 'function' ? _fmtChVoiDoiSale(r.ma_nv, r.ten_ch_snapshot, r.ngay, r.ma_ch) : adm2Esc(r.ten_ch_snapshot)) : ''}</div>
-            ${noiDung}
-            ${giaiTrinh}
-            ${ghiChu}
-            ${nguoiDuyet}
-          </div>
-          ${ttBadge}
+      <div class="adm2-muc" id="adm2-cb-${r.id}">
+        <div class="adm2-muc-dau">
+          <span class="nsh-dong-chu"><b>${adm2Esc(r.ten_nv_snapshot || r.ma_nv)} · ${adm2Esc(r.loai_canh_bao || '')}</b><span>${adm2Esc(r.ngay)}${r.gio_chamcong ? ' · '+String(r.gio_chamcong).substring(0,5) : ''}${r.ten_ch_snapshot ? ' · ' + (typeof _fmtChVoiDoiSale === 'function' ? _fmtChVoiDoiSale(r.ma_nv, r.ten_ch_snapshot, r.ngay, r.ma_ch) : adm2Esc(r.ten_ch_snapshot)) : ''}</span></span>
+          <span class="adm2-muc-nhan">${ttBadge}${badge}</span>
         </div>
-        <div class="adm2-row-actions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${actions}</div>
+        ${noiDung}${giaiTrinh}${ghiChu}${nguoiDuyet}
+        <div class="adm2-muc-nut">${actions}</div>
       </div>
     `;}).join('');
-  } catch (e) { el.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { el.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 // [v9.45] Đặt lại trạng thái Chờ duyệt cho CB đã DA_DUYET/TU_CHOI
 async function adm2RevertCanhBao(id){
-  if(!confirm('Đặt lại cảnh báo này về trạng thái Chờ duyệt?')) return;
+  if (!(await appConfirm('Đặt lại cảnh báo này về trạng thái Chờ duyệt?', { title:'Đặt lại Chờ duyệt', okLabel:'Đặt lại' }))) return;
   try {
     // [v18.82] Hoàn tác ĐỐI XỨNG với duyệt: RPC đảo cả cham_cong.xac_nhan về đúng
     //   trạng thái chờ (không kẹt ở DUYET) → giờ công NV về đúng, hết cộng oan.
@@ -1338,7 +1268,8 @@ async function adm2DuyetCanhBao(id, loaiCb) {
 // [v18.103] Gọi RPC fn_admin_tu_choi_cb → update + GỬI THÔNG BÁO tới chuông NV.
 //   Fallback update thẳng nếu RPC chưa cài (không có thông báo, nhưng từ chối vẫn chạy).
 async function adm2TuChoiCanhBao(id) {
-  const lyDo = prompt('Lý do từ chối (bắt buộc):');
+  const lyDo = await adm2Modal({ title:'Từ chối cảnh báo', sub:'Lý do từ chối (bắt buộc)', type:'prompt', placeholder:'Nhập lý do', okLabel:'Từ chối', danger:true });
+  if (lyDo === null) return;
   if (!lyDo || !lyDo.trim()) { adm2Toast('Cần nhập lý do từ chối', 'error'); return; }
   try {
     let daBao = false;
@@ -1386,18 +1317,20 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'adm2-sua-log-modal';
-    modal.className = 'ns-hop-phu ns-hop-phu-rong'; modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px';
+    modal.className = 'ns-hop-phu nsh-nen'; modal.style.cssText = 'display:none;z-index:9999';
     modal.innerHTML = `
-      <div style="background:#fff;border-radius:14px;max-width:850px;width:100%;margin:20px auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.2)">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #E5E7EB">
-          <div style="order:0">
-            <div style="font-size:12px;color:#6B7280;margin-bottom:2px" id="adm2-sua-log-sub">--</div>
-            <div style="font-size:16px;font-weight:600;color:#111827" id="adm2-sua-log-title">Sửa lịch chấm công</div>
-          </div>
-          <button class="adm2-btn adm2-btn-ghost ns-hop-x" aria-label="Đóng" onclick="adm2CloseSuaLog()" style="padding:4px 8px;order:99;margin-left:auto">✕</button>
+      <div class="nsh-hop rong" role="dialog" aria-modal="true" aria-labelledby="adm2-sua-log-title">
+        <div class="nsh-hop-dau">
+          <div><h3 id="adm2-sua-log-title">Sửa lịch chấm công</h3><div class="nsh-muc-phu" id="adm2-sua-log-sub">--</div></div>
+          <button class="nsh-icon" aria-label="Đóng" onclick="adm2CloseSuaLog()"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
-        <div id="adm2-sua-log-body"><div class="adm2-empty">Đang tải...</div></div>
+        <div class="nsh-hop-than" id="adm2-sua-log-body"><div class="nsh-trong">Đang tải...</div></div>
+        <div class="nsh-hop-chan">
+          <button class="nsh-nut phu" onclick="adm2CloseSuaLog()">Đóng</button>
+          <button class="nsh-nut phu" onclick="adm2ThemLogPrompt()">+ Thêm log thiếu</button>
+        </div>
       </div>`;
+    modal.addEventListener('click', e => { if (e.target === modal) adm2CloseSuaLog(); });
     document.body.appendChild(modal);
   }
   modal.style.display = 'flex';
@@ -1433,7 +1366,8 @@ function adm2CloseSuaLog() {
 
 async function adm2LoadSuaLogBody() {
   const body = document.getElementById('adm2-sua-log-body');
-  body.innerHTML = '<div class="adm2-empty">Đang tải...</div>';
+  const _khoa = _suaLogState.maNV + '|' + _suaLogState.ngay;   // [v19] tải lại cùng ngày → giữ nội dung cũ (mờ), không nháy
+  if (body.dataset.khoa === _khoa) body.classList.add('gcx-dang-tai'); else body.innerHTML = '<div class="nsh-trong">Đang tải...</div>';
   window._suaChDirty = {};   // [v18.210] reset cờ "đã chọn lại ô cửa hàng" mỗi lần dựng lại danh sách
   try {
     const d = await adm2Rpc('fn_admin_get_logs_ngay', { p_ma_nv: _suaLogState.maNV, p_ngay: _suaLogState.ngay });
@@ -1505,7 +1439,7 @@ async function adm2LoadSuaLogBody() {
     // [v18.102] Ẩn log tự chuyển khi đổi trưởng ca (không cho sửa/hiển thị trong modal Sửa lịch)
     const _logsView = logs.filter(l => !_autoTcById[l.id]);
     const logsHtml = _logsView.length === 0
-      ? '<div class="adm2-empty">Chưa có log chấm công nào trong ngày</div>'
+      ? '<div class="nsh-trong">Chưa có log chấm công nào trong ngày</div>'
       : _logsView.map(l => {
         // [v10.85] Hiển thị value ban đầu: nếu là Đội SALE → tag tím
         const initVal = l.maCH ? ((l.tenCH || l.maCH) + ' (' + l.maCH + ')') : '';
@@ -1522,85 +1456,61 @@ async function adm2LoadSuaLogBody() {
         const _logCbs = cbByCC[l.id] || [];
         const cbBadges = _logCbs.map(cb => {
           const tt = cb.trang_thai;
-          const c  = tt==='DA_DUYET' ? '#15803D' : tt==='TU_CHOI' ? '#B91C1C' : '#B45309';
-          const bg = tt==='DA_DUYET' ? '#DCFCE7' : tt==='TU_CHOI' ? '#FEE2E2' : '#FEF3C7';
+          const c  = tt==='DA_DUYET' ? 'dat' : tt==='TU_CHOI' ? 'loi' : 'cho';
           const _lan = (cb.loai_canh_bao === 'BỔ SUNG CA' && bsLanById[cb.id]) ? (' · Lần ' + bsLanById[cb.id]) : '';
-          return `<span style="display:inline-block;padding:2px 8px;border-radius:5px;background:${bg};color:${c};font-size:10.5px;font-weight:600;margin:3px 4px 0 0">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
+          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
         }).join('');
         return `
-        <div class="adm2-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px;background:#F9FAFB;margin-bottom:8px;border-radius:8px;border:1px solid #E5E7EB">
-          <div style="display:flex;flex-direction:column;align-items:stretch;gap:8px">
-            <div style="flex:1;min-width:200px">
-              <div style="font-weight:600;font-size:13px">${l.loaiText} · ${l.gio}</div>
-              <div style="font-size:11px;color:#6B7280">${chHtml} · ${l.xacNhan} · ${l.soCB} CB</div>
-              ${cbBadges ? `<div style="margin-top:2px">${cbBadges}</div>` : ''}
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center">
-              <input type="time" id="sua-gio-${l.id}" value="${l.gio}" style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;flex:0 0 auto">
-              <select id="sua-loai-${l.id}" style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px">
+        <div class="gcx-log">
+          <div class="gcx-log-dau">
+            <div class="nsh-dong-chu"><b>${l.loaiText} · ${l.gio}</b><span>${chHtml} · ${l.xacNhan} · ${l.soCB} CB</span></div>
+            ${cbBadges ? `<div class="gcx-log-nhan">${cbBadges}</div>` : ''}
+          </div>
+          <div class="gcx-log-o">
+            <div class="nsh-truong"><label for="sua-gio-${l.id}">Giờ</label><input type="time" class="nsh-o" id="sua-gio-${l.id}" value="${l.gio}"></div>
+            <div class="nsh-truong"><label for="sua-loai-${l.id}">Loại ca</label><select class="nsh-o" id="sua-loai-${l.id}">
                 ${LOAI_OPTIONS.map(o => `<option value="${o}" ${o===l.loai?'selected':''}>${LOAI_TEXT[o]}</option>`).join('')}
-              </select>
-              <div style="position:relative;flex:0 0 auto">
-                <input type="text" id="sua-ch-inp-${l.id}" value="${adm2Esc(initVal)}"
+              </select></div>
+            <div class="nsh-truong gcx-o-ch"><label for="sua-ch-inp-${l.id}">Cửa hàng</label><input type="text" class="nsh-o" id="sua-ch-inp-${l.id}" value="${adm2Esc(initVal)}"
                   oninput="suaCHOnInput('${l.id}')" onfocus="suaCHShowSug('${l.id}')" onblur="suaCHHideSug('${l.id}')"
-                  placeholder="Mã CH / Đội SALE" autocomplete="off"
-                  style="padding:5px 8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;width:160px;box-sizing:border-box">
+                  placeholder="Mã CH / Đội SALE" autocomplete="off">
                 <input type="hidden" id="sua-ch-${l.id}" value="${adm2Esc(l.maCH || '')}">
-                <div id="sua-ch-sug-${l.id}" style="display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.15);margin-top:4px;max-height:240px;overflow-y:auto;z-index:100;min-width:280px"></div>
-              </div>
-              <select id="sua-cv-${l.id}" style="padding:5px 4px;border:1px solid #D1D5DB;border-radius:6px;font-size:11px;max-width:120px">
+                <div class="gcx-sug" id="sua-ch-sug-${l.id}" style="display:none"></div></div>
+            <div class="nsh-truong"><label for="sua-cv-${l.id}">Chức vụ ca</label><select class="nsh-o" id="sua-cv-${l.id}">
                 <option value="">— Chức vụ —</option>
                 ${CV_CA_OPT.map(o => '<option value="'+o+'" '+(o===_cvCa0?'selected':'')+'>'+o+'</option>').join('')}
-              </select>
-              <label title="Đánh dấu trưởng ca" style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#0F766E;cursor:pointer;user-select:none;white-space:nowrap"><input type="checkbox" id="sua-tc-${l.id}" ${_tcMap[l.id]?'checked':''} style="width:15px;height:15px;accent-color:#0F766E;cursor:pointer">TC</label>
-              <div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center">
-                <button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2SuaLog('${l.id}','${_suaLogState.ngay}')">Lưu</button>
-                <button class="adm2-btn adm2-btn-danger adm2-btn-sm" onclick="adm2XoaLog('${l.id}')">Xóa</button>
-                ${(function(){ var cd=_logCbs.filter(function(cb){return cb.trang_thai!=='DA_DUYET';}); return cd.length ? '<button class="adm2-btn adm2-btn-primary adm2-btn-sm" style="background:#0F766E;border-color:#0F766E;white-space:nowrap" onclick="adm2DuyetLogCB(\''+cd.map(function(c){return c.id;}).join(',')+'\')">✓ Duyệt</button>' : ''; })()}
-              </div>
-            </div>
+              </select></div>
           </div>
           <!-- [v10.85] Field CH thực khi đã chọn Đội SALE -->
-          <div id="sua-chthuc-wrap-${l.id}" style="display:${initIsDoi?'':'none'};padding:10px 12px;background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:8px">
-            <label style="display:block;font-size:11px;font-weight:600;color:#115E59;margin-bottom:4px">
-              Cửa hàng NV đang hỗ trợ <span style="color:#DC2626">*</span>
-            </label>
-            <div style="position:relative">
-              <input type="text" id="sua-chthuc-inp-${l.id}" placeholder="Gõ mã CH hoặc tên CH thực tế..." autocomplete="off"
-                oninput="suaCHThucOnInput('${l.id}')" onfocus="suaCHThucShowSug('${l.id}')" onblur="suaCHThucHideSug('${l.id}')"
-                style="width:100%;padding:8px;border:1px solid #D1D5DB;border-radius:6px;font-size:13px;background:#fff;box-sizing:border-box">
+          <div class="gcx-chthuc" id="sua-chthuc-wrap-${l.id}" style="display:${initIsDoi?'':'none'}">
+            <div class="nsh-truong gcx-o-ch">
+              <label for="sua-chthuc-inp-${l.id}">Cửa hàng NV đang hỗ trợ <em class="gcx-sao">*</em></label>
+              <input type="text" class="nsh-o" id="sua-chthuc-inp-${l.id}" placeholder="Gõ mã CH hoặc tên CH thực tế..." autocomplete="off"
+                oninput="suaCHThucOnInput('${l.id}')" onfocus="suaCHThucShowSug('${l.id}')" onblur="suaCHThucHideSug('${l.id}')">
               <input type="hidden" id="sua-chthuc-${l.id}" value="">
-              <div id="sua-chthuc-sug-${l.id}" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.15);margin-top:4px;max-height:240px;overflow-y:auto;z-index:100"></div>
+              <div class="gcx-sug" id="sua-chthuc-sug-${l.id}" style="display:none"></div>
             </div>
-            <div style="font-size:11px;color:#0F766E;margin-top:5px;line-height:1.4">
-              Bản ghi này sẽ lưu vào CH thực, ghi chú prefix "<b>[Đội SALE X] hỗ trợ ...</b>"
-            </div>
+            <div class="gcx-ghi-chu">Bản ghi này sẽ lưu vào CH thực, ghi chú prefix "<b>[Đội SALE X] hỗ trợ ...</b>"</div>
+          </div>
+          <div class="gcx-log-nut">
+            <label class="gcx-tich" title="Đánh dấu trưởng ca"><input type="checkbox" id="sua-tc-${l.id}" ${_tcMap[l.id]?'checked':''}><span>Trưởng ca</span></label>
+            <button class="nsh-nut nguy-phu nho" onclick="adm2XoaLog('${l.id}')">Xóa</button>
+            ${(function(){ var cd=_logCbs.filter(function(cb){return cb.trang_thai!=='DA_DUYET';}); return cd.length ? '<button class="nsh-nut phu nho" onclick="adm2DuyetLogCB(\''+cd.map(function(c){return c.id;}).join(',')+'\')">Duyệt</button>' : ''; })()}
+            <button class="nsh-nut nho" onclick="adm2SuaLog('${l.id}','${_suaLogState.ngay}')">Lưu</button>
           </div>
         </div>`;
       }).join('');
 
     const cbsHtml = cbs.length === 0 ? '' : `
-      <div style="margin-top:16px;padding:10px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px">
-        <div style="font-size:12px;font-weight:600;color:#9A3412;margin-bottom:6px">Cảnh báo trong ngày:</div>
-        ${cbs.map(cb => `
-          <div style="font-size:12px;margin-bottom:4px">
-            <span style="color:${cb.trangThai==='DA_DUYET'?'#16A34A':cb.trangThai==='TU_CHOI'?'#DC2626':'#92400E'};font-weight:600">[${cb.trangThai}]</span>
-            ${adm2Esc(cb.loaiCB)} ${cb.giaiTrinh?'· GT: '+adm2Esc(cb.giaiTrinh):''}
-          </div>`).join('')}
+      <div class="gcx-cb-ngay"><div class="nsh-muc-ten">Cảnh báo trong ngày:</div>
+        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(cb.loaiCB)}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
       </div>`;
 
-    body.innerHTML = `
-      ${logsHtml}
-      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #E5E7EB;flex-wrap:wrap">
-        <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2ThemLogPrompt()">+ Thêm log thiếu</button>
-        <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2CloseSuaLog()">Đóng</button>
-      </div>
-      ${cbsHtml}
-      <div style="margin-top:12px;font-size:11px;color:#9CA3AF">
-        Mọi thao tác sửa đều được ghi <code>audit_log</code> để truy vết.
-      </div>`;
+    body.classList.remove('gcx-dang-tai'); body.dataset.khoa = _khoa;
+    body.innerHTML = `${logsHtml}${cbsHtml}<div class="gcx-ghi-chu">Mọi thao tác sửa đều được ghi <code>audit_log</code> để truy vết.</div>`;
   } catch (e) {
-    body.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: ' + adm2Esc(e.message) + '</div>';
+    body.classList.remove('gcx-dang-tai'); delete body.dataset.khoa;
+    body.innerHTML = '<div class="nsh-bao loi">Lỗi: ' + adm2Esc(e.message) + '</div>';
   }
 }
 
@@ -1687,13 +1597,10 @@ function suaCHShowSug(logId) {
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
     const isDoi = _slLaDiDong(ch.ten_ch || '', ch.ma_ch || '');
-    const tagHtml = isDoi ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>` : '';
-    return `<div onmousedown="event.preventDefault();suaCHPick('${logId}','${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
-       style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${(ch.ten_ch||'').replace(/</g,'&lt;')}${tagHtml}</div>
-      <div style="font-size:10.5px;color:#64748B;margin-top:2px">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
-    </div>`;
+    const tagHtml = isDoi ? '<i>Di động</i>' : '';
+    return `<div class="gcx-sug-dong" onmousedown="event.preventDefault();suaCHPick('${logId}','${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"><div>
+      <b>${(ch.ten_ch||'').replace(/</g,'&lt;')}</b>
+      <span>${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</span></div>${tagHtml}</div>`;
   }).join('');
   sug.style.display = 'block';
 }
@@ -1738,12 +1645,9 @@ function suaCHThucShowSug(logId) {
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch =>
-    `<div onmousedown="event.preventDefault();suaCHThucPick('${logId}','${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
-       style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${(ch.ten_ch||'').replace(/</g,'&lt;')}</div>
-      <div style="font-size:10.5px;color:#64748B;margin-top:2px">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
-    </div>`
+    `<div class="gcx-sug-dong" onmousedown="event.preventDefault();suaCHThucPick('${logId}','${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"><div>
+      <b>${(ch.ten_ch||'').replace(/</g,'&lt;')}</b>
+      <span>${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</span></div></div>`
   ).join('');
   sug.style.display = 'block';
 }
@@ -1777,7 +1681,7 @@ async function adm2EnsureChDatalist() {
 }
 
 async function adm2XoaLog(id) {
-  if (!confirm('Xóa log này? (không hoàn tác được)')) return;
+  if (!(await appConfirm('Xóa log này? (không hoàn tác được)', { title:'Xóa log', okLabel:'Xóa', danger:true }))) return;
   try {
     const d = await adm2Rpc('fn_admin_xoa_cham_cong', { p_admin: SESSION.ma, p_id: id });
     if (d && d.success === false) { adm2Toast(d.error || 'Lỗi', 'error'); return; }
@@ -1848,15 +1752,12 @@ async function adm2DetailPhienDangMo(bodyEl) {
       .eq('trang_thai', 'DANG_MO').order('gio_mo', { ascending:false }).limit(200);
     if (error) throw error;
     adm2RenderPhienMoList(data, bodyEl);
-  } catch (e) { bodyEl.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 function adm2RenderPhienMoList(list, container) {
-  if (!list || !list.length) { container.innerHTML = '<div class="adm2-empty">Không có phiên nào đang mở</div>'; return; }
+  if (!list || !list.length) { container.innerHTML = '<div class="adm2-empty nsh-trong">Không có phiên nào đang mở</div>'; return; }
   // [v5.3] Card đẹp giống QLBH + timer giây + nút Đóng có chữ
-  container.style.background = 'transparent';
-  container.style.border = 'none';
-  container.style.padding = '0';
   container.innerHTML = list.map(p => {
     let startMs;
     try { startMs = p.gio_mo ? new Date(p.gio_mo).getTime() : Date.now(); if (isNaN(startMs)) startMs = Date.now(); }
@@ -1866,24 +1767,11 @@ function adm2RenderPhienMoList(list, container) {
     const tt = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
     const hot = m >= 45 ? 'hot' : '';
     return `
-      <div class="bh-live-card ${hot}" id="adm2-phien-${p.id}" data-start="${startMs}" style="cursor:default">
-        <div class="bh-live-card-head">
-          <div style="font-weight:600;color:#0F172A;font-size:14px">
-            #${p.stt_trong_ngay || '?'} · ${adm2Esc(p.ten_ch_snapshot || p.ma_ch)}
-          </div>
-          <div class="bh-live-timer" data-elapsed-target>${tt}</div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#475569">
-          <div style="flex:1;min-width:0">
-            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-              ${adm2Esc(p.khu_vuc || '—')} · NV: ${adm2Esc(p.ten_nv_snapshot || p.ma_nv || '—')}
-            </div>
-            <div style="opacity:0.7;margin-top:2px">Mở lúc ${adm2FmtTime(p.gio_mo)}</div>
-          </div>
-          <button class="adm2-btn adm2-btn-warn adm2-btn-sm" style="flex-shrink:0" onclick="adm2DongPhien('${p.id}')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            <span>Đóng phiên</span>
-          </button>
+      <div class="bh-live-card adm2-muc ${hot}" id="adm2-phien-${p.id}" data-start="${startMs}">
+        <div class="adm2-muc-dau">
+          <span class="nsh-dong-chu"><b>#${p.stt_trong_ngay || '?'} · ${adm2Esc(p.ten_ch_snapshot || p.ma_ch)}</b><span>${adm2Esc(p.khu_vuc || '—')} · NV: ${adm2Esc(p.ten_nv_snapshot || p.ma_nv || '—')}</span><span>Mở lúc ${adm2FmtTime(p.gio_mo)}</span></span>
+          <span class="adm2-muc-nhan"><span class="adm2-dem" data-elapsed-target>${tt}</span>
+          <button type="button" class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2DongPhien('${p.id}')">Đóng phiên</button></span>
         </div>
       </div>
     `;
@@ -1935,42 +1823,35 @@ async function adm2RenderPhienHomNay(bodyEl){
       .select('id, stt_trong_ngay, ten_ch_snapshot, ma_ch, ten_nv_snapshot, ma_nv, gio_mo, gio_dong, ket_qua, trang_thai, thoi_luong_phut, ghi_chu, tong_gia_tri, sp_da_mua_text, yeu_cau_xoa')
       .eq('ngay', today).order('gio_mo', { ascending:false }).limit(200);
     if (error) throw error;
-    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty">Chưa có phiên nào hôm nay</div>'; return; }
+    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">Chưa có phiên nào hôm nay</div>'; return; }
     bodyEl.innerHTML = data.map(p => {
-      const ktBadge = p.ket_qua === 'MUA' ? '<span style="background:#DCFCE7;color:#16A34A;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">✓ ĐÃ MUA</span>'
-        : p.ket_qua === 'CHUA_MUA' ? '<span style="background:#FEE2E2;color:#DC2626;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">✗ KHÔNG MUA</span>'
-        : p.ket_qua === 'TU_DONG' ? '<span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">TỰ ĐÓNG</span>'
-        : p.ket_qua === 'ADMIN_DONG' ? '<span style="background:#F3F4F6;color:#6B7280;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">⊘ ADMIN ĐÓNG</span>'
-        : p.trang_thai === 'DANG_MO' ? '<span style="background:#DBEAFE;color:#1E40AF;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">⟳ ĐANG MỞ</span>'
-        : '<span style="background:#F3F4F6;color:#6B7280;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">—</span>';
-      const ycXoa = p.yeu_cau_xoa ? '<span style="background:#FEE2E2;color:#991B1B;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:600;margin-left:4px">YC XÓA</span>' : '';
+      const ktBadge = p.ket_qua === 'MUA' ? '<span class="nsh-nhan-tt dat">Đã mua</span>'
+        : p.ket_qua === 'CHUA_MUA' ? '<span class="nsh-nhan-tt mo">Không mua</span>'
+        : p.ket_qua === 'TU_DONG' ? '<span class="nsh-nhan-tt cho">Tự đóng</span>'
+        : p.ket_qua === 'ADMIN_DONG' ? '<span class="nsh-nhan-tt mo">Admin đóng</span>'
+        : p.trang_thai === 'DANG_MO' ? '<span class="nsh-nhan-tt">Đang mở</span>'
+        : '<span class="nsh-nhan-tt mo">—</span>';
+      const ycXoa = p.yeu_cau_xoa ? '<span class="nsh-nhan-tt loi">Yêu cầu xóa</span>' : '';
       const _soSP = p.sp_da_mua_text ? p.sp_da_mua_text.split(',').filter(x => x.trim()).length : 0;
-      const tien = _soSP ? `<div style="font-size:12px;color:#0F172A;margin-top:2px">${_soSP} SP</div>` : '';
-      const ghiChu = p.ghi_chu ? `<div style="font-size:11px;color:#6B7280;margin-top:4px;font-style:italic">"${adm2Esc(p.ghi_chu)}"</div>` : '';
+      const tien = _soSP ? ` · ${_soSP} SP` : '';
+      const ghiChu = p.ghi_chu ? `<div class="adm2-trich">${adm2Esc(p.ghi_chu)}</div>` : '';
       
       return `
-        <div id="adm2-phien-${p.id}" style="background:white;border:1px solid #E5E7EB;border-radius:10px;padding:12px;margin-bottom:8px">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
-            <div style="flex:1;min-width:0">
-              <div style="font-size:13px;font-weight:600;color:#0F172A">
-                #${p.stt_trong_ngay || '?'} · ${adm2Esc(p.ten_ch_snapshot || p.ma_ch)} ${ktBadge}${ycXoa}
-              </div>
-              <div style="font-size:11px;color:#6B7280;margin-top:2px">
-                NV: ${adm2Esc(p.ten_nv_snapshot || '—')} ${p.ma_nv ? '('+adm2Esc(p.ma_nv)+')' : ''} · ${adm2FmtTime(p.gio_mo)} → ${p.gio_dong ? adm2FmtTime(p.gio_dong) : '...'} · ${adm2FmtDuration(p.thoi_luong_phut)}
-              </div>
-              ${tien}
-              ${ghiChu}
-            </div>
+        <div class="adm2-muc" id="adm2-phien-${p.id}">
+          <div class="adm2-muc-dau">
+            <span class="nsh-dong-chu"><b>#${p.stt_trong_ngay || '?'} · ${adm2Esc(p.ten_ch_snapshot || p.ma_ch)}</b><span>NV: ${adm2Esc(p.ten_nv_snapshot || '—')} ${p.ma_nv ? '('+adm2Esc(p.ma_nv)+')' : ''}</span><span>${adm2FmtTime(p.gio_mo)} → ${p.gio_dong ? adm2FmtTime(p.gio_dong) : '...'} · ${adm2FmtDuration(p.thoi_luong_phut)}${tien}</span></span>
+            <span class="adm2-muc-nhan">${ktBadge}${ycXoa}</span>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-            <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2EditPhien('${p.id}')">✎ Sửa</button>
-            ${p.trang_thai === 'DANG_MO' ? `<button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2DongPhien('${p.id}')">⊘ Đóng phiên</button>` : ''}
-            <button class="adm2-btn adm2-btn-sm" style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5" onclick="adm2XoaPhien('${p.id}')">Xóa</button>
+          ${ghiChu}
+          <div class="adm2-muc-nut">
+            <button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2EditPhien('${p.id}')">Sửa</button>
+            ${p.trang_thai === 'DANG_MO' ? `<button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2DongPhien('${p.id}')">Đóng phiên</button>` : ''}
+            <button class="adm2-btn adm2-btn-danger adm2-btn-sm" onclick="adm2XoaPhien('${p.id}')">Xóa</button>
           </div>
         </div>
       `;
     }).join('');
-  } catch (e) { bodyEl.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 // [v9.45] Sửa phiên (toàn quyền)
@@ -1983,35 +1864,31 @@ async function adm2EditPhien(id){
     if (modal) modal.remove();
     modal = document.createElement('div');
     modal.id = 'adm2-edit-phien-modal';
-    modal.className = 'ns-hop-phu'; modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)';
+    modal.className = 'nsh-nen';
     modal.onclick = (e) => { if(e.target === modal) modal.remove(); };
     modal.innerHTML = `
-      <div style="background:white;border-radius:14px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:18px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #E5E7EB">
-          <div style="font-size:15px;font-weight:600;color:#0F172A">✎ Sửa phiên #${p.stt_trong_ngay || '?'}</div>
-          <button class="ns-hop-x" aria-label="Đóng" onclick="document.getElementById('adm2-edit-phien-modal').remove()" style="background:none;border:none;font-size:20px;color:#9CA3AF;cursor:pointer">✕</button>
-        </div>
-        
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
-          <div>
-            <label style="display:block;font-size:11px;color:#6B7280;margin-bottom:4px">Mã CH</label>
-            <input id="aep-ma-ch" value="${adm2Esc(p.ma_ch||'')}" style="width:100%;padding:8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px">
+      <div class="nsh-hop" role="dialog" aria-modal="true">
+        <div class="nsh-hop-dau"><h3>Sửa phiên #${p.stt_trong_ngay || '?'}</h3><button type="button" class="nsh-icon" aria-label="Đóng" onclick="document.getElementById('adm2-edit-phien-modal').remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+        <div class="nsh-hop-than"><div class="adm2-luoi2">
+          <div class="nsh-truong">
+            <label>Mã CH</label>
+            <input id="aep-ma-ch" value="${adm2Esc(p.ma_ch||'')}" class="nsh-o">
           </div>
-          <div>
-            <label style="display:block;font-size:11px;color:#6B7280;margin-bottom:4px">Mã NV phụ trách</label>
-            <input id="aep-ma-nv" value="${adm2Esc(p.ma_nv||'')}" style="width:100%;padding:8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px">
+          <div class="nsh-truong">
+            <label>Mã NV phụ trách</label>
+            <input id="aep-ma-nv" value="${adm2Esc(p.ma_nv||'')}" class="nsh-o">
           </div>
-          <div>
-            <label style="display:block;font-size:11px;color:#6B7280;margin-bottom:4px">Giờ mở</label>
-            <input id="aep-gio-mo" type="datetime-local" value="${p.gio_mo ? new Date(p.gio_mo).toISOString().slice(0,16) : ''}" style="width:100%;padding:8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px">
+          <div class="nsh-truong">
+            <label>Giờ mở</label>
+            <input id="aep-gio-mo" type="datetime-local" value="${p.gio_mo ? new Date(p.gio_mo).toISOString().slice(0,16) : ''}" class="nsh-o">
           </div>
-          <div>
-            <label style="display:block;font-size:11px;color:#6B7280;margin-bottom:4px">Giờ đóng</label>
-            <input id="aep-gio-dong" type="datetime-local" value="${p.gio_dong ? new Date(p.gio_dong).toISOString().slice(0,16) : ''}" style="width:100%;padding:8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px">
+          <div class="nsh-truong">
+            <label>Giờ đóng</label>
+            <input id="aep-gio-dong" type="datetime-local" value="${p.gio_dong ? new Date(p.gio_dong).toISOString().slice(0,16) : ''}" class="nsh-o">
           </div>
-          <div>
-            <label style="display:block;font-size:11px;color:#6B7280;margin-bottom:4px">Kết quả</label>
-            <select id="aep-ket-qua" style="width:100%;padding:8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;background:white">
+          <div class="nsh-truong">
+            <label>Kết quả</label>
+            <select id="aep-ket-qua" class="nsh-o">
               <option value="">(chưa)</option>
               <option value="MUA" ${p.ket_qua==='MUA'?'selected':''}>MUA</option>
               <option value="CHUA_MUA" ${p.ket_qua==='CHUA_MUA'?'selected':''}>CHUA_MUA</option>
@@ -2019,22 +1896,23 @@ async function adm2EditPhien(id){
               <option value="ADMIN_DONG" ${p.ket_qua==='ADMIN_DONG'?'selected':''}>ADMIN_DONG</option>
             </select>
           </div>
-          <div>
-            <label style="display:block;font-size:11px;color:#6B7280;margin-bottom:4px">Trạng thái</label>
-            <select id="aep-trang-thai" style="width:100%;padding:8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;background:white">
+          <div class="nsh-truong">
+            <label>Trạng thái</label>
+            <select id="aep-trang-thai" class="nsh-o">
               <option value="DANG_MO" ${p.trang_thai==='DANG_MO'?'selected':''}>DANG_MO</option>
               <option value="DA_DONG" ${p.trang_thai==='DA_DONG'?'selected':''}>DA_DONG</option>
               <option value="DA_HUY" ${p.trang_thai==='DA_HUY'?'selected':''}>DA_HUY</option>
             </select>
           </div>
         </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;color:#6B7280;margin-bottom:4px">Ghi chú</label>
-          <textarea id="aep-ghi-chu" rows="2" style="width:100%;padding:8px;border:1px solid #D1D5DB;border-radius:6px;font-size:12px;font-family:inherit;resize:vertical">${adm2Esc(p.ghi_chu||'')}</textarea>
+        <div class="nsh-truong">
+          <label>Ghi chú</label>
+          <textarea id="aep-ghi-chu" rows="2" class="nsh-o">${adm2Esc(p.ghi_chu||'')}</textarea>
         </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end">
-          <button onclick="document.getElementById('adm2-edit-phien-modal').remove()" class="adm2-btn adm2-btn-secondary">Hủy</button>
-          <button onclick="adm2SaveEditPhien('${id}')" class="adm2-btn adm2-btn-primary">Lưu</button>
+        </div>
+        <div class="nsh-hop-chan">
+          <button onclick="document.getElementById('adm2-edit-phien-modal').remove()" class="nsh-nut phu">Hủy</button>
+          <button onclick="adm2SaveEditPhien('${id}')" class="nsh-nut">Lưu</button>
         </div>
       </div>
     `;
@@ -2068,8 +1946,8 @@ async function adm2SaveEditPhien(id){
 }
 
 async function adm2XoaPhien(id){
-  if(!confirm('Xóa VĨNH VIỄN phiên này? Không thể hoàn tác.')) return;
-  if(!confirm('Xác nhận lần 2: thực sự xóa phiên này?')) return;
+  if (!(await appConfirm('Xóa VĨNH VIỄN phiên này? Không thể hoàn tác.', { title:'Xóa phiên', okLabel:'Xóa', danger:true }))) return;
+  if (!(await appConfirm('Xác nhận lần 2: thực sự xóa phiên này?', { title:'Xác nhận lần 2', okLabel:'Xóa vĩnh viễn', danger:true }))) return;
   try {
     // [v18.248] Qua hàm máy chủ (bảng phien_ban_hang đã khóa ghi trực tiếp)
     const { data: r, error } = await supa.rpc('fn_admin_phien_xoa', { p_admin: SESSION.ma, p_id: id });
@@ -2084,77 +1962,64 @@ async function adm2XoaPhien(id){
 async function adm2DetailDonNghi(bodyEl) {
   // Wrap với tab filter
   bodyEl.innerHTML = `
-    <div style="display:flex;gap:4px;margin-bottom:10px;padding:4px;background:#F3F4F6;border-radius:8px">
-      <button class="adm2-dn-tab" data-dn-filter="CHO_DUYET" onclick="adm2SetDNFilter('CHO_DUYET')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:#EC4899;color:white">Chờ duyệt</button>
-      <button class="adm2-dn-tab" data-dn-filter="DA_DUYET" onclick="adm2SetDNFilter('DA_DUYET')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Đã duyệt</button>
-      <button class="adm2-dn-tab" data-dn-filter="TU_CHOI" onclick="adm2SetDNFilter('TU_CHOI')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Từ chối</button>
-      <button class="adm2-dn-tab" data-dn-filter="ALL" onclick="adm2SetDNFilter('ALL')" style="flex:1;padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:#6B7280">Tất cả</button>
-    </div>
-    <div id="adm2-dn-listbody"><div class="adm2-empty">Đang tải...</div></div>
+    <div class="adm2-loc"><div class="nsh-tabs"><button type="button" class="nsh-tab adm2-dn-tab${_adm2DnFilter==='CHO_DUYET'?' on':''}" data-dn-filter="CHO_DUYET" onclick="adm2SetDNFilter('CHO_DUYET')">Chờ duyệt</button><button type="button" class="nsh-tab adm2-dn-tab${_adm2DnFilter==='DA_DUYET'?' on':''}" data-dn-filter="DA_DUYET" onclick="adm2SetDNFilter('DA_DUYET')">Đã duyệt</button><button type="button" class="nsh-tab adm2-dn-tab${_adm2DnFilter==='TU_CHOI'?' on':''}" data-dn-filter="TU_CHOI" onclick="adm2SetDNFilter('TU_CHOI')">Từ chối</button><button type="button" class="nsh-tab adm2-dn-tab${_adm2DnFilter==='ALL'?' on':''}" data-dn-filter="ALL" onclick="adm2SetDNFilter('ALL')">Tất cả</button></div></div>
+    <div id="adm2-dn-listbody"><div class="adm2-empty nsh-trong">Đang tải...</div></div>
   `;
   await adm2LoadDNList();
 }
 
 function adm2SetDNFilter(filter){
   _adm2DnFilter = filter;
-  document.querySelectorAll('.adm2-dn-tab').forEach(b=>{
-    const active = b.dataset.dnFilter === filter;
-    b.style.background = active ? '#EC4899' : 'transparent';
-    b.style.color = active ? 'white' : '#6B7280';
-  });
+  document.querySelectorAll('.adm2-dn-tab').forEach(b => b.classList.toggle('on', b.dataset.dnFilter === filter));
   adm2LoadDNList();
 }
 
 async function adm2LoadDNList(){
   const el = document.getElementById('adm2-dn-listbody');
   if(!el) return;
-  el.innerHTML = '<div class="adm2-empty">Đang tải...</div>';
+  if (!el.querySelector('.adm2-muc')) el.innerHTML = '<div class="adm2-empty nsh-trong">Đang tải...</div>';
   try {
     let q = supa.from('don_nghi').select('id, ma_nv, ma_ch, ngay_nghi, loai_nghi, ly_do, anh_url, trang_thai, nguoi_duyet, thoi_gian_duyet, ghi_chu_duyet, created_at');
     if (_adm2DnFilter !== 'ALL') q = q.eq('trang_thai', _adm2DnFilter);
     const { data, error } = await q.order('created_at', { ascending:false }).limit(200);
     if (error) throw error;
-    if (!data.length) { el.innerHTML = '<div class="adm2-empty">Không có đơn nghỉ</div>'; return; }
+    if (!data.length) { el.innerHTML = '<div class="adm2-empty nsh-trong">Không có đơn nghỉ</div>'; return; }
     el.innerHTML = data.map(r => {
       let ttBadge = '';
-      if (r.trang_thai === 'DA_DUYET') ttBadge = '<span style="background:#DCFCE7;color:#16A34A;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">✓ ĐÃ DUYỆT</span>';
-      else if (r.trang_thai === 'TU_CHOI') ttBadge = '<span style="background:#FEE2E2;color:#DC2626;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">✗ TỪ CHỐI</span>';
-      else if (r.trang_thai === 'DA_HUY') ttBadge = '<span style="background:#F3F4F6;color:#6B7280;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">⊘ ĐÃ HỦY</span>';
-      else ttBadge = '<span style="background:#FCE7F3;color:#9F1239;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">CHỜ DUYỆT</span>';
+      if (r.trang_thai === 'DA_DUYET') ttBadge = '<span class="nsh-nhan-tt dat">Đã duyệt</span>';
+      else if (r.trang_thai === 'TU_CHOI') ttBadge = '<span class="nsh-nhan-tt loi">Từ chối</span>';
+      else if (r.trang_thai === 'DA_HUY') ttBadge = '<span class="nsh-nhan-tt mo">Đã hủy</span>';
+      else ttBadge = '<span class="nsh-nhan-tt cho">Chờ duyệt</span>';
       
       const actions = `
-        ${r.trang_thai !== 'DA_DUYET' ? `<button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2DuyetDN('${r.id}','Đã duyệt')">✓ Duyệt</button>` : ''}
-        ${r.trang_thai !== 'TU_CHOI' ? `<button class="adm2-btn adm2-btn-sm" style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5" onclick="adm2DuyetDN('${r.id}','Từ chối')">✗ Từ chối</button>` : ''}
-        ${(r.trang_thai === 'DA_DUYET' || r.trang_thai === 'TU_CHOI') ? `<button class="adm2-btn adm2-btn-sm" style="background:#F3F4F6;color:#374151;border:1px solid #D1D5DB" onclick="adm2RevertDN('${r.id}')">↺ Đặt lại Chờ duyệt</button>` : ''}
+        ${r.trang_thai !== 'DA_DUYET' ? `<button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2DuyetDN('${r.id}','Đã duyệt')">Duyệt</button>` : ''}
+        ${r.trang_thai !== 'TU_CHOI' ? `<button class="adm2-btn adm2-btn-danger adm2-btn-sm" onclick="adm2DuyetDN('${r.id}','Từ chối')">Từ chối</button>` : ''}
+        ${(r.trang_thai === 'DA_DUYET' || r.trang_thai === 'TU_CHOI') ? `<button class="adm2-btn adm2-btn-secondary adm2-btn-sm" onclick="adm2RevertDN('${r.id}')">Đặt lại Chờ duyệt</button>` : ''}
       `;
       
-      const anh = r.anh_url ? `<a href="${adm2Esc(r.anh_url)}" target="_blank" style="display:inline-block;font-size:11px;color:#0EA5E9;margin-top:4px">Xem ảnh đính kèm</a>` : '';
-      const ghiChu = r.ghi_chu_duyet ? `<div style="background:#F9FAFB;border:1px solid color-mix(in srgb,#94A3B8 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#94A3B8 7%,transparent),color-mix(in srgb,#94A3B8 7%,transparent));padding:6px 8px;margin-top:6px;border-radius:4px;font-size:11px;line-height:1.4"><strong>QLNS:</strong> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
-      const nguoiDuyet = r.nguoi_duyet ? `<div style="font-size:10px;color:#9CA3AF;margin-top:4px">Người duyệt: <strong>${adm2Esc(r.nguoi_duyet)}</strong> · ${r.thoi_gian_duyet ? adm2FmtTime(r.thoi_gian_duyet) : ''}</div>` : '';
+      const anh = r.anh_url ? `<a class="adm2-anh" href="${adm2Esc(r.anh_url)}" target="_blank" rel="noopener" onclick="if(window.nsMoAnh){event.preventDefault();nsMoAnh(this.href)}">Xem ảnh đính kèm</a>` : '';
+      const ghiChu = r.ghi_chu_duyet ? `<div class="adm2-trich"><b>QLNS:</b> ${adm2Esc(r.ghi_chu_duyet)}</div>` : '';
+      const nguoiDuyet = r.nguoi_duyet ? `<small>Người duyệt: <b>${adm2Esc(r.nguoi_duyet)}</b> · ${r.thoi_gian_duyet ? adm2FmtTime(r.thoi_gian_duyet) : ''}</small>` : '';
       
       return `
-      <div class="adm2-row" id="adm2-dn-${r.id}" style="flex-direction:column;align-items:stretch;padding:12px;border:1px solid #E5E7EB;border-radius:10px;background:white;margin-bottom:8px">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
-          <div style="flex:1;min-width:0">
-            <div style="font-size:13px;font-weight:600;color:#0F172A">${adm2Esc(r.ma_nv)} · ${adm2Esc(r.loai_nghi || '')}</div>
-            <div style="font-size:11px;color:#6B7280;margin-top:2px">Nghỉ ngày: <strong>${adm2Esc(r.ngay_nghi)}</strong></div>
-            <div style="font-size:11px;color:#374151;margin-top:6px;padding:6px 8px;background:#F9FAFB;border-radius:6px;line-height:1.4">${adm2Esc(r.ly_do || 'Không có lý do')}</div>
-            ${anh}
-            ${ghiChu}
-            ${nguoiDuyet}
-          </div>
+      <div class="adm2-muc" id="adm2-dn-${r.id}">
+        <div class="adm2-muc-dau">
+          <span class="nsh-dong-chu"><b>${adm2Esc(r.ma_nv)} · ${adm2Esc(r.loai_nghi || '')}</b><span>Nghỉ ngày: ${adm2Esc(r.ngay_nghi)}</span></span>
           ${ttBadge}
         </div>
-        <div class="adm2-row-actions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${actions}</div>
+        <div class="adm2-trich">${adm2Esc(r.ly_do || 'Không có lý do')}</div>
+        ${anh}${ghiChu}${nguoiDuyet}
+        <div class="adm2-muc-nut">${actions}</div>
       </div>
     `;}).join('');
-  } catch (e) { el.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { el.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 async function adm2DuyetDN(id, quyetDinh){
   let lyDo = null;
   if (quyetDinh === 'Từ chối') {
-    lyDo = prompt('Lý do từ chối (bắt buộc):');
+    lyDo = await adm2Modal({ title:'Từ chối đơn nghỉ', sub:'Lý do từ chối (bắt buộc)', type:'prompt', placeholder:'Nhập lý do', okLabel:'Từ chối', danger:true });
+    if (lyDo === null) return;
     if(!lyDo || !lyDo.trim()) { adm2Toast('Cần nhập lý do', 'error'); return; }
   }
   try {
@@ -2168,7 +2033,7 @@ async function adm2DuyetDN(id, quyetDinh){
 }
 
 async function adm2RevertDN(id){
-  if(!confirm('Đặt lại đơn nghỉ này về trạng thái Chờ duyệt?')) return;
+  if (!(await appConfirm('Đặt lại đơn nghỉ này về trạng thái Chờ duyệt?', { title:'Đặt lại Chờ duyệt', okLabel:'Đặt lại' }))) return;
   try {
     // [v18.248] Qua hàm máy chủ (bảng don_nghi / lich_ca đã khóa ghi trực tiếp); chỉ đặt lại dòng lịch CÙNG NGÀY nghỉ
     const { data: r, error } = await supa.rpc('fn_admin_dat_lai_don_nghi', { p_admin: SESSION.ma, p_id: id });
@@ -2185,7 +2050,7 @@ async function adm2DetailLichCa(bodyEl) {
       .select('id, ma_nv, ten_nv_snapshot, ma_ch, ngay, gio_bat_dau, gio_ket_thuc, loai, trang_thai')
       .in('trang_thai',['CHO_DUYET','DA_GUI']).order('ngay').limit(100000);
     if (error) throw error;
-    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty">Không có lịch ca chờ duyệt</div>'; return; }
+    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">Không có lịch ca chờ duyệt</div>'; return; }
     bodyEl.innerHTML = data.map(r => `
       <div class="adm2-row">
         <div class="adm2-row-main">
@@ -2194,7 +2059,7 @@ async function adm2DetailLichCa(bodyEl) {
         </div>
       </div>
     `).join('');
-  } catch (e) { bodyEl.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 // ─── 2. TÀI KHOẢN ─────────────────────────────────────────
@@ -2208,14 +2073,14 @@ async function adm2SearchAcc() {
   const loai = document.getElementById('adm2-acc-loai').value;
   const el = document.getElementById('adm2-acc-list');
   // [v9.45] Khi kw rỗng → vẫn load tất cả (limit 200), search chỉ là lọc tiếp
-  el.innerHTML = '<div class="adm2-empty">Đang tải...</div>';
+  if (!el.querySelector('.adm2-row')) el.innerHTML = '<div class="adm2-empty nsh-trong">Đang tải...</div>';
   try {
     const data = await adm2Rpc('fn_admin_search_account', { p_admin: SESSION.ma, p_keyword: kw || '', p_loai: loai, p_limit: kw ? 100 : 200 });
     const list = data.data || [];
-    if (!list.length) { el.innerHTML = '<div class="adm2-empty">Không có dữ liệu</div>'; return; }
-    el.innerHTML = '<div class="adm2-detail" style="margin-top:0"><div class="adm2-detail-body" style="max-height:none">' +
+    if (!list.length) { el.innerHTML = '<div class="adm2-empty nsh-trong">Không có dữ liệu</div>'; return; }
+    el.innerHTML = '<div class="adm2-detail"><div class="adm2-detail-body">' +
       list.map(a => adm2AccRowHtml(a)).join('') + '</div></div>';
-  } catch (e) { el.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { el.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 // Actions cho tài khoản
@@ -2266,14 +2131,14 @@ async function adm2ActSetStatus(loai, ma, curStatus) {
 
 function adm2RefreshActive() {
   // Refresh whatever's open
-  if (ADM2.currentTab === 'taikhoan' && document.getElementById('adm2-acc-kw').value.trim()) adm2SearchAcc();
-  if (ADM2.currentTab === 'tongquan' && ADM2.activeDetail) adm2OpenDetail(ADM2.activeDetail);
+  if (ADM2.currentTab === 'taikhoan') adm2SearchAcc();
+  if (ADM2.currentTab === 'tongquan' && ADM2.activeDetail) { const k = ADM2.activeDetail; ADM2.activeDetail = null; adm2OpenDetail(k); }   // [v19] trước đây gọi lại cùng khoá → bảng tự đóng
 }
 
 // ─── 3. PHIÊN BH TAB ──────────────────────────────────────
 async function adm2LoadPhienDangMo() {
   const el = document.getElementById('adm2-phien-list');
-  el.innerHTML = '<div class="adm2-empty">Đang tải...</div>';
+  el.innerHTML = '<div class="adm2-empty nsh-trong">Đang tải...</div>';
   try {
     const { data, error } = await supa.from('phien_ban_hang')
       .select('id, ma_ch, ten_ch_snapshot, khu_vuc, ma_nv, ten_nv_snapshot, gio_mo, stt_trong_ngay, ngay')
@@ -2281,7 +2146,7 @@ async function adm2LoadPhienDangMo() {
     if (error) throw error;
     document.getElementById('adm2-phien-count').textContent = data.length;
     adm2RenderPhienMoList(data, el);
-  } catch (e) { el.innerHTML = '<div class="adm2-empty" style="color:#DC2626">Lỗi: '+adm2Esc(e.message)+'</div>'; }
+  } catch (e) { el.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
 function adm2StartPhienAutoRefresh() {
@@ -2363,8 +2228,8 @@ function cdmSetHuong(h){
   const roleMoi = isCtvNv ? 'Nhân viên' : 'CTV';
   const lblCu = document.getElementById('cdm-lbl-cu');
   const lblMoi = document.getElementById('cdm-lbl-moi');
-  if (lblCu) lblCu.textContent = 'MÃ CŨ (' + roleCu + ')';
-  if (lblMoi) lblMoi.textContent = 'MÃ MỚI (' + roleMoi + ')';
+  if (lblCu) lblCu.textContent = 'Mã cũ (' + roleCu + ')';
+  if (lblMoi) lblMoi.textContent = 'Mã mới (' + roleMoi + ')';
   const fFrom = document.getElementById('cdm-flow-from');
   const fTo = document.getElementById('cdm-flow-to');
   if (fFrom) fFrom.textContent = isCtvNv ? 'Cộng tác viên' : 'Nhân viên';
@@ -2419,11 +2284,9 @@ async function cdmShowCuSug(){
   ).slice(0, 15);
   if (!matched.length){ sug.style.display='none'; return; }
   sug.innerHTML = matched.map(nv =>
-    `<div onmousedown="event.preventDefault();cdmPickCu('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}','${nv.role||''}')"
-       style="padding:9px 12px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${escHtml(nv.ten_nv||'')}</div>
-      <div style="font-size:11px;color:#64748B">${escHtml(nv.ma_nv||'')}${nv.role && nv.role!=='NV' ? ' · '+escHtml(nv.role) : ''}</div>
+    `<div onmousedown="event.preventDefault();cdmPickCu('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}','${nv.role||''}')" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${escHtml(nv.ten_nv||'')}</div>
+      <div class="nsd-gy-phu">${escHtml(nv.ma_nv||'')}${nv.role && nv.role!=='NV' ? ' · '+escHtml(nv.role) : ''}</div>
     </div>`
   ).join('');
   sug.style.display='block';
@@ -2461,11 +2324,9 @@ async function cdmShowMoiSug(){
   ).slice(0, 15);
   if (!matched.length){ sug.style.display='none'; return; }
   sug.innerHTML = matched.map(nv =>
-    `<div onmousedown="event.preventDefault();cdmPickMoi('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}','${nv.role||''}')"
-       style="padding:9px 12px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${escHtml(nv.ten_nv||'')}</div>
-      <div style="font-size:11px;color:#64748B">${escHtml(nv.ma_nv||'')}${nv.role && nv.role!=='NV' ? ' · '+escHtml(nv.role) : ''}</div>
+    `<div onmousedown="event.preventDefault();cdmPickMoi('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}','${nv.role||''}')" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${escHtml(nv.ten_nv||'')}</div>
+      <div class="nsd-gy-phu">${escHtml(nv.ma_nv||'')}${nv.role && nv.role!=='NV' ? ' · '+escHtml(nv.role) : ''}</div>
     </div>`
   ).join('');
   sug.style.display='block';
@@ -2488,11 +2349,11 @@ async function cdmUpdatePreview(){
   if (!maCu || !maMoi){ pv.style.display='none'; return; }
   if (maCu === maMoi){
     pv.style.display='block';
-    pv.innerHTML = '<div style="color:#DC2626;font-weight:600">Mã cũ và mã mới giống nhau</div>';
+    pv.innerHTML = '<div class="nsd-chu-loi">Mã cũ và mã mới giống nhau</div>';
     return;
   }
   pv.style.display='block';
-  pv.innerHTML = '<div style="color:#64748B;font-size:12px">Đang đếm bản ghi...</div>';
+  pv.innerHTML = '<div class="nsh-muc-phu">Đang đếm bản ghi...</div>';
   try {
     const [cc, cb, dn, lc, pbh, tht] = await Promise.all([
       supa.from('cham_cong').select('id', {count:'exact', head:true}).eq('ma_nv', maCu),
@@ -2503,24 +2364,13 @@ async function cdmUpdatePreview(){
       supa.from('tong_hop_thang').select('ma_nv', {count:'exact', head:true}).eq('ma_nv', maCu)
     ]);
     const tong = (cc.count||0)+(cb.count||0)+(dn.count||0)+(lc.count||0)+(pbh.count||0)+(tht.count||0);
+    const _o = (n, chu) => `<div><b>${n||0}</b><span>${chu}</span></div>`;
     pv.innerHTML = `
-      <div style="font-weight:600;color:#0F172A;margin-bottom:8px;font-size:12.5px">
-        Mã số sẽ chuyển từ <code style="background:#fff;padding:2px 6px;border-radius:4px;color:#DC2626">${escHtml(maCu)}</code>
-        → <code style="background:#fff;padding:2px 6px;border-radius:4px;color:#16A34A">${escHtml(maMoi)}</code>:
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11.5px">
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${cc.count||0}</b> chấm công</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${cb.count||0}</b> cảnh báo</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${dn.count||0}</b> đơn nghỉ</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${lc.count||0}</b> lịch ca</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${pbh.count||0}</b> phiên bán hàng</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${tht.count||0}</b> tổng hợp tháng</div>
-      </div>
-      <div style="margin-top:8px;font-size:11.5px;color:#475569">
-        + các bảng phụ (BXH, checklist, thông báo, ...). <b>Tổng ~${tong}+</b> bản ghi.
-      </div>`;
+      <div class="nsd-xem-ten">Mã số sẽ chuyển từ <b>${escHtml(maCu)}</b> → <b>${escHtml(maMoi)}</b>:</div>
+      <div class="nsd-cap ba">${_o(cc.count,'chấm công')}${_o(cb.count,'cảnh báo')}${_o(dn.count,'đơn nghỉ')}${_o(lc.count,'lịch ca')}${_o(pbh.count,'phiên bán hàng')}${_o(tht.count,'tổng hợp tháng')}</div>
+      <div class="nsh-muc-phu">+ các bảng phụ (BXH, checklist, thông báo, ...). <b>Tổng ~${tong}+</b> bản ghi.</div>`;
   } catch(e){
-    pv.innerHTML = '<div style="color:#DC2626;font-size:12px">Lỗi đếm preview: '+escHtml(e.message||'')+'</div>';
+    pv.innerHTML = '<div class="nsd-chu-loi">Lỗi đếm preview: '+escHtml(e.message||'')+'</div>';
   }
 }
 
@@ -2567,24 +2417,13 @@ async function cdmConfirm(){
     const rs = document.getElementById('cdm-result');
     rs.style.display = 'block';
     rs.innerHTML = `
-      <div style="background:#F0FDF4;border:1.5px solid #16A34A;border-radius:10px;padding:14px">
-        <div style="font-weight:600;color:#15803D;font-size:14px;margin-bottom:8px">✓ Chuyển đổi thành công</div>
-        <div style="font-size:12.5px;color:#0F172A;margin-bottom:10px;line-height:1.6">
-          <b>${escHtml(data.ten_cu||'')}</b> (<code>${escHtml(data.ma_cu||'')}</code>)
-          → <b>${escHtml(data.ten_moi||'')}</b> (<code>${escHtml(data.ma_moi||'')}</code>)<br>
-          Lúc: ${escHtml(data.thoi_gian||'')} bởi ${escHtml(data.admin||'')}
-        </div>
-        <div style="font-weight:600;color:#475569;font-size:11.5px;margin-bottom:6px">Chi tiết bản ghi đã chuyển (tổng: ${tong}):</div>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;font-size:11.5px">
-          ${Object.entries(c).map(([k,v]) => 
-            `<div style="background:#fff;padding:5px 8px;border-radius:5px;border:1px solid #DCFCE7">
-              <code style="color:#475569">${escHtml(k)}</code>: <b>${v}</b>
-            </div>`
-          ).join('')}
-        </div>
-        <div style="margin-top:10px;font-size:11.5px;color:#15803D;background:#fff;padding:8px;border-radius:6px">
-          Mã <code>${escHtml(data.ma_cu||'')}</code> đã được đánh dấu <code>DA_CHUYEN_MA</code> + ghi chú lịch sử.
-        </div>
+      <div class="nsh-the">
+        <div class="nsh-bao dat"><div><b>Chuyển đổi thành công</b><br>
+          <b>${escHtml(data.ten_cu||'')}</b> (${escHtml(data.ma_cu||'')}) → <b>${escHtml(data.ten_moi||'')}</b> (${escHtml(data.ma_moi||'')})<br>
+          Lúc: ${escHtml(data.thoi_gian||'')} bởi ${escHtml(data.admin||'')}</div></div>
+        <div class="nsd-tieu">Chi tiết bản ghi đã chuyển (tổng: ${tong}):</div>
+        ${Object.entries(c).map(([k,v]) => `<div class="nsd-dg"><span>${escHtml(k)}</span><b>${v}</b></div>`).join('')}
+        <p class="nsh-muc-phu">Mã ${escHtml(data.ma_cu||'')} đã được đánh dấu DA_CHUYEN_MA + ghi chú lịch sử.</p>
       </div>`;
     showToast('✓ Đã chuyển ' + tong + ' bản ghi', 'ok');
     document.getElementById('cdm-cu-inp').value = '';
@@ -2599,9 +2438,7 @@ async function cdmConfirm(){
     showToast('Lỗi: ' + (e.message || e), 'err');
     const rs = document.getElementById('cdm-result');
     rs.style.display = 'block';
-    rs.innerHTML = `<div style="background:#FEF2F2;border:1.5px solid #DC2626;border-radius:10px;padding:12px;color:#991B1B;font-size:12.5px">
-      <b>✗ Lỗi chuyển đổi:</b><br>${escHtml(e.message || String(e))}
-    </div>`;
+    rs.innerHTML = `<div class="nsh-bao loi"><div><b>Lỗi chuyển đổi:</b><br>${escHtml(e.message || String(e))}</div></div>`;
   } finally {
     if (btn){ btn.disabled = false; btn.textContent = 'Chuyển đổi'; btn.style.opacity = '1'; }
   }

@@ -15,6 +15,125 @@ function _tnHasVal(v){ if(v==null||v==='') return false; if(typeof v==='number')
 function _tnGio(v){ const n=_tnNum(v); return n? n.toLocaleString('vi-VN',{maximumFractionDigits:1})+' giờ' : ''; }
 function _tnMaskStk(v){ const s=String(v||'').replace(/\s/g,''); return s.length>4 ? '•••• '+s.slice(-4) : s; }
 
+// ═══ [v19] KHUÔN DÙNG CHUNG cho TN · Tạm ứng · Hoa hồng (chỉ dựng HTML, không có logic) ═══
+// Ba phân hệ gọi cùng các hàm này nên màn nhân viên giống hệt nhau, màn quản lý giống hệt nhau.
+const TC=(function(){
+  const P={
+    khoa:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    dat:'<path d="M20 6L9 17l-5-5"/>',
+    phieu:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+    loi:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16.200v.1"/>',
+    dongbo:'<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.510 9a9 9 0 0 1 14.850-3.360L23 10M1 14l4.640 4.360A9 9 0 0 0 20.490 15"/>',
+    tep:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+    chinh:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    xoa:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+    lai:'<path d="M1 4v6h6"/><path d="M3.510 15a9 9 0 1 0 2.130-9.360L1 10"/>',
+    dong:'<path d="M18 6L6 18M6 6l12 12"/>',
+    mui:'<path d="M9 18l6-6-6-6"/>',
+    chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
+  };
+  const ic=(n,c)=>'<svg'+(c?' class="'+c+'"':'')+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';
+  const e=s=>_tnEsc(s);
+  const nhan=(loai,t)=>'<span class="nsh-nhan-tt '+loai+'">'+t+'</span>';
+  const o={ic:ic,nhan:nhan};
+  // ── trạng thái trống / lỗi / đang tải ──
+  o.trong=(t,s,h)=>'<div class="nsh-the"><div class="nsh-trong">'+ic(h||'phieu')+'<b>'+t+'</b>'+(s?e(s):'')+'</div></div>';
+  o.loi=t=>o.trong(e(t),'','loi');
+  o.dangTai=()=>'<div class="nsh-the"><div class="nsh-trong"><span class="tc-quay"></span>Đang tải...</div></div>';
+  // Đổi kỳ: còn nội dung cũ thì giữ và làm mờ, chưa có mới hiện "Đang tải"
+  o.cho=w=>{ if(!w) return; if(w.querySelector('.tc-phieu')) w.classList.add('tc-mo-di'); else w.innerHTML=o.dangTai(); };
+  o.xong=w=>{ if(w) w.classList.remove('tc-mo-di'); };
+  // ── cổng mật khẩu ──
+  o.cong=c=>'<div class="nsh-the tc-cong"><div class="tc-cong-ic">'+ic('khoa')+'</div><h3>'+c.ten+'</h3><p>'+c.mo+'</p>'+
+    '<div class="nsh-truong"><label for="'+c.id+'">Mật khẩu</label><input id="'+c.id+'" class="nsh-o" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')'+c.fn+'()"></div>'+
+    '<div id="'+c.err+'" class="tc-loi" role="alert"></div><button class="nsh-nut full tc-nut-mo" onclick="'+c.fn+'()">'+c.nut+'</button></div>';
+  // ── màn nhân viên ──
+  o.ky=(list,ky,fn)=>'<div class="nsh-chips" role="group" aria-label="Chọn kỳ">'+list.map(k=>'<button class="nsh-chip tn-ky-chip'+(k.ky===ky?' on':'')+'" data-ky="'+e(k.ky)+'" onclick="'+fn+'(\''+k.ky+'\')">'+e(k.ten||k.ky)+'</button>').join('')+'</div>';
+  o.chonKy=(goc,ky)=>document.querySelectorAll('#'+goc+' .tn-ky-chip').forEach(c=>c.classList.toggle('on',c.getAttribute('data-ky')===ky));
+  o.dau=(ten,phu,daXN)=>'<div class="tc-ph-dau"><div><div class="tc-ph-ten">'+ten+'</div>'+(phu?'<div class="tc-ph-phu">'+phu+'</div>':'')+'</div>'+
+    (daXN==null?'':daXN?nhan('dat','Đã xác nhận'):nhan('','Đang mở'))+'</div>';
+  o.tien=(l,so,phu)=>'<div class="tc-tien"><div class="tc-tien-chinh"><span>'+l+'</span><b>'+so+' <i>₫</i></b></div>'+
+    (phu.length?'<div class="tc-tien-phu">'+phu.map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>':'')+'</div>';
+  o.ai=ds=>'<div class="tc-ai">'+ds.map(x=>'<div><span>'+e(x[0])+'</span><b>'+(e(x[1])||'—')+'</b></div>').join('')+'</div>';
+  o.tren=(tien,ai)=>'<div class="tc-tren">'+tien+ai+'</div>';
+  // Nhóm dòng của phiếu. c.mo = số nhóm mở sẵn · c.tongRieng = giữ nhóm chỉ có dòng tổng · c.cong = tính nhóm "sum"
+  o.nhom=(d,groups,chuan,c)=>{
+    const M=[];
+    (groups||[]).filter(g=>!(g&&g.header)).forEach((g,gi)=>{
+      if(g.hidden) return;
+      const het=(g.rows||[]).map(chuan), co=!!(c.cong&&g.sum);
+      const rows=het.filter(r=>_tnHasVal(d[r.key])||r.fmt==='num0'||r.showZero);
+      if(!rows.length&&!(c.tongRieng&&(g.total||co))) return;
+      const am=g.neg?'−':''; let tong='';
+      if(g.total) tong=am+_tnMoney(d[g.total]);
+      else if(co) tong=am+_tnMoney(het.reduce((s,r)=>s+(r.fmt==='money'&&!r.noSum?_tnNum(d[r.key]):0),0));
+      const soTong=tong?'<b class="tc-nh-so'+(g.neg?' am':'')+'">'+tong+'</b>':'';
+      if(!rows.length){ M.push([1,'<div class="tc-nh tong"><div class="tc-nh-dau"><span>'+e(g.name)+'</span>'+soTong+'</div></div>']); return; }
+      const mo=gi<c.mo;
+      M.push([mo?rows.length+1.3:1.3,'<div class="tc-nh'+(mo?' open':'')+'"><button class="tc-nh-dau" aria-expanded="'+mo+'" onclick="TC.gap(this)">'+ic('mui','tc-nh-mui')+'<span>'+e(g.name)+'</span>'+soTong+'</button><div class="tc-nh-than">'+
+        rows.map(r=>{ const v=d[r.key], f=r.fmt;
+          const t=f==='money'?am+_tnMoney(v):f==='gio'?_tnGio(v):f==='stk'?_tnMaskStk(v):f==='num0'?String(Math.round(_tnNum(v))):e(v);
+          return '<div class="tc-dg"><span>'+e(r.label)+'</span><b class="'+(f==='txt'?'chu':'')+(g.neg&&f==='money'?' am':'')+'">'+t+'</b></div>'; }).join('')+'</div></div>']);
+    });
+    if(!M.length) return '';
+    // Máy tính: chia 2 cột cân theo số dòng, mở/gập không làm nhóm nhảy cột
+    const nua=M.reduce((s,m)=>s+m[0],0)/2; let n=0,A='',B='';
+    M.forEach((m,i)=>{ if(M.length<3||i===0||n+m[0]/2<=nua) A+=m[1]; else B+=m[1]; n+=m[0]; });
+    return '<div class="tc-nhoms'+(B?'':' mot')+'"><div>'+A+'</div>'+(B?'<div>'+B+'</div>':'')+'</div>';
+  };
+  o.gap=b=>{ const m=b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded',m); };
+  o.luuY=(dau,dong)=>'<div class="tc-luuy"><b>'+dau+'</b><ul>'+dong.map(x=>'<li>'+x+'</li>').join('')+'</ul><div>Trân trọng!</div></div>';
+  o.traoDoi=(list,gio)=>(!list||!list.length)?'':'<div class="tc-td"><div class="nsh-nhan">Trao đổi</div>'+list.map(m=>'<div class="tc-tin '+(m.nguoi==='NV'?'nv':'ad')+'">'+e(m.noiDung)+'<small>'+(m.nguoi==='NV'?'Bạn':'Quản trị')+' · '+e(gio(m.luc))+'</small></div>').join('')+'</div>';
+  o.chan=c=>'<div class="tc-ph-chan">'+
+    (c.luc?'<div class="nsh-bao dat">'+ic('dat')+'<span>Bạn đã xác nhận lúc '+e(c.luc)+'</span></div>':'')+
+    '<div class="nsh-hang-nut"><button class="nsh-nut phu" onclick="'+c.bat+'">Gửi ý kiến</button>'+(c.luc?'':'<button class="nsh-nut" onclick="'+c.xn+'">Đã xem &amp; xác nhận</button>')+'</div>'+
+    '<div id="'+c.id+'" class="tc-yk" style="display:none"><textarea id="'+c.id+'-inp" class="nsh-o" aria-label="Ý kiến" placeholder="'+c.goi+'"></textarea><button class="nsh-nut" onclick="'+c.gui+'">Gửi</button></div>'+c.td+'</div>';
+  // ── hộp nổi ──
+  o.hop=(id,dong)=>{ let ov=document.getElementById(id); if(!ov){ ov=document.createElement('div'); ov.id=id; ov.className='nsh-nen tc-ov'; ov.onclick=ev=>{ if(ev.target===ov) dong(); }; document.body.appendChild(ov); } return ov; };
+  o.hopPhieu=(ten,fn,than)=>'<div class="nsh-hop" role="dialog" aria-modal="true"><div class="nsh-hop-dau"><h3>'+ten+'</h3><button class="nsh-icon" onclick="'+fn+'" aria-label="Đóng">'+ic('dong')+'</button></div><div class="nsh-hop-than"><div class="tc-phieu">'+than+'</div></div></div>';
+  // ── màn quản lý ──
+  o.thanhKy=(list,ky,fn,cfg)=>(!list.length&&!cfg)?'':'<div class="tc-thanh">'+
+    (list.length?'<div class="nsh-truong"><label>Kỳ đang xem</label><select class="nsh-o" onchange="'+fn+'(this.value)">'+list.map(k=>'<option value="'+e(k.ky)+'"'+(k.ky===ky?' selected':'')+'>'+e(k.ten||k.ky)+'</option>').join('')+'</select></div>':'')+
+    (cfg?'<button class="nsh-nut phu" onclick="'+cfg+'" title="Cấu hình cột dữ liệu & hiển thị phiếu">'+ic('chinh')+'Cấu hình</button>':'')+'</div>';
+  // c: {p tiền tố id, ten, mo, thang, giua, dongBo, nhap, moSan}
+  o.dongBo=c=>'<details class="nsh-the tc-db"'+(c.moSan?' open':'')+'><summary><span class="nsh-dong-ic">'+ic('dongbo')+'</span><span class="nsh-dong-chu"><b>'+c.ten+'</b></span>'+ic('mui','nsh-mui')+'</summary>'+
+    '<div class="tc-db-than"><p class="nsh-muc-phu">'+c.mo+'</p><div class="tc-o">'+
+      '<div class="nsh-truong full"><label for="'+c.p+'-sync-month">'+c.nhanThang+'</label><input id="'+c.p+'-sync-month" class="nsh-o" type="month" value="'+c.thang+'"></div>'+c.giua+'</div>'+
+    '<label class="tc-tich"><input type="checkbox" id="'+c.p+'-sync-replace" checked><span><b>Thay dữ liệu cũ</b> — '+c.thay+'</span></label>'+
+    '<div class="nsh-hang-nut"><label class="nsh-nut'+(c.dongBo?' phu':'')+'">'+ic('tep')+'Tải Excel/CSV<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="'+c.nhap+'(this)"></label>'+
+      (c.dongBo?'<button class="nsh-nut" onclick="'+c.dongBo+'()">'+ic('dongbo')+'Đồng bộ ngay</button>':'')+'</div></div></details>';
+  o.secret=id=>'<div class="nsh-truong full"><label for="'+id+'">Secret (không lưu)</label><input id="'+id+'" class="nsh-o" type="password" placeholder="Nhập secret" autocomplete="off"></div>';
+  o.so=(n,l,chon,cho,fn)=>'<button type="button" class="nsh-so tc-so'+(chon?' on':'')+(cho?' cho':'')+'" aria-pressed="'+!!chon+'" onclick="'+fn+'"><span>'+l+'</span><b>'+n+'</b></button>';
+  o.gat=(on,fn,ten)=>'<button type="button" class="tc-gat'+(on?' on':'')+'" role="switch" aria-checked="'+!!on+'" aria-label="'+e(ten)+'" '+(fn?'onclick="'+fn+'"':'disabled title="Đang mở tất cả"')+'></button>';
+  o.o=(nhanO,inp,full,an)=>'<div class="nsh-truong'+(full?' full':'')+(an?' tc-an':'')+'"><label>'+nhanO+'</label>'+inp+'</div>';
+  // c: {p, on, bat, st, dur, them}
+  o.moPhieu=c=>'<div class="nsh-the"><div class="tc-mo"><div><b>Mở tất cả kỳ này</b>'+c.st+'</div>'+o.gat(c.on,c.bat,'Mở tất cả kỳ này')+'</div><div class="tc-o">'+
+    o.o('Thời hạn mở','<select id="'+c.p+'-openall-dur" class="nsh-o" onchange="'+c.dur+'(this.value)"><option value="0">Vĩnh viễn</option><option value="24">Trong 24 giờ</option><option value="72">Trong 3 ngày</option><option value="168">Trong 7 ngày</option><option value="date">Đến ngày…</option></select>')+
+    o.o('Tự ẩn lúc','<input id="'+c.p+'-openall-date" type="datetime-local" class="nsh-o">',true,true)+c.them+'</div></div>';
+  o.anNgay=(id,v)=>{ const d=document.getElementById(id); if(d) d.parentElement.classList.toggle('tc-an',v!=='date'); };
+  o.tinhTrang=(eff,den,id)=>!eff?nhan('mo','Đang ẩn với NV'):!den?nhan('dat','Đang mở · vĩnh viễn'):(den.getTime()-Date.now()<=0)?nhan('mo','Đã hết hạn (ẩn)')
+    :'<span class="nsh-nhan-tt dat"'+(id?' id="'+id+'" data-den="'+den.toISOString()+'"':'')+'>Đang mở…</span>';
+  o.loc=(p,q,ch,chSet,fn)=>'<div class="nsh-loc tc-loc"><input id="'+p+'-ad-search" type="search" class="nsh-o tim full" aria-label="Tìm nhân viên" placeholder="Tìm tên hoặc mã nhân viên…" value="'+e(q||'')+'" oninput="'+fn+'()">'+
+    '<select id="'+p+'-ad-ch" class="nsh-o" aria-label="Lọc cửa hàng" onchange="'+fn+'()"><option value="">Tất cả cửa hàng ('+chSet.length+')</option>'+chSet.map(x=>'<option value="'+e(x)+'"'+(ch===x?' selected':'')+'>'+e(x)+'</option>').join('')+'</select></div>';
+  o.bang=(dau,than)=>'<div class="nsh-bang-khung tc-bang-khung"><table class="nsh-bang tc-bang"><thead><tr>'+dau+'</tr></thead><tbody>'+than+'</tbody></table></div>';
+  // c: {ten, ma, ch, tien, nhan, gat, mo}
+  o.hang=c=>'<tr class="tc-h"><td class="trai"><button class="tc-ten" onclick="'+c.mo+'" title="Xem phiếu"><b>'+e(c.ten)+'</b><small>'+e(c.ma)+'</small></button></td><td class="tc-ch">'+e(c.ch||'—')+'</td><td class="tien">'+c.tien+'</td><td class="tc-tt">'+c.nhan+'</td><td class="tc-g">'+c.gat+'</td></tr>';
+  o.hangYk=(p,id,ten,moi,fn)=>'<tr class="tc-h-yk"><td colspan="5" class="trai"><button class="tc-yk-mo" onclick="'+fn+'(\''+id+'\',this)">'+ic('chat')+'<span>Xem &amp; trả lời ý kiến của '+e(ten)+'</span>'+(moi?nhan('cho','mới'):'')+ic('mui','tc-nh-mui')+'</button><div class="tc-yk-than" id="'+p+'-thr-'+id+'" style="display:none"></div></td></tr>';
+  o.traLoi=(id,fn)=>'<div class="tc-yk"><textarea class="nsh-o" id="'+id+'" aria-label="Trả lời nhân viên" placeholder="Trả lời nhân viên..."></textarea><button class="nsh-nut" onclick="'+fn+'">Gửi trả lời</button></div>';
+  // Nhãn trạng thái một phiếu — một cách gọi cho cả ba phân hệ
+  o.tt=p=>{
+    if(p.coYkien) return p.chuaTraLoi?nhan('cho','Có ý kiến'):nhan('dat','Đã phản hồi');
+    const s=p.trangThai; if(s==='AN') return nhan('mo','Chưa mở'); if(s==='MO') return nhan('mo','Đã mở'); if(s==='CO_YKIEN') return nhan('cho','Có ý kiến'); if(s==='HOAN_TAT') return nhan('dat','Hoàn tất');
+    if(p.xacNhanLuc||s==='DA_XAC_NHAN') return nhan('dat','Đã xác nhận');
+    if(p.xemLuc||s==='DA_XEM') return nhan('','Đã xem');
+    return nhan('mo',s?e(s):'Chưa xem'); };
+  o.xoa=(ky,f1,f2)=>'<div class="nsh-the tc-xoa"><div class="nsh-muc-ten">Vùng xóa dữ liệu · kỳ '+e(ky||'')+'</div><p class="nsh-muc-phu">Thao tác không hoàn tác được.</p>'+
+    '<div class="tc-xoa-d"><div class="nsh-dong-chu"><b>Xóa phản hồi NV</b><span>Reset "đã xem/xác nhận" + xóa ý kiến</span></div><button class="nsh-nut nguy-phu" onclick="'+f1+'()">'+ic('lai')+'Xóa phản hồi</button></div>'+
+    '<div class="tc-xoa-d"><div class="nsh-dong-chu"><b>Xóa toàn bộ dữ liệu kỳ</b><span>Xóa sạch phiếu để nạp lại từ đầu</span></div><button class="nsh-nut nguy" onclick="'+f2+'()">'+ic('xoa')+'Xóa dữ liệu</button></div></div>';
+  return o;
+})();
+window.TC=TC;
+
 // ─── Nhóm hiển thị phiếu (chỉ render dòng có giá trị) ───
 // [v18.185] Layout phiếu lương MỚI theo mẫu in I–X (format 61 cột).
 //   - sum:true → TỔNG nhóm = cộng các dòng 'money' (bỏ dòng có cờ noSum=phần tử thứ 5).
@@ -65,22 +184,14 @@ function tnInitPage(){
 }
 function tnRenderGate(){
   const root=document.getElementById('tn-body'); if(!root) return;
-  root.innerHTML =
-    '<div class="tn-gate">'+
-      '<div class="tn-gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>'+
-      '<div class="tn-gate-t">Xác thực để xem</div>'+
-      '<div class="tn-gate-s">Nhập lại mật khẩu đăng nhập để mở thông tin của bạn.</div>'+
-      '<input id="tn-pw" class="tn-inp" type="password" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')tnVerify()">'+
-      '<div id="tn-gate-err" class="tn-err"></div>'+
-      '<button class="tn-btn-ok" onclick="tnVerify()">Mở thông tin</button>'+
-    '</div>';
+  root.innerHTML=TC.cong({id:'tn-pw',err:'tn-gate-err',fn:'tnVerify',ten:'Xác thực để xem',mo:'Nhập lại mật khẩu đăng nhập để mở thông tin của bạn.',nut:'Mở thông tin'});
   setTimeout(()=>{const i=document.getElementById('tn-pw'); if(i)i.focus();},60);
 }
 function tnVerify(){
   const inp=document.getElementById('tn-pw'); const pw=inp?inp.value.trim():'';
   const err=document.getElementById('tn-gate-err');
   if(!pw){ if(err)err.textContent='Vui lòng nhập mật khẩu.'; return; }
-  const btn=document.querySelector('.tn-gate .tn-btn-ok'); if(btn){btn.disabled=true;btn.textContent='Đang xác thực...';}
+  const btn=document.querySelector('#tn-body .tc-nut-mo'); if(btn){btn.disabled=true;btn.textContent='Đang xác thực...';}
   supa.rpc('fn_tn_my_kylist',{p_ma:TN.ma,p_password:pw}).then(({data,error})=>{
     if(btn){btn.disabled=false;btn.textContent='Mở thông tin';}
     if(error||!data||!data.success){ if(err)err.textContent=(data&&data.error)||'Xác thực thất bại.'; return; }
@@ -94,76 +205,39 @@ function tnAfterVerify(){
 }
 function tnRenderShell(){
   const root=document.getElementById('tn-body'); if(!root) return;
-  if(!TN.kyList.length){
-    root.innerHTML='<div class="tn-empty"><div class="tn-empty-ic">📭</div><div>Chưa có kỳ nào được mở cho bạn.</div><div class="tn-empty-s">Khi có thông tin mới, mục này sẽ hiển thị.</div></div>';
-    return;
-  }
+  if(!TN.kyList.length){ root.innerHTML=TC.trong('Chưa có kỳ nào được mở cho bạn.','Khi có thông tin mới, mục này sẽ hiển thị.'); return; }
   if(!TN.ky || !TN.kyList.find(k=>k.ky===TN.ky)) TN.ky=TN.kyList[0].ky;
-  const chips=TN.kyList.map(k=>'<button class="tn-ky-chip'+(k.ky===TN.ky?' on':'')+'" onclick="tnLoadKy(\''+k.ky+'\')">'+_tnEsc(k.ten||k.ky)+'</button>').join('');
-  root.innerHTML='<div class="tn-ky-bar">'+chips+'</div><div id="tn-slip-wrap"><div class="tn-loading">Đang tải...</div></div>';
+  root.innerHTML=TC.ky(TN.kyList,TN.ky,'tnLoadKy')+'<div id="tn-slip-wrap"></div>';
   tnLoadKy(TN.ky);
 }
 function tnLoadKy(ky){
   TN.ky=ky;
-  document.querySelectorAll('.tn-ky-chip').forEach(c=>c.classList.toggle('on', c.textContent && TN.kyList.find(k=>k.ky===ky) && c.getAttribute('onclick').indexOf("'"+ky+"'")>=0));
-  const wrap=document.getElementById('tn-slip-wrap'); if(wrap)wrap.innerHTML='<div class="tn-loading">Đang tải...</div>';
+  TC.chonKy('tn-body',ky);
+  const wrap=document.getElementById('tn-slip-wrap'); TC.cho(wrap);
   supa.rpc('fn_tn_my_phieu',{p_ma:TN.ma,p_password:TN.pw,p_ky:ky}).then(({data,error})=>{
-    if(error||!data||!data.success){ if(wrap)wrap.innerHTML='<div class="tn-empty">'+_tnEsc((data&&data.error)||'Không tải được phiếu.')+'</div>'; return; }
+    if(TN.ky!==ky) return;   // đã bấm sang kỳ khác → bỏ kết quả về muộn
+    TC.xong(wrap);
+    if(error||!data||!data.success){ if(wrap)wrap.innerHTML=TC.loi((data&&data.error)||'Không tải được phiếu.'); return; }
     TN.phieu=data; tnRenderPhieu();
-  }).catch(()=>{ if(wrap)wrap.innerHTML='<div class="tn-empty">Lỗi kết nối.</div>'; });
+  }).catch(()=>{ if(TN.ky!==ky) return; TC.xong(wrap); if(wrap)wrap.innerHTML=TC.loi('Lỗi kết nối.'); });
 }
 // [refactor] Thân phiếu (head+who+hero+nhóm) — DÙNG CHUNG cho NV (tnRenderPhieu) và
 // modal admin xem phiếu NV (tnAdminPhieuModal). Chỉ-đọc, không gồm nút hành động.
 function _tnSlipCore(p, d, groupsOverride){
-  const daXN = !!p.xacNhanLuc;
   const GROUPS = groupsOverride || tnGroups();
   const headerG = (GROUPS||[]).find(g=>g&&g.header);   // [v18.144] khối "Thông tin nhân viên" cấu hình được
-  let h='';
-  // head
-  h+='<div class="tn-slip-head"><div><div class="tn-kicker">TN · Kỳ '+_tnEsc((p.ky||'').replace('-','/'))+'</div>'+
-     '<div class="tn-slip-title">Phiếu kỳ '+_tnEsc(p.kyTen||p.ky)+'</div>'+
-     (p.ngayChi?'<div class="tn-paydate"><span class="tn-gold-dot"></span>Ngày chi lương: '+_tnDate(p.ngayChi)+'</div>':'')+'</div>'+
-     '<span class="tn-chip '+(daXN?'ok':'live')+'"><span class="tn-dot"></span>'+(daXN?'Đã xác nhận':'Đang mở')+'</span></div>';
-  // who — [v18.144] từ nhóm header (admin chỉnh được); config cũ chưa có nhóm header → khối cố định như cũ.
-  if(!headerG){
-    h+='<div class="tn-who">'+
-       _tnWho('Họ và tên', d.ho_ten)+ _tnWho('Mã nhân viên', (d.ma_nv||'')+(d.ma_ns?' · '+d.ma_ns:''))+
-       _tnWho('Cửa hàng', (d.cua_hang||'')+(d.ma_ch?' · '+d.ma_ch:''))+ _tnWho('Chức vụ', d.chuc_vu)+
-       _tnWho('Vào làm', _tnDate(d.ngay_vao_lam))+ _tnWho('Thâm niên', d.tham_nien)+ '</div>';
-  } else if(!headerG.hidden){
-    h+='<div class="tn-who">'+ (headerG.rows||[]).map(_tnNormRow).map(function(r){ return _tnWho(r.label, _tnHeaderVal(d, r.key)); }).join('') +'</div>';
-  }
-  // hero THỰC LÃNH
-  h+='<div class="tn-hero"><div class="tn-hero-main"><div class="tn-hero-lbl">Thực lãnh kỳ này</div>'+
-     '<div class="tn-hero-num">'+_tnMoney(d.tong_thuc_lanh)+' <span>₫</span></div></div>'+
-     '<div class="tn-hero-sub">'+
-       ( _tnHasVal(d.thuc_nhan_ck) ? '<div><div class="l">Chuyển khoản</div><div class="n">'+_tnMoney(d.thuc_nhan_ck)+'</div></div>':'')+
-       ( _tnHasVal(d.thuc_nhan_tm) ? '<div><div class="l">Nhận tại cửa hàng</div><div class="n">'+_tnMoney(d.thuc_nhan_tm)+'</div></div>':'')+
-     '</div></div>';
-  // groups — [Cấu hình phiếu] ưu tiên cấu hình admin (SLIPCFG.resolveGroups), fallback TN_GROUPS.
-  //   Hỗ trợ dòng dạng tuple [key,label,fmt] (mặc định) LẪN object {key,label,fmt,showZero} (cấu hình).
-  (GROUPS||[]).filter(function(g){return !(g&&g.header);}).forEach((g,gi)=>{   // [v18.144] header render riêng ở khối who
-    if(g.hidden) return;                       // nhóm bị ẩn trong cấu hình
-    const grows=(g.rows||[]).map(_tnNormRow);
-    // Dòng num0/showZero LUÔN hiện (=0 ghi "0"); còn lại chỉ hiện khi có giá trị.
-    const rows=grows.filter(r=>_tnHasVal(d[r.key]) || r.fmt==='num0' || r.showZero);
-    if(!rows.length && !g.total && !g.sum) return;   // nhóm total-only (VIII/IX) vẫn hiện
-    const open = gi<3;
-    let totalTxt='';
-    if(g.total){ totalTxt=(g.neg?'−':'')+_tnMoney(d[g.total]); }
-    else if(g.sum){ var _s=0; grows.forEach(function(r){ if(r.fmt==='money' && !r.noSum) _s+=_tnNum(d[r.key]); }); totalTxt=(g.neg?'−':'')+_tnMoney(_s); }
-    h+='<div class="tn-grp'+(open?' open':'')+'" style="--ga:'+(g.accent||'#1E5F63')+'">'+
-       '<button class="tn-grp-head" onclick="tnTg(this)"><span class="tn-grp-dot"></span><span class="tn-grp-name">'+_tnEsc(g.name)+'</span>'+
-       '<span class="tn-grp-meta'+(g.neg?' neg':'')+'">'+totalTxt+'<svg class="tn-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>'+
-       '<div class="tn-grp-rows">';
-    rows.forEach(r=>{
-      const key=r.key, lbl=r.label, fmt=r.fmt; const raw=d[key];
-      let val = fmt==='money'?( (g.neg?'−':'')+_tnMoney(raw) ) : fmt==='gio'?_tnGio(raw) : fmt==='stk'?_tnMaskStk(raw) : fmt==='num0'?String(Math.round(_tnNum(raw))) : _tnEsc(raw);
-      h+='<div class="tn-row"><span class="k">'+_tnEsc(lbl)+'</span><span class="v'+(g.neg&&fmt==='money'?' neg':'')+'">'+val+'</span></div>';
-    });
-    h+='</div></div>';
-  });
-  return h;
+  // [v18.144] từ nhóm header (admin chỉnh được); config cũ chưa có nhóm header → khối cố định như cũ.
+  let ai='';
+  if(!headerG) ai=TC.ai([['Họ và tên',d.ho_ten],['Mã nhân viên',(d.ma_nv||'')+(d.ma_ns?' · '+d.ma_ns:'')],
+    ['Cửa hàng',(d.cua_hang||'')+(d.ma_ch?' · '+d.ma_ch:'')],['Chức vụ',d.chuc_vu],['Vào làm',_tnDate(d.ngay_vao_lam)],['Thâm niên',d.tham_nien]]);
+  else if(!headerG.hidden) ai=TC.ai((headerG.rows||[]).map(_tnNormRow).map(r=>[r.label,_tnHeaderVal(d,r.key)]));
+  const phu=[];
+  if(_tnHasVal(d.thuc_nhan_ck)) phu.push(['Chuyển khoản',_tnMoney(d.thuc_nhan_ck)]);
+  if(_tnHasVal(d.thuc_nhan_tm)) phu.push(['Nhận tại cửa hàng',_tnMoney(d.thuc_nhan_tm)]);
+  return TC.dau('Phiếu kỳ '+_tnEsc(p.kyTen||p.ky), p.ngayChi?'Ngày chi lương: '+_tnDate(p.ngayChi):'', !!p.xacNhanLuc)+
+    TC.tren(TC.tien('Thực lãnh kỳ này',_tnMoney(d.tong_thuc_lanh),phu),ai)+
+    // [Cấu hình phiếu] ưu tiên cấu hình admin (SLIPCFG.resolveGroups), fallback TN_GROUPS.
+    TC.nhom(d,GROUPS,_tnNormRow,{mo:3,tongRieng:true,cong:true});
 }
 // [Cấu hình phiếu] Chuẩn hóa 1 dòng: tuple [key,label,fmt(,showZero)] HOẶC object → object.
 function _tnNormRow(r){ return Array.isArray(r) ? {key:r[0],label:r[1],fmt:r[2]||'txt',showZero:!!r[3],noSum:!!r[4]} : {key:r.key,label:(r.label!=null?r.label:r.key),fmt:r.fmt||'txt',showZero:!!r.showZero,noSum:!!r.noSum}; }
@@ -190,35 +264,17 @@ function _tnHeaderVal(d,key){
 function tnRenderPhieu(){
   const wrap=document.getElementById('tn-slip-wrap'); if(!wrap) return;
   const p=TN.phieu, d=p.duLieu||{};
-  const daXN = !!p.xacNhanLuc;
-  let h='<div class="tn-slip">'+_tnSlipCore(p,d);
-  // foot: actions + thread
-  h+='<div class="tn-slip-foot">';
-  if(!daXN){
-    h+='<div class="tn-actions"><button class="tn-btn-ok wide" onclick="tnConfirm()">Đã xem &amp; xác nhận</button>'+
-       '<button class="tn-btn-ghost" onclick="tnToggleFb()">Gửi ý kiến</button></div>';
-  } else {
-    h+='<div class="tn-confirmed">✓ Bạn đã xác nhận lúc '+_tnEsc(_tnDt(p.xacNhanLuc))+'</div>'+
-       '<button class="tn-btn-ghost" onclick="tnToggleFb()" style="margin-top:8px">Gửi ý kiến</button>';
-  }
-  h+='<div id="tn-fb" class="tn-fb" style="display:none"><textarea id="tn-fb-inp" class="tn-ta" placeholder="Nếu có sai sót hoặc thắc mắc, nhập tại đây gửi quản trị..."></textarea><button class="tn-btn-teal" onclick="tnSendFb()">Gửi</button></div>';
-  h+= tnThreadHtml(p.phanHoi);
-  h+='</div></div>';
-  wrap.innerHTML=h;
+  wrap.innerHTML='<div class="nsh-the tc-phieu">'+_tnSlipCore(p,d)+
+    TC.chan({luc:p.xacNhanLuc?_tnDt(p.xacNhanLuc):'',xn:'tnConfirm()',bat:'tnToggleFb()',gui:'tnSendFb()',id:'tn-fb',
+      goi:'Nếu có sai sót hoặc thắc mắc, nhập tại đây gửi quản trị...',td:tnThreadHtml(p.phanHoi)})+'</div>';
 }
-function _tnWho(l,v){ return '<div><span>'+_tnEsc(l)+'</span><b>'+(_tnEsc(v)||'—')+'</b></div>'; }
 function _tnDt(t){ if(!t)return''; const d=new Date(t); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
 // [v18.121] Chuẩn hoá ngày: nhận cả serial Google Sheets/Excel (epoch 1899-12-30, vd 46217=14/07/2026) lẫn chuỗi ISO yyyy-mm-dd -> dd/mm/yyyy.
 function _tnDate(s){ if(s==null||s==='')return''; const t=String(s).trim();
   if(/^\d+(\.\d+)?$/.test(t)){ const n=parseFloat(t); if(n>=20000&&n<80000){ const dt=new Date(Math.round((n-25569)*86400000)); if(!isNaN(dt.getTime())){ const z=x=>(x<10?'0':'')+x; return z(dt.getUTCDate())+'/'+z(dt.getUTCMonth()+1)+'/'+dt.getUTCFullYear(); } } return t; }
   const p=t.slice(0,10).split('-'); return p.length===3?(p[2]+'/'+p[1]+'/'+p[0]):t; }
-function tnThreadHtml(list){
-  if(!list||!list.length) return '';
-  let h='<div class="tn-thread"><div class="tn-thread-l">Trao đổi</div>';
-  list.forEach(m=>{ h+='<div class="tn-msg '+(m.nguoi==='NV'?'nv':'ad')+'">'+_tnEsc(m.noiDung)+'<small>'+(m.nguoi==='NV'?'Bạn':'Quản trị')+' · '+_tnEsc(_tnDt(m.luc))+'</small></div>'; });
-  return h+'</div>';
-}
-function tnTg(btn){ btn.parentElement.classList.toggle('open'); }
+function tnThreadHtml(list){ return TC.traoDoi(list,_tnDt); }
+function tnTg(btn){ TC.gap(btn); }
 function tnToggleFb(){ const f=document.getElementById('tn-fb'); if(f){ f.style.display=f.style.display==='none'?'block':'none'; if(f.style.display==='block'){const i=document.getElementById('tn-fb-inp'); if(i)i.focus();} } }
 function tnConfirm(){
   if(!TN.phieu) return;
@@ -254,23 +310,18 @@ function tnLeaveGuard(pendingPage){
   }catch(e){ return false; }                                    // lỗi bất ngờ → KHÔNG nhốt người dùng
 }
 function tnLeaveModal(){
-  let ov=document.getElementById('tn-leave-ov');
-  if(!ov){ ov=document.createElement('div'); ov.id='tn-leave-ov'; ov.className='tn-leave-ov'; document.body.appendChild(ov); }
+  const ov=TC.hop('tn-leave-ov',()=>tnLeaveStay());
   const p=TN.phieu||{}, d=p.duLieu||{};
   ov.innerHTML=
-    '<div class="tn-leave-bd" onclick="tnLeaveStay()"></div>'+
-    '<div class="tn-leave-box" role="dialog" aria-modal="true" aria-labelledby="tn-leave-t">'+
-      '<div class="tn-leave-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>'+
-      '<div class="tn-leave-t" id="tn-leave-t">Xác nhận trước khi thoát</div>'+
-      '<div class="tn-leave-s">Bạn vừa xem phiếu <b>'+_tnEsc(p.kyTen||p.ky||'')+'</b>'+
+    '<div class="nsh-hop" role="dialog" aria-modal="true" aria-labelledby="tn-leave-t">'+
+      '<div class="nsh-hop-dau"><h3 id="tn-leave-t">Xác nhận trước khi thoát</h3><button class="nsh-icon" onclick="tnLeaveStay()" aria-label="Xem lại phiếu">'+TC.ic('dong')+'</button></div>'+
+      '<div class="nsh-hop-than tc-roi"><p>Bạn vừa xem phiếu <b>'+_tnEsc(p.kyTen||p.ky||'')+'</b>'+
         (_tnHasVal(d.tong_thuc_lanh)?' — thực lãnh <b>'+_tnMoney(d.tong_thuc_lanh)+' ₫</b>':'')+'.'+
-        '<br>Vui lòng xác nhận đã xem, hoặc gửi ý kiến nếu có sai sót.</div>'+
-      '<div id="tn-leave-fb" class="tn-leave-fb" style="display:none"><textarea id="tn-leave-fb-inp" class="tn-ta" placeholder="Nhập ý kiến/thắc mắc về phiếu này gửi quản trị..."></textarea><div id="tn-leave-fb-err" class="tn-err"></div></div>'+
-      '<div class="tn-leave-acts">'+
-        '<button class="tn-btn-ok wide" onclick="tnLeaveConfirm(this)">Đã xem &amp; xác nhận</button>'+
-        '<button class="tn-btn-ghost" id="tn-leave-fbbtn" onclick="tnLeaveFb(this)">Gửi ý kiến</button>'+
-      '</div>'+
-      '<div class="tn-leave-hint">Chạm ra ngoài để xem lại phiếu</div>'+
+        '<br>Vui lòng xác nhận đã xem, hoặc gửi ý kiến nếu có sai sót.</p>'+
+        '<div id="tn-leave-fb" style="display:none"><textarea id="tn-leave-fb-inp" class="nsh-o" aria-label="Ý kiến" placeholder="Nhập ý kiến/thắc mắc về phiếu này gửi quản trị..."></textarea><div id="tn-leave-fb-err" class="tc-loi" role="alert"></div></div>'+
+        '<div class="nsh-muc-phu">Chạm ra ngoài để xem lại phiếu</div></div>'+
+      '<div class="nsh-hop-chan"><button class="nsh-nut phu" id="tn-leave-fbbtn" onclick="tnLeaveFb(this)">Gửi ý kiến</button>'+
+        '<button class="nsh-nut" onclick="tnLeaveConfirm(this)">Đã xem &amp; xác nhận</button></div>'+
     '</div>';
   ov.classList.add('show');
 }
@@ -296,7 +347,7 @@ function tnLeaveFb(btn){
   const box=document.getElementById('tn-leave-fb');
   if(box && box.style.display==='none'){        // lần bấm đầu: mở ô nhập, nút thành "Gửi"
     box.style.display='block';
-    if(btn){ btn.textContent='Gửi'; btn.classList.remove('tn-btn-ghost'); btn.classList.add('tn-btn-teal'); }
+    if(btn){ btn.textContent='Gửi'; }
     const i=document.getElementById('tn-leave-fb-inp'); if(i)i.focus();
     return;
   }
@@ -324,10 +375,7 @@ function tnAdminInitPage(){
 }
 function tnAdminGate(){
   const root=document.getElementById('tn-ad-body'); if(!root) return;
-  root.innerHTML='<div class="tn-gate"><div class="tn-gate-t">Xác thực quản trị</div>'+
-    '<div class="tn-gate-s">Nhập lại mật khẩu để vào quản lý TN.</div>'+
-    '<input id="tn-ad-pw" class="tn-inp" type="password" placeholder="Mật khẩu" onkeydown="if(event.key===\'Enter\')tnAdminVerify()">'+
-    '<div id="tn-ad-err" class="tn-err"></div><button class="tn-btn-ok" onclick="tnAdminVerify()">Vào quản lý</button></div>';
+  root.innerHTML=TC.cong({id:'tn-ad-pw',err:'tn-ad-err',fn:'tnAdminVerify',ten:'Xác thực quản trị',mo:'Nhập lại mật khẩu để vào quản lý TN.',nut:'Vào quản lý'});
   setTimeout(()=>{const i=document.getElementById('tn-ad-pw'); if(i)i.focus();},60);
 }
 function tnAdminVerify(){
@@ -341,32 +389,17 @@ function tnAdminVerify(){
 }
 function tnAdminShell(){
   const root=document.getElementById('tn-ad-body'); if(!root) return;
-  if(!TN.adData || (TN.adData.kyList||[]).length===0){
-    root.innerHTML=tnAdminSyncCardHtml()+'<div class="tn-empty" style="margin-top:14px">Chưa có kỳ nào. Cấu hình nguồn rồi bấm Đồng bộ.</div>';
-    return;
-  }
-  root.innerHTML=tnAdminSyncCardHtml()+'<div id="tn-ad-main"></div>';
-  tnAdminLoad(TN.adKy, true);   // mở console: cho tự nhảy sang kỳ có dữ liệu nếu kỳ mặc định trống
+  const co=!!(TN.adData && (TN.adData.kyList||[]).length);
+  root.innerHTML=TC.thanhKy((TN.adData&&TN.adData.kyList)||[],TN.adKy,'tnAdminLoad',window.SLIPCFG?"SLIPCFG.open('tn')":'')+tnAdminSyncCardHtml(!co)+
+    '<div id="tn-ad-main">'+(co?TC.dangTai():TC.trong('Chưa có kỳ nào.','Cấu hình nguồn rồi bấm Đồng bộ.'))+'</div>';
+  if(co) tnAdminLoad(TN.adKy, true);   // mở console: cho tự nhảy sang kỳ có dữ liệu nếu kỳ mặc định trống
 }
-function tnAdminSyncCardHtml(){
-  const kySel=(TN.adData&&TN.adData.kyList||[]).map(k=>'<option value="'+k.ky+'"'+(k.ky===TN.adKy?' selected':'')+'>'+_tnEsc(k.ten||k.ky)+'</option>').join('');
+function tnAdminSyncCardHtml(moSan){
   // [v18.36] mặc định = THÁNG TRƯỚC (lương tháng N chốt đầu tháng N+1)
   const now=new Date(); const pm=new Date(now.getFullYear(), now.getMonth()-1, 1); const defM=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0');
-  const gear=(window.SLIPCFG)?'<button class="tn-cfg-gear" onclick="SLIPCFG.open(\'tn\')" title="Cấu hình cột dữ liệu & hiển thị phiếu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Cấu hình</button>':'';
-  return '<div class="tn-card"><div class="tn-ad-top"><div><div class="tn-ad-title">Đồng bộ dữ liệu</div>'+
-    '<div class="tn-ad-sub">Chọn <b>tháng</b> cần đồng bộ → kéo TẤT CẢ dòng sheet TN vào kỳ đó (đây cũng là tháng hiển thị cho NV). Secret chỉ giữ trong phiên.</div></div>'+
-    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+
-      (kySel?'<select class="tn-sel" title="Xem kỳ đã có" onchange="tnAdminLoad(this.value)">'+kySel+'</select>':'')+
-      gear+
-    '</div></div>'+
-    '<div class="tn-sync-row">'+
-      '<div class="tn-fld"><label>Tháng đồng bộ / hiển thị</label><input id="tn-sync-month" class="tn-inp sm" type="month" value="'+defM+'"></div>'+
-      '<div class="tn-fld"><label>Secret <span class="tn-nolock">không lưu</span></label><input id="tn-secret" class="tn-inp sm" type="password" placeholder="Nhập secret" autocomplete="off"></div>'+
-      '<button class="tn-btn-ok tn-sync-btn" onclick="tnAdminSyncNow()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Đồng bộ ngay</button>'+
-      '<label class="tn-btn-ghost tn-file">Tải Excel/CSV<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="tnAdminImportData(this)"></label>'+
-    '</div>'+
-    '<label class="tn-sync-replace"><input type="checkbox" id="tn-sync-replace" checked> <b>Thay dữ liệu cũ</b> — xóa sạch phiếu của tháng này trước khi nạp (nạp mới bỏ cũ)</label>'+
-    '</div>';
+  return TC.dongBo({p:'tn',moSan:moSan,ten:'Đồng bộ dữ liệu',thang:defM,nhanThang:'Tháng đồng bộ / hiển thị',giua:TC.secret('tn-secret'),dongBo:'tnAdminSyncNow',nhap:'tnAdminImportData',
+    mo:'Chọn <b>tháng</b> cần đồng bộ → kéo TẤT CẢ dòng sheet TN vào kỳ đó (đây cũng là tháng hiển thị cho NV). Secret chỉ giữ trong phiên.',
+    thay:'xóa sạch phiếu của tháng này trước khi nạp (nạp mới bỏ cũ)'});
 }
 function _tnSyncKy(){ const m=(document.getElementById('tn-sync-month')||{}).value||new Date().toISOString().slice(0,7); return {ky:m, ten:'Tháng '+parseInt(m.slice(5))+', '+m.slice(0,4)}; }
 function tnAdminSyncNow(){
@@ -543,35 +576,13 @@ function tnAdminRenderMain(){
   const c={xem:0,xn:0,yk:0,ykCho:0}; list.forEach(p=>{ if(p.xemLuc)c.xem++; if(p.xacNhanLuc)c.xn++; if(p.coYkien){c.yk++; if(p.chuaTraLoi)c.ykCho++;} });
   const den=TN.adData.hienAllDen? new Date(TN.adData.hienAllDen):null;
   const hienAllEff=!!TN.adData.hienAll && (!den || den.getTime()>Date.now());
-  // [v18.36] thẻ số = FILTER (bấm để lọc)
-  let h='<div class="tn-stats">'+
-    _tnStatF('all',list.length,'Phiếu')+_tnStatF('xem',c.xem,'Đã xem')+_tnStatF('xacnhan',c.xn,'Đã xác nhận')+_tnStatF('ykien',c.yk,'Ý kiến',c.ykCho>0)+'</div>';
-  // [v18.36] Mở tất cả + hẹn giờ tự tắt
-  h+='<div class="tn-card"><div class="tn-openall">'+
-     '<label class="tn-tgl-lbl">Mở tất cả kỳ này <button class="tn-tgl'+(hienAllEff?' on':'')+'" onclick="tnAdOpenAll('+(!hienAllEff)+')"></button></label>'+
-     '<select id="tn-openall-dur" class="tn-sel sm" onchange="tnAdDurChange(this.value)" title="Thời hạn mở"><option value="0">Vĩnh viễn</option><option value="24">Trong 24 giờ</option><option value="72">Trong 3 ngày</option><option value="168">Trong 7 ngày</option><option value="date">Đến ngày…</option></select>'+
-     '<input id="tn-openall-date" type="datetime-local" class="tn-inp sm" style="display:none">'+
-     tnOpenAllStatus(hienAllEff,den)+
-     '<label class="tn-tgl-lbl tn-paydate-fld"><span class="tn-gold-dot"></span>Ngày chi lương <input type="date" id="tn-ngaychi" class="tn-inp sm" value="'+_tnEsc((TN.adData.ngayChi||'').slice(0,10))+'" onchange="tnAdSetNgayChi(this.value)"></label>'+
-     '</div>';
-  // [Request 4] Thanh lọc: tìm tên/mã NV + lọc theo cửa hàng
   const chSet=[...new Set(list.map(p=>p.maCH).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
-  h+='<div class="tn-ad-tools">'+
-     '<div class="tn-ad-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'+
-       '<input id="tn-ad-search" type="search" placeholder="Tìm tên hoặc mã nhân viên…" value="'+_tnEsc(TN.adSearch||'')+'" oninput="tnAdApplyFilter()"></div>'+
-     '<select id="tn-ad-ch" class="tn-sel sm" onchange="tnAdApplyFilter()"><option value="">Tất cả cửa hàng ('+chSet.length+')</option>'+
-       chSet.map(ch=>'<option value="'+_tnEsc(ch)+'"'+(TN.adCH===ch?' selected':'')+'>'+_tnEsc(ch)+'</option>').join('')+'</select>'+
-     '</div>';
-  h+='<div class="tn-tbl-wrap"><div id="tn-ad-tbl"></div></div>';
-  // [Request 1] Vùng xóa dữ liệu / phản hồi (kỳ hiện tại)
-  h+='<div class="tn-card tn-danger">'+
-     '<div class="tn-danger-t">Vùng xóa dữ liệu · kỳ '+_tnEsc(TN.adKy||'')+'</div>'+
-     '<div class="tn-danger-row">'+
-       '<button class="tn-btn-danger" onclick="tnAdClearResponses()">↺ Xóa phản hồi NV<small>Reset "đã xem/xác nhận" + xóa ý kiến</small></button>'+
-       '<button class="tn-btn-danger solid" onclick="tnAdClearData()">Xóa toàn bộ dữ liệu kỳ<small>Xóa sạch phiếu để nạp lại từ đầu</small></button>'+
-     '</div><div class="tn-danger-note">Thao tác không hoàn tác được. Dùng khi cần làm sạch để đồng bộ dữ liệu mới.</div></div>';
-  h+='<div id="tn-ad-thread"></div>';
-  root.innerHTML=h;
+  root.innerHTML='<div class="nsh-so-luoi">'+
+      _tnStatF('all',list.length,'Phiếu')+_tnStatF('xem',c.xem,'Đã xem')+_tnStatF('xacnhan',c.xn,'Đã xác nhận')+_tnStatF('ykien',c.yk,'Ý kiến',c.ykCho>0)+'</div>'+
+    TC.moPhieu({p:'tn',on:hienAllEff,bat:'tnAdOpenAll('+(!hienAllEff)+')',st:tnOpenAllStatus(hienAllEff,den),dur:'tnAdDurChange',
+      them:TC.o('Ngày chi lương','<input type="date" id="tn-ngaychi" class="nsh-o" value="'+_tnEsc((TN.adData.ngayChi||'').slice(0,10))+'" onchange="tnAdSetNgayChi(this.value)">')})+
+    TC.loc('tn',TN.adSearch,TN.adCH,chSet,'tnAdApplyFilter')+
+    '<div id="tn-ad-tbl"></div>'+TC.xoa(TN.adKy,'tnAdClearResponses','tnAdClearData')+'<div id="tn-ad-thread"></div>';
   tnAdRenderTable();
   tnStartCountdown();
 }
@@ -601,21 +612,11 @@ function tnAdRenderTable(){
   const den=TN.adData.hienAllDen? new Date(TN.adData.hienAllDen):null;
   const hienAllEff=!!TN.adData.hienAll && (!den || den.getTime()>Date.now());
   const rows=tnAdFilterSort(list);
-  let h='<table class="tn-tbl"><thead><tr>'+
-     tnTh('hoTen','Nhân viên')+tnTh('maCH','Cửa hàng')+tnTh('thucLanh','Thực lãnh','r')+tnTh('trangThai','Trạng thái')+'<th>Hiện</th></tr></thead><tbody>';
-  rows.forEach(p=>{
-    h+='<tr><td><button class="tn-nv-open" onclick="tnAdminViewPhieu(\''+p.id+'\')" title="Xem bảng lương chi tiết"><b>'+_tnEsc(p.hoTen||p.maNV)+'</b><small>'+_tnEsc(p.maNV)+'</small></button></td><td>'+_tnEsc(p.maCH||'—')+'</td>'+
-       '<td class="r">'+_tnMoney(p.thucLanh)+'</td><td>'+tnPill(p)+'</td>'+
-       '<td><button class="tn-tgl sm'+((p.hien||hienAllEff)?' on':'')+'" '+(hienAllEff?'disabled title="Đang mở tất cả"':'onclick="tnAdminToggleOne(\''+p.maNV+'\','+(!p.hien)+')"')+'></button></td></tr>';
-    if(p.coYkien){ h+='<tr class="tn-fb-row"><td colspan="5">'+
-       '<button class="tn-fb-open" onclick="tnAdminToggleThread(\''+p.id+'\',this)"><span class="tn-fb-caret">▸</span> Xem &amp; trả lời ý kiến của '+_tnEsc(p.hoTen||p.maNV)+(p.chuaTraLoi?' <span class="tn-new">mới</span>':'')+'</button>'+
-       '<div class="tn-thread-inline" id="tn-thr-'+p.id+'" style="display:none"></div>'+
-       '</td></tr>'; }
-  });
-  h+='</tbody></table>'+(rows.length?'':'<div class="tn-empty" style="margin-top:8px">'+
-     (list.length ? 'Không có phiếu khớp bộ lọc'
-      : 'Kỳ này (<b>'+_tnEsc(TN.adKy||'')+'</b>) chưa có phiếu. Nếu dữ liệu ở tháng khác → chọn lại kỳ ở ô "Xem kỳ đã có" (góc trên bên phải).')+'</div>');
-  box.innerHTML=h;
+  if(!rows.length){ box.innerHTML=TC.trong(list.length?'Không có phiếu khớp bộ lọc':'Kỳ này ('+_tnEsc(TN.adKy||'')+') chưa có phiếu.',list.length?'':'Nếu dữ liệu ở tháng khác → chọn lại ở ô "Kỳ đang xem".'); return; }
+  box.innerHTML=TC.bang(tnTh('hoTen','Nhân viên','trai')+tnTh('maCH','Cửa hàng')+tnTh('thucLanh','Thực lãnh','tien')+tnTh('trangThai','Trạng thái')+'<th>Hiện</th>',
+    rows.map(p=>TC.hang({ten:p.hoTen||p.maNV,ma:p.maNV,ch:p.maCH,tien:_tnMoney(p.thucLanh),nhan:tnPill(p),mo:"tnAdminViewPhieu('"+p.id+"')",
+        gat:TC.gat(p.hien||hienAllEff,hienAllEff?'':"tnAdminToggleOne('"+p.maNV+"',"+(!p.hien)+")",'Hiện phiếu của '+(p.hoTen||p.maNV))})+
+      (p.coYkien?TC.hangYk('tn',p.id,p.hoTen||p.maNV,p.chuaTraLoi,'tnAdminToggleThread'):'')).join(''));
 }
 function tnAdApplyFilter(){
   TN.adSearch=(document.getElementById('tn-ad-search')||{}).value||'';
@@ -631,18 +632,18 @@ function tnStartCountdown(){
     const e=document.getElementById('tn-countdown');
     if(!e){ if(TN.cdTimer){clearInterval(TN.cdTimer);TN.cdTimer=null;} return; }
     let ms=new Date(e.getAttribute('data-den')).getTime()-Date.now();
-    if(ms<=0){ e.innerHTML='<b style="color:#C6373C">Đã hết hạn — đang tự ẩn…</b>'; clearInterval(TN.cdTimer); TN.cdTimer=null; setTimeout(()=>{try{tnAdminLoad(TN.adKy);}catch(x){}},1500); return; }
+    if(ms<=0){ e.innerHTML='Đã hết hạn — đang tự ẩn…'; clearInterval(TN.cdTimer); TN.cdTimer=null; setTimeout(()=>{try{tnAdminLoad(TN.adKy);}catch(x){}},1500); return; }
     const d=Math.floor(ms/86400000); ms-=d*86400000;
     const h=Math.floor(ms/3600000); ms-=h*3600000;
     const m=Math.floor(ms/60000); ms-=m*60000;
     const s=Math.floor(ms/1000);
-    e.innerHTML='● Đang mở · còn <b class="tn-cd-num">'+(d>0?d+' ngày ':'')+pad(h)+':'+pad(m)+':'+pad(s)+'</b>';
+    e.innerHTML='Đang mở · còn <b>'+(d>0?d+' ngày ':'')+pad(h)+':'+pad(m)+':'+pad(s)+'</b>';
   };
   tick(); TN.cdTimer=setInterval(tick,1000);
 }
-function _tnStatF(f,n,l,warn){ return '<button type="button" class="tn-stat'+(warn?' warn':'')+(TN.adFilter===f?' active':'')+'" onclick="tnAdSetFilter(\''+f+'\')"><div class="n">'+n+'</div><div class="l">'+_tnEsc(l)+'</div></button>'; }
+function _tnStatF(f,n,l,warn){ return TC.so(n,l,TN.adFilter===f,warn,"tnAdSetFilter('"+f+"')"); }
 function tnAdSetFilter(f){ TN.adFilter=(TN.adFilter===f && f!=='all')?'all':f; tnAdminRenderMain(); }
-function tnTh(col,label,cls){ const s=TN.adSort; const arr=(s.col===col)?(s.dir>0?' ↑':' ↓'):''; return '<th class="'+(cls||'')+' tn-th-sort" onclick="tnAdSort(\''+col+'\')">'+_tnEsc(label)+arr+'</th>'; }
+function tnTh(col,label,cls){ const s=TN.adSort, on=s.col===col; return '<th class="'+(cls||'')+'" aria-sort="'+(on?(s.dir>0?'ascending':'descending'):'none')+'"><button class="tc-xep'+(on?' on':'')+'" onclick="tnAdSort(\''+col+'\')">'+_tnEsc(label)+(on?(s.dir>0?' ↑':' ↓'):'')+'</button></th>'; }
 function tnAdSort(col){ const s=TN.adSort; if(s.col===col)s.dir=-s.dir; else {s.col=col;s.dir=1;} tnAdRenderTable(); }
 function tnAdFilterSort(list){
   let r=list.slice(); const f=TN.adFilter;
@@ -655,13 +656,8 @@ function tnAdFilterSort(list){
   r.sort((a,b)=>{ let va,vb; if(s.col==='thucLanh'){va=_tnNum(a.thucLanh);vb=_tnNum(b.thucLanh);} else {va=(a[s.col]||'').toString().toLowerCase();vb=(b[s.col]||'').toString().toLowerCase();} return (va<vb?-1:va>vb?1:0)*s.dir; });
   return r;
 }
-function tnOpenAllStatus(eff,den){
-  if(!eff) return '<span class="tn-openall-st">Đang ẩn với NV</span>';
-  if(!den) return '<span class="tn-openall-st">● Đang mở · vĩnh viễn</span>';
-  if(den.getTime()-Date.now()<=0) return '<span class="tn-openall-st">Đã hết hạn (ẩn)</span>';
-  return '<span class="tn-openall-st" id="tn-countdown" data-den="'+den.toISOString()+'">● Đang mở…</span>';
-}
-function tnAdDurChange(v){ const d=document.getElementById('tn-openall-date'); if(d)d.style.display=(v==='date')?'':'none'; }
+function tnOpenAllStatus(eff,den){ return TC.tinhTrang(eff,den,'tn-countdown'); }
+function tnAdDurChange(v){ TC.anNgay('tn-openall-date',v); }
 // [v18.39] Đặt ngày chi lương cho kỳ → hiển thị trên phiếu NV
 function tnAdSetNgayChi(v){
   supa.rpc('fn_tn_admin_ngaychi',{p_ma:TN.ma,p_password:TN.pw,p_ky:TN.adKy,p_ngay:v||null}).then(({data,error})=>{
@@ -686,18 +682,7 @@ function tnAdOpenAll(on){
     } else done(data);
   });
 }
-function tnPill(p){
-  // [v18.167] Phiếu có ý kiến: phân biệt theo người nhắn CUỐI.
-  //   NV nhắn cuối (chuaTraLoi) → "Có ý kiến" (chờ QL); QL nhắn cuối → "Đã phản hồi".
-  if(p.coYkien){
-    return p.chuaTraLoi
-      ? '<span class="tn-pill p-fb">Có ý kiến</span>'
-      : '<span class="tn-pill p-rep">Đã phản hồi</span>';
-  }
-  const s=p.trangThai;
-  const m={AN:['p-hid','Chưa mở'],MO:['p-hid','Đã mở'],DA_XEM:['p-seen','Đã xem'],DA_XAC_NHAN:['p-ok','Đã xác nhận'],CO_YKIEN:['p-fb','Có ý kiến'],HOAN_TAT:['p-ok','Hoàn tất']}[s]||['p-hid',s];
-  return '<span class="tn-pill '+m[0]+'">'+m[1]+'</span>';
-}
+function tnPill(p){ return TC.tt(p); }   // [v18.167] NV nhắn cuối → "Có ý kiến"; QL nhắn cuối → "Đã phản hồi"
 function tnAdminToggleAll(v){ supa.rpc('fn_tn_admin_toggle',{p_ma:TN.ma,p_password:TN.pw,p_ky:TN.adKy,p_ma_nv:null,p_hien:v}).then(()=>tnAdminLoad(TN.adKy)); }
 function tnAdminToggleOne(ma,v){ supa.rpc('fn_tn_admin_toggle',{p_ma:TN.ma,p_password:TN.pw,p_ky:TN.adKy,p_ma_nv:ma,p_hien:v}).then(()=>tnAdminLoad(TN.adKy)); }
 // [inline] Xổ thread ý kiến NGAY tại dòng đó; bấm lần nữa = thu lại (không nhảy xuống cuối)
@@ -707,12 +692,12 @@ function tnAdminToggleThread(id, btn){
   if(btn)btn.classList.add('on');
   TN.adThreadId=id;
   box.style.display='block';
-  box.innerHTML='<div class="tn-loading" style="padding:10px 2px">Đang tải ý kiến...</div>';
+  box.innerHTML='<div class="nsh-muc-phu">Đang tải ý kiến...</div>';
   supa.rpc('fn_tn_admin_thread',{p_ma:TN.ma,p_password:TN.pw,p_phieu_id:id}).then(({data})=>{
     if(!data||!data.success){ box.innerHTML=nsLoiHtml('Không tải được ý kiến'); return; }
     box.innerHTML=tnThreadHtml(data.phanHoi)+
-      '<div class="tn-fb" style="display:block;margin-top:8px"><textarea id="tn-reply-'+id+'" class="tn-ta" placeholder="Trả lời nhân viên..."></textarea><button class="tn-btn-teal" onclick="tnAdminReplyInline(\''+id+'\')">Gửi trả lời</button></div>';
-  }).catch(()=>{ box.innerHTML='<div class="tn-empty">Lỗi kết nối</div>'; });
+      TC.traLoi('tn-reply-'+id,"tnAdminReplyInline('"+id+"')");
+  }).catch(()=>{ box.innerHTML=nsLoiHtml('Lỗi kết nối'); });
 }
 function tnAdminReplyInline(id){
   let t=((document.getElementById('tn-reply-'+id)||{}).value||'').trim();
@@ -747,17 +732,9 @@ function tnAdminViewPhieu(phieuId){
   }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối','warn'); });
 }
 function tnAdminPhieuModal(p, hoTen){
-  let ov=document.getElementById('tn-apv-ov');
-  if(!ov){ ov=document.createElement('div'); ov.id='tn-apv-ov'; ov.className='tn-apv-ov'; document.body.appendChild(ov); }
-  const d=p.duLieu||{};
-  const thread=(p.phanHoi&&p.phanHoi.length)?('<div class="tn-slip-foot">'+tnThreadHtml(p.phanHoi)+'</div>'):'';
-  ov.innerHTML=
-    '<div class="tn-apv-bd" onclick="tnAdminPhieuClose()"></div>'+
-    '<div class="tn-apv-box">'+
-      '<div class="tn-apv-bar"><span class="tn-apv-ttl">Bảng lương · '+_tnEsc(hoTen||d.ho_ten||'')+'</span>'+
-        '<button class="tn-apv-x" onclick="tnAdminPhieuClose()" aria-label="Đóng">✕</button></div>'+
-      '<div class="tn-apv-scroll"><div class="tn-slip">'+_tnSlipCore(p,d)+thread+'</div></div>'+
-    '</div>';
+  const ov=TC.hop('tn-apv-ov',()=>tnAdminPhieuClose());
+  const d=p.duLieu||{}, td=tnThreadHtml(p.phanHoi);
+  ov.innerHTML=TC.hopPhieu('Bảng lương · '+_tnEsc(hoTen||d.ho_ten||''),'tnAdminPhieuClose()',_tnSlipCore(p,d)+(td?'<div class="tc-ph-chan">'+td+'</div>':''));
   ov.classList.add('show');
 }
 function tnAdminPhieuClose(){ const ov=document.getElementById('tn-apv-ov'); if(ov){ ov.classList.remove('show'); ov.innerHTML=''; } }

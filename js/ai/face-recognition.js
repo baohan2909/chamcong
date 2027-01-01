@@ -391,8 +391,8 @@ function _buildStage(containerEl, prefix) {
       <svg class="ns-face-ring" viewBox="0 0 200 200">
         <defs>
           <linearGradient id="nsFaceRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#2BC084"/>
-            <stop offset="100%" stop-color="#0F6E56"/>
+            <stop offset="0%" stop-color="#9DBFE3"/>
+            <stop offset="100%" stop-color="#3B7DC4"/>
           </linearGradient>
         </defs>
         <circle class="ns-face-ring-bg" cx="100" cy="100" r="95"/>
@@ -527,7 +527,7 @@ async function nsFaceOpenEnrollment() {
     <div class="ns-face-body" id="ns-face-modal-body">
       <div class="ns-face-step active">
         <div class="ns-face-icon-big">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2BC084" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
         </div>
         <h3>Quét khuôn mặt</h3>
         <p>Hệ thống sẽ lưu 3 góc nhìn: chính diện, nghiêng trái và nghiêng phải. Mỗi lần quét chỉ mất vài giây.</p>
@@ -660,7 +660,7 @@ function _showEnrollDone() {
     </div>
   `;
   const lbl = document.getElementById('menu-face-status');
-  if (lbl) { lbl.textContent = '✓ Đã đăng ký'; lbl.style.color = '#0F6E56'; }
+  if (lbl) { lbl.textContent = 'Đã đăng ký'; lbl.className = 'chu-dat'; }
 }
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -805,8 +805,8 @@ function _showVerifySuccess(matchPct) {
           <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
         <h3>Xác thực thành công</h3>
-        <p style="font-size:15px;margin-top:4px">Độ tương đồng <b style="color:#2BC084;font-size:18px">${matchPct}%</b></p>
-        <p style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:8px">Đang chuyển sang chấm công...</p>
+        <p class="ns-face-khop">Độ tương đồng <b>${matchPct}%</b></p>
+        <p>Đang chuyển sang chấm công...</p>
       </div>
     </div>
   `;
@@ -846,7 +846,7 @@ function _addRetryBtn(prefix, onClick) {
   if (!body || body.querySelector('.ns-face-btn-retry')) return;
   const btn = document.createElement('button');
   btn.className = 'ns-face-btn-secondary ns-face-btn-retry';
-  btn.textContent = '↻ Thử lại';
+  btn.textContent = 'Thử lại';
   btn.onclick = onClick;
   body.appendChild(btn);
 }
@@ -889,7 +889,7 @@ async function nsFaceOpenAdmin() {
       <div class="ns-fa-handle"></div>
       <div class="ns-fa-header">
         <div class="ns-fa-title">Nhận diện khuôn mặt</div>
-        <button class="ns-fa-close" onclick="nsFaceCloseAdmin()">
+        <button class="ns-fa-close" aria-label="Đóng" onclick="nsFaceCloseAdmin()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -940,11 +940,11 @@ async function nsFaceOpenAdmin() {
           <span>70% · Khuyến nghị</span>
           <span>95% · Chặt</span>
         </div>
-        <button class="ns-fa-btn-save" onclick="nsFaceSaveThreshold()">Lưu thay đổi</button>
+        <button class="ns-fa-btn-save nsh-nut full" onclick="nsFaceSaveThreshold()">Lưu thay đổi</button>
       </div>
 
       <div class="ns-fa-footer">
-        <button class="ns-fa-btn-done" onclick="nsFaceCloseAdmin()">Đóng</button>
+        <button class="ns-fa-btn-done nsh-nut phu full" onclick="nsFaceCloseAdmin()">Đóng</button>
       </div>
     </div>
   `;

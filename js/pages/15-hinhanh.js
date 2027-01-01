@@ -73,6 +73,7 @@ CHA.ic = {
   in:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
   tai:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg>',
   an:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+  loi:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v5.500M12 16.500h.01"/></svg>',
   tim:  '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
 };
 
@@ -239,7 +240,7 @@ CHA.inAnh = async function(items){
     '.pg:last-child{break-after:auto;page-break-after:auto}' +
     '.o{position:relative;width:210mm;height:147mm;overflow:hidden;background:#fff}' +
     '.o img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}' +
-    '.n{position:absolute;left:8mm;bottom:8mm;max-width:150mm;background:rgba(20,33,58,.78);color:#fff;font-size:15pt;font-weight:800;line-height:1.2;padding:2.2mm 4.5mm;border-radius:2mm;letter-spacing:.01em}';
+    '.n{position:absolute;left:8mm;bottom:8mm;max-width:150mm;background:rgba(10,27,58,.82);color:#fff;font-size:15pt;font-weight:800;line-height:1.2;padding:2.2mm 4.5mm;border-radius:2mm;letter-spacing:.01em}';
   const body = trang.map(p => '<div class="pg">' + p.map(x =>
     '<div class="o"><img src="' + e(x.url) + '" alt=""><div class="n">' + e(x.ten) + '</div></div>').join('') + '</div>').join('');
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Hình ảnh cửa hàng · Nón Sơn</title>' +
@@ -274,10 +275,10 @@ CHA._inTienDo = function(n, tong){
   let r = document.getElementById('cha-in-root');
   if (!r) { r = document.createElement('div'); r.id = 'cha-in-root'; r.className = 'ns18'; document.body.appendChild(r); }
   if (!r.firstChild) {
-    r.innerHTML = '<div class="cha-in-ov"><div class="cha-in-box">' +
+    r.innerHTML = '<div class="cha-in-ov nsh-nen"><div class="cha-in-box nsh-hop"><div class="nsh-hop-than">' +
       '<div class="kt-info"><span class="kt-nhan">Đang chuẩn bị bản in</span><span class="kt-so"><b class="cha-in-n">0</b> / ' + tong + ' ảnh</span></div>' +
       '<div class="kt-bar"><div class="kt-fill cha-in-fill" style="width:0%"><div class="kt-song"></div><span class="kt-pct cha-in-pct">0%</span></div></div>' +
-      '<button type="button" class="btn btn-ghost cha-in-huy">Hủy</button></div></div>';
+      '</div><div class="nsh-hop-chan"><button type="button" class="nsh-nut phu cha-in-huy">Hủy</button></div></div></div>';
   }
   const pct = tong ? Math.round(n / tong * 100) : 0;
   const b = r.querySelector('.cha-in-n'); if (b) b.textContent = n;
@@ -469,11 +470,11 @@ function _chaVe(){
     vt = '<div class="cha-vt cho"><span class="cha-vt-ic">' + ic.pin + '</span><div class="cha-vt-tt"><b>Đang xác định cửa hàng…</b></div><span class="cha-xoay-nho"></span></div>';
   } else if (st === 'loi_vt') {
     vt = '<div class="cha-vt loi"><span class="cha-vt-ic">' + ic.pin + '</span><div class="cha-vt-tt"><b>Chưa xác định được cửa hàng</b><small>' + e(_cha.loi) + '</small></div>' +
-         '<button type="button" class="btn btn-mini" onclick="chaXacDinh()">Thử lại</button></div>';
+         '<button type="button" class="nsh-nut nho" onclick="chaXacDinh()">Thử lại</button></div>';
   } else {
     vt = '<div class="cha-vt ok"><span class="cha-vt-ic">' + ic.pin + '</span><div class="cha-vt-tt"><b>' + e(ch ? ch.ten_ch : '') + '</b>' +
          '<small>Cách ' + e(ch ? ch.khoang_cach_m : '') + ' m · GPS ±' + e(_cha.g ? _cha.g.acc : '') + ' m' + (ch && ch.xa ? ' · gửi từ xa' : '') + '</small></div>' +
-         (st === 'san_sang' || st === 'xong' ? '<button type="button" class="cha-vt-lai" aria-label="Xác định lại" onclick="chaXacDinh()">' + ic.lai + '</button>' : '') + '</div>';
+         (st === 'san_sang' || st === 'xong' ? '<button type="button" class="cha-vt-lai nsh-icon" aria-label="Xác định lại" onclick="chaXacDinh()">' + ic.lai + '</button>' : '') + '</div>';
   }
 
   // Khung ảnh
@@ -489,26 +490,31 @@ function _chaVe(){
     khung = '<div class="cha-xem"><img src="' + e(a ? a.nhoUrl : '') + '" alt="">' +
             (st === 'xong' ? '<span class="cha-xem-ok">' + ic.ok + 'Đã gửi · ' + e(CHA.ngayGio(a && a.guiLuc).slice(11)) + '</span>' : '') + '</div>';
     if (st === 'xem') {
-      nut = '<div class="cha-nut"><button type="button" class="btn btn-ghost" onclick="chaChupLai()">' + ic.lai + 'Chọn lại</button>' +
-            '<button type="button" class="btn btn-ai" onclick="chaGui()">' + ic.gui + 'Gửi ảnh</button></div>';
+      nut = '<div class="cha-nut"><button type="button" class="nsh-nut phu" onclick="chaChupLai()">' + ic.lai + 'Chọn lại</button>' +
+            '<button type="button" class="nsh-nut" onclick="chaGui()">' + ic.gui + 'Gửi ảnh</button></div>';
     } else if (st === 'dang_gui') {
       nut = '<div class="cha-tien"><div class="kt-info"><span class="kt-nhan">Đang gửi</span><span class="kt-so"><b class="cha-tien-so">' + _cha.tien + '%</b></span></div>' +
             '<div class="kt-bar"><div class="kt-fill cha-tien-fill" style="width:' + _cha.tien + '%"><div class="kt-song"></div></div></div></div>';
     } else if (st === 'loi_gui') {
-      nut = '<div class="cha-loi">' + e(_cha.loi) + '</div>' +
-            '<div class="cha-nut"><button type="button" class="btn btn-ghost" onclick="chaChupLai()">' + ic.lai + 'Chọn lại</button>' +
-            '<button type="button" class="btn btn-ai" onclick="chaGui()">' + ic.gui + 'Gửi lại</button></div>';
+      nut = '<div class="cha-loi nsh-bao loi">' + ic.loi + e(_cha.loi) + '</div>' +
+            '<div class="cha-nut"><button type="button" class="nsh-nut phu" onclick="chaChupLai()">' + ic.lai + 'Chọn lại</button>' +
+            '<button type="button" class="nsh-nut" onclick="chaGui()">' + ic.gui + 'Gửi lại</button></div>';
     } else if (st === 'xong') {
-      nut = '<div class="cha-nut"><button type="button" class="btn btn-ai" onclick="chaChup()">' + ic.cam + 'Gửi ảnh khác</button></div>';
+      nut = '<div class="cha-nut"><button type="button" class="nsh-nut" onclick="chaChup()">' + ic.cam + 'Gửi ảnh khác</button></div>';
     }
   }
-  const loiAnh = _cha.loiAnh ? '<div class="cha-loi">' + e(_cha.loiAnh) + '</div>' : '';
+  const loiAnh = _cha.loiAnh ? '<div class="cha-loi nsh-bao loi">' + ic.loi + e(_cha.loiAnh) + '</div>' : '';
 
-  root.innerHTML =
-    '<div class="cc-hero-page"><div class="cc-hero-page-label">Cửa hàng</div><div class="cc-hero-page-title">Gửi ảnh cửa hàng</div></div>' +
-    '<div class="cha-wrap">' + vt + loiAnh + khung + nut +
-    '<div class="cha-ls" id="cha-ls"></div></div>';
-  _chaVeLs();
+  // [v19] khung vẽ 1 lần; đổi trạng thái chỉ vẽ cột gửi → ảnh đã gửi không nhấp nháy
+  let gui = document.getElementById('cha-gui');
+  if (!gui) {
+    root.innerHTML =
+      '<div class="cc-hero-page"><div class="cc-hero-page-title">Gửi ảnh cửa hàng</div></div>' +
+      '<div class="cha-wrap"><div class="cha-gui" id="cha-gui"></div><div class="cha-ls" id="cha-ls"></div></div>';
+    gui = document.getElementById('cha-gui');
+    _chaVeLs();
+  }
+  gui.innerHTML = vt + loiAnh + khung + nut;
 }
 function _chaVeTien(){
   const f = document.querySelector('#cha-root .cha-tien-fill'); if (f) f.style.width = _cha.tien + '%';
@@ -517,9 +523,10 @@ function _chaVeTien(){
 function _chaVeLs(){
   const box = document.getElementById('cha-ls'); if (!box) return;
   const ds = _cha.ls;
-  if (!ds || !ds.length) { box.innerHTML = ''; return; }
-  const e = CHA.esc;
-  box.innerHTML = '<div class="card-section">Ảnh đã gửi</div><div class="cha-ls-luoi">' + ds.map(x =>
+  if (!ds) { box.innerHTML = ''; return; }
+  const e = CHA.esc, dau = '<h3 class="nsh-muc-ten">Ảnh đã gửi</h3>';
+  if (!ds.length) { box.innerHTML = dau + '<div class="nsh-trong">' + CHA.ic.anh + 'Chưa có ảnh nào.</div>'; return; }
+  box.innerHTML = dau + '<div class="cha-ls-luoi">' + ds.map(x =>
     '<a class="cha-ls-o" href="' + e(CHA.url(x.path_in)) + '" target="_blank" rel="noopener">' +
       '<img loading="lazy" src="' + e(CHA.url(x.path_nho)) + '" alt="">' +
       '<span><b>' + e(CHA.tuongDoi(x.gui_luc)) + '</b>' + e(x.nguoi_gui_ten || x.nguoi_gui_ma || '') + '</span></a>').join('') + '</div>';

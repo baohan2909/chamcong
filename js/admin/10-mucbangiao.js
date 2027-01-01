@@ -7,28 +7,10 @@
 // ═══════════════════════════════════════════════════════════════════════════
 let _mucBGCfg = { nhom: [], muc: [] };
 
-async function mucBGOpen() {
-  let ov = document.getElementById('mucbg-ov');
-  if (!ov) { ov = document.createElement('div'); ov.id = 'mucbg-ov'; document.body.appendChild(ov); }
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9200;background:#f4f3ef;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
-  ov.innerHTML = `
-    <div style="flex:none;padding:12px 14px 2px">
-      <div style="position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(100deg,#0F6E56,#149C74,#34D399);color:#fff;padding:14px 18px;box-shadow:0 12px 30px -12px rgba(15,110,86,.5)">
-        <div style="position:absolute;right:-20px;top:-20px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12)"></div>
-        <div style="position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
-          <div style="min-width:0">
-            <div style="font-size:10px;font-weight:600;letter-spacing:.6px;opacity:.9">BÀN GIAO</div>
-            <div style="font-size:20px;font-weight:800;margin-top:1px">Cấu hình mục kiểm tra</div>
-            <div style="font-size:11.5px;opacity:.9;margin-top:2px">Thêm mục / tạo nhóm — cửa hàng sẽ thấy y như biên bản bàn giao</div>
-          </div>
-          <button onclick="document.getElementById('mucbg-ov').remove()" style="flex:none;background:rgba(255,255,255,.22);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer">✕</button>
-        </div>
-      </div>
-    </div>
-    <div id="mucbg-body" style="flex:1;overflow-y:auto;padding:8px 14px 24px;-webkit-overflow-scrolling:touch">
-      <div style="text-align:center;color:#64748B;padding:34px">Đang tải...</div>
-    </div>`;
-  mucBGLoad();
+// [v19] Mục kiểm tra là MỘT TAB của trang Bàn giao (Quản lý) — thôi dựng lớp phủ riêng
+function mucBGOpen() {
+  window._bgqlMoTab = 'muc';
+  goToPage('bangiao-ql');
 }
 
 async function mucBGLoad() {
@@ -39,7 +21,7 @@ async function mucBGLoad() {
     _mucBGCfg = { nhom: (data && data.nhom) || [], muc: (data && data.muc) || [] };
     mucBGRender();
   } catch (e) {
-    body.innerHTML = '<div style="text-align:center;color:#DC2626;padding:30px">Lỗi tải cấu hình: ' + escHtml(e.message || '') + '<br><span style="font-size:12px;color:#94A3B8">Đã chạy SQL Việc 3 (bảng bg_nhom_taisan + RPC) chưa?</span></div>';
+    body.innerHTML = nsLoiHtml('Lỗi tải cấu hình: ' + (e.message || ''), 'mucBGLoad()');
   }
 }
 
@@ -53,53 +35,43 @@ function mucBGRender() {
     const laGoc = !nh.la_tuy_chinh;
     const rows = items.length ? items.map(m => {
       const custom = m.la_tuy_chinh;
-      return `<div class="mucbg-item" data-stt="${m.stt}" data-kv="${nh.khu_vuc}" style="display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid #F1F5F9">
-        <span class="mucbg-handle" title="Kéo để di chuyển" style="flex:none;cursor:grab;touch-action:none;color:#94A3B8;font-size:15px;line-height:1;padding:3px;user-select:none;-webkit-user-select:none">⠿</span>
-        <div style="flex:none;width:6px;height:6px;border-radius:50%;background:${custom ? '#0F6E56' : '#CBD5E1'}"></div>
-        <div style="flex:1;min-width:0;font-size:13px;color:#0F2E45">${escHtml(m.ten)}${m.don_vi ? ' <span style="color:#94A3B8;font-size:11px">('+escHtml(m.don_vi)+')</span>' : ''}${!custom ? ' <span style="font-size:9px;color:#CBD5E1;font-weight:600">gốc</span>' : ''}</div>
-        <button onclick="mucBGToggleSL(${m.stt}, ${m.can_so_luong ? 'false' : 'true'})" title="Bật/tắt ô nhập số lượng ở biên bản" style="flex:none;border:1px solid ${m.can_so_luong ? '#0F6E56' : '#CBD5E1'};background:${m.can_so_luong ? '#0F6E56' : '#F8FAFC'};color:${m.can_so_luong ? '#fff' : '#94A3B8'};font-size:10.5px;font-weight:800;padding:4px 7px;border-radius:8px;cursor:pointer">SL</button>
-        <button onclick="mucBGSuaMuc(${m.stt})" style="flex:none;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;cursor:pointer">Sửa</button>
-        <button onclick="mucBGXoaMuc(${m.stt})" style="flex:none;border:1px solid #FCA5A5;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;cursor:pointer">Xóa</button>
+      return `<div class="mucbg-item" data-stt="${m.stt}" data-kv="${nh.khu_vuc}">
+        <span class="mucbg-handle" title="Kéo để di chuyển">${BG_IC.keo}</span>
+        <div class="bgn-mk-ten">${escHtml(m.ten)}${m.don_vi ? ' <small>('+escHtml(m.don_vi)+')</small>' : ''}${!custom ? ' <small>gốc</small>' : ''}</div>
+        <button class="bgn-mk-sl${m.can_so_luong ? ' on' : ''}" aria-pressed="${!!m.can_so_luong}" onclick="mucBGToggleSL(${m.stt}, ${m.can_so_luong ? 'false' : 'true'})" title="Bật/tắt ô nhập số lượng ở biên bản">SL</button>
+        <button class="nsh-icon" onclick="mucBGSuaMuc(${m.stt})" aria-label="Sửa" title="Sửa">${BG_IC.but}</button>
+        <button class="nsh-icon nguy" onclick="mucBGXoaMuc(${m.stt})" aria-label="Xóa" title="Xóa">${BG_IC.thung}</button>
       </div>`;
-    }).join('') : '<div style="font-size:12px;color:#94A3B8;padding:8px 2px;border-top:1px solid #F1F5F9">Chưa có mục nào trong nhóm này</div>';
+    }).join('') : '<div class="bgn-chu-nho">Chưa có mục nào trong nhóm này</div>';
 
-    return `<div style="background:#fff;border-radius:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow:hidden">
-      <div style="display:flex;align-items:center;gap:7px;padding:10px 12px;background:#F8FAFC;border-bottom:1px solid #EEF2F6">
-        <div style="flex:none;display:flex;flex-direction:column;gap:2px">
-          <button onclick="mucBGNhomMove(${nh.khu_vuc},-1)" ${gi === 0 ? 'disabled' : ''} title="Đưa nhóm lên"
-            style="width:26px;height:18px;border:1px solid #CBD5E1;background:${gi === 0 ? '#F1F5F9' : '#fff'};color:${gi === 0 ? '#CBD5E1' : '#475569'};border-radius:6px;font-size:10px;line-height:1;padding:0;cursor:${gi === 0 ? 'default' : 'pointer'}">▲</button>
-          <button onclick="mucBGNhomMove(${nh.khu_vuc},1)" ${gi === nhom.length - 1 ? 'disabled' : ''} title="Đưa nhóm xuống"
-            style="width:26px;height:18px;border:1px solid #CBD5E1;background:${gi === nhom.length - 1 ? '#F1F5F9' : '#fff'};color:${gi === nhom.length - 1 ? '#CBD5E1' : '#475569'};border-radius:6px;font-size:10px;line-height:1;padding:0;cursor:${gi === nhom.length - 1 ? 'default' : 'pointer'}">▼</button>
-        </div>
-        <div style="flex:1;min-width:0;font-size:14px;font-weight:800;color:#0F2E45;line-height:1.25">${escHtml(nh.ten)}
-          ${laGoc ? '<span style="font-size:9px;color:#94A3B8;font-weight:600;margin-left:5px;vertical-align:middle">NHÓM GỐC</span>' : ''}</div>
-        <button onclick="mucBGSuaNhom(${nh.khu_vuc})" style="flex:none;border:1px solid #CBD5E1;background:#fff;color:#475569;font-size:11px;font-weight:600;padding:5px 9px;border-radius:8px;cursor:pointer">Đổi tên</button>
-        ${!laGoc ? `<button onclick="mucBGXoaNhom(${nh.khu_vuc})" style="flex:none;border:1px solid #FCA5A5;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:600;padding:5px 9px;border-radius:8px;cursor:pointer">Xóa</button>` : ''}
+    return `<div class="nsh-the bgn-mk">
+      <div class="bgn-mk-dau">
+        <h3>${escHtml(nh.ten)}${laGoc ? ' <small>Nhóm gốc</small>' : ''}</h3>
+        <button class="nsh-icon" onclick="mucBGNhomMove(${nh.khu_vuc},-1)" ${gi === 0 ? 'disabled' : ''} aria-label="Đưa nhóm lên" title="Đưa nhóm lên">${BG_IC.len}</button>
+        <button class="nsh-icon" onclick="mucBGNhomMove(${nh.khu_vuc},1)" ${gi === nhom.length - 1 ? 'disabled' : ''} aria-label="Đưa nhóm xuống" title="Đưa nhóm xuống">${BG_IC.haxuong}</button>
+        <button class="nsh-icon" onclick="mucBGSuaNhom(${nh.khu_vuc})" aria-label="Đổi tên" title="Đổi tên">${BG_IC.but}</button>
+        ${!laGoc ? `<button class="nsh-icon nguy" onclick="mucBGXoaNhom(${nh.khu_vuc})" aria-label="Xóa" title="Xóa">${BG_IC.thung}</button>` : ''}
       </div>
-      <div style="padding:4px 14px 10px">
-        <div class="mucbg-list" data-kv="${nh.khu_vuc}" style="min-height:10px">${rows}</div>
-        <div style="display:flex;gap:6px;margin-top:10px">
-          <input id="mucbg-add-${nh.khu_vuc}" type="text" placeholder="Thêm mục vào nhóm này..." autocomplete="off"
-            onkeydown="if(event.key==='Enter')mucBGThemMuc(${nh.khu_vuc})"
-            style="flex:1;min-width:0;padding:8px 11px;border:1px solid #E2E8F0;border-radius:9px;font-size:13px">
-          <button onclick="mucBGThemMuc(${nh.khu_vuc})" style="flex:none;padding:0 14px;border:none;background:#0F6E56;color:#fff;font-weight:800;border-radius:9px;font-size:13px;cursor:pointer">+ Thêm</button>
-        </div>
+      <div class="mucbg-list" data-kv="${nh.khu_vuc}">${rows}</div>
+      <div class="bgn-them">
+        <input id="mucbg-add-${nh.khu_vuc}" class="nsh-o" type="text" placeholder="Thêm mục vào nhóm này..." autocomplete="off"
+          onkeydown="if(event.key==='Enter')mucBGThemMuc(${nh.khu_vuc})">
+        <button class="nsh-nut phu" onclick="mucBGThemMuc(${nh.khu_vuc})">Thêm</button>
       </div>
     </div>`;
   }).join('');
 
-  const taoNhom = `<div style="background:#fff;border:1.5px dashed #CBD5E1;border-radius:16px;padding:14px;margin-top:4px">
-    <div style="font-size:13px;font-weight:800;color:#0F2E45;margin-bottom:8px">Tạo nhóm mới</div>
-    <div style="display:flex;gap:6px">
-      <input id="mucbg-nhom-ten" type="text" placeholder="Tên nhóm (vd: An toàn PCCC)" autocomplete="off"
-        onkeydown="if(event.key==='Enter')mucBGThemNhom()"
-        style="flex:1;min-width:0;padding:9px 11px;border:1px solid #E2E8F0;border-radius:9px;font-size:13px">
-      <button onclick="mucBGThemNhom()" style="flex:none;padding:0 16px;border:none;background:#0F2E45;color:#fff;font-weight:800;border-radius:9px;font-size:13px;cursor:pointer">Tạo</button>
+  const taoNhom = `<div class="nsh-the bgn-mk">
+    <div class="bgn-mk-dau"><h3>Tạo nhóm mới</h3></div>
+    <div class="bgn-them">
+      <input id="mucbg-nhom-ten" class="nsh-o" type="text" placeholder="Tên nhóm (vd: PCCC)" autocomplete="off"
+        onkeydown="if(event.key==='Enter')mucBGThemNhom()">
+      <button class="nsh-nut" onclick="mucBGThemNhom()">Tạo</button>
     </div>
   </div>`;
 
-  body.innerHTML = groupHtml + taoNhom
-    + '<div style="font-size:11px;color:#94A3B8;text-align:center;margin-top:14px">Kéo tay cầm ⠿ để đổi thứ tự hoặc chuyển mục sang nhóm khác. Mục "Có vấn đề" khi bàn giao sẽ tự tạo sự vụ. Chỉ nhóm/mục tự thêm mới xóa được.</div>';
+  body.innerHTML = '<div class="nsh-bao"><span>Kéo tay cầm ở đầu dòng để đổi thứ tự hoặc chuyển mục sang nhóm khác. Mục "Có vấn đề" khi bàn giao sẽ tự tạo sự vụ. Chỉ nhóm/mục tự thêm mới xóa được.</span></div>'
+    + '<div class="bgn-mk-luoi">' + groupHtml + taoNhom + '</div>';
   body.onpointerdown = _mucbgPointerDown;   // [18/07] kéo-thả di chuyển mục (pointer-events → chạy iPhone)
 }
 
@@ -114,9 +86,10 @@ function _mucbgPointerDown(e) {
   e.preventDefault();
   const rect = row.getBoundingClientRect();
   const clone = row.cloneNode(true);
-  clone.style.cssText = 'position:fixed;left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width + 'px;z-index:9300;opacity:.92;pointer-events:none;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.22);border-radius:10px;padding-left:4px';
+  clone.classList.add('bgn-mk-bay');
+  clone.style.left = rect.left + 'px'; clone.style.top = rect.top + 'px'; clone.style.width = rect.width + 'px';
   document.body.appendChild(clone);
-  row.style.opacity = '0.3';
+  row.classList.add('bgn-mk-dang');
   _mucBGDrag = {
     stt: Number(row.getAttribute('data-stt')),
     row: row, clone: clone, target: null,
@@ -143,11 +116,9 @@ function _mucbgPointerMove(e) {
     const before = e.clientY < r.top + r.height / 2;
     const line = document.createElement('div');
     line.className = 'mucbg-drop-line';
-    line.style.cssText = 'height:3px;background:#0F6E56;border-radius:2px;margin:1px 2px;box-shadow:0 0 6px rgba(15,110,86,.5)';
     overItem.parentNode.insertBefore(line, before ? overItem : overItem.nextSibling);
     d.target = { kv: Number(overItem.getAttribute('data-kv')), refStt: Number(overItem.getAttribute('data-stt')), before: before };
   } else if (overList) {
-    overList.style.background = '#ECFDF5';
     overList.setAttribute('data-hl', '1');
     d.target = { kv: Number(overList.getAttribute('data-kv')), refStt: null, before: false };
   } else {
@@ -157,7 +128,7 @@ function _mucbgPointerMove(e) {
 
 function _mucbgClearIndicator() {
   document.querySelectorAll('.mucbg-drop-line').forEach(x => x.remove());
-  document.querySelectorAll('.mucbg-list[data-hl="1"]').forEach(x => { x.style.background = ''; x.removeAttribute('data-hl'); });
+  document.querySelectorAll('.mucbg-list[data-hl="1"]').forEach(x => { x.removeAttribute('data-hl'); });
 }
 
 async function _mucbgPointerUp() {
@@ -167,7 +138,7 @@ async function _mucbgPointerUp() {
   const d = _mucBGDrag; _mucBGDrag = null;
   if (!d) return;
   if (d.clone) d.clone.remove();
-  if (d.row) d.row.style.opacity = '';
+  if (d.row) d.row.classList.remove('bgn-mk-dang');
   _mucbgClearIndicator();
   if (!d.target) return;
   const kv = d.target.kv;
@@ -248,20 +219,17 @@ async function mucBGXoaNhom(khuVuc) {
 }
 
 // [18/07] Dialog nhập styled — thay prompt() native (bảng đen iOS). Trả tên mới hoặc null nếu hủy.
-function _mucBGPrompt(title, value) {
+function _mucBGPrompt(title, value, okLabel) {
   return new Promise(resolve => {
     const bd = document.createElement('div');
-    bd.className = 'ns-hop-phu'; bd.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,30,45,.45);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:max(24px,env(safe-area-inset-top,0px))';
+    bd.className = 'nsh-nen bgn-hoi';
     bd.innerHTML = `
-      <div style="width:100%;max-width:360px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden">
-        <div style="padding:16px 18px 10px;font-size:15px;font-weight:800;color:#0F2E45">${escHtml(title)}</div>
-        <div style="padding:0 18px 16px">
-          <input id="_mucbg-prompt-inp" type="text" value="${escHtml(value || '')}" autocomplete="off"
-            style="width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #CBD5E1;border-radius:11px;font-size:14px;outline:none;color:#0F2E45">
-        </div>
-        <div style="display:flex;gap:8px;padding:0 18px 18px">
-          <button id="_mucbg-prompt-cancel" style="flex:1;padding:11px;border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;font-weight:600;border-radius:11px;font-size:14px;cursor:pointer">Hủy</button>
-          <button id="_mucbg-prompt-ok" style="flex:1;padding:11px;border:none;background:#0F6E56;color:#fff;font-weight:800;border-radius:11px;font-size:14px;cursor:pointer">Lưu</button>
+      <div class="nsh-hop">
+        <div class="nsh-hop-dau"><h3>${escHtml(title)}</h3></div>
+        <div class="nsh-hop-than"><input id="_mucbg-prompt-inp" class="nsh-o" type="text" value="${escHtml(value || '')}" autocomplete="off" aria-label="${escHtml(title)}"></div>
+        <div class="nsh-hop-chan">
+          <button class="nsh-nut phu" id="_mucbg-prompt-cancel">${okLabel ? 'Đóng' : 'Hủy'}</button>
+          <button class="nsh-nut" id="_mucbg-prompt-ok">${escHtml(okLabel || 'Lưu')}</button>
         </div>
       </div>`;
     document.body.appendChild(bd);

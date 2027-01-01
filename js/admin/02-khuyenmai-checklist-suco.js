@@ -12,12 +12,12 @@ function ctRenderRows(){
   let html = '';
   ctRows.forEach((v, i) => {
     const display = v > 0 ? _ctFmtVN(v) : '';
-    html += `<div class="ct-row">
-      <div class="ct-row-num">${i+1}</div>
-      <input type="text" inputmode="numeric" class="ct-row-input" placeholder="0"
+    html += `<div class="nsb-gia">
+      <i>${i+1}</i>
+      <input type="text" inputmode="numeric" class="nsh-o ct-row-input" placeholder="0"
              value="${display}" data-idx="${i}" oninput="ctOnInput(${i}, this)" />
-      <span class="ct-row-unit">₫</span>
-      ${ctRows.length > 1 ? `<button class="ct-row-del" onclick="ctDelRow(${i})">✕</button>` : ''}
+      <span>₫</span>
+      ${ctRows.length > 1 ? `<button type="button" class="nsb-bo" onclick="ctDelRow(${i})" aria-label="Bỏ dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : ''}
     </div>`;
   });
   document.getElementById('ct-prices').innerHTML = html;
@@ -200,12 +200,12 @@ function _ctRenderResult(r, validCount, totalRows){
   const _tbCardEl = document.getElementById('ct-tb-card');
   if (_tbCardEl && r.n !== 2) _tbCardEl.style.display = 'none';
   if (validCount === 0) {
-    box.innerHTML = `<div class="ct-empty-hint">Nhập giá ít nhất 1 sản phẩm để xem gợi ý chương trình.</div>`;
+    box.innerHTML = `<div class="nsh-the nsh-trong">Nhập giá ít nhất 1 sản phẩm để xem gợi ý chương trình.</div>`;
     return;
   }
   const best = r.best;
   if (!best.applicable) {
-    box.innerHTML = `<div class="ct-empty-hint">${escHtml(best.ten)}. Khách thanh toán nguyên giá <b>${_ctFmtVN(r.total)} ₫</b>.</div>`;
+    box.innerHTML = `<div class="nsh-the nsh-trong">${escHtml(best.ten)}. Khách thanh toán nguyên giá <b>${_ctFmtVN(r.total)} ₫</b>.</div>`;
     return;
   }
 
@@ -215,10 +215,10 @@ function _ctRenderResult(r, validCount, totalRows){
   (best.groups||[]).forEach((g, gi) => {
     const muaItems = g.mua.map((mIdx) => {
       const p = _ctFmtVN(g.pNhan === undefined ? 0 : 0); // placeholder
-      return `<div class="ct-order-item nguyen">
-        <div class="ct-order-rank">${rankGlobal++}</div>
-        <span class="ct-order-tag nguyen">SP MUA ${g.mua.indexOf(mIdx)+1}</span>
-        <div class="ct-order-price">${_ctFmtVN(_ctPriceAt(r, mIdx))} ₫</div>
+      return `<div class="nsb-xep">
+        <i>${rankGlobal++}</i>
+        <span class="nsh-nhan-tt mo">SP mua ${g.mua.indexOf(mIdx)+1}</span>
+        <div>${_ctFmtVN(_ctPriceAt(r, mIdx))} ₫</div>
       </div>`;
     }).join('');
     const isBu = g.bu > 0.5;
@@ -226,22 +226,21 @@ function _ctRenderResult(r, validCount, totalRows){
     const nhanHtml = isBu
       ? `<s>${nhanPrice}</s> KH bù <b>${_ctFmtVN(g.bu)} ₫</b>`
       : `<s>${nhanPrice}</s> <b>Tặng</b>`;
-    const giftLine = `<div class="ct-order-item gift">
-      <div class="ct-order-rank">${rankGlobal++}</div>
-      <span class="ct-order-tag gift">SP NHẬN</span>
-      <div class="ct-order-price">${nhanHtml}</div>
+    const giftLine = `<div class="nsb-xep">
+      <i>${rankGlobal++}</i>
+      <span class="nsh-nhan-tt dat">SP nhận</span>
+      <div>${nhanHtml}</div>
     </div>`;
     const hint = `TB(2 SP mua) = <b>${_ctFmtVN(g.tb)} ₫</b>` + (isBu
       ? ` · KH chọn SP <b>${nhanPrice} ₫</b> nên bù thêm <b>${_ctFmtVN(g.bu)} ₫</b>`
       : ` · SP nhận ${nhanPrice} ₫ ≤ TB → tặng nguyên`);
-    arrangeHtml += `<div class="ct-grp-card">
-      <div class="ct-grp-head">
-        <span class="ct-grp-num">${gi+1}</span>
-        <span class="ct-grp-title">Nhóm Mua 2 Tặng 1</span>
-        <span class="ct-grp-saving">-${_ctFmtVN(g.savingGroup)} ₫</span>
+    arrangeHtml += `<div class="nsb-nhom">
+      <div class="nsb-nhom-dau">
+        <b>Nhóm ${gi+1}: Mua 2 Tặng 1</b>
+        <span>-${_ctFmtVN(g.savingGroup)} ₫</span>
       </div>
       ${muaItems}${giftLine}
-      <div class="ct-grp-hint">${hint}</div>
+      <div class="nsb-nhom-chu">${hint}</div>
     </div>`;
   });
 
@@ -249,26 +248,25 @@ function _ctRenderResult(r, validCount, totalRows){
     const sumSav = best.singles.reduce((s,x)=>s+x.saving, 0);
     const isFullPrice = best.singles.every(s => s.rate === 0); // case n=1 không có KM
     const titleLine = best.key === 'A' ? 'Giảm 20% tất cả' : (isFullPrice ? 'Sản phẩm chưa áp khuyến mãi' : 'Sản phẩm còn lại — Giảm 20%');
-    const headSavingHtml = sumSav > 0 ? `<span class="ct-grp-saving">-${_ctFmtVN(sumSav)} ₫</span>` : '';
+    const headSavingHtml = sumSav > 0 ? `<span>-${_ctFmtVN(sumSav)} ₫</span>` : '';
     const lines = best.singles.map(s => {
       if (s.rate === 0) {
-        return `<div class="ct-order-item nguyen">
-          <div class="ct-order-rank">${rankGlobal++}</div>
-          <span class="ct-order-tag nguyen">NGUYÊN GIÁ</span>
-          <div class="ct-order-price">${_ctFmtVN(s.p)} ₫</div>
+        return `<div class="nsb-xep">
+          <i>${rankGlobal++}</i>
+          <span class="nsh-nhan-tt mo">Nguyên giá</span>
+          <div>${_ctFmtVN(s.p)} ₫</div>
         </div>`;
       }
       const pct = (s.rate*100).toFixed(0);
-      return `<div class="ct-order-item giam">
-        <div class="ct-order-rank">${rankGlobal++}</div>
-        <span class="ct-order-tag giam">-${pct}%</span>
-        <div class="ct-order-price"><s>${_ctFmtVN(s.p)}</s> ${_ctFmtVN(s.paid)} ₫</div>
+      return `<div class="nsb-xep">
+        <i>${rankGlobal++}</i>
+        <span class="nsh-nhan-tt">-${pct}%</span>
+        <div><s>${_ctFmtVN(s.p)}</s> ${_ctFmtVN(s.paid)} ₫</div>
       </div>`;
     }).join('');
-    arrangeHtml += `<div class="ct-grp-card singles">
-      <div class="ct-grp-head">
-        <span class="ct-grp-icon">📦</span>
-        <span class="ct-grp-title">${titleLine}</span>
+    arrangeHtml += `<div class="nsb-nhom">
+      <div class="nsb-nhom-dau">
+        <b>${titleLine}</b>
         ${headSavingHtml}
       </div>
       ${lines}
@@ -281,17 +279,15 @@ function _ctRenderResult(r, validCount, totalRows){
   const aIsBest = best.key === 'A';
   const bIsBest = best.key === 'B';
   const compareHtml = (r.n >= 2) ? `
-    <div class="ct-compare">
-      <div class="ct-compare-title">SO SÁNH CÁC PHƯƠNG ÁN</div>
-      <div class="ct-compare-row ${aIsBest?'best':''}">
-        <div class="ct-compare-dot"></div>
-        <div class="ct-compare-name">Giảm 20% tổng bill</div>
-        ${r.optA.applicable ? `<div class="ct-compare-saving">-${aSav} ₫</div>` : `<div class="ct-compare-na">Không áp dụng</div>`}
+    <div class="nsh-the nsb-ss">
+      <div class="nsh-muc-ten">So sánh các phương án</div>
+      <div class="nsb-ss-o ${aIsBest?'on':''}">
+        <div>Giảm 20% tổng bill</div>
+        ${r.optA.applicable ? `<b>-${aSav} ₫</b>` : `<small>Không áp dụng</small>`}
       </div>
-      <div class="ct-compare-row ${bIsBest?'best':''}">
-        <div class="ct-compare-dot"></div>
-        <div class="ct-compare-name">Ghép nhóm Mua 2 Tặng 1 tối ưu</div>
-        ${r.optB && r.optB.applicable ? `<div class="ct-compare-saving">-${bSav} ₫</div>` : `<div class="ct-compare-na">${r.n<3?'Cần ≥ 3 SP':'Không lợi hơn'}</div>`}
+      <div class="nsb-ss-o ${bIsBest?'on':''}">
+        <div>Ghép nhóm Mua 2 Tặng 1 tối ưu</div>
+        ${r.optB && r.optB.applicable ? `<b>-${bSav} ₫</b>` : `<small>${r.n<3?'Cần ≥ 3 SP':'Không lợi hơn'}</small>`}
       </div>
     </div>` : '';
 
@@ -309,29 +305,14 @@ function _ctRenderResult(r, validCount, totalRows){
   }
 
   box.innerHTML = `
-    <div class="ct-best">
-      <div class="ct-best-head">
-        <div class="ct-best-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </div>
-        <div class="ct-best-title-wrap">
-          <div class="ct-best-eyebrow">PHƯƠNG ÁN TỐI ƯU</div>
-          <div class="ct-best-name">${escHtml(best.ten)}</div>
-        </div>
+    <div class="nsh-the">
+      <div class="nsb-best-dau"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+        <div class="nsh-dong-chu"><span>Phương án tối ưu</span><b>${escHtml(best.ten)}</b></div></div>
+      <div class="nsb-best-so">
+        <div><span>KH tiết kiệm</span><b>-${_ctFmtVN(best.saving)} ₫</b><small>≈ ${best.pct.toFixed(1)}%</small></div>
+        <div class="chinh"><span>KH thanh toán</span><b>${_ctFmtVN(best.paid)} ₫</b><small>từ ${_ctFmtVN(r.total)} ₫</small></div>
       </div>
-      <div class="ct-best-stats">
-        <div class="ct-best-stat saving">
-          <div class="ct-best-stat-lbl">KH TIẾT KIỆM</div>
-          <div class="ct-best-stat-val">-${_ctFmtVN(best.saving)} <small>₫</small></div>
-          <div class="ct-best-stat-lbl" style="margin-top:2px">≈ ${best.pct.toFixed(1)}%</div>
-        </div>
-        <div class="ct-best-stat paid">
-          <div class="ct-best-stat-lbl">KH THANH TOÁN</div>
-          <div class="ct-best-stat-val">${_ctFmtVN(best.paid)} <small>₫</small></div>
-          <div class="ct-best-stat-lbl" style="margin-top:2px">từ ${_ctFmtVN(r.total)} ₫</div>
-        </div>
-      </div>
-      <div class="ct-order-title">Cách sắp xếp trên máy bán hàng</div>
+      <div class="nsh-muc-ten">Cách sắp xếp trên máy bán hàng</div>
       ${arrangeHtml}
     </div>
     ${compareHtml}

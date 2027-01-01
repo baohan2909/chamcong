@@ -203,6 +203,7 @@ function openNotifPanel() {
   _notifPanelOpen = true;
   document.getElementById('notif-panel').classList.add('show');
   document.getElementById('notif-panel-bd').classList.add('show');
+  if (_notifList.length) renderNotifList();   // [v19] hiện ngay danh sách đã có, tải xong thì cập nhật
   // Load latest from DB (reset=true) then render
   loadNotifications(true).then(() => {
     renderNotifList();
@@ -273,15 +274,14 @@ function renderNotifList() {
   const container = document.getElementById('notif-list');
   if (!container) return;
   if (!_notifList.length) {
-    container.innerHTML = '<div class="notif-empty">Chưa có thông báo nào.</div>';
+    container.innerHTML = '<div class="nsh-trong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Chưa có thông báo nào.</div>';
     return;
   }
   container.innerHTML = _notifList.map(n => {
-    const iconEmoji = _notifIcon(n.loai);
-    const iconCls = (n.loai || 'info').toLowerCase().replace(/_/g, '-');
+    const ic = _notifIcon(n.loai);
     const timeTxt = _notifTimeAgo(n.ngayTao);
     return `<div class="notif-item ${n.daXem ? '' : 'unread'}" data-id="${n.id}" data-link="${n.link || ''}" onclick="onNotifClick('${n.id}','${n.link || ''}')">
-      <div class="notif-item-icon ${iconCls}">${iconEmoji}</div>
+      <div class="nsh-dong-ic notif-item-icon ${ic.tt}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic.p}</svg></div>
       <div class="notif-item-content">
         <div class="notif-item-title">${_escTBHtml(n.tieuDe)}</div>
         <div class="notif-item-body">${_escTBHtml(n.noiDung)}</div>
@@ -297,29 +297,23 @@ function _escTBHtml(s) {
 }
 
 function _notifIcon(loai) {
-  const map = {
-    'DON_DUYET': '✅',
-    'DON_TUCHOI': '❌',
-    'DON_NGHI_MOI': '📅',
-    'DON_HOAN_TAC': '↩',
-    'CB_DUYET': '✅',
-    'CB_TUCHOI': '❌',
-    'CB_MOI': '⚠',
-    'CB_HOAN_TAC': '↩',
-    'GT_MOI': '📝',
-    'DN_MOI': '🏖',
-    'DN_DUYET': '✅',
-    'DN_TUCHOI': '❌',
-    'LC_MOI': '📅',
-    'LICH_MOI': '📋',
-    'SV_ASSIGN': '📌',
-    'SV_ESCALATE': '⚠',
-    'BG_XAC_NHAN': '✅',
-    'AI_DIGEST': '🗒',
-    'TN_TRALOI': '💬',
-    'INFO': '🔔',
+  const P = {
+    dat:'<circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
+    loi:'<circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>',
+    cho:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+    lich:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    lui:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    viet:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    viec:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    bao:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+    chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    chuong:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'
   };
-  return map[loai] || '🔔';
+  const map = { DON_DUYET:'dat', DON_TUCHOI:'loi', DON_NGHI_MOI:'lich', DON_HOAN_TAC:'lui', CB_DUYET:'dat', CB_TUCHOI:'loi', CB_MOI:'cho', CB_HOAN_TAC:'lui',
+    GT_MOI:'viet', DN_MOI:'lich', DN_DUYET:'dat', DN_TUCHOI:'loi', LC_MOI:'lich', LICH_MOI:'lich', SV_ASSIGN:'viec', SV_ESCALATE:'cho',
+    BG_XAC_NHAN:'dat', AI_DIGEST:'bao', TN_TRALOI:'chat', INFO:'chuong' };
+  const k = map[loai] || 'chuong';
+  return { p: P[k], tt: (k === 'dat' || k === 'loi' || k === 'cho') ? k : '' };
 }
 
 function _notifTimeAgo(ts) {
@@ -407,6 +401,7 @@ async function danhDauDaXemTatCa() {
 // ═══════════════════════════════════════════════════════════
 function _silentUpdateAccBadges(){
   if(!SESSION)return;
+  if(!document.getElementById('acc-duyetyc-badge') && !document.getElementById('acc-dnp-badge')) return;   // [v19] hai số đếm này đã gỡ khỏi trang Tài khoản → khỏi hỏi máy chủ
   const isQL=SESSION.vaiTro==='QLNS'||SESSION.vaiTro==='ADMIN';
   if(isQL){
     // [v12-FIX] Badge = tổng chưa duyệt (không giới hạn tháng)
@@ -433,105 +428,6 @@ function _silentUpdateAccBadges(){
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// [v10.85] GIAO DIỆN — Đổi màu chủ đạo (accent)
-// Đổi biến --green (màu chính), --green-m (nhạt hơn), --green-lt (rất nhạt), --green-bd (viền)
-// Và <meta name="theme-color"> → iOS status bar đổi theo
-// ═══════════════════════════════════════════════════════════
-const MAU_MAC_DINH = '#0F6E56';
-
-// Chuyển hex "#RRGGBB" → {r,g,b}
-function _hexToRgb(hex){
-  const h = hex.replace('#','').trim();
-  if(h.length !== 6) return null;
-  return {
-    r: parseInt(h.substring(0,2),16),
-    g: parseInt(h.substring(2,4),16),
-    b: parseInt(h.substring(4,6),16),
-  };
-}
-function _isHexHopLe(s){
-  return /^#[0-9A-Fa-f]{6}$/.test((s||'').trim());
-}
-// Tạo shade: ratio dương → sáng hơn (mix với trắng); âm → tối hơn (mix với đen)
-function _trayMau(hex, ratio){
-  const c = _hexToRgb(hex); if(!c) return hex;
-  let r,g,b;
-  if(ratio>=0){
-    r = Math.round(c.r + (255-c.r)*ratio);
-    g = Math.round(c.g + (255-c.g)*ratio);
-    b = Math.round(c.b + (255-c.b)*ratio);
-  } else {
-    const k = 1 + ratio; // -0.3 → 0.7
-    r = Math.round(c.r*k);
-    g = Math.round(c.g*k);
-    b = Math.round(c.b*k);
-  }
-  const _hh = v => v.toString(16).padStart(2,'0');
-  return '#' + _hh(r) + _hh(g) + _hh(b);
-}
-function _rgba(hex, a){
-  const c = _hexToRgb(hex); if(!c) return hex;
-  return `rgba(${c.r},${c.g},${c.b},${a})`;
-}
-
-function _apDungMauChinh(hex){
-  if(!_isHexHopLe(hex)) hex = MAU_MAC_DINH;
-  const hexLower = hex.toUpperCase();
-  const mauSang  = _trayMau(hex, 0.25);
-  const mauNhat  = _rgba(hex, 0.12);
-  const mauVien  = _rgba(hex, 0.5);
-  const mauShadow= _rgba(hex, 0.35);
-  const mauToi   = _trayMau(hex, -0.1);
-  const root = document.documentElement;
-  root.style.setProperty('--green',        hexLower);
-  root.style.setProperty('--green-m',      mauSang);
-  root.style.setProperty('--green-lt',     mauNhat);
-  root.style.setProperty('--green-bd',     mauVien);
-  root.style.setProperty('--green-shadow', mauShadow);
-  // iOS status bar + Android chrome
-  const meta = document.getElementById('meta-theme-color');
-  if(meta) meta.setAttribute('content', mauToi);
-  // Lưu
-  localStorage.setItem('_mauChinh', hexLower);
-}
-
-function chonMauChinh(hex){
-  if(!_isHexHopLe(hex)){ showToast('Mã màu không hợp lệ.','err'); return; }
-  _apDungMauChinh(hex);
-  _capNhatGDUI();
-  showToast(hex.toUpperCase()===MAU_MAC_DINH ? '✓ Đã khôi phục màu mặc định' : 'Đã đổi màu chủ đạo','ok');
-}
-
-function _guiMauChinhTuHex(v){
-  // Cho phép gõ có hoặc không có #
-  v = (v||'').trim();
-  if(v && v[0]!=='#') v = '#'+v;
-  if(_isHexHopLe(v)) _apDungMauChinh(v);
-  _capNhatGDUI();
-}
-
-function _capNhatGDUI(){
-  const cur = (localStorage.getItem('_mauChinh') || MAU_MAC_DINH).toUpperCase();
-  // Swatch preset: highlight cái đang chọn
-  document.querySelectorAll('.gd-swatch').forEach(el=>{
-    el.classList.toggle('selected', (el.dataset.color||'').toUpperCase()===cur);
-  });
-  // Picker và ô hex — đồng bộ giá trị
-  const picker = document.getElementById('gd-picker');
-  const hexInp = document.getElementById('gd-picker-hex');
-  if(picker) picker.value = cur;
-  if(hexInp && document.activeElement!==hexInp) hexInp.value = cur;
-}
-
-// Áp màu từ localStorage ngay khi parse HTML (trước khi login)
-try{
-  const saved = localStorage.getItem('_mauChinh');
-  /* [v19] bỏ màu tự chọn */
-}catch(e){}
-
-// ─── End giao diện ───────────────────────────────────────────
-
 // ═══════════════════════════════════════════════════════════════════
 // [v11] MODULE BÁN HÀNG
 // ═══════════════════════════════════════════════════════════════════
@@ -549,7 +445,7 @@ function _showDigestModal(notif){
     <div class="ai-digest-modal">
       <div class="ai-digest-head">
         <div class="ai-digest-ttl">${_escTBHtml(notif.tieuDe)}</div>
-        <button class="ai-digest-x" onclick="document.getElementById('ai-digest-modal').remove()">✕</button>
+        <button type="button" class="ai-digest-x" aria-label="Đóng" onclick="document.getElementById('ai-digest-modal').remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="ai-digest-body">${safeBody}</div>
       <div class="ai-digest-foot">Bản phân tích tạo tự động bởi AI lúc 7h sáng</div>
