@@ -252,6 +252,7 @@ function guiDonNghiMoi(){
 let _dashRange='homnay';
 let _dashDebounce=null;
 let _dashLoading=false;
+let _dashCho=false;   // [v19] đổi bộ lọc khi đang tải → tải tiếp 1 lần cho khớp lựa chọn
 
 function setDashRange(range){
   _dashRange=range;
@@ -305,14 +306,18 @@ function _getDashDateRange(){
 }
 
 function taiDashboard(){
-  if(_dashLoading)return;
+  if(_dashLoading){_dashCho=true;return;}
   _dashLoading=true;
   const [tu,den]=_getDashDateRange();
   const q=document.getElementById('dash-search')?.value?.trim()||'';
   const _ch=(typeof _laCuaHang==='function'&&_laCuaHang())?(SESSION.cuaHangMa||null):null;
-  ['dash-k-tong','dash-k-dilam','dash-k-nghi','dash-k-khong','dash-k-cb','dash-k-cbcho','dash-k-dncho']
-    .forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='…';});
-  ['dash-alerts','dash-diem','dash-tc'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="dash-alert-empty">Đang tải...</div>';});
+  // [v19] Lần đầu hiện "Đang tải"; các lần sau giữ số cũ (mờ đi) tới khi có số mới → không nhấp nháy
+  const _trang=document.getElementById('page-dashboard');
+  const _khoi=['dash-alerts','dash-diem','dash-tc'].map(id=>document.getElementById(id)).filter(Boolean);
+  if(_trang && _trang.dataset.co==='1') _trang.classList.add('nsd-tai-lai');
+  else _khoi.forEach(el=>{el.innerHTML='<div class="nsh-trong">Đang tải...</div>';});
+  const _xong=()=>{ _dashLoading=false; if(_trang)_trang.classList.remove('nsd-tai-lai'); if(_dashCho){_dashCho=false;setTimeout(taiDashboard,0);} };
+  const _loi=()=>{ if(!(_trang && _trang.dataset.co==='1')) _khoi.forEach(el=>{el.innerHTML=nsLoiHtml('','taiDashboard()');}); };
   const _den = den || _fmtNgayLocal(new Date());
   const thang = String(_den).slice(0,7);
   const today = _fmtNgayLocal(new Date());
@@ -322,10 +327,11 @@ function taiDashboard(){
     Promise.resolve(supa.rpc('fn_diem_tat_ca', { p_thang: thang, p_ma_ch: _ch })).catch(()=>({data:null})),
     Promise.resolve(supa.rpc('fn_truong_ca_toan_chuoi', { p_ngay: today, p_ma_ch: _ch })).catch(()=>({data:null}))
   ]).then(([dRes,diemRes,tcRes])=>{
-    _dashLoading=false;
-    if(dRes.error || !dRes.data){ showToast('Dashboard: ' + (dRes.error?dRes.error.message:'dữ liệu rỗng'),'err'); return; }
+    _xong();
+    if(dRes.error || !dRes.data){ _loi(); showToast('Dashboard: ' + (dRes.error?dRes.error.message:'dữ liệu rỗng'),'err'); return; }
+    if(_trang)_trang.dataset.co='1';
     const tq = dRes.data.tongQuan || {};
-    const _set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+    const _set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=Number(v).toLocaleString('vi-VN');};
     _set('dash-k-tong', tq.tongNV||0);
     _set('dash-k-dilam', tq.tongChamCong||0);
     _set('dash-k-nghi', tq.tongDonNghi||0);
@@ -346,7 +352,7 @@ function taiDashboard(){
     _renderDiemDash(_loc((diemRes.data&&diemRes.data.danh_sach)||[]));
     _renderTCDash((tcRes.data&&tcRes.data.cua_hang)||[]);
   }).catch(err=>{
-    _dashLoading=false;
+    _xong(); _loi();
     showToast('Lỗi tải dashboard: '+((err&&err.message)?err.message:'network'),'err');
   });
 }
@@ -356,49 +362,51 @@ function _fmtNgayLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).pad
 function _dashEsc(s){ return String(s==null?'':s).replace(/[<>&]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])); }
 
 // [v18.33] Cảnh báo PHÂN LOẠI (theo loai_canh_bao) + top NV cảnh báo
-const _DASH_CB_LBL = {CO_LICH_KHONG_TT:'Có lịch, không chấm công', KHONG_HOAT_DONG:'Không hoạt động', THIEU_RA:'Thiếu ra ca', THIEU_VAO:'Thiếu vào ca', QUEN_RA:'Quên ra ca', DI_TRE:'Đi trễ', VE_SOM:'Về sớm', KHAC:'Khác'};
+const _DASH_CB_LBL = {CO_LICH_KHONG_TT:'Có lịch, không chấm công', KHONG_HOAT_DONG:'Không hoạt động', THIEU_RA:'Thiếu ra ca', THIEU_VAO:'Thiếu vào ca', QUEN_RA:'Quên ra ca', DI_TRE:'Đi trễ', VE_SOM:'Về sớm', KHAC:'Khác',
+  'SAI CA':'Sai ca','SAI VỊ TRÍ':'Sai vị trí','SAI CỬA HÀNG':'Sai cửa hàng','THIẾU CA':'Thiếu ca','BỔ SUNG CA':'Bổ sung ca'};
+// [v19] khuôn chung 3 khối: cặp số / tiêu đề nhỏ / dòng tên – giá trị
+function _dashCap(ds){ return '<div class="nsd-cap">'+ds.map(x=>'<div class="'+(x[2]||'')+'"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'; }
+function _dashDong(ten,phu,so,cls){ return '<div class="nsd-dg"><span>'+ten+(phu?' <small>'+phu+'</small>':'')+'</span><b class="'+(cls||'')+'">'+so+'</b></div>'; }
+function _dashTrong(chu){ return '<div class="nsh-trong">'+chu+'</div>'; }
 function _renderCanhBaoLoai(loaiObj, topNV){
   const box=document.getElementById('dash-alerts'); if(!box) return;
   const keys=Object.keys(loaiObj||{}).filter(k=>loaiObj[k]).sort((a,b)=>(loaiObj[b]||0)-(loaiObj[a]||0));
-  let html='';
-  if(keys.length){
-    html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px">';
-    html+=keys.map(k=>'<div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 11px"><div style="font-size:20px;font-weight:800;color:#C2410C;font-variant-numeric:tabular-nums">'+loaiObj[k]+'</div><div style="font-size:11px;color:#9A3412;line-height:1.25">'+_dashEsc(_DASH_CB_LBL[k]||k)+'</div></div>').join('');
-    html+='</div>';
-  }
+  const max=keys.length?loaiObj[keys[0]]:1;
+  let html=keys.map(k=>'<div class="nsd-thanh"><span>'+_dashEsc(_DASH_CB_LBL[k]||k)+'</span><b>'+loaiObj[k]+'</b><i><u style="width:'+Math.max(3,Math.round(loaiObj[k]/max*100))+'%"></u></i></div>').join('');
   if((topNV||[]).length){
-    html+='<div style="font-size:11.5px;font-weight:600;color:var(--text-m);margin:6px 0 4px">Nhân viên nhiều cảnh báo nhất</div>';
-    html+=topNV.slice(0,5).map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px solid #F1EFE8"><span style="font-size:13px">'+_dashEsc(x.tenNV)+' <span style="color:var(--text-m);font-size:11px">'+_dashEsc(x.maNV)+'</span></span><span style="font-weight:800;color:#DC2626">'+x.soCB+'</span></div>').join('');
+    html+='<div class="nsd-tieu">Nhân viên nhiều cảnh báo nhất</div>';
+    html+=topNV.slice(0,5).map(x=>_dashDong(_dashEsc(x.tenNV),_dashEsc(x.maNV),x.soCB,'loi')).join('');
   }
-  box.innerHTML = html || '<div class="dash-alert-empty">Không có cảnh báo</div>';
+  box.innerHTML = html || _dashTrong('Không có cảnh báo');
 }
 
 // [v18.33] Điểm phong độ: điểm TB + số NV bị trừ + top thấp nhất
 function _renderDiemDash(list){
   const box=document.getElementById('dash-diem'); if(!box) return;
-  if(!list || !list.length){ box.innerHTML='<div class="dash-alert-empty">Chưa có dữ liệu điểm</div>'; return; }
+  if(!list || !list.length){ box.innerHTML=_dashTrong('Chưa có dữ liệu điểm'); return; }
   const arr=list.slice().sort((a,b)=>(a.diem||0)-(b.diem||0));
-  const avg=(arr.reduce((s,x)=>s+(x.diem||0),0)/arr.length).toFixed(1);
+  const avg=(arr.reduce((s,x)=>s+(x.diem||0),0)/arr.length).toFixed(1).replace('.',',');
   const duoi=arr.filter(x=>(x.diem||0)<10);
-  let html='<div style="display:flex;gap:10px;margin-bottom:10px"><div style="flex:1;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:9px 11px"><div style="font-size:20px;font-weight:800;color:#15803D">'+avg+'</div><div style="font-size:11px;color:#166534">Điểm trung bình</div></div><div style="flex:1;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:9px 11px"><div style="font-size:20px;font-weight:800;color:#DC2626">'+duoi.length+'</div><div style="font-size:11px;color:#991B1B">NV bị trừ điểm</div></div></div>';
+  let html=_dashCap([[avg,'Điểm trung bình','dat'],[duoi.length,'NV bị trừ điểm',duoi.length?'loi':'']]);
   if(duoi.length){
-    html+='<div style="font-size:11.5px;font-weight:600;color:var(--text-m);margin:4px 0 4px">Điểm thấp nhất</div>';
-    html+=duoi.slice(0,5).map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px solid #F1EFE8"><span style="font-size:13px">'+_dashEsc(x.ho_ten||x.ma_nv)+'</span><span style="font-weight:800;color:'+((x.diem||0)>=7?'#D97706':'#DC2626')+'">'+(x.diem||0)+'/10</span></div>').join('');
-  } else html+='<div class="dash-alert-empty" style="padding:8px 0">Tất cả NV đạt điểm tối đa</div>';
+    // Tài khoản cửa hàng (nhân viên cùng dùng) không hiện chữ "thấp"
+    html+='<div class="nsd-tieu">'+((typeof _laCuaHang==='function'&&_laCuaHang())?'Nhân viên bị trừ điểm nhiều nhất':'Điểm thấp nhất')+'</div>';
+    html+=duoi.slice(0,5).map(x=>_dashDong(_dashEsc(x.ho_ten||x.ma_nv),'',(x.diem||0)+'/10',(x.diem||0)>=7?'cho':'loi')).join('');
+  } else html+=_dashTrong('Tất cả NV đạt điểm tối đa');
   box.innerHTML=html;
 }
 
 // [v18.33] Độ phủ trưởng ca hôm nay
 function _renderTCDash(list){
   const box=document.getElementById('dash-tc'); if(!box) return;
-  if(!list || !list.length){ box.innerHTML='<div class="dash-alert-empty">Chưa có dữ liệu trưởng ca hôm nay</div>'; return; }
+  if(!list || !list.length){ box.innerHTML=_dashTrong('Chưa có dữ liệu trưởng ca hôm nay'); return; }
   const co=list.filter(c=>(c.so_tc||0)>0).length;
   const thieu=list.filter(c=>(c.so_tc||0)===0);
-  let html='<div style="display:flex;gap:10px;margin-bottom:10px"><div style="flex:1;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:9px 11px"><div style="font-size:20px;font-weight:800;color:#15803D">'+co+'/'+list.length+'</div><div style="font-size:11px;color:#166534">CH có trưởng ca</div></div><div style="flex:1;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:9px 11px"><div style="font-size:20px;font-weight:800;color:#DC2626">'+thieu.length+'</div><div style="font-size:11px;color:#991B1B">CH thiếu trưởng ca</div></div></div>';
+  let html=_dashCap([[co+'/'+list.length,'CH có trưởng ca','dat'],[thieu.length,'CH thiếu trưởng ca',thieu.length?'loi':'']]);
   if(thieu.length){
-    html+='<div style="font-size:11.5px;font-weight:600;color:var(--text-m);margin:4px 0 4px">Cửa hàng thiếu trưởng ca</div>';
-    html+=thieu.slice(0,10).map(c=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px solid #F1EFE8"><span style="font-size:13px">'+_dashEsc(c.ten_ch||c.ma_ch)+'</span><span style="font-size:11px;color:var(--text-m)">'+(c.so_dang_ca||0)+' đang trong ca</span></div>').join('');
-  }
+    html+='<div class="nsd-tieu">Cửa hàng thiếu trưởng ca</div>';
+    html+=thieu.slice(0,10).map(c=>_dashDong(_dashEsc(c.ten_ch||c.ma_ch),'',(c.so_dang_ca||0)+' đang trong ca','nhat')).join('');
+  } else html+=_dashTrong('Cửa hàng nào cũng có trưởng ca');
   box.innerHTML=html;
 }
 

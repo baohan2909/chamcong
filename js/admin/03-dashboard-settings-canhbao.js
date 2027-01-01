@@ -2372,8 +2372,8 @@ function cdmSetHuong(h){
   const roleMoi = isCtvNv ? 'Nhân viên' : 'CTV';
   const lblCu = document.getElementById('cdm-lbl-cu');
   const lblMoi = document.getElementById('cdm-lbl-moi');
-  if (lblCu) lblCu.textContent = 'MÃ CŨ (' + roleCu + ')';
-  if (lblMoi) lblMoi.textContent = 'MÃ MỚI (' + roleMoi + ')';
+  if (lblCu) lblCu.textContent = 'Mã cũ (' + roleCu + ')';
+  if (lblMoi) lblMoi.textContent = 'Mã mới (' + roleMoi + ')';
   const fFrom = document.getElementById('cdm-flow-from');
   const fTo = document.getElementById('cdm-flow-to');
   if (fFrom) fFrom.textContent = isCtvNv ? 'Cộng tác viên' : 'Nhân viên';
@@ -2428,11 +2428,9 @@ async function cdmShowCuSug(){
   ).slice(0, 15);
   if (!matched.length){ sug.style.display='none'; return; }
   sug.innerHTML = matched.map(nv =>
-    `<div onmousedown="event.preventDefault();cdmPickCu('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}','${nv.role||''}')"
-       style="padding:9px 12px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${escHtml(nv.ten_nv||'')}</div>
-      <div style="font-size:11px;color:#64748B">${escHtml(nv.ma_nv||'')}${nv.role && nv.role!=='NV' ? ' · '+escHtml(nv.role) : ''}</div>
+    `<div onmousedown="event.preventDefault();cdmPickCu('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}','${nv.role||''}')" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${escHtml(nv.ten_nv||'')}</div>
+      <div class="nsd-gy-phu">${escHtml(nv.ma_nv||'')}${nv.role && nv.role!=='NV' ? ' · '+escHtml(nv.role) : ''}</div>
     </div>`
   ).join('');
   sug.style.display='block';
@@ -2470,11 +2468,9 @@ async function cdmShowMoiSug(){
   ).slice(0, 15);
   if (!matched.length){ sug.style.display='none'; return; }
   sug.innerHTML = matched.map(nv =>
-    `<div onmousedown="event.preventDefault();cdmPickMoi('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}','${nv.role||''}')"
-       style="padding:9px 12px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${escHtml(nv.ten_nv||'')}</div>
-      <div style="font-size:11px;color:#64748B">${escHtml(nv.ma_nv||'')}${nv.role && nv.role!=='NV' ? ' · '+escHtml(nv.role) : ''}</div>
+    `<div onmousedown="event.preventDefault();cdmPickMoi('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}','${nv.role||''}')" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${escHtml(nv.ten_nv||'')}</div>
+      <div class="nsd-gy-phu">${escHtml(nv.ma_nv||'')}${nv.role && nv.role!=='NV' ? ' · '+escHtml(nv.role) : ''}</div>
     </div>`
   ).join('');
   sug.style.display='block';
@@ -2497,11 +2493,11 @@ async function cdmUpdatePreview(){
   if (!maCu || !maMoi){ pv.style.display='none'; return; }
   if (maCu === maMoi){
     pv.style.display='block';
-    pv.innerHTML = '<div style="color:#DC2626;font-weight:600">Mã cũ và mã mới giống nhau</div>';
+    pv.innerHTML = '<div class="nsd-chu-loi">Mã cũ và mã mới giống nhau</div>';
     return;
   }
   pv.style.display='block';
-  pv.innerHTML = '<div style="color:#64748B;font-size:12px">Đang đếm bản ghi...</div>';
+  pv.innerHTML = '<div class="nsh-muc-phu">Đang đếm bản ghi...</div>';
   try {
     const [cc, cb, dn, lc, pbh, tht] = await Promise.all([
       supa.from('cham_cong').select('id', {count:'exact', head:true}).eq('ma_nv', maCu),
@@ -2512,24 +2508,13 @@ async function cdmUpdatePreview(){
       supa.from('tong_hop_thang').select('ma_nv', {count:'exact', head:true}).eq('ma_nv', maCu)
     ]);
     const tong = (cc.count||0)+(cb.count||0)+(dn.count||0)+(lc.count||0)+(pbh.count||0)+(tht.count||0);
+    const _o = (n, chu) => `<div><b>${n||0}</b><span>${chu}</span></div>`;
     pv.innerHTML = `
-      <div style="font-weight:600;color:#0F172A;margin-bottom:8px;font-size:12.5px">
-        Mã số sẽ chuyển từ <code style="background:#fff;padding:2px 6px;border-radius:4px;color:#DC2626">${escHtml(maCu)}</code>
-        → <code style="background:#fff;padding:2px 6px;border-radius:4px;color:#16A34A">${escHtml(maMoi)}</code>:
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11.5px">
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${cc.count||0}</b> chấm công</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${cb.count||0}</b> cảnh báo</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${dn.count||0}</b> đơn nghỉ</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${lc.count||0}</b> lịch ca</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${pbh.count||0}</b> phiên bán hàng</div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px"><b>${tht.count||0}</b> tổng hợp tháng</div>
-      </div>
-      <div style="margin-top:8px;font-size:11.5px;color:#475569">
-        + các bảng phụ (BXH, checklist, thông báo, ...). <b>Tổng ~${tong}+</b> bản ghi.
-      </div>`;
+      <div class="nsd-xem-ten">Mã số sẽ chuyển từ <b>${escHtml(maCu)}</b> → <b>${escHtml(maMoi)}</b>:</div>
+      <div class="nsd-cap ba">${_o(cc.count,'chấm công')}${_o(cb.count,'cảnh báo')}${_o(dn.count,'đơn nghỉ')}${_o(lc.count,'lịch ca')}${_o(pbh.count,'phiên bán hàng')}${_o(tht.count,'tổng hợp tháng')}</div>
+      <div class="nsh-muc-phu">+ các bảng phụ (BXH, checklist, thông báo, ...). <b>Tổng ~${tong}+</b> bản ghi.</div>`;
   } catch(e){
-    pv.innerHTML = '<div style="color:#DC2626;font-size:12px">Lỗi đếm preview: '+escHtml(e.message||'')+'</div>';
+    pv.innerHTML = '<div class="nsd-chu-loi">Lỗi đếm preview: '+escHtml(e.message||'')+'</div>';
   }
 }
 
@@ -2576,24 +2561,13 @@ async function cdmConfirm(){
     const rs = document.getElementById('cdm-result');
     rs.style.display = 'block';
     rs.innerHTML = `
-      <div style="background:#F0FDF4;border:1.5px solid #16A34A;border-radius:10px;padding:14px">
-        <div style="font-weight:600;color:#15803D;font-size:14px;margin-bottom:8px">✓ Chuyển đổi thành công</div>
-        <div style="font-size:12.5px;color:#0F172A;margin-bottom:10px;line-height:1.6">
-          <b>${escHtml(data.ten_cu||'')}</b> (<code>${escHtml(data.ma_cu||'')}</code>)
-          → <b>${escHtml(data.ten_moi||'')}</b> (<code>${escHtml(data.ma_moi||'')}</code>)<br>
-          Lúc: ${escHtml(data.thoi_gian||'')} bởi ${escHtml(data.admin||'')}
-        </div>
-        <div style="font-weight:600;color:#475569;font-size:11.5px;margin-bottom:6px">Chi tiết bản ghi đã chuyển (tổng: ${tong}):</div>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;font-size:11.5px">
-          ${Object.entries(c).map(([k,v]) => 
-            `<div style="background:#fff;padding:5px 8px;border-radius:5px;border:1px solid #DCFCE7">
-              <code style="color:#475569">${escHtml(k)}</code>: <b>${v}</b>
-            </div>`
-          ).join('')}
-        </div>
-        <div style="margin-top:10px;font-size:11.5px;color:#15803D;background:#fff;padding:8px;border-radius:6px">
-          Mã <code>${escHtml(data.ma_cu||'')}</code> đã được đánh dấu <code>DA_CHUYEN_MA</code> + ghi chú lịch sử.
-        </div>
+      <div class="nsh-the">
+        <div class="nsh-bao dat"><div><b>Chuyển đổi thành công</b><br>
+          <b>${escHtml(data.ten_cu||'')}</b> (${escHtml(data.ma_cu||'')}) → <b>${escHtml(data.ten_moi||'')}</b> (${escHtml(data.ma_moi||'')})<br>
+          Lúc: ${escHtml(data.thoi_gian||'')} bởi ${escHtml(data.admin||'')}</div></div>
+        <div class="nsd-tieu">Chi tiết bản ghi đã chuyển (tổng: ${tong}):</div>
+        ${Object.entries(c).map(([k,v]) => `<div class="nsd-dg"><span>${escHtml(k)}</span><b>${v}</b></div>`).join('')}
+        <p class="nsh-muc-phu">Mã ${escHtml(data.ma_cu||'')} đã được đánh dấu DA_CHUYEN_MA + ghi chú lịch sử.</p>
       </div>`;
     showToast('✓ Đã chuyển ' + tong + ' bản ghi', 'ok');
     document.getElementById('cdm-cu-inp').value = '';
@@ -2608,9 +2582,7 @@ async function cdmConfirm(){
     showToast('Lỗi: ' + (e.message || e), 'err');
     const rs = document.getElementById('cdm-result');
     rs.style.display = 'block';
-    rs.innerHTML = `<div style="background:#FEF2F2;border:1.5px solid #DC2626;border-radius:10px;padding:12px;color:#991B1B;font-size:12.5px">
-      <b>✗ Lỗi chuyển đổi:</b><br>${escHtml(e.message || String(e))}
-    </div>`;
+    rs.innerHTML = `<div class="nsh-bao loi"><div><b>Lỗi chuyển đổi:</b><br>${escHtml(e.message || String(e))}</div></div>`;
   } finally {
     if (btn){ btn.disabled = false; btn.textContent = 'Chuyển đổi'; btn.style.opacity = '1'; }
   }
