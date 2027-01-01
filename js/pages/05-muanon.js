@@ -46,6 +46,42 @@ function muanonTagShort(code) {
   return t ? t.short : '';
 }
 
+// ─── [v19] BIỂU TƯỢNG dùng chung cho 2 màn mẫu nón (nhân viên + quản trị) ───
+const MN_IC = {
+  anh: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  baidang: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  cam: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  chia: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.800 4M15.400 6.500l-6.800 4"/>',
+  chon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  chuong: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.700 21a2 2 0 0 1-3.400 0"/>',
+  cong: '<path d="M12 5v14M5 12h14"/>',
+  danhsach: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  dongho: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  gui: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+  lich: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  loc: '<path d="M22 3H2l8 9.500V19l4 2v-8.500z"/>',
+  luoi: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  nguoi: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/>',
+  phai: '<path d="M9 18l6-6-6-6"/>',
+  sua: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.500 2.500a2.100 2.100 0 0 1 3 3L12 15l-4 1 1-4z"/>',
+  tai: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
+  thumuc: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  tich: '<path d="M20 6L9 17l-5-5"/>',
+  tim: '<path d="M20.800 4.600a5.500 5.500 0 0 0-7.800 0L12 5.700l-1.100-1.100a5.500 5.500 0 0 0-7.800 7.800l1.100 1.100L12 21.200l7.800-7.800 1.100-1.100a5.500 5.500 0 0 0-.100-7.700z"/>',
+  trai: '<path d="M15 18l-6-6 6-6"/>',
+  tre: '<path d="M10.300 3.900L1.800 18a2 2 0 0 0 1.700 3h17a2 2 0 0 0 1.700-3L13.700 3.900a2 2 0 0 0-3.400 0z"/><path d="M12 9v4M12 17h.01"/>',
+  vitri: '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  xoa: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4h6v2"/>',
+  xuong: '<path d="M6 9l6 6 6-6"/>'
+};
+function mnIc(ten) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (MN_IC[ten] || '') + '</svg>';
+}
+function mnTrong(ic, ten, phu) {
+  return '<div class="nsh-the nsh-trong">' + mnIc(ic) + '<b>' + ten + '</b>' + (phu || '') + '</div>';
+}
+
 // ─── ENTRY POINT ────────────────────────────────────────────────────────────
 async function moPageMuanon() {
   goToPage('muanon');
@@ -61,7 +97,7 @@ async function moPageMuanon() {
 async function taiMuanonTuan() {
   if (!SESSION || !SESSION.ma) return;
   const containerEl = document.getElementById('muanon-content');
-  if (containerEl) containerEl.innerHTML = '<div class="muanon-loading">Đang tải...</div>';
+  if (containerEl && !_muanonTuan) containerEl.innerHTML = '<div class="nsh-trong">Đang tải...</div>';
 
   try {
     // 1. Tuần OPEN
@@ -104,7 +140,7 @@ async function taiMuanonTuan() {
 
     muanonRender();
   } catch (err) {
-    if (containerEl) containerEl.innerHTML = nsLoiHtml('Lỗi tải: ' + ((err.message || 'network')));
+    if (containerEl) containerEl.innerHTML = nsLoiHtml('Lỗi tải: ' + ((err.message || 'network')), 'taiMuanonTuan()');
   }
 }
 
@@ -114,7 +150,7 @@ function muanonRender() {
   if (!el) return;
 
   if (!_muanonTuan) {
-    el.innerHTML = '<div class="muanon-empty">Hiện chưa có tuần thu thập ảnh đang mở. Vui lòng quay lại sau!</div>';
+    el.innerHTML = mnTrong('lich', 'Hiện chưa có tuần thu thập ảnh đang mở.', 'Vui lòng quay lại sau!');
     return;
   }
 
@@ -157,19 +193,16 @@ function muanonRenderStatusCard() {
   const soAnh = tuanThisWeek.reduce((s, g) => s + (g.so_anh || 0), 0);
   const daGui = soBai > 0;
 
-  const iconCheck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-  const iconClock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
-
   const title = daGui
     ? 'Đã gửi ' + soBai + ' bài · ' + soAnh + ' ảnh'
     : 'Chưa gửi tuần này';
 
   return `
-    <div class="muanon-status-card ${daGui ? 'submitted' : 'pending'}">
-      <div class="muanon-status-icon">${daGui ? iconCheck : iconClock}</div>
-      <div class="muanon-status-info">
-        <div class="muanon-status-title">${title}</div>
-        <div class="muanon-status-sub">${_muanonTuan.tuan_code} · còn <b>${remainText}</b></div>
+    <div class="nsh-ds">
+      <div class="nsh-dong">
+        <span class="nsh-dong-ic ${daGui ? 'mn-dat' : 'mn-cho'}">${mnIc(daGui ? 'tich' : 'dongho')}</span>
+        <div class="nsh-dong-chu"><b>${title}</b><span>${escHtml(_muanonTuan.tuan_code)}</span></div>
+        <span class="nsh-nhan-tt ${daGui ? 'dat' : 'cho'}">còn ${remainText}</span>
       </div>
     </div>
   `;
@@ -178,22 +211,11 @@ function muanonRenderStatusCard() {
 function muanonRenderTabBar() {
   const totalAnh = _muanonAllAnh.length;
   const totalTuan = _muanonTuanGroups.length;
-  return `
-    <div class="muanon-tab-bar">
-      <button class="muanon-tab-btn ${_muanonTab === 'upload' ? 'active' : ''}" onclick="muanonSwitchTab('upload')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        <span>Gửi bài</span>
-      </button>
-      <button class="muanon-tab-btn ${_muanonTab === 'timeline' ? 'active' : ''}" onclick="muanonSwitchTab('timeline')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        <span>Timeline${totalTuan > 0 ? ' · ' + totalTuan : ''}</span>
-      </button>
-      <button class="muanon-tab-btn ${_muanonTab === 'gallery' ? 'active' : ''}" onclick="muanonSwitchTab('gallery')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        <span>Bộ sưu tập${totalAnh > 0 ? ' · ' + totalAnh : ''}</span>
-      </button>
-    </div>
-  `;
+  const tab = (id, ic, ten, so) =>
+    `<button type="button" class="nsh-tab ${_muanonTab === id ? 'active' : ''}" onclick="muanonSwitchTab('${id}')">${mnIc(ic)}<span>${ten}</span>${so > 0 ? '<i>' + so + '</i>' : ''}</button>`;
+  return '<div class="nsh-tabs mn-tabs">' +
+    tab('upload', 'gui', 'Gửi bài', 0) + tab('timeline', 'danhsach', 'Timeline', totalTuan) + tab('gallery', 'luoi', 'Bộ sưu tập', totalAnh) +
+    '</div>';
 }
 
 function muanonSwitchTab(tab) {
@@ -209,233 +231,141 @@ function muanonRenderUploadTab() {
   // Tính số slot hiển thị: min(max(3, đã có + 1), 20)
   const MIN_SLOTS = 3;
   const numFilled = _muanonAnhList.length;
-  const numSlots = Math.max(MIN_SLOTS, Math.min(numFilled + (numFilled < 20 ? 1 : 0), 20));
-  const submitted = _muanonBaigui && _muanonBaigui.trang_thai === 'SUBMITTED';
+  const numSlots = Math.max(MIN_SLOTS, numFilled + (numFilled < 20 ? 1 : 0));   // [v19] không giấu ảnh thứ 21 trở đi (chọn nhiều cho tới 200)
+  const coLichSu = _muanonHistory && _muanonHistory.length > 0;
 
-  let html = '';
+  let html = '<div class="mn-gui' + (coLichSu ? ' hai' : '') + '"><div class="nsh-the">';
 
-  // Upload slots grid
-  html += '<div class="muanon-slots-section">';
   // [v11.1] Section title + nút áp tag hàng loạt
-  const filledCount = _muanonAnhList.length;
   const noTagCount = _muanonAnhList.filter(a => a && !a.tag).length;
-  html += '<div class="muanon-section-header">';
-  html += '<div class="muanon-section-title">ẢNH ĐÃ CHỌN' + (filledCount > 0 ? ' · ' + filledCount : '') + '</div>';
+  html += '<div class="nsh-muc mn-muc-dau"><span class="nsh-muc-ten">Ảnh đã chọn' + (numFilled > 0 ? ' · ' + numFilled : '') + '</span>';
   if (noTagCount >= 2) {
-    html += '<button class="muanon-bulk-tag-btn" onclick="muanonBulkTagOpen()">Chọn loại cho ' + noTagCount + ' ảnh</button>';
+    html += '<button type="button" class="nsh-nut phu nho" onclick="muanonBulkTagOpen()">Chọn loại cho ' + noTagCount + ' ảnh</button>';
   }
-  html += '</div>';
-  html += '<div class="muanon-slots-grid">';
+  html += '</div><div class="mn-chon">';
   for (let i = 0; i < numSlots; i++) {
     const a = _muanonAnhList[i];
     if (a) {
-      const tagShort = a.tag ? muanonTagShort(a.tag) : null;
       html += `
-        <div class="muanon-slot filled" data-idx="${i}">
-          <img src="${escHtml(a.url || a.dataUrl)}" alt="ảnh ${i+1}" class="muanon-slot-img"/>
-          <button class="muanon-slot-del" onclick="muanonXoaAnh(${i})" title="Xóa ảnh">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-          <button class="muanon-slot-tag ${tagShort ? 'has-tag' : ''}" onclick="muanonChonTag(${i})">
-            ${tagShort
-              ? '<span class="tag-label">' + escHtml(tagShort) + '</span>'
-              : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Loại</span>'}
-          </button>
-        </div>
-      `;
+        <div class="mn-the" data-idx="${i}">
+          <div class="mn-khung"><img src="${escHtml(a.url || a.dataUrl)}" alt="ảnh ${i + 1}"/>
+            <button type="button" class="mn-nut-anh" onclick="muanonXoaAnh(${i})" title="Xóa ảnh" aria-label="Xóa ảnh">${mnIc('x')}</button>
+          </div>
+          <button type="button" class="mn-loai-nut ${a.tag ? 'co' : ''}" onclick="muanonChonTag(${i})">${a.tag ? escHtml(muanonTagLabel(a.tag)) : mnIc('cong') + 'Loại'}</button>
+        </div>`;
     } else {
-      html += `
-        <button class="muanon-slot empty" onclick="muanonClickSlot(${i})" data-idx="${i}">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span class="muanon-slot-lbl">Thêm ảnh</span>
-        </button>
-      `;
+      html += `<button type="button" class="mn-the mn-them" onclick="muanonClickSlot(${i})" data-idx="${i}">${mnIc('cong')}<span>Thêm ảnh</span></button>`;
     }
   }
-  html += '</div>'; // grid
-  html += '</div>'; // section
+  html += '</div>';
 
-  // Mô tả
+  // Mô tả + nút gửi
   html += `
-    <div class="muanon-mota-section">
-      <div class="muanon-section-title">MÔ TẢ <span style="font-weight:400;color:#9ca3af;font-size:10px">(không bắt buộc)</span></div>
-      <textarea id="muanon-mota" class="muanon-mota" rows="3"
-        placeholder="Ghi chú thêm về xu hướng, lý do bạn thích các mẫu này..."
-        oninput="_muanonMoTa = this.value">${escHtml(_muanonMoTa)}</textarea>
-    </div>
-  `;
-
-  // Submit button
-  html += `
-    <div class="muanon-submit-wrap">
-      <button class="muanon-submit-btn" id="muanon-submit-btn" onclick="muanonSubmit()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg>
-        Lưu bài gửi
-      </button>
+      <div class="nsh-truong mn-mota">
+        <label for="muanon-mota">Mô tả (không bắt buộc)</label>
+        <textarea id="muanon-mota" class="nsh-o" rows="3"
+          placeholder="Ghi chú thêm về xu hướng, lý do bạn thích các mẫu này..."
+          oninput="_muanonMoTa = this.value">${escHtml(_muanonMoTa)}</textarea>
+      </div>
+      <button type="button" class="nsh-nut full" id="muanon-submit-btn" onclick="muanonSubmit()">${mnIc('tich')}Lưu bài gửi</button>
     </div>
   `;
 
   // History
-  if (_muanonHistory && _muanonHistory.length > 0) {
-    html += '<div class="muanon-history-section">';
-    html += '<div class="muanon-section-title">LỊCH SỬ 4 TUẦN GẦN NHẤT</div>';
-    html += '<div class="muanon-history-list">';
+  if (coLichSu) {
+    html += '<div><div class="nsh-muc mn-muc-dau"><span class="nsh-muc-ten">Lịch sử 4 tuần gần nhất</span></div><div class="nsh-ds">';
     for (const h of _muanonHistory) {
-      const isOpen = h.trang_thai_tuan === 'OPEN';
-      let stateLabel, stateClass, stateIcon;
-      if (isOpen) {
-        stateLabel = 'Tuần này (đang nhận)';
-        stateClass = 'open';
-        stateIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>';
-      } else if (h.trang_thai_tuan_thu === 'DUNG_HAN') {
-        stateLabel = 'Đã gửi đúng hạn';
-        stateClass = 'done';
-        stateIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-      } else if (h.trang_thai_tuan_thu === 'TRE') {
-        stateLabel = 'Gửi trễ hạn';
-        stateClass = 'late';
-        stateIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
-      } else {
-        stateLabel = 'Không gửi';
-        stateClass = 'miss';
-        stateIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-      }
-
+      let nhan, mau, ic;
+      if (h.trang_thai_tuan === 'OPEN')               { nhan = 'Tuần này (đang nhận)'; mau = '';     ic = 'dongho'; }
+      else if (h.trang_thai_tuan_thu === 'DUNG_HAN')  { nhan = 'Đã gửi đúng hạn';      mau = 'dat';  ic = 'tich'; }
+      else if (h.trang_thai_tuan_thu === 'TRE')       { nhan = 'Gửi trễ hạn';          mau = 'cho';  ic = 'tre'; }
+      else                                            { nhan = 'Không gửi';            mau = 'loi';  ic = 'x'; }
       const dateRange = _muanonFmtDate(h.ngay_bat_dau) + ' – ' + _muanonFmtDate(h.ngay_ket_thuc);
-
       html += `
-        <div class="muanon-history-item ${stateClass}">
-          <div class="muanon-history-icon">${stateIcon}</div>
-          <div class="muanon-history-info">
-            <div class="muanon-history-title">${escHtml(h.tuan_code)} · ${stateLabel}</div>
-            <div class="muanon-history-sub">${dateRange}${h.so_anh > 0 ? ' · ' + h.so_anh + ' ảnh' : ''}</div>
-          </div>
-        </div>
-      `;
+        <div class="nsh-dong">
+          <span class="nsh-dong-ic ${mau ? 'mn-' + mau : ''}">${mnIc(ic)}</span>
+          <div class="nsh-dong-chu"><b>${escHtml(h.tuan_code)}</b><span>${dateRange}${h.so_anh > 0 ? ' · ' + h.so_anh + ' ảnh' : ''}</span></div>
+          <span class="nsh-nhan-tt ${mau}">${nhan}</span>
+        </div>`;
     }
     html += '</div></div>';
   }
 
-  return html;
+  return html + '</div>';
 }
 
 // ─── TAB 2: TIMELINE (Zalo-style cards) ─────────────────────────────────────
 function muanonRenderTimelineTab() {
   if (!_muanonTuanGroups || _muanonTuanGroups.length === 0) {
-    return `
-      <div class="muanon-tl-empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="56" height="56"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <div class="muanon-tl-empty-title">Chưa có bài gửi nào</div>
-        <div class="muanon-tl-empty-sub">Bài đã gửi sẽ hiện ở đây theo từng tuần</div>
-      </div>
-    `;
+    return mnTrong('lich', 'Chưa có bài gửi nào', 'Bài đã gửi sẽ hiện ở đây theo từng tuần');
   }
 
-  let html = '<div class="muanon-tl-list">';
-  for (const g of _muanonTuanGroups) {
+  let html = '<div class="nsh-luoi mn-bai-luoi">';
+  _muanonTuanGroups.forEach((g, gi) => {
     const isOpen = g.tuan_trang_thai === 'OPEN';
-    const badgeClass = isOpen ? 'open' : (g.dung_han ? 'ok' : 'late');
-    const badgeText = isOpen ? 'Tuần này' : (g.dung_han ? 'Đúng hạn' : 'Trễ');
-    const badgeIcon = g.dung_han || isOpen
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
     const dateGui = g.ngay_gui ? _muanonFmtDateTime(g.ngay_gui) : '';
     const dateRange = _muanonFmtDate(g.ngay_bat_dau) + ' – ' + _muanonFmtDate(g.ngay_ket_thuc);
-
-    // Group ảnh theo tag để hiện badge chip dưới grid
-    const tagCount = {};
-    (g.anh_list || []).forEach(a => {
-      if (a.tag) tagCount[a.tag] = (tagCount[a.tag] || 0) + 1;
-    });
-    const tagChips = Object.keys(tagCount).map(code => {
-      return `<span class="muanon-tl-chip">${muanonTagShort(code)} · ${tagCount[code]}</span>`;
-    }).join('');
-
-    // Grid ảnh: max 4 thumbnail, ảnh thứ 4 hiện "+N" nếu nhiều
     const anhList = g.anh_list || [];
-    const showMax = 4;
-    const overflow = anhList.length - showMax;
-    const gridItems = anhList.slice(0, showMax).map((a, idx) => {
-      const isLastWithOverflow = idx === showMax - 1 && overflow > 0;
-      const tagBadge = a.tag ? `<span class="muanon-tl-img-tag">${muanonTagShort(a.tag)}</span>` : '';
-      return `
-        <div class="muanon-tl-img-wrap" onclick="muanonOpenLightboxGroup(${g.tuan_id}, ${idx})">
-          <img src="${escHtml(a.url)}" alt="ảnh" class="muanon-tl-img" loading="lazy"/>
-          ${isLastWithOverflow ? '<div class="muanon-tl-img-overlay">+' + overflow + '</div>' : ''}
-          ${tagBadge}
-        </div>
-      `;
-    }).join('');
-
     html += `
-      <div class="muanon-tl-card">
-        <div class="muanon-tl-head">
-          <div class="muanon-tl-head-left">
-            <div class="muanon-tl-title">${escHtml(g.tuan_code)}</div>
-            <div class="muanon-tl-meta">${dateRange}${dateGui ? ' · gửi ' + dateGui : ''}</div>
-          </div>
-          <div class="muanon-tl-badge ${badgeClass}">${badgeIcon}<span>${badgeText}</span></div>
+      <div class="nsh-the mn-bai">
+        <div class="mn-bai-dau">
+          <div class="nsh-dong-chu"><b>${escHtml(g.tuan_code)}</b><span>${dateRange}${dateGui ? ' · gửi ' + dateGui : ''}</span></div>
+          <span class="nsh-nhan-tt ${isOpen ? '' : (g.dung_han ? 'dat' : 'cho')}">${isOpen ? 'Tuần này' : (g.dung_han ? 'Đúng hạn' : 'Trễ')}</span>
         </div>
-        ${g.mo_ta ? '<div class="muanon-tl-mota">' + escHtml(g.mo_ta) + '</div>' : ''}
-        <div class="muanon-tl-grid count-${Math.min(anhList.length, showMax)}">${gridItems}</div>
-        ${tagChips ? '<div class="muanon-tl-chips">' + tagChips + '</div>' : ''}
-      </div>
-    `;
-  }
-  html += '</div>';
-  return html;
+        ${g.mo_ta ? '<p class="mn-bai-mota">' + escHtml(g.mo_ta) + '</p>' : ''}
+        ${mnDaiAnh(anhList, idx => `muanonOpenLightboxGroup(${g.tuan_id}, ${idx}, ${gi})`)}
+        ${mnDemLoai(anhList, muanonTagLabel)}
+      </div>`;
+  });
+  return html + '</div>';
+}
+
+// [v19] Dải 4 ảnh vuông đều nhau của một bài; ảnh thứ 4 hiện "+N" nếu còn nữa
+function mnDaiAnh(anhList, lenhMo) {
+  const showMax = 4, du = anhList.length - showMax;
+  return '<div class="mn-dai">' + anhList.slice(0, showMax).map((a, i) => `
+    <button type="button" class="mn-khung" data-anh-id="${a.anh_id || ''}" ${lenhMo ? 'onclick="' + lenhMo(i) + '"' : 'tabindex="-1"'} aria-label="Xem ảnh">
+      <img src="${escHtml(a.url)}" alt="" loading="lazy"/>${i === showMax - 1 && du > 0 ? '<span class="mn-du">+' + du + '</span>' : ''}
+      ${a.is_fav ? '<span class="mn-dau-tim">' + mnIc('tim') + '</span>' : ''}
+    </button>`).join('') + '</div>';
+}
+function mnDemLoai(anhList, tenLoai) {
+  const dem = {};
+  anhList.forEach(a => { if (a.tag) dem[a.tag] = (dem[a.tag] || 0) + 1; });
+  const ds = Object.keys(dem);
+  return ds.length ? '<div class="mn-loai-ds">' + ds.map(c => '<span class="nsh-nhan-tt">' + escHtml(tenLoai(c)) + ' · ' + dem[c] + '</span>').join('') + '</div>' : '';
 }
 
 // ─── TAB 3: GALLERY (masonry + filter) ──────────────────────────────────────
 function muanonRenderGalleryTab() {
   if (!_muanonAllAnh || _muanonAllAnh.length === 0) {
-    return `
-      <div class="muanon-tl-empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="56" height="56"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        <div class="muanon-tl-empty-title">Bộ sưu tập trống</div>
-        <div class="muanon-tl-empty-sub">Tất cả ảnh đã gửi sẽ hiện tại đây</div>
-      </div>
-    `;
+    return mnTrong('anh', 'Bộ sưu tập trống', 'Tất cả ảnh đã gửi sẽ hiện tại đây');
   }
 
   // Filter chips: Tất cả + các tag có ảnh
   const tagCount = {};
   _muanonAllAnh.forEach(a => { if (a.tag) tagCount[a.tag] = (tagCount[a.tag] || 0) + 1; });
-  const totalAll = _muanonAllAnh.length;
-
-  let chipsHtml = '<div class="muanon-gl-filters">';
-  chipsHtml += `<button class="muanon-gl-chip ${!_muanonGalleryFilter ? 'active' : ''}" onclick="muanonFilterTag(null)">Tất cả · ${totalAll}</button>`;
-  for (const t of MUANON_TAGS) {
-    const n = tagCount[t.code];
-    if (!n) continue;
-    chipsHtml += `<button class="muanon-gl-chip ${_muanonGalleryFilter === t.code ? 'active' : ''}" onclick="muanonFilterTag('${t.code}')">${t.short} · ${n}</button>`;
-  }
-  chipsHtml += '</div>';
+  const chip = (ma, ten, so) =>
+    `<button type="button" class="nsh-chip ${(_muanonGalleryFilter || '') === ma ? 'active' : ''}" onclick="muanonFilterTag(${ma ? "'" + ma + "'" : 'null'})">${ten}<i>${so}</i></button>`;
+  let html = '<div class="nsh-chips">' + chip('', 'Tất cả', _muanonAllAnh.length);
+  for (const t of MUANON_TAGS) if (tagCount[t.code]) html += chip(t.code, escHtml(t.label), tagCount[t.code]);
+  html += '</div>';
 
   // Filter list
   const filtered = _muanonGalleryFilter
     ? _muanonAllAnh.filter(a => a.tag === _muanonGalleryFilter)
     : _muanonAllAnh;
 
-  // Grid masonry 2 cột
-  let gridHtml = '<div class="muanon-gl-grid">';
+  html += '<div class="mn-luoi tu-dong">';
   filtered.forEach((a, idx) => {
-    const tagShort = a.tag ? muanonTagShort(a.tag) : null;
     const date = a.ngay_gui ? _muanonFmtDate(a.ngay_gui) : '';
-    gridHtml += `
-      <div class="muanon-gl-cell" onclick="muanonOpenLightboxFlat(${idx})">
-        <img src="${escHtml(a.url)}" alt="ảnh" class="muanon-gl-img" loading="lazy"/>
-        ${tagShort ? '<span class="muanon-gl-tag">' + tagShort + '</span>' : ''}
-        <div class="muanon-gl-bottom">
-          <span class="muanon-gl-tuan">${escHtml(a.tuan_code)}</span>
-          ${date ? '<span class="muanon-gl-date">' + date + '</span>' : ''}
-        </div>
-      </div>
-    `;
+    html += `
+      <div class="mn-the bam" onclick="muanonOpenLightboxFlat(${idx})">
+        <div class="mn-khung"><img src="${escHtml(a.url)}" alt="" loading="lazy"/></div>
+        <div class="mn-chu">${a.tag ? '<em>' + escHtml(muanonTagLabel(a.tag)) + '</em>' : ''}<span>${escHtml(a.tuan_code)}${date ? ' · ' + date : ''}</span></div>
+      </div>`;
   });
-  gridHtml += '</div>';
-
-  return chipsHtml + gridHtml;
+  return html + '</div>';
 }
 
 function muanonFilterTag(code) {
@@ -444,8 +374,9 @@ function muanonFilterTag(code) {
 }
 
 // ─── LIGHTBOX (full-screen swipeable) ───────────────────────────────────────
-function muanonOpenLightboxGroup(tuanId, startIdx) {
-  const group = _muanonTuanGroups.find(g => g.tuan_id === tuanId);
+function muanonOpenLightboxGroup(tuanId, startIdx, viTri) {
+  // [v19] Một tuần có thể gửi nhiều bài → mở đúng bài theo vị trí, không lấy bài đầu tiên của tuần
+  const group = (viTri != null && _muanonTuanGroups[viTri]) || _muanonTuanGroups.find(g => g.tuan_id === tuanId);
   if (!group) return;
   _muanonLightbox = { items: group.anh_list || [], idx: startIdx || 0, source: 'group', tuan_code: group.tuan_code };
   muanonRenderLightbox();
@@ -663,37 +594,26 @@ function muanonCompressAnh(file) {
 
 // ─── TAG BOTTOM SHEET ───────────────────────────────────────────────────────
 function muanonChonTag(idx) {
-  // Remove existing sheet if any
+  const a = _muanonAnhList[idx];
+  _muanonMoHopLoai('Chọn loại nón cho ảnh này', a ? a.tag : null, code => `muanonGanTag(${idx}, '${code}')`);
+}
+
+// [v19] Hộp chọn loại nón — dùng chung cho 1 ảnh và nhiều ảnh
+function _muanonMoHopLoai(tieuDe, dangChon, lenh) {
   const old = document.getElementById('muanon-tag-sheet-overlay');
   if (old) old.remove();
-
   const overlay = document.createElement('div');
   overlay.id = 'muanon-tag-sheet-overlay';
-  overlay.className = 'muanon-tag-sheet-overlay';
+  overlay.className = 'nsh-nen mn-nen';
   overlay.onclick = e => { if (e.target === overlay) muanonCloseTagSheet(); };
-
-  const a = _muanonAnhList[idx];
-  const currentTag = a ? a.tag : null;
-
-  let html = '<div class="muanon-tag-sheet" onclick="event.stopPropagation()">';
-  html += '<div class="muanon-tag-sheet-handle"></div>';
-  html += '<div class="muanon-tag-sheet-title">Chọn loại nón cho ảnh này</div>';
-  html += '<div class="muanon-tag-grid">';
-  for (const t of MUANON_TAGS) {
-    const active = (t.code === currentTag);
-    html += `
-      <button class="muanon-tag-chip ${active ? 'active' : ''}" onclick="muanonGanTag(${idx}, '${t.code}')">
-        <div class="muanon-tag-chip-icon">${t.icon}</div>
-        <div class="muanon-tag-chip-label">${escHtml(t.label)}</div>
-        ${active ? '<div class="muanon-tag-chip-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>' : ''}
-      </button>
-    `;
-  }
-  html += '</div></div>';
-  overlay.innerHTML = html;
+  overlay.innerHTML = `
+    <div class="nsh-hop" role="dialog" aria-modal="true">
+      <div class="nsh-hop-dau"><h3>${tieuDe}</h3><button type="button" class="nsh-icon" onclick="muanonCloseTagSheet()" aria-label="Đóng">${mnIc('x')}</button></div>
+      <div class="nsh-hop-than"><div class="mn-loai-luoi">${MUANON_TAGS.map(t => `
+        <button type="button" class="mn-loai-o ${t.code === dangChon ? 'on' : ''}" onclick="${lenh(t.code)}"><span>${t.icon}</span><b>${escHtml(t.label)}</b></button>`).join('')}
+      </div></div>
+    </div>`;
   document.body.appendChild(overlay);
-
-  // Animate in
   requestAnimationFrame(() => overlay.classList.add('open'));
 }
 
@@ -716,32 +636,8 @@ function muanonGanTag(idx, tagCode) {
 
 // [v11.1] Mở bottom sheet áp tag cho TẤT CẢ ảnh chưa có tag
 function muanonBulkTagOpen() {
-  const old = document.getElementById('muanon-tag-sheet-overlay');
-  if (old) old.remove();
-
-  const overlay = document.createElement('div');
-  overlay.id = 'muanon-tag-sheet-overlay';
-  overlay.className = 'muanon-tag-sheet-overlay';
-  overlay.onclick = e => { if (e.target === overlay) muanonCloseTagSheet(); };
-
   const noTagCount = _muanonAnhList.filter(a => a && !a.tag).length;
-
-  let html = '<div class="muanon-tag-sheet" onclick="event.stopPropagation()">';
-  html += '<div class="muanon-tag-sheet-handle"></div>';
-  html += '<div class="muanon-tag-sheet-title">Chọn loại cho <b>' + noTagCount + '</b> ảnh chưa gắn loại</div>';
-  html += '<div class="muanon-tag-grid">';
-  for (const t of MUANON_TAGS) {
-    html += `
-      <button class="muanon-tag-chip" onclick="muanonBulkTagApply('${t.code}')">
-        <div class="muanon-tag-chip-icon">${t.icon}</div>
-        <div class="muanon-tag-chip-label">${escHtml(t.label)}</div>
-      </button>
-    `;
-  }
-  html += '</div></div>';
-  overlay.innerHTML = html;
-  document.body.appendChild(overlay);
-  requestAnimationFrame(() => overlay.classList.add('open'));
+  _muanonMoHopLoai('Chọn loại cho ' + noTagCount + ' ảnh chưa gắn loại', null, code => `muanonBulkTagApply('${code}')`);
 }
 
 function muanonBulkTagApply(tagCode) {

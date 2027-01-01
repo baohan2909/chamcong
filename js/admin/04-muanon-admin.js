@@ -76,27 +76,82 @@ function mnaTagColor(code) {
 
 function _mnaEscAttr(s) { return String(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
+// ─── [v19] Vẽ nội dung: giữ nội dung cũ tới khi có mới, giữ con trỏ trong ô tìm, bỏ kết quả về muộn của tab khác ───
+let _mnaTabDaVe = null;
+function _mnaDatNoiDung(html, tab) {
+  const el = document.getElementById('muanon-admin-content');
+  if (!el || (tab && MUANON_ADMIN.currentTab !== tab)) return false;
+  const o = document.activeElement;
+  const giu = o && o.dataset && o.dataset.giu && el.contains(o) ? { k: o.dataset.giu, v: o.value, i: o.selectionStart } : null;
+  el.innerHTML = html;
+  _mnaTabDaVe = tab || null;
+  if (giu) {
+    const n = el.querySelector('[data-giu="' + giu.k + '"]');
+    if (n) { n.value = giu.v; n.focus({ preventScroll: true }); try { n.setSelectionRange(giu.i, giu.i); } catch (e) {} }
+  }
+  return true;
+}
+function _mnaBaoLoi(err, tab, lenh) {
+  if (_mnaDatNoiDung(nsLoiHtml('Lỗi: ' + ((err && err.message) || 'network'), lenh), tab)) _mnaTabDaVe = null;
+}
+function _mnaChuDau(ten) {
+  return escHtml(String(ten || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase());
+}
+function _mnaNutLoc() {
+  return '<button type="button" class="nsh-nut phu mn-cong" onclick="mnaOpenFilterSheet()" title="Bộ lọc" aria-label="Bộ lọc">' + mnIc('loc') + '<span>Bộ lọc</span>' + _mnaFilterBadge() + '</button>';
+}
+function _mnaHangTim() {
+  return `<div class="mn-hang-tim">
+      <input type="search" class="nsh-o tim" data-giu="tim" placeholder="Tìm tên NV, mã NV, cửa hàng, khu vực..."
+        value="${_mnaEscAttr(MUANON_ADMIN.filters.nv || '')}" oninput="mnaDebounceSearch(this.value)"/>
+      ${_mnaNutLoc()}
+    </div>`;
+}
+function _mnaHangCot(lenh) {
+  return `<label class="mn-cot">${mnIc('luoi')}<input type="range" min="2" max="5" step="1" value="${MUANON_ADMIN.gridCols}" oninput="${lenh}(this.value)" aria-label="Số cột"/><span class="mn-cot-so">${MUANON_ADMIN.gridCols} cột</span></label>`;
+}
+// Một ô ảnh trong lưới (Gallery + Nhóm AI)
+function _mnaOAnh(a, idx, lenh, isSel) {
+  return `
+      <div class="mn-the bam ${isSel ? 'selected' : ''}" data-anh-id="${a.anh_id}" data-idx="${idx}" onclick="${lenh}">
+        <div class="mn-khung"><img src="${_mnaEscAttr(a.url || '')}" alt="${_mnaEscAttr(a.ten_nv || '')}" loading="lazy"/>
+          <button type="button" class="mn-nut-anh mn-tim ${a.is_fav ? 'on' : ''}" onclick="mnaToggleFav(${a.anh_id}, event)" aria-label="Yêu thích">${mnIc('tim')}</button>
+          <span class="mn-tich">${mnIc('tich')}</span>
+        </div>
+        <div class="mn-chu">${a.tag ? '<em>' + escHtml(mnaTagLabel(a.tag)) + '</em>' : ''}<b>${escHtml(a.ten_nv || a.ma_nv || '')}</b><span>${escHtml(a.ten_ch || a.ma_ch || '')}${a.khu_vuc ? '<i> · ' + escHtml(a.khu_vuc) + '</i>' : ''}</span></div>
+      </div>`;
+}
+// Thanh công cụ Gallery (một bản duy nhất cho vẽ cả trang và vẽ lại riêng thanh)
+function _mnaThanhCongCu() {
+  const A = MUANON_ADMIN, onlyFav = !!A.galleryOnlyFav, inAlbum = !!A.currentAlbumId;
+  if (A.selectMode) {
+    return `<div class="mn-thanh chon">
+        <button type="button" class="nsh-nut phu" onclick="mnaToggleSelectMode()">Hủy chọn</button>
+        <div class="mn-da-chon">Đã chọn <b>${A.selectedAnh.size}</b></div>
+        <button type="button" class="nsh-nut phu" onclick="mnaSelectAllGallery()">Chọn tất cả</button>
+      </div>`;
+  }
+  const nut = (lenh, ic, ten, them) => `<button type="button" class="nsh-nut phu mn-cong ${them || ''}" onclick="${lenh}" aria-label="${ten}" title="${ten}" ${them === 'khoa' ? 'disabled' : ''}>${mnIc(ic)}<span>${ten}</span></button>`;
+  return '<div class="mn-thanh">' +
+    nut('mnaToggleOnlyFav()', 'tim', onlyFav ? 'Xem tất cả' : 'Chỉ yêu thích', inAlbum ? 'khoa' : (onlyFav ? 'on' : '')) +
+    nut('mnaOpenAlbumSheet()', 'thumuc', 'Bộ sưu tập') +
+    nut('mnaToggleSelectMode()', 'chon', 'Chọn nhiều') +
+    (!inAlbum && !onlyFav ? _mnaNutLoc() : '') +
+    `<button type="button" class="nsh-nut phu mn-tai" onclick="mnaDownloadAll()">${mnIc('tai')}<span>${inAlbum ? 'Tải bộ sưu tập' : 'Tải tất cả'}</span></button></div>`;
+}
+
 // [v11.2] Render strip các filter đang active (dismissible)
 function _mnaRenderActiveFilters() {
   const f = MUANON_ADMIN.filters || {};
   const parts = [];
   if (f.kv) parts.push({ key: 'kv', label: 'Khu vực: ' + f.kv });
-  if (f.ch) parts.push({ key: 'ch', label: 'Cửa hàng: ' + f.ch });
+  if (f.ch) parts.push({ key: 'ch', label: 'Cửa hàng: ' + _mnaStoreLabel(f.ch) });
   if (f.nv) parts.push({ key: 'nv', label: 'NV: ' + f.nv });
   if (f.tag) parts.push({ key: 'tag', label: 'Loại: ' + mnaTagLabel(f.tag) });
   if (parts.length === 0) return '';
-  let html = '<div class="mna-active-filters">';
-  for (const p of parts) {
-    html += `
-      <button class="mna-filter-chip" onclick="mnaSetFilter('${p.key}', '')">
-        <span>${escHtml(p.label)}</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    `;
-  }
-  html += `<button class="mna-filter-chip-clear" onclick="mnaClearAllFilters()">Xóa tất cả</button>`;
-  html += '</div>';
-  return html;
+  return '<div class="mn-dang-loc">' + parts.map(p =>
+    `<button type="button" class="nsh-nhan-tt" onclick="mnaSetFilter('${p.key}', '')" title="Bỏ lọc">${escHtml(p.label)}${mnIc('x')}</button>`).join('') +
+    '<button type="button" class="mn-xoa-loc" onclick="mnaClearAllFilters()">Xóa tất cả</button></div>';
 }
 
 // ─── ENTRY ──────────────────────────────────────────────────────────────────
@@ -145,7 +200,7 @@ async function mnaLoadTuanList() {
     mnaRenderHeader();
   } catch (err) {
     const el = document.getElementById('muanon-admin-content');
-    if (el) el.innerHTML = nsLoiHtml('Lỗi tải tuần: ' + ((err.message || 'network')));
+    if (el) el.innerHTML = nsLoiHtml('Lỗi tải tuần: ' + ((err.message || 'network')), 'mnaReload()');
   }
 }
 
@@ -153,22 +208,15 @@ async function mnaLoadTuanList() {
 function _mnaWeekSelectHtml() {
   const _selTuan = MUANON_ADMIN.selectedTuanIds || [];
   const _allTuanChecked = MUANON_ADMIN.tuanList.length > 0 && _selTuan.length === MUANON_ADMIN.tuanList.length;
-  const tuanRows = MUANON_ADMIN.tuanList.map(t => {
-    const checked = _selTuan.indexOf(t.id) > -1 ? ' checked' : '';
-    const openMark = t.trang_thai === 'OPEN' ? '<span class="mna-tuan-open">· Đang mở</span>' : '';
-    return '<label class="mna-tuan-opt"><input type="checkbox" class="mna-tuan-cb" data-tid="' + t.id + '"' + checked +
-      ' onchange="mnaToggleTuan(' + t.id + ', this.checked)"><span>' + escHtml(t.tuan_code) + ' ' + openMark + '</span></label>';
-  }).join('');
+  const tuanRows = MUANON_ADMIN.tuanList.map(t => `
+          <label class="mn-tuan-dong"><input type="checkbox" class="mn-tuan-cb" data-tid="${t.id}"${_selTuan.indexOf(t.id) > -1 ? ' checked' : ''} onchange="mnaToggleTuan(${t.id}, this.checked)"/><span>${escHtml(t.tuan_code)}</span>${t.trang_thai === 'OPEN' ? '<span class="nsh-nhan-tt dat">Đang mở</span>' : ''}</label>`).join('');
   return `
-      <div class="mna-tuan-multi">
-        <button type="button" class="mna-tuan-select" onclick="mnaToggleTuanPanel()">
-          <span id="mna-tuan-summary">${escHtml(_mnaTuanSummary())}</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div id="mna-tuan-panel" class="mna-tuan-panel" style="display:none">
-          <label class="mna-tuan-opt mna-tuan-all-opt"><input type="checkbox" id="mna-tuan-all"${_allTuanChecked ? ' checked' : ''} onchange="mnaToggleAllTuan(this.checked)"><span>Tất cả tuần</span></label>
-          <div class="mna-tuan-list">${tuanRows}</div>
-          <button type="button" class="mna-tuan-apply" onclick="mnaApplyTuan()">Áp dụng</button>
+      <div class="mn-tuan">
+        <button type="button" class="nsh-o mn-tuan-nut" onclick="mnaToggleTuanPanel()">${mnIc('lich')}<span id="mna-tuan-summary">${escHtml(_mnaTuanSummary())}</span>${mnIc('xuong')}</button>
+        <div id="mna-tuan-panel" class="mn-tha" style="display:none">
+          <label class="mn-tuan-dong tat"><input type="checkbox" id="mna-tuan-all"${_allTuanChecked ? ' checked' : ''} onchange="mnaToggleAllTuan(this.checked)"/><span>Tất cả tuần</span></label>
+          <div class="mn-tha-ds">${tuanRows}</div>
+          <div class="mn-tha-chan"><button type="button" class="nsh-nut nho full" onclick="mnaApplyTuan()">Áp dụng</button></div>
         </div>
       </div>`;
 }
@@ -186,22 +234,17 @@ function mnaRenderHeader() {
     { id: 'compliance', label: 'Tuân thủ' }
   ];
   const tabsHtml = tabs.map(t =>
-    '<button class="mna-tab' + (MUANON_ADMIN.currentTab === t.id ? ' active' : '') + '" onclick="mnaSwitchTab(\'' + t.id + '\')">' + t.label + '</button>'
+    '<button type="button" class="nsh-tab' + (MUANON_ADMIN.currentTab === t.id ? ' active' : '') + '" onclick="mnaSwitchTab(\'' + t.id + '\')">' + t.label + '</button>'
   ).join('');
 
-  // [v16.96] Gallery có khối chọn tuần riêng trong toolbar → header ẩn để khỏi trùng id
-  // [v17.1] Nhóm AI cũng có khối chọn tuần riêng trong content → ẩn ở header
+  // [v16.96] Gallery + Nhóm AI có khối chọn tuần riêng trong nội dung → header ẩn để khỏi trùng id
   const weekHtml = (MUANON_ADMIN.currentTab === 'gallery' || MUANON_ADMIN.currentTab === 'nhom') ? '' : _mnaWeekSelectHtml();
 
-  headerEl.innerHTML = `
-    <div class="mna-header-row">
-      ${weekHtml}
-      <button class="mna-refresh-btn" onclick="mnaReload()" title="Tải lại">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.51-7.13"/><polyline points="21 4 21 10 15 10"/></svg>
-      </button>
-    </div>
-    <div class="mna-tabs">${tabsHtml}</div>
-  `;
+  const cu = headerEl.querySelector('.nsh-tabs'), cuon = cu ? cu.scrollLeft : 0;   // [v19] giữ vị trí cuộn dải tab
+  headerEl.innerHTML = '<div class="nsh-tabs">' + tabsHtml + '</div>' + weekHtml;
+  const dai = headerEl.querySelector('.nsh-tabs'), on = dai.querySelector('.active');
+  dai.scrollLeft = cuon;
+  if (on && (on.offsetLeft < dai.scrollLeft || on.offsetLeft + on.offsetWidth > dai.scrollLeft + dai.clientWidth)) dai.scrollLeft = on.offsetLeft - (dai.clientWidth - on.offsetWidth) / 2;
 }
 
 function mnaChangeTuan(tuanId) {
@@ -239,6 +282,12 @@ function mnaToggleTuanPanel() {
   p.style.display = (p.style.display === 'none' || !p.style.display) ? 'block' : 'none';
 }
 
+// [v19] Bấm ra ngoài thì khép bảng chọn tuần
+document.addEventListener('click', e => {
+  const p = document.getElementById('mna-tuan-panel');
+  if (p && p.style.display === 'block' && !(e.target.closest && e.target.closest('.mn-tuan'))) p.style.display = 'none';
+});
+
 function mnaToggleTuan(id, checked) {
   id = parseInt(id, 10);
   const s = new Set(MUANON_ADMIN.selectedTuanIds || []);
@@ -249,7 +298,7 @@ function mnaToggleTuan(id, checked) {
 
 function mnaToggleAllTuan(checked) {
   MUANON_ADMIN.selectedTuanIds = checked ? MUANON_ADMIN.tuanList.map(t => t.id) : [];
-  document.querySelectorAll('.mna-tuan-cb').forEach(cb => { cb.checked = checked; });
+  document.querySelectorAll('.mn-tuan-cb').forEach(cb => { cb.checked = checked; });
   _mnaSyncTuanUI();
 }
 
@@ -278,7 +327,14 @@ function mnaSwitchTab(tab) {
   mnaRenderHeader();
   const el = document.getElementById('muanon-admin-content');
   if (!el) return;
-  el.innerHTML = '<div class="mna-loading">Đang tải...</div>';
+  // [v19] Rời Gallery → thoát chế độ chọn nhiều, không để thanh thao tác lơ lửng trên tab khác
+  if (tab !== 'gallery' && MUANON_ADMIN.selectMode) {
+    MUANON_ADMIN.selectMode = false;
+    MUANON_ADMIN.selectedAnh.clear();
+    _mnaSyncMultiBar();
+  }
+  el.classList.remove('mn-mo');
+  if (_mnaTabDaVe !== tab) el.innerHTML = '<div class="nsh-trong">Đang tải...</div>';
 
   if (tab === 'tongquan') mnaLoadTongQuan();
   else if (tab === 'timeline') mnaLoadTimeline();
@@ -335,8 +391,7 @@ async function mnaLoadTongQuan() {
     const drillData = drillRes.data || {};
     mnaRenderTongQuan(metrics, drillData);
   } catch (err) {
-    document.getElementById('muanon-admin-content').innerHTML =
-      '<div class="mna-empty">Lỗi: ' + (err.message || 'network') + '</div>';
+    _mnaBaoLoi(err, 'tongquan', 'mnaLoadTongQuan()');
   }
 }
 
@@ -367,82 +422,49 @@ function mnaRenderTongQuan(m, drillRes) {
   const avg = m.avg_anh_per_bai || 0;
   const exp = MUANON_ADMIN.tqExpand;
 
-  let html = '<div class="mna-tq-wrap">';
-
-  // ─── 4 HERO CARDS (đồng nhất phong cách card trắng accent nhẹ) ───
-  const cardCfg = [
-    { id: 'dagui',   label: 'Đã gửi',  big: daGui,  sub: '/ ' + tongNv + ' NV', accent: 'green',
-      icon: '<polyline points="20 6 9 17 4 12"/>' },
-    { id: 'chuagui', label: 'Chưa gửi', big: chuaGui, sub: 'NV', accent: 'amber',
-      icon: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' },
-    { id: 'bai',     label: 'Tổng bài', big: soBai, sub: dungHan + ' đúng · ' + tre + ' trễ', accent: 'blue',
-      icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>' },
-    { id: 'anh',     label: 'Tổng ảnh', big: soAnh, sub: 'TB ' + avg + '/bài', accent: 'teal',
-      icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>' }
+  // ─── 4 THẺ SỐ (bấm để xem chi tiết) ───
+  const the = [
+    { id: 'dagui',   label: 'Đã gửi',   big: daGui,   sub: '/ ' + tongNv + ' NV', mau: 'dat', ic: 'tich' },
+    { id: 'chuagui', label: 'Chưa gửi', big: chuaGui, sub: 'NV', mau: 'cho', ic: 'cam' },
+    { id: 'bai',     label: 'Tổng bài', big: soBai,   sub: dungHan + ' đúng · ' + tre + ' trễ', mau: '', ic: 'baidang' },
+    { id: 'anh',     label: 'Tổng ảnh', big: soAnh,   sub: 'TB ' + avg + '/bài', mau: '', ic: 'anh' }
   ];
-
-  html += '<div class="mna-tq-hero">';
-  for (const c of cardCfg) {
-    const active = exp === c.id;
-    html += `
-      <button class="mna-tq-card a-${c.accent} ${active ? 'expanded' : ''}" onclick="mnaTqExpand('${c.id}')" aria-pressed="${active}">
-        <div class="mna-tq-card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">${c.icon}</svg>
-        </div>
-        <div class="mna-tq-card-label">${c.label}</div>
-        <div class="mna-tq-card-value"><b>${c.big}</b><span class="mna-tq-card-sub">${c.sub}</span></div>
-        ${active ? '<div class="mna-tq-card-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><polyline points="18 15 12 9 6 15"/></svg></div>' : ''}
-      </button>
-    `;
-  }
-  html += '</div>';
+  let html = '<div class="nsh-so-luoi">' + the.map(c => `
+      <button type="button" class="nsh-so mn-so ${c.mau} ${exp === c.id ? 'on' : ''}" onclick="mnaTqExpand('${c.id}')" aria-pressed="${exp === c.id}">
+        <span>${c.label}</span><b>${c.big}</b><small>${c.sub}</small>${mnIc(c.ic)}
+      </button>`).join('') + '</div>';
 
   // ─── DRILL-DOWN PANEL ───
   if (exp) {
-    html += '<div class="mna-tq-drill">';
-    html += `<div class="mna-tq-drill-head">
-      <div class="mna-tq-drill-title">${({
+    html += `<div class="nsh-muc"><span class="nsh-muc-ten">${({
         dagui: 'Nhân viên đã gửi',
         chuagui: 'Nhân viên chưa gửi',
         bai: 'Bài gửi gần nhất',
         anh: 'Ảnh gửi gần nhất'
-      })[exp]}</div>
-      <button class="mna-tq-drill-close" onclick="mnaTqExpand(null)">Đóng</button>
-    </div>`;
+      })[exp]}</span><button type="button" class="nsh-nut phu nho" onclick="mnaTqExpand(null)">Đóng</button></div>`;
     html += mnaRenderDrillContent(exp, drillRes);
-    html += '</div></div>';
-    document.getElementById('muanon-admin-content').innerHTML = html;
+    _mnaDatNoiDung(html, 'tongquan');
     return;
   }
 
   // ─── GROUP SELECTOR + SORT 2-CẤP (default view) ───
   const groupLabels = { kv: 'Khu vực', ch: 'Cửa hàng', nv: 'Nhân viên', tag: 'Loại nón' };
   html += `
-    <div class="mna-tq-section">
-      <div class="mna-tq-grp-bar">
-        <div class="mna-tq-grp-label">Xem theo</div>
-        <div class="mna-tq-grp-chips">
-          ${['kv','ch','nv','tag'].map(g =>
-            `<button class="mna-tq-grp-chip ${MUANON_ADMIN.tqGroup === g ? 'active' : ''}" onclick="mnaSetGroup('${g}')">${groupLabels[g]}</button>`
-          ).join('')}
-        </div>
+    <div class="mn-xem">
+      <div class="mn-xem-o"><span class="nsh-nhan">Xem theo</span>
+        <div class="nsh-doan mn-doan">${['kv','ch','nv','tag'].map(g =>
+          `<button type="button" class="${MUANON_ADMIN.tqGroup === g ? 'on' : ''}" onclick="mnaSetGroup('${g}')">${groupLabels[g]}</button>`).join('')}</div>
       </div>
-      <div class="mna-tq-sort-stack">
-        ${MUANON_ADMIN.tqSortStack.map((s, i) => {
+      <div class="mn-xem-o"><span class="nsh-nhan">Sắp xếp</span>
+        <div class="mn-sap-ds">${MUANON_ADMIN.tqSortStack.map((s, i) => {
           const isCount = s.field === 'count';
-          const fldLbl = isCount ? 'Số lượng' : 'Tên';
-          const dirLbl = isCount
-            ? (s.dir === 'desc' ? 'nhiều → ít' : 'ít → nhiều')
-            : (s.dir === 'asc'  ? 'A → Z' : 'Z → A');
-          const arrow = (s.dir === 'asc') ? '↑' : '↓';
-          return `
-            <div class="mna-tq-sort-chip ${i === 0 ? 'primary' : 'secondary'}">
-              <button class="mna-tq-sort-rank" onclick="mnaTqSortPromote(${i})" title="Đổi thứ tự ưu tiên">${i + 1}°</button>
-              <button class="mna-tq-sort-field" onclick="mnaTqSortToggleField(${i})">${fldLbl}</button>
-              <button class="mna-tq-sort-dir" onclick="mnaTqSortToggleDir(${i})">${dirLbl} <span class="mna-tq-sort-arrow">${arrow}</span></button>
-            </div>
-          `;
-        }).join('')}
+          const dirLbl = isCount ? (s.dir === 'desc' ? 'nhiều → ít' : 'ít → nhiều') : (s.dir === 'asc' ? 'A → Z' : 'Z → A');
+          return `<div class="mn-sap">
+              <button type="button" class="hang" onclick="mnaTqSortPromote(${i})" title="Đổi thứ tự ưu tiên">${i + 1}</button>
+              <button type="button" onclick="mnaTqSortToggleField(${i})">${isCount ? 'Số lượng' : 'Tên'}</button>
+              <button type="button" onclick="mnaTqSortToggleDir(${i})">${dirLbl}</button>
+            </div>`;
+        }).join('')}</div>
       </div>
     </div>
   `;
@@ -452,11 +474,11 @@ function mnaRenderTongQuan(m, drillRes) {
   const sorted = _mnaApplySort(groupData, MUANON_ADMIN.tqSortStack);
 
   if (sorted.length === 0) {
-    html += '<div class="mna-tq-empty">Chưa có dữ liệu</div>';
+    html += mnTrong('danhsach', 'Chưa có dữ liệu');
   } else {
     const maxAnh = Math.max(...sorted.map(g => g.so_anh || 0), 1);
-    html += '<div class="mna-tq-list">';
     const grp = MUANON_ADMIN.tqGroup;
+    html += '<div class="nsh-ds">';
     for (const item of sorted) {
       const w = Math.round(100 * (item.so_anh || 0) / maxAnh);
       let sub;
@@ -466,133 +488,69 @@ function mnaRenderTongQuan(m, drillRes) {
       else                   sub = (item.so_nv || 0) + ' NV';
 
       const label = grp === 'tag' ? mnaTagLabel(item.label) : (item.label || item.key);
-      const filterKey = grp === 'tag' ? 'tag' : (grp === 'nv' ? 'nv' : (grp === 'ch' ? 'ch' : 'kv'));
-      const filterVal = String(item.key || '').replace(/'/g, "\\'");
-
-      // Accent dot color cho tag mode
-      const dotColor = grp === 'tag' ? mnaTagColor(item.key) : '#0F6E56';
-
+      const filterVal = escHtml(String(item.key || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
       html += `
-        <button class="mna-tq-item" onclick="mnaTqDrillDown('${filterKey}', '${filterVal}')">
-          <span class="mna-tq-item-dot" style="background:${dotColor}"></span>
-          <div class="mna-tq-item-info">
-            <div class="mna-tq-item-name">${escHtml(label)}</div>
-            <div class="mna-tq-item-sub">${escHtml(sub)}</div>
-          </div>
-          <div class="mna-tq-item-count">${item.so_anh || 0}</div>
-          <div class="mna-tq-item-bar"><div class="mna-tq-item-bar-fill" style="width:${w}%"></div></div>
-        </button>
-      `;
+        <button type="button" class="nsh-dong mn-nhom" onclick="mnaTqDrillDown('${grp}', '${filterVal}')">
+          <span class="nsh-dong-chu"><b>${escHtml(label)}</b><span>${escHtml(sub)}</span></span>
+          <span class="mn-thanh-so"><i style="width:${w}%"></i></span>
+          <span class="mn-nhom-so"><b>${item.so_anh || 0}</b> ảnh</span>
+          ${mnIc('phai')}
+        </button>`;
     }
     html += '</div>';
   }
 
-  html += '</div>';
-  document.getElementById('muanon-admin-content').innerHTML = html;
+  _mnaDatNoiDung(html, 'tongquan');
 }
 
 // Render drill-down content (4 modes)
 function mnaRenderDrillContent(mode, drillRes) {
   const arr = (drillRes && drillRes.data) || [];
+  const noiLam = x => escHtml(x.ten_ch || x.ma_ch || '') + (x.khu_vuc ? ' · ' + escHtml(x.khu_vuc) : '');
 
   if (mode === 'dagui') {
-    if (arr.length === 0) return '<div class="mna-tq-empty">Chưa có nhân viên nào gửi</div>';
-    let html = '<div class="mna-tq-nv-list">';
-    for (const nv of arr) {
-      const initials = String(nv.label || nv.key || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
-      html += `
-        <div class="mna-tq-nv-row" onclick="mnaTqDrillDown('nv', '${(nv.key || '').replace(/'/g, "\\'")}')">
-          <div class="mna-tq-nv-avatar">${escHtml(initials)}</div>
-          <div class="mna-tq-nv-info">
-            <div class="mna-tq-nv-name">${escHtml(nv.label || nv.key)} <span class="mna-tq-nv-ma">${escHtml(nv.key || '')}</span></div>
-            <div class="mna-tq-nv-meta">${escHtml(nv.ten_ch || nv.ma_ch || '')}${nv.khu_vuc ? ' · ' + escHtml(nv.khu_vuc) : ''}</div>
-          </div>
-          <div class="mna-tq-nv-stats">
-            <span class="mna-tq-nv-stat"><b>${nv.so_bai || 0}</b> bài</span>
-            <span class="mna-tq-nv-stat"><b>${nv.so_anh || 0}</b> ảnh</span>
-          </div>
-        </div>
-      `;
-    }
-    html += '</div>';
-    return html;
+    if (arr.length === 0) return mnTrong('nguoi', 'Chưa có nhân viên nào gửi');
+    return '<div class="nsh-ds mn-ds-2">' + arr.map(nv => `
+        <button type="button" class="nsh-dong" onclick="mnaTqDrillDown('nv', '${(nv.key || '').replace(/'/g, "\\'")}')">
+          <span class="nsh-dong-ic mn-ten">${_mnaChuDau(nv.label || nv.key)}</span>
+          <span class="nsh-dong-chu"><b>${escHtml(nv.label || nv.key)}</b><span>${escHtml(nv.key || '')} · ${noiLam(nv)}</span></span>
+          <span class="mn-2so"><span><b>${nv.so_bai || 0}</b> bài</span><span><b>${nv.so_anh || 0}</b> ảnh</span></span>
+        </button>`).join('') + '</div>';
   }
 
   if (mode === 'chuagui') {
-    if (arr.length === 0) return '<div class="mna-tq-empty">Tất cả nhân viên đều đã gửi! 🎉</div>';
-    let html = '<div class="mna-tq-nv-list">';
-    for (const nv of arr) {
-      const initials = String(nv.ten_nv || nv.ma_nv || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
-      html += `
-        <div class="mna-tq-nv-row warn">
-          <div class="mna-tq-nv-avatar warn">${escHtml(initials)}</div>
-          <div class="mna-tq-nv-info">
-            <div class="mna-tq-nv-name">${escHtml(nv.ten_nv || '')} <span class="mna-tq-nv-ma">${escHtml(nv.ma_nv || '')}</span></div>
-            <div class="mna-tq-nv-meta">${escHtml(nv.ten_ch || nv.ma_ch || '')}${nv.khu_vuc ? ' · ' + escHtml(nv.khu_vuc) : ''}</div>
-          </div>
-          <div class="mna-tq-nv-stats">
-            ${nv.so_lan_nhac > 0 ? '<span class="mna-tq-nv-stat warn">Đã nhắc ' + nv.so_lan_nhac + 'x</span>' : ''}
-          </div>
-        </div>
-      `;
-    }
-    html += '</div>';
-    return html;
+    if (arr.length === 0) return mnTrong('tich', 'Tất cả nhân viên đều đã gửi!');
+    return '<div class="nsh-ds mn-ds-2">' + arr.map(nv => `
+        <div class="nsh-dong">
+          <span class="nsh-dong-ic mn-ten">${_mnaChuDau(nv.ten_nv || nv.ma_nv)}</span>
+          <span class="nsh-dong-chu"><b>${escHtml(nv.ten_nv || '')}</b><span>${escHtml(nv.ma_nv || '')} · ${noiLam(nv)}</span></span>
+          ${nv.so_lan_nhac > 0 ? '<span class="nsh-nhan-tt cho">Đã nhắc ' + nv.so_lan_nhac + 'x</span>' : ''}
+        </div>`).join('') + '</div>';
   }
 
   if (mode === 'bai') {
-    if (arr.length === 0) return '<div class="mna-tq-empty">Chưa có bài gửi</div>';
-    let html = '<div class="mna-tq-bai-list">';
-    for (const bg of arr) {
-      const ts = bg.ngay_gui ? _mnaRelativeTime(bg.ngay_gui) : '';
-      const initials = String(bg.ten_nv || bg.ma_nv || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
-      const anhList = bg.anh_list || [];
-      const showMax = 4;
-      const overflow = anhList.length - showMax;
-      const grid = anhList.slice(0, showMax).map((a, ai) =>
-        `<div class="mna-tq-bai-img" style="background-image:url('${_mnaEscAttr(a.url)}')">
-          ${ai === showMax - 1 && overflow > 0 ? '<div class="mna-tl-img-overlay">+' + overflow + '</div>' : ''}
-        </div>`).join('');
-      const badge = bg.dung_han ? '<span class="mna-tq-badge ok">Đúng hạn</span>' : '<span class="mna-tq-badge late">Trễ</span>';
-      html += `
-        <div class="mna-tq-bai-card">
-          <div class="mna-tq-bai-head">
-            <div class="mna-tq-nv-avatar small">${escHtml(initials)}</div>
-            <div class="mna-tq-bai-info">
-              <div class="mna-tq-nv-name">${escHtml(bg.ten_nv || '')}</div>
-              <div class="mna-tq-nv-meta">${escHtml(bg.ten_ch || bg.ma_ch || '')} · ${ts}</div>
-            </div>
-            ${badge}
+    if (arr.length === 0) return mnTrong('baidang', 'Chưa có bài gửi');
+    return '<div class="nsh-luoi mn-bai-luoi">' + arr.map(bg => `
+        <div class="nsh-the mn-bai">
+          <div class="mn-bai-dau">
+            <span class="nsh-dong-ic mn-ten">${_mnaChuDau(bg.ten_nv || bg.ma_nv)}</span>
+            <div class="nsh-dong-chu"><b>${escHtml(bg.ten_nv || '')}</b><span>${escHtml(bg.ten_ch || bg.ma_ch || '')}${bg.ngay_gui ? ' · ' + _mnaRelativeTime(bg.ngay_gui) : ''}</span></div>
+            <span class="nsh-nhan-tt ${bg.dung_han ? 'dat' : 'cho'}">${bg.dung_han ? 'Đúng hạn' : 'Trễ'}</span>
           </div>
-          <div class="mna-tq-bai-grid">${grid}</div>
-        </div>
-      `;
-    }
-    html += '</div>';
-    return html;
+          ${mnDaiAnh(bg.anh_list || [])}
+        </div>`).join('') + '</div>';
   }
 
   if (mode === 'anh') {
-    if (arr.length === 0) return '<div class="mna-tq-empty">Chưa có ảnh</div>';
-    let html = '<div class="mna-tq-anh-grid">';
-    for (const a of arr) {
-      const tagColor = a.tag ? mnaTagColor(a.tag) : null;
-      html += `
-        <div class="mna-tq-anh-item">
-          <img src="${_mnaEscAttr(a.url || '')}" loading="lazy"/>
-          ${a.tag ? `<span class="mna-tq-anh-tag" style="background:${tagColor}">${escHtml(mnaTagLabel(a.tag))}</span>` : ''}
-          <div class="mna-tq-anh-info">
-            <div class="mna-tq-anh-nv">${escHtml(a.ten_nv || a.ma_nv || '')}</div>
-            <div class="mna-tq-anh-ch">${escHtml(a.ten_ch || a.ma_ch || '')}</div>
-          </div>
-        </div>
-      `;
-    }
-    html += '</div>';
-    return html;
+    if (arr.length === 0) return mnTrong('anh', 'Chưa có ảnh');
+    return '<div class="mn-luoi tu-dong">' + arr.map(a => `
+        <div class="mn-the">
+          <div class="mn-khung"><img src="${_mnaEscAttr(a.url || '')}" alt="" loading="lazy"/></div>
+          <div class="mn-chu">${a.tag ? '<em>' + escHtml(mnaTagLabel(a.tag)) + '</em>' : ''}<b>${escHtml(a.ten_nv || a.ma_nv || '')}</b><span>${escHtml(a.ten_ch || a.ma_ch || '')}</span></div>
+        </div>`).join('') + '</div>';
   }
 
-  return '<div class="mna-tq-empty">Không có dữ liệu</div>';
+  return mnTrong('danhsach', 'Không có dữ liệu');
 }
 
 // Toggle drill-down
@@ -653,7 +611,7 @@ function mnaTqDrillDown(key, val) {
 // ════════════════════════════════════════════════════════════════════════════
 async function mnaLoadGallery() {
   const el = document.getElementById('muanon-admin-content');
-  if (el) el.classList.add('mna-fading');
+  if (el && _mnaTabDaVe === 'gallery') el.classList.add('mn-mo');
 
   try {
     let res;
@@ -721,15 +679,15 @@ async function mnaLoadGallery() {
     if (error) throw error;
     if (!data || !data.ok) throw new Error((data && data.message) || 'Lỗi');
 
+    if (MUANON_ADMIN.currentTab !== 'gallery') return;   // [v19] kết quả về muộn khi đã sang tab khác
     MUANON_ADMIN.galleryData = data.data || [];
     MUANON_ADMIN.galleryTotal = data.total || 0;
     _mnaLoadFacets();   // [v16.96] nạp gợi ý lọc (gộp ảnh đang hiển thị + query bổ sung)
     mnaRenderGallery();
-    if (el) requestAnimationFrame(() => el.classList.remove('mna-fading'));
+    if (el) requestAnimationFrame(() => el.classList.remove('mn-mo'));
   } catch (err) {
-    if (el) el.classList.remove('mna-fading');
-    document.getElementById('muanon-admin-content').innerHTML =
-      '<div class="mna-empty">Lỗi: ' + (err.message || 'network') + '</div>';
+    if (el) el.classList.remove('mn-mo');
+    _mnaBaoLoi(err, 'gallery', 'mnaLoadGallery()');
   }
 }
 
@@ -745,121 +703,52 @@ function mnaToggleOnlyFav() {
 }
 
 function mnaRenderGallery() {
-  const data = MUANON_ADMIN.galleryData;
-  const onlyFav = !!MUANON_ADMIN.galleryOnlyFav;
-  const inAlbum = !!MUANON_ADMIN.currentAlbumId;
-  const albumName = MUANON_ADMIN.currentAlbumName || '';
-  const selMode = MUANON_ADMIN.selectMode;
-  const selCount = MUANON_ADMIN.selectedAnh.size;
+  const A = MUANON_ADMIN;
+  const data = A.galleryData;
+  const onlyFav = !!A.galleryOnlyFav;
+  const inAlbum = !!A.currentAlbumId;
+  const selMode = A.selectMode;
 
-  let html = _mnaRenderActiveFilters();
+  let html = '';
 
   // [v11.9] Album header (khi đang xem album)
   if (inAlbum) {
     html += `
-      <div class="mna-album-header">
-        <button class="mna-album-back" onclick="mnaExitAlbum()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <div class="mna-album-h-info">
-          <div class="mna-album-h-name">${escHtml(albumName)}</div>
-          <div class="mna-album-h-meta">${MUANON_ADMIN.galleryTotal} ảnh</div>
-        </div>
-        <button class="mna-album-h-act" onclick="mnaRenameCurrentAlbum()" title="Đổi tên">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        </button>
-        <button class="mna-album-h-act danger" onclick="mnaDeleteCurrentAlbum()" title="Xóa">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-        </button>
-      </div>
+      <div class="nsh-ds"><div class="nsh-dong">
+        <button type="button" class="nsh-icon" onclick="mnaExitAlbum()" aria-label="Quay lại">${mnIc('trai')}</button>
+        <div class="nsh-dong-chu"><b>${escHtml(A.currentAlbumName || '')}</b><span>${A.galleryTotal} ảnh</span></div>
+        <button type="button" class="nsh-icon" onclick="mnaRenameCurrentAlbum()" title="Đổi tên" aria-label="Đổi tên">${mnIc('sua')}</button>
+        <button type="button" class="nsh-icon mn-do" onclick="mnaDeleteCurrentAlbum()" title="Xóa" aria-label="Xóa">${mnIc('xoa')}</button>
+      </div></div>
     `;
   }
 
-  html += `
-    <div class="mna-filter-sticky">`;
-  // [v16.96] Hàng: chọn tuần (nửa trái) + lọc CH/NV/KV có gợi ý (nửa phải)
-  if (!selMode && !onlyFav && !inAlbum) {
-    html += `
-      <div class="mna-week-filter-row">
-        <div class="mna-wf-half">${_mnaWeekSelectHtml()}</div>
-        <div class="mna-wf-half">${_mnaFacetFilterInputHtml()}</div>
-      </div>`;
+  // [v16.96] Hàng: chọn tuần + lọc CH/NV/KV có gợi ý
+  html += '<div class="mn-cong-cu">';
+  if (!onlyFav && !inAlbum) {
+    html += `<div class="mn-hang-loc" ${selMode ? 'style="display:none"' : ''}>${_mnaWeekSelectHtml()}${_mnaFacetFilterInputHtml()}</div>`;
   }
-  html += `
-      <div class="mna-toolbar">`;
-
-  if (selMode) {
-    // Select mode toolbar
-    html += `
-        <button class="mna-sel-cancel" onclick="mnaToggleSelectMode()">Hủy chọn</button>
-        <div class="mna-sel-count">Đã chọn <b>${selCount}</b></div>
-        <button class="mna-sel-all" onclick="mnaSelectAllGallery()">Chọn tất cả</button>`;
-  } else {
-    html += `
-        <button class="mna-filter-btn ${onlyFav ? 'on-fav' : ''}" onclick="mnaToggleOnlyFav()" title="${onlyFav ? 'Xem tất cả' : 'Chỉ yêu thích'}" ${inAlbum ? 'disabled' : ''}>
-          <svg viewBox="0 0 24 24" fill="${onlyFav ? '#EF4444' : 'none'}" stroke="${onlyFav ? '#EF4444' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </button>
-        <button class="mna-filter-btn" onclick="mnaOpenAlbumSheet()" title="Bộ sưu tập">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-        </button>
-        <button class="mna-filter-btn" onclick="mnaToggleSelectMode()" title="Chọn nhiều">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="9 11 12 14 22 4"/></svg>
-        </button>`;
-    if (!inAlbum && !onlyFav) {
-      html += `
-        <button class="mna-filter-btn" onclick="mnaOpenFilterSheet()" title="Bộ lọc">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          ${_mnaFilterBadge()}
-        </button>`;
-    }
-  }
-
-  html += `
+  html += _mnaThanhCongCu() + _mnaRenderActiveFilters();
+  html += `<div class="mn-thong-tin">
+        <span>Hiển thị <b>${data.length}</b>/${A.galleryTotal} ảnh</span>
+        <div class="nsh-doan">${[[100, '100'], [500, '500'], [100000, 'Tất cả']].map(([v, lbl]) =>
+          `<button type="button" class="${(v >= 100000 ? A.galleryLimit >= 100000 : A.galleryLimit === v) ? 'on' : ''}" onclick="mnaSetGalleryLimit(${v})">${lbl}</button>`).join('')}</div>
+        ${_mnaHangCot('mnaSetZoom')}
       </div>
-      <div class="mna-zoom-row">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-        <input type="range" min="2" max="5" step="1" value="${MUANON_ADMIN.gridCols}" class="mna-zoom-slider" oninput="mnaSetZoom(this.value)"/>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-        <span class="mna-zoom-label">${MUANON_ADMIN.gridCols} cột</span>
-      </div>
-      <div class="mna-gallery-info" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span>Hiển thị <b>${data.length}</b>/${MUANON_ADMIN.galleryTotal} ảnh</span>
-        <span style="display:inline-flex;gap:5px">${[[100,'100'],[500,'500'],[100000,'Tất cả']].map(([v,lbl])=>{const on=(v>=100000)?(MUANON_ADMIN.galleryLimit>=100000):(MUANON_ADMIN.galleryLimit===v);return `<button onclick="mnaSetGalleryLimit(${v})" style="border:1px solid ${on?'#1D9E75':'#D1D5DB'};background:${on?'#1D9E75':'#fff'};color:${on?'#fff':'#475569'};padding:3px 11px;border-radius:16px;font-size:12px;cursor:pointer">${lbl}</button>`;}).join('')}</span>
-        <button onclick="mnaDownloadAll()" style="display:inline-flex;align-items:center;gap:5px;border:1px solid #1D9E75;background:#fff;color:#0F6E56;padding:4px 12px;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;margin-left:auto"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><rect x="4" y="18" width="16" height="3" rx="1"/></svg>${inAlbum ? 'Tải bộ sưu tập' : 'Tải tất cả'}</button>
-      </div>
-    </div>
-  `;
+    </div>`;
 
   if (data.length === 0) {
-    html += '<div class="mna-empty">' + (inAlbum ? 'Bộ sưu tập trống. Vào Gallery chọn ảnh và "Thêm vào bộ sưu tập".' : 'Chưa có ảnh nào') + '</div>';
-    document.getElementById('muanon-admin-content').innerHTML = html;
+    html += inAlbum ? mnTrong('thumuc', 'Bộ sưu tập trống.', 'Vào Gallery chọn ảnh và "Thêm vào bộ sưu tập".') : mnTrong('anh', 'Chưa có ảnh nào');
+    _mnaDatNoiDung(html, 'gallery');
+    _mnaSyncMultiBar();
     return;
   }
 
-  html += `<div class="mna-gallery-grid ${selMode ? 'sel-mode' : ''}" style="--mna-cols:${MUANON_ADMIN.gridCols}">`;
-  data.forEach((a, idx) => {
-    const tagColor = a.tag ? mnaTagColor(a.tag) : null;
-    const isSel = MUANON_ADMIN.selectedAnh.has(a.anh_id);
-    // [v11.10] Render BOTH heart và checkbox — CSS sẽ hide tùy mode
-    // → toggle select mode chỉ cần đổi class .sel-mode trên grid, không re-render
-    html += `
-      <div class="mna-gallery-item ${isSel ? 'selected' : ''}" data-anh-id="${a.anh_id}" data-idx="${idx}" onclick="mnaItemClick(${idx}, ${a.anh_id}, event)">
-        <img src="${_mnaEscAttr(a.url || '')}" alt="${_mnaEscAttr(a.ten_nv || '')}" loading="lazy"/>
-        ${a.tag ? `<span class="mna-gallery-tag" style="background:${tagColor}">${escHtml(mnaTagLabel(a.tag))}</span>` : ''}
-        <button class="mna-fav-btn ${a.is_fav ? 'on' : ''}" onclick="mnaToggleFav(${a.anh_id}, event)" aria-label="Yêu thích">
-          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </button>
-        <div class="mna-sel-cb ${isSel ? 'on' : ''}">${isSel ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</div>
-        <div class="mna-gallery-overlay">
-          <div class="mna-gallery-nv">${escHtml(a.ten_nv || a.ma_nv || '')}</div>
-          <div class="mna-gallery-ch">${escHtml(a.ten_ch || a.ma_ch || '')}${a.khu_vuc ? ' · ' + escHtml(a.khu_vuc) : ''}</div>
-        </div>
-      </div>`;
-  });
-  html += '</div>';
+  // [v11.10] Mỗi ô có sẵn cả tim lẫn ô tích — đổi chế độ chọn chỉ cần đổi lớp .sel-mode trên lưới, không vẽ lại
+  html += `<div class="mn-luoi mn-gallery ${selMode ? 'sel-mode' : ''}" style="--mn-cot:${A.gridCols}" data-cot="${A.gridCols}">` +
+    data.map((a, idx) => _mnaOAnh(a, idx, `mnaItemClick(${idx}, ${a.anh_id}, event)`, A.selectedAnh.has(a.anh_id))).join('') + '</div>';
 
-  // [v11.10] Multi-bar được tạo riêng (DOM ngoài grid) → toggle mượt
-  document.getElementById('muanon-admin-content').innerHTML = html;
+  if (!_mnaDatNoiDung(html, 'gallery')) return;
   _mnaSyncMultiBar();
   // [v11.11] Setup drag-to-select touch handlers (iPhone Photos style)
   _mnaSetupDragSelect();
@@ -877,7 +766,7 @@ const _MNA_DRAG = {
 const _MNA_DRAG_THRESHOLD = 10;
 
 function _mnaSetupDragSelect() {
-  const grid = document.querySelector('.mna-gallery-grid');
+  const grid = document.querySelector('.mn-gallery');
   if (!grid || grid.dataset.dragBound === '1') return;
   grid.dataset.dragBound = '1';
 
@@ -885,7 +774,7 @@ function _mnaSetupDragSelect() {
     if (!MUANON_ADMIN.selectMode) return;
     if (e.touches.length !== 1) return;
     const t = e.touches[0];
-    const item = (e.target.closest && e.target.closest('.mna-gallery-item'));
+    const item = (e.target.closest && e.target.closest('.mn-the'));
     if (!item) return;
     const anhId = parseInt(item.dataset.anhId, 10);
     if (!anhId) return;
@@ -917,7 +806,7 @@ function _mnaSetupDragSelect() {
     // Đang drag — check item dưới ngón
     const el = document.elementFromPoint(t.clientX, t.clientY);
     if (!el) return;
-    const item = el.closest('.mna-gallery-item');
+    const item = el.closest('.mn-the');
     if (!item) return;
     const anhId = parseInt(item.dataset.anhId, 10);
     if (!anhId || anhId === _MNA_DRAG.lastId) return;
@@ -956,17 +845,8 @@ function _mnaApplyDragSel(anhId) {
     if (!wasSel) return;
     set.delete(anhId);
   }
-  const el = document.querySelector('.mna-gallery-item[data-anh-id="' + anhId + '"]');
-  if (el) {
-    el.classList.toggle('selected', set.has(anhId));
-    const cb = el.querySelector('.mna-sel-cb');
-    if (cb) {
-      cb.classList.toggle('on', set.has(anhId));
-      cb.innerHTML = set.has(anhId)
-        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
-        : '';
-    }
-  }
+  const el = document.querySelector('.mn-gallery .mn-the[data-anh-id="' + anhId + '"]');
+  if (el) el.classList.toggle('selected', set.has(anhId));
   _mnaSyncMultiBar();
 }
 
@@ -1054,13 +934,13 @@ function _mnaFacetFilterInputHtml() {
   if (f.ch) cur = _mnaStoreLabel(f.ch);
   else if (f.kv) cur = f.kv;
   else if (f.nv) cur = f.nv;
-  return '<div class="mna-facet-wrap">' +
-    '<input type="search" id="mna-facet-input" class="mna-facet-input" autocomplete="off" ' +
+  return '<div class="mn-goi-y">' +
+    '<input type="search" id="mna-facet-input" class="nsh-o tim" autocomplete="off" ' +
     'placeholder="Lọc cửa hàng, nhân viên, khu vực…" value="' + _mnaEscAttr(cur) + '" ' +
     'oninput="mnaFacetInput(this.value)" onfocus="mnaFacetInput(this.value)" ' +
     'onkeydown="if(event.key===\'Enter\'){mnaFacetEnter(this.value)}" ' +
     'onblur="setTimeout(function(){var d=document.getElementById(\'mna-facet-dropdown\');if(d)d.style.display=\'none\';},200)"/>' +
-    '<div id="mna-facet-dropdown" class="mna-facet-dropdown" style="display:none"></div>' +
+    '<div id="mna-facet-dropdown" class="mn-tha" style="display:none"></div>' +
     '</div>';
 }
 
@@ -1089,17 +969,16 @@ function _mnaRenderFacetSuggestions(val) {
   }
   const typeLbl = { ch: 'Cửa hàng', nv: 'Nhân viên', kv: 'Khu vực' };
   const row = (type, value, label, sub) =>
-    '<div class="mna-facet-item" data-ft="' + type + '" data-fv="' + _mnaEscAttr(value) + '" data-fl="' + _mnaEscAttr(label) + '" onclick="mnaFacetPickEl(this)">' +
-    '<span class="mna-facet-type mna-ft-' + type + '">' + typeLbl[type] + '</span>' +
-    '<span class="mna-facet-label">' + escHtml(label) + '</span>' +
-    (sub ? '<span class="mna-facet-sub">' + escHtml(sub) + '</span>' : '') + '</div>';
+    '<div class="nsh-dong bam" data-ft="' + type + '" data-fv="' + _mnaEscAttr(value) + '" data-fl="' + _mnaEscAttr(label) + '" onclick="mnaFacetPickEl(this)">' +
+    '<span class="nsh-dong-chu"><b>' + escHtml(label) + '</b>' + (sub ? '<span>' + escHtml(sub) + '</span>' : '') + '</span>' +
+    '<span class="nsh-nhan-tt">' + typeLbl[type] + '</span></div>';
   let html = '';
   regions.forEach(kv => { html += row('kv', kv, kv, ''); });
   stores.forEach(s => { html += row('ch', s.ma, s.ten, s.ma); });
   emps.forEach(e => { html += row('nv', e.ten, e.ten, e.ma); });
   if (!html) {
     const tongFacet = (fc.stores || []).length + (fc.regions || []).length;
-    html = '<div class="mna-facet-empty">' + (q
+    html = '<div class="nsh-trong">' + (q
       ? ('Không có gợi ý — bấm Enter để tìm “' + escHtml(val) + '”')
       : (tongFacet ? 'Gõ để lọc cửa hàng / nhân viên / khu vực' : 'Đang tải danh sách… thử lại sau giây lát')) + '</div>';
   }
@@ -1138,9 +1017,9 @@ function mnaFacetEnter(val) {
 function mnaSetZoom(val) {
   MUANON_ADMIN.gridCols = parseInt(val, 10);
   localStorage.setItem('muanon_grid_cols', val);
-  const grid = document.querySelector('.mna-gallery-grid');
-  if (grid) grid.style.setProperty('--mna-cols', val);
-  const lbl = document.querySelector('.mna-zoom-label');
+  const grid = document.querySelector('.mn-gallery');
+  if (grid) { grid.style.setProperty('--mn-cot', val); grid.dataset.cot = val; }
+  const lbl = document.querySelector('.mn-cot-so');
   if (lbl) lbl.textContent = val + ' cột';
 }
 
@@ -1224,7 +1103,7 @@ async function mnaLightboxToggleFav() {
     }
     mnaRenderLightbox();
     // Cập nhật heart icon ngoài grid (Gallery)
-    document.querySelectorAll('[data-anh-id="' + a.anh_id + '"] .mna-fav-btn').forEach(btn => {
+    document.querySelectorAll('[data-anh-id="' + a.anh_id + '"] .mn-tim').forEach(btn => {
       btn.classList.toggle('on', data.is_fav);
     });
   } catch (err) {
@@ -1250,7 +1129,7 @@ async function mnaToggleFav(anhId, ev) {
       MUANON_ADMIN.timelineData.forEach(bg => update(bg.anh_list));
     }
     // Update heart icon DOM
-    document.querySelectorAll('[data-anh-id="' + anhId + '"] .mna-fav-btn').forEach(btn => {
+    document.querySelectorAll('[data-anh-id="' + anhId + '"] .mn-tim').forEach(btn => {
       btn.classList.toggle('on', data.is_fav);
     });
 
@@ -1273,8 +1152,8 @@ function mnaRenderLightbox() {
   if (!lb) {
     lb = document.createElement('div');
     lb.id = 'mna-lightbox';
-    lb.className = 'mna-lightbox';
-    lb.onclick = e => { if (e.target === lb) mnaCloseLightbox(); };
+    lb.className = 'mn-xem-anh';
+    lb.onclick = e => { if (e.target === lb || e.target.classList.contains('mn-xa-san')) mnaCloseLightbox(); };
     document.body.appendChild(lb);
     requestAnimationFrame(() => lb.classList.add('open'));
 
@@ -1307,7 +1186,7 @@ function mnaRenderLightbox() {
       }
       if (swiping) {
         dragX = dx;
-        const img = lb.querySelector('.mna-lb-img');
+        const img = lb.querySelector('.mn-xa-anh');
         if (img) {
           img.style.transition = 'none';
           img.style.transform = 'translateX(' + dx + 'px)';
@@ -1324,7 +1203,7 @@ function mnaRenderLightbox() {
         return;
       }
       dragging = false;
-      const img = lb.querySelector('.mna-lb-img');
+      const img = lb.querySelector('.mn-xa-anh');
       if (!swiping) { dragX = 0; return; }
       swiping = false;
       const w = (img && img.clientWidth) || window.innerWidth;
@@ -1349,37 +1228,23 @@ function mnaRenderLightbox() {
   }
 
   const isFav = !!a.is_fav;
+  const nut = (lop, lenh, ic, ten) => `<button type="button" class="mn-xa-nut ${lop}" onclick="${lenh}" title="${ten}" aria-label="${ten}">${mnIc(ic)}</button>`;
   lb.innerHTML = `
-    <button class="mna-lb-close" onclick="mnaCloseLightbox()">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <div class="mna-lb-actions">
-      <button class="mna-lb-act" onclick="mnaLightboxDownload()" title="Tải về máy">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      </button>
-      <button class="mna-lb-act danger" onclick="mnaLightboxDelete()" title="Xóa ảnh">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-      </button>
+    <div class="mn-xa-dau"><span>${idx + 1} / ${MUANON_ADMIN.galleryData.length}</span>
+      ${nut('tim' + (isFav ? ' on' : ''), 'mnaLightboxToggleFav()', 'tim', 'Yêu thích')}
+      ${nut('', 'mnaLightboxDownload()', 'tai', 'Tải về máy')}
+      ${nut('xoa', 'mnaLightboxDelete()', 'xoa', 'Xóa ảnh')}
+      ${nut('', 'mnaCloseLightbox()', 'x', 'Đóng')}
     </div>
-    <button class="mna-lb-fav ${isFav ? 'on' : ''}" onclick="mnaLightboxToggleFav()" title="Yêu thích">
-      <svg width="22" height="22" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-    </button>
-    <button class="mna-lb-prev" onclick="mnaLightboxNav(-1)">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-    </button>
-    <button class="mna-lb-next" onclick="mnaLightboxNav(1)">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-    </button>
-    <img src="${_mnaEscAttr(a.url || '')}" class="mna-lb-img" alt="" style="transform: translateX(0); opacity: 0; transition: opacity .2s"/>
-    <div class="mna-lb-info">
-      <div class="mna-lb-nv">${escHtml(a.ten_nv || '')} <span style="opacity:0.7">· ${escHtml(a.ma_nv || '')}</span></div>
-      <div class="mna-lb-meta">${escHtml(a.ten_ch || a.ma_ch || '')}${a.khu_vuc ? ' · ' + escHtml(a.khu_vuc) : ''} ${a.tag ? '· <b style="color:' + mnaTagColor(a.tag) + '">' + escHtml(mnaTagLabel(a.tag)) + '</b>' : ''}</div>
-      <div class="mna-lb-counter">${idx + 1} / ${MUANON_ADMIN.galleryData.length}</div>
-    </div>
+    <div class="mn-xa-san"><img src="${_mnaEscAttr(a.url || '')}" class="mn-xa-anh" alt="" style="transform: translateX(0); opacity: 0; transition: opacity .2s"/></div>
+    ${nut('truoc', 'mnaLightboxNav(-1)', 'trai', 'Ảnh trước')}
+    <div class="mn-xa-chu"><b>${escHtml(a.ten_nv || '')} · ${escHtml(a.ma_nv || '')}</b>
+      <span>${escHtml(a.ten_ch || a.ma_ch || '')}${a.khu_vuc ? ' · ' + escHtml(a.khu_vuc) : ''}${a.tag ? ' · ' + escHtml(mnaTagLabel(a.tag)) : ''}</span></div>
+    ${nut('sau', 'mnaLightboxNav(1)', 'phai', 'Ảnh sau')}
   `;
   // [v11.12] Fade in ảnh mới sau khi đã set src
   requestAnimationFrame(() => {
-    const img = lb.querySelector('.mna-lb-img');
+    const img = lb.querySelector('.mn-xa-anh');
     if (img) { img.style.opacity = '1'; }
   });
 }
@@ -1400,93 +1265,72 @@ async function mnaLoadChuaGui() {
 
     mnaRenderChuaGui(data.data || [], data.total || 0);
   } catch (err) {
-    document.getElementById('muanon-admin-content').innerHTML =
-      '<div class="mna-empty">Lỗi: ' + (err.message || 'network') + '</div>';
+    _mnaBaoLoi(err, 'chuagui', 'mnaLoadChuaGui()');
   }
 }
 
 function mnaRenderChuaGui(list, total) {
   const selected = MUANON_ADMIN.selectedNV;
 
-  let html = _mnaRenderActiveFilters();
+  // [v19] Ô tìm trước đây không lọc được gì (máy chủ không nhận tham số tìm) → lọc ngay trên danh sách đã tải
+  const q = String(MUANON_ADMIN.filters.nv || '').trim();
+  if (q) { list = list.filter(nv => [nv.ten_nv, nv.ma_nv, nv.ten_ch, nv.ma_ch, nv.khu_vuc].join(' ').nsCo(q)); total = list.length; }
+
+  let html = _mnaHangTim() + _mnaRenderActiveFilters();
   html += `
-    <div class="mna-filter-sticky">
-      <div class="mna-toolbar">
-        <input type="search" class="mna-search-input"
-          placeholder="Tìm tên NV, mã NV, cửa hàng, khu vực..."
-          value="${_mnaEscAttr(MUANON_ADMIN.filters.nv || '')}"
-          oninput="mnaDebounceSearch(this.value)"/>
-        <button class="mna-filter-btn" onclick="mnaOpenFilterSheet()" title="Bộ lọc">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          ${_mnaFilterBadge()}
-        </button>
-      </div>
-      <div class="mna-cg-info">
-        <span>${total} người chưa gửi · Đã chọn <b id="mna-cg-count">${selected.size}</b></span>
-        <span class="mna-cg-actions">
-          <button class="mna-bulk-btn" onclick="mnaSelectAll()">Chọn tất cả</button>
-          <button class="mna-bulk-btn mna-bulk-btn-clear" onclick="mnaClearSelect()">Bỏ chọn</button>
-        </span>
+    <div class="mn-thong-tin">
+      <span>${total} người chưa gửi · Đã chọn <b id="mna-cg-count">${selected.size}</b></span>
+      <div class="nsh-hang">
+        <button type="button" class="nsh-nut phu nho" onclick="mnaClearSelect()">Bỏ chọn</button>
+        <button type="button" class="nsh-nut phu nho" onclick="mnaSelectAll()">Chọn tất cả</button>
       </div>
     </div>
   `;
 
   if (list.length === 0) {
-    html += '<div class="mna-empty">Tất cả NV đã gửi! 🎉</div>';
-    document.getElementById('muanon-admin-content').innerHTML = html;
+    html += q ? mnTrong('nguoi', 'Không có nhân viên phù hợp') : mnTrong('tich', 'Tất cả NV đã gửi!');
+    _mnaDatNoiDung(html, 'chuagui');
     return;
   }
 
-  html += '<div class="mna-cg-list">';
+  html += '<div class="nsh-ds mn-ds-2">';
   for (const nv of list) {
     const isSelected = selected.has(nv.ma_nv);
-    const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
     html += `
-      <div class="mna-cg-item ${isSelected ? 'selected' : ''}" data-ma-nv="${_mnaEscAttr(nv.ma_nv)}" onclick="mnaToggleSelect('${_mnaEscAttr(nv.ma_nv)}')">
-        <div class="mna-cg-checkbox">${isSelected ? checkSvg : ''}</div>
-        <div class="mna-cg-info-block">
-          <div class="mna-cg-name">${escHtml(nv.ten_nv || '')}</div>
-          <div class="mna-cg-meta">${escHtml(nv.ma_nv)} · ${escHtml(nv.ma_ch || '')} · ${escHtml(nv.khu_vuc || '')}</div>
-        </div>
+      <div class="nsh-dong bam mn-nguoi ${isSelected ? 'selected' : ''}" data-ma-nv="${_mnaEscAttr(nv.ma_nv)}" onclick="mnaToggleSelect('${_mnaEscAttr(nv.ma_nv)}')">
+        <span class="mn-o-tich">${mnIc('tich')}</span>
+        <div class="nsh-dong-chu"><b>${escHtml(nv.ten_nv || '')}</b><span>${escHtml(nv.ma_nv)} · ${escHtml(nv.ma_ch || '')} · ${escHtml(nv.khu_vuc || '')}</span></div>
         ${nv.so_lan_nhac_admin > 0
-          ? `<span class="mna-cg-reminded admin-${Math.min(nv.so_lan_nhac_admin, 3)}">BQL cảnh báo lần ${nv.so_lan_nhac_admin}</span>`
-          : (nv.so_lan_nhac_auto > 0
-              ? `<span class="mna-cg-reminded auto">Tự động nhắc ${nv.so_lan_nhac_auto}x</span>`
-              : '')}
+          ? `<span class="nsh-nhan-tt ${nv.so_lan_nhac_admin >= 3 ? 'loi' : 'cho'}">BQL cảnh báo lần ${nv.so_lan_nhac_admin}</span>`
+          : (nv.so_lan_nhac_auto > 0 ? `<span class="nsh-nhan-tt mo">Tự động nhắc ${nv.so_lan_nhac_auto}x</span>` : '')}
       </div>`;
   }
   html += '</div>';
 
   html += `
-    <button class="mna-cg-fab" id="mna-cg-fab" onclick="mnaNhacBulk()" style="display:${selected.size > 0 ? 'flex' : 'none'}">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      <span>Gửi cảnh báo cho <b id="mna-cg-fab-count">${selected.size}</b> người</span>
-    </button>
+    <div class="mn-noi" id="mna-cg-fab" style="display:${selected.size > 0 ? 'flex' : 'none'}">
+      <button type="button" class="nsh-nut" id="mna-cg-gui" onclick="mnaNhacBulk()">${mnIc('chuong')}<span>Gửi cảnh báo cho <b id="mna-cg-fab-count">${selected.size}</b> người</span></button>
+    </div>
   `;
 
-  document.getElementById('muanon-admin-content').innerHTML = html;
+  _mnaDatNoiDung(html, 'chuagui');
 }
 
-const _MNA_CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-
 function _mnaUpdateItemVisual(el, isSel) {
-  if (!el) return;
-  el.classList.toggle('selected', isSel);
-  const cb = el.querySelector('.mna-cg-checkbox');
-  if (cb) cb.innerHTML = isSel ? _MNA_CHECK_SVG : '';
+  if (el) el.classList.toggle('selected', isSel);
 }
 
 function mnaToggleSelect(maNv) {
   const set = MUANON_ADMIN.selectedNV;
   if (set.has(maNv)) set.delete(maNv); else set.add(maNv);
   // Update DOM của item này (không reload)
-  const el = document.querySelector('.mna-cg-item[data-ma-nv="' + CSS.escape(maNv) + '"]');
+  const el = document.querySelector('.mn-nguoi[data-ma-nv="' + CSS.escape(maNv) + '"]');
   _mnaUpdateItemVisual(el, set.has(maNv));
   mnaUpdateSelectUI();
 }
 
 function mnaSelectAll() {
-  document.querySelectorAll('.mna-cg-item[data-ma-nv]').forEach(el => {
+  document.querySelectorAll('.mn-nguoi[data-ma-nv]').forEach(el => {
     const ma = el.getAttribute('data-ma-nv');
     MUANON_ADMIN.selectedNV.add(ma);
     _mnaUpdateItemVisual(el, true);
@@ -1496,7 +1340,7 @@ function mnaSelectAll() {
 
 function mnaClearSelect() {
   MUANON_ADMIN.selectedNV.clear();
-  document.querySelectorAll('.mna-cg-item').forEach(el => _mnaUpdateItemVisual(el, false));
+  document.querySelectorAll('.mn-nguoi').forEach(el => _mnaUpdateItemVisual(el, false));
   mnaUpdateSelectUI();
 }
 
@@ -1515,7 +1359,8 @@ async function mnaNhacBulk() {
   if (list.length === 0) return;
   if (!confirm('Gửi cảnh báo cho ' + list.length + ' nhân viên chưa gửi mẫu nón tuần này?\n\nMỗi nhân viên sẽ nhận thông báo trong app + tăng số lần BQL cảnh báo.')) return;
 
-  const fab = document.getElementById('mna-cg-fab');
+  const fab = document.getElementById('mna-cg-gui');
+  const chuCu = fab ? fab.innerHTML : '';
   if (fab) { fab.disabled = true; fab.innerHTML = '<span>Đang gửi...</span>'; }
 
   try {
@@ -1532,7 +1377,7 @@ async function mnaNhacBulk() {
     mnaLoadChuaGui();
   } catch (err) {
     showToast('Lỗi: ' + err.message, 'err');
-    if (fab) { fab.disabled = false; mnaUpdateSelectUI(); }
+    if (fab) { fab.disabled = false; fab.innerHTML = chuCu; mnaUpdateSelectUI(); }   // [v19] trả lại chữ trên nút khi lỗi
   }
 }
 
@@ -1550,8 +1395,7 @@ async function mnaLoadCompliance() {
     MUANON_ADMIN.cplData = data.data || [];
     mnaRenderCompliance();
   } catch (err) {
-    document.getElementById('muanon-admin-content').innerHTML =
-      '<div class="mna-empty">Lỗi: ' + (err.message || 'network') + '</div>';
+    _mnaBaoLoi(err, 'compliance', 'mnaLoadCompliance()');
   }
 }
 
@@ -1583,64 +1427,50 @@ function mnaRenderCompliance() {
   }
 
   const cards = [
-    { id: 'all',   label: 'Tất cả',     value: all.length, accent: 'neutral' },
-    { id: 'good',  label: 'Tuân thủ tốt',  value: stats.good,  accent: 'green',  sub: '≥ 80%' },
-    { id: 'mid',   label: 'Trung bình', value: stats.mid,   accent: 'amber',  sub: '40–79%' },
-    { id: 'low',   label: 'Kém',        value: stats.low,   accent: 'red',    sub: '< 40%' },
-    { id: 'never', label: 'Chưa từng gửi', value: stats.never, accent: 'gray', sub: '0 tuần' }
+    { id: 'all',   label: 'Tất cả',        value: all.length,  mau: '',    sub: 'nhân viên' },
+    { id: 'good',  label: 'Tuân thủ tốt',  value: stats.good,  mau: 'dat', sub: '≥ 80%' },
+    { id: 'mid',   label: 'Trung bình',    value: stats.mid,   mau: 'cho', sub: '40–79%' },
+    { id: 'low',   label: 'Kém',           value: stats.low,   mau: 'loi', sub: '< 40%' },
+    { id: 'never', label: 'Chưa từng gửi', value: stats.never, mau: '',    sub: '0 tuần' }
   ];
 
-  let html = '<div class="mna-cpl-wrap">';
-  html += '<div class="mna-cpl-cards">';
-  for (const c of cards) {
-    const active = filterMode === c.id;
-    html += `
-      <button class="mna-cpl-card a-${c.accent} ${active ? 'active' : ''}" onclick="mnaSetCplFilter('${c.id}')">
-        <div class="mna-cpl-card-label">${c.label}</div>
-        <div class="mna-cpl-card-value">${c.value}</div>
-        ${c.sub ? '<div class="mna-cpl-card-sub">' + c.sub + '</div>' : ''}
-      </button>
-    `;
-  }
-  html += '</div>';
+  let html = '<div class="nsh-so-luoi mn-so-5">' + cards.map(c => `
+      <button type="button" class="nsh-so mn-so ${c.mau} ${filterMode === c.id ? 'on' : ''}" onclick="mnaSetCplFilter('${c.id}')" aria-pressed="${filterMode === c.id}">
+        <span>${c.label}</span><b>${c.value}</b><small>${c.sub}</small>
+      </button>`).join('') + '</div>';
 
   html += `
-    <div class="mna-cpl-search-row">
-      <input type="text" class="mna-filter-search" placeholder="Tìm theo tên, mã NV, cửa hàng..." oninput="mnaFilterCompliance(this.value)"/>
-      <div class="mna-cpl-info">${list.length} nhân viên</div>
+    <div class="mn-hang-tim">
+      <input type="search" class="nsh-o tim" placeholder="Tìm theo tên, mã NV, cửa hàng..." oninput="mnaFilterCompliance(this.value)"/>
+      <span class="mn-dem">${list.length} nhân viên</span>
     </div>
   `;
 
   if (list.length === 0) {
-    html += '<div class="mna-empty">Không có nhân viên phù hợp</div></div>';
-    document.getElementById('muanon-admin-content').innerHTML = html;
+    html += mnTrong('nguoi', 'Không có nhân viên phù hợp');
+    _mnaDatNoiDung(html, 'compliance');
     return;
   }
 
-  html += '<div class="mna-comp-list" id="mna-comp-list">';
+  html += '<div class="nsh-luoi mn-tt-luoi" id="mna-comp-list">';
   for (const c of list) {
-    const pct = c.ti_le_dung_han_pct || 0;
     const pctGui = c.ti_le_co_gui_pct || 0;
-    const cls = pctGui >= 80 ? 'good' : (pctGui >= 40 ? 'medium' : 'low');
+    const cls = pctGui >= 80 ? 'dat' : (pctGui >= 40 ? 'cho' : 'loi');
     const search = _mnaEscAttr((c.ma_nv + ' ' + (c.ten_nv || '') + ' ' + (c.ma_ch || '')).toLowerCase());
     html += `
-      <div class="mna-comp-item" data-search="${search}">
-        <div class="mna-comp-row1">
-          <div class="mna-comp-name">${escHtml(c.ten_nv || '')}<span style="opacity:0.6;font-weight:400"> · ${escHtml(c.ma_nv)}</span></div>
-          <div class="mna-comp-pct mna-comp-${cls}">${pctGui}%</div>
+      <div class="nsh-the mn-tt" data-search="${search}">
+        <div class="mn-bai-dau">
+          <div class="nsh-dong-chu"><b>${escHtml(c.ten_nv || '')}</b><span>${escHtml(c.ma_nv)} · ${escHtml(c.ma_ch || '')}${c.khu_vuc ? ' · ' + escHtml(c.khu_vuc) : ''}</span></div>
+          <span class="nsh-nhan-tt ${cls}">${pctGui}%</span>
         </div>
-        <div class="mna-comp-meta">${escHtml(c.ma_ch || '')}${c.khu_vuc ? ' · ' + escHtml(c.khu_vuc) : ''}</div>
-        <div class="mna-comp-bar"><div class="mna-comp-bar-fill mna-comp-bg-${cls}" style="width:${pctGui}%"></div></div>
-        <div class="mna-comp-stats">
-          <span>${c.tong_tuan} tuần</span>
-          <span style="color:#0F6E56"><b>${c.so_tuan_dung_han}</b> đúng hạn</span>
-          <span style="color:#BA7517"><b>${c.so_tuan_tre}</b> trễ</span>
-          <span style="color:#B91C1C"><b>${c.so_tuan_khong_gui}</b> không gửi</span>
+        <div class="mn-thanh-so ${cls}"><i style="width:${pctGui}%"></i></div>
+        <div class="mn-tt-so">
+          <span><b>${c.tong_tuan}</b>tuần</span><span><b>${c.so_tuan_dung_han}</b>đúng hạn</span><span><b>${c.so_tuan_tre}</b>trễ</span><span><b>${c.so_tuan_khong_gui}</b>không gửi</span>
         </div>
       </div>`;
   }
-  html += '</div></div>';
-  document.getElementById('muanon-admin-content').innerHTML = html;
+  html += '</div>';
+  _mnaDatNoiDung(html, 'compliance');
 }
 
 function mnaSetCplFilter(mode) {
@@ -1650,7 +1480,7 @@ function mnaSetCplFilter(mode) {
 
 function mnaFilterCompliance(q) {
   q = (q || '').trim().toLowerCase();
-  document.querySelectorAll('#mna-comp-list .mna-comp-item').forEach(el => {
+  document.querySelectorAll('#mna-comp-list .mn-tt').forEach(el => {
     const m = el.getAttribute('data-search') || '';
     el.style.display = (!q || m.includes(q)) ? '' : 'none';
   });
@@ -1684,8 +1514,7 @@ async function mnaLoadTimeline() {
     MUANON_ADMIN.timelineTotal = data.total || 0;
     mnaRenderTimeline();
   } catch (err) {
-    document.getElementById('muanon-admin-content').innerHTML =
-      '<div class="mna-empty">Lỗi: ' + (err.message || 'network') + '</div>';
+    _mnaBaoLoi(err, 'timeline', 'mnaLoadTimeline()');
   }
 }
 
@@ -1693,85 +1522,30 @@ function mnaRenderTimeline() {
   const data = MUANON_ADMIN.timelineData;
   const total = MUANON_ADMIN.timelineTotal;
 
-  let html = _mnaRenderActiveFilters();
-  html += `
-    <div class="mna-filter-sticky">
-      <div class="mna-toolbar">
-        <input type="search" class="mna-search-input"
-          placeholder="Tìm tên NV, mã NV, cửa hàng, khu vực..."
-          value="${_mnaEscAttr(MUANON_ADMIN.filters.nv || '')}"
-          oninput="mnaDebounceSearch(this.value)"/>
-        <button class="mna-filter-btn" onclick="mnaOpenFilterSheet()" title="Bộ lọc">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          ${_mnaFilterBadge()}
-        </button>
-      </div>
-      ${_mnaRenderTimeRangeChips()}
-      <div class="mna-tl-info">${total} bài gửi</div>
-    </div>
-  `;
+  let html = _mnaHangTim() + _mnaRenderTimeRangeChips() + _mnaRenderActiveFilters() + `<div class="mn-thong-tin"><span><b>${total}</b> bài gửi</span></div>`;
 
   if (data.length === 0) {
-    html += '<div class="mna-empty">Không có bài gửi nào phù hợp</div>';
-    document.getElementById('muanon-admin-content').innerHTML = html;
+    html += mnTrong('baidang', 'Không có bài gửi nào phù hợp');
+    _mnaDatNoiDung(html, 'timeline');
     return;
   }
 
-  html += '<div class="mna-tl-list">';
+  html += '<div class="nsh-luoi mn-bai-luoi">';
   data.forEach((bg, idx) => {
     const ts = bg.ngay_gui ? _mnaRelativeTime(bg.ngay_gui) : '';
     const tsAbs = bg.ngay_gui ? _mnaFmtDateTime(bg.ngay_gui) : '';
-    const badgeCls = bg.dung_han ? 'ok' : 'late';
-    const badgeText = bg.dung_han ? 'Đúng hạn' : 'Trễ';
-
     const anhList = bg.anh_list || [];
-    const showMax = 4;
-    const overflow = anhList.length - showMax;
-    const grid = anhList.slice(0, showMax).map((a, ai) => {
-      const tagColor = a.tag ? mnaTagColor(a.tag) : null;
-      const tagBadge = a.tag ? `<span class="mna-tl-img-tag" style="background:${tagColor}">${escHtml(mnaTagLabel(a.tag))}</span>` : '';
-      const overlayN = ai === showMax - 1 && overflow > 0
-        ? '<div class="mna-tl-img-overlay">+' + overflow + '</div>' : '';
-      return `<div class="mna-tl-img-wrap" data-anh-id="${a.anh_id}" onclick="mnaOpenTimelineLightbox(${idx}, ${ai})">
-        <img src="${_mnaEscAttr(a.url)}" loading="lazy"/>
-        ${overlayN}${tagBadge}
-        ${a.is_fav ? '<div class="mna-tl-fav-dot"></div>' : ''}
-      </div>`;
-    }).join('');
-
-    // Tag stats with brand color
-    const tagCount = {};
-    anhList.forEach(a => { if (a.tag) tagCount[a.tag] = (tagCount[a.tag] || 0) + 1; });
-    const tagChips = Object.keys(tagCount).map(c =>
-      `<span class="mna-tl-chip" style="background:${mnaTagColor(c)};color:#fff">${escHtml(mnaTagLabel(c))} · ${tagCount[c]}</span>`
-    ).join('');
-
-    const initials = (bg.ten_nv || bg.ma_nv || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
-
     html += `
-      <div class="mna-tl-card">
-        <div class="mna-tl-head">
-          <div class="mna-tl-avatar">${escHtml(initials)}</div>
-          <div class="mna-tl-head-info">
-            <div class="mna-tl-name">${escHtml(bg.ten_nv || bg.ma_nv || '')}
-              <span class="mna-tl-ma">· ${escHtml(bg.ma_nv || '')}</span>
-            </div>
-            <div class="mna-tl-meta">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11" style="vertical-align:-1px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              ${escHtml(bg.ten_ch || bg.ma_ch || '?')}${bg.khu_vuc ? ' · ' + escHtml(bg.khu_vuc) : ''}
-            </div>
-            <div class="mna-tl-time" title="${escHtml(tsAbs)}">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11" style="vertical-align:-1px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              ${ts} · ${escHtml(bg.tuan_code || '')}
-            </div>
-          </div>
-          <div class="mna-tl-badge ${badgeCls}">${badgeText}</div>
+      <div class="nsh-the mn-bai">
+        <div class="mn-bai-dau">
+          <span class="nsh-dong-ic mn-ten">${_mnaChuDau(bg.ten_nv || bg.ma_nv)}</span>
+          <div class="nsh-dong-chu"><b>${escHtml(bg.ten_nv || bg.ma_nv || '')}</b><span>${escHtml(bg.ma_nv || '')} · ${escHtml(bg.ten_ch || bg.ma_ch || '?')}${bg.khu_vuc ? ' · ' + escHtml(bg.khu_vuc) : ''}</span><span title="${escHtml(tsAbs)}">${ts} · ${escHtml(bg.tuan_code || '')}</span></div>
+          <span class="nsh-nhan-tt ${bg.dung_han ? 'dat' : 'cho'}">${bg.dung_han ? 'Đúng hạn' : 'Trễ'}</span>
         </div>
-        ${bg.mo_ta ? '<div class="mna-tl-mota">' + escHtml(bg.mo_ta) + '</div>' : ''}
-        <div class="mna-tl-grid count-${Math.min(anhList.length, showMax)}">${grid}</div>
-        ${tagChips ? '<div class="mna-tl-chips">' + tagChips + '</div>' : ''}
-      </div>
-    `;
+        ${bg.mo_ta ? '<p class="mn-bai-mota">' + escHtml(bg.mo_ta) + '</p>' : ''}
+        ${mnDaiAnh(anhList, ai => `mnaOpenTimelineLightbox(${idx}, ${ai})`)}
+        ${mnDemLoai(anhList, mnaTagLabel)}
+      </div>`;
   });
   html += '</div>';
 
@@ -1780,15 +1554,15 @@ function mnaRenderTimeline() {
     const cur = Math.floor(MUANON_ADMIN.timelineOffset / MUANON_ADMIN.timelineLimit) + 1;
     const maxP = Math.ceil(total / MUANON_ADMIN.timelineLimit);
     html += `
-      <div class="mna-tl-pager">
-        <button class="mna-pager-btn" ${MUANON_ADMIN.timelineOffset === 0 ? 'disabled' : ''} onclick="mnaTimelinePage(-1)">Trước</button>
+      <div class="mn-trang">
+        <button type="button" class="nsh-nut phu nho" ${MUANON_ADMIN.timelineOffset === 0 ? 'disabled' : ''} onclick="mnaTimelinePage(-1)">${mnIc('trai')}Trước</button>
         <span>Trang ${cur} / ${maxP}</span>
-        <button class="mna-pager-btn" ${cur >= maxP ? 'disabled' : ''} onclick="mnaTimelinePage(1)">Tiếp</button>
+        <button type="button" class="nsh-nut phu nho" ${cur >= maxP ? 'disabled' : ''} onclick="mnaTimelinePage(1)">Tiếp${mnIc('phai')}</button>
       </div>
     `;
   }
 
-  document.getElementById('muanon-admin-content').innerHTML = html;
+  _mnaDatNoiDung(html, 'timeline');
 }
 
 function mnaTimelinePage(dir) {
@@ -1834,79 +1608,38 @@ function mnaOpenFilterSheet() {
 
   const f = MUANON_ADMIN.filters;
   const tr = MUANON_ADMIN.timeRange;
-  const tagsHtml = MUANON_TAGS_ADMIN.map(t =>
-    `<button class="mna-fs-chip ${f.tag === t.code ? 'active' : ''}" data-fs-key="tag" data-fs-val="${t.code}" onclick="mnaFilterSheetSet('tag', '${t.code}')">${t.label}</button>`
-  ).join('');
+  const chip = (khoa, gt, ten) => `<button type="button" class="nsh-chip ${(f[khoa] || null) === gt ? 'active' : ''}" data-fs-key="${khoa}" data-fs-val="${gt === null ? '__null__' : _mnaEscAttr(gt)}" onclick="mnaFilterSheetSet('${khoa}', ${gt === null ? 'null' : 'this.dataset.fsVal'})">${escHtml(ten)}</button>`;
+  const chipTg = (ma, ten) => `<button type="button" class="nsh-chip ${tr.mode === ma ? 'active' : ''}" data-fs-tg="${ma}" onclick="mnaSetTimeRange('${ma}')">${ten}</button>`;
+  const nhom = (ten, chips, them) => `<div class="mn-loc-nhom"><span class="nsh-nhan">${ten}</span><div class="mn-chip-xuong">${chips}</div>${them || ''}</div>`;
 
   // KV options từ data hiện có (không hardcoded)
   const kvSet = new Set();
   (MUANON_ADMIN.galleryData || []).forEach(d => { if (d.khu_vuc) kvSet.add(d.khu_vuc); });
   (MUANON_ADMIN.timelineData || []).forEach(d => { if (d.khu_vuc) kvSet.add(d.khu_vuc); });
-  const kvHtml = [...kvSet].sort().map(kv =>
-    `<button class="mna-fs-chip ${f.kv === kv ? 'active' : ''}" data-fs-key="kv" data-fs-val="${_mnaEscAttr(kv)}" onclick="mnaFilterSheetSet('kv', ${JSON.stringify(kv)})">${escHtml(kv)}</button>`
-  ).join('');
+  (MUANON_ADMIN.facets && MUANON_ADMIN.facets.regions || []).forEach(kv => kvSet.add(kv));
+  const dsKv = [...kvSet].sort();
 
   const overlay = document.createElement('div');
   overlay.id = 'mna-filter-sheet';
-  overlay.className = 'mna-fs-overlay';
+  overlay.className = 'nsh-nen mn-nen';
   overlay.onclick = e => { if (e.target === overlay) mnaCloseFilterSheet(); };
   overlay.innerHTML = `
-    <div class="mna-fs-sheet" onclick="event.stopPropagation()">
-      <div class="mna-fs-handle"></div>
-      <div class="mna-fs-header">
-        <div class="mna-fs-title">Bộ lọc</div>
-        <button class="mna-fs-clear" onclick="mnaClearAllFilters();">Xóa tất cả</button>
+    <div class="nsh-hop" role="dialog" aria-modal="true">
+      <div class="nsh-hop-dau"><h3>Bộ lọc</h3><button type="button" class="nsh-icon" onclick="mnaCloseFilterSheet()" aria-label="Đóng">${mnIc('x')}</button></div>
+      <div class="nsh-hop-than">
+        ${nhom('Trạng thái gửi', chip('trang_thai', null, 'Tất cả') + chip('trang_thai', 'DUNG_HAN', 'Đúng hạn') + chip('trang_thai', 'TRE', 'Trễ'))}
+        ${nhom('Khoảng thời gian gửi', chipTg('all', 'Tất cả') + chipTg('today', 'Hôm nay') + chipTg('week', 'Tuần này') + chipTg('month', 'Tháng này') + chipTg('custom', 'Tuỳ chọn'), `
+          <div class="mn-2o" id="mna-fs-date-row" style="${tr.mode === 'custom' ? '' : 'display:none'}">
+            <div class="nsh-truong"><label>Từ ngày</label><input type="date" class="nsh-o" value="${tr.from_date || ''}" onchange="mnaSetCustomDate('from', this.value)"/></div>
+            <div class="nsh-truong"><label>Đến ngày</label><input type="date" class="nsh-o" value="${tr.to_date || ''}" onchange="mnaSetCustomDate('to', this.value)"/></div>
+          </div>`)}
+        ${dsKv.length ? nhom('Khu vực', chip('kv', null, 'Tất cả') + dsKv.map(kv => chip('kv', kv, kv)).join('')) : ''}
+        ${nhom('Loại nón', chip('tag', null, 'Tất cả') + MUANON_TAGS_ADMIN.map(t => chip('tag', t.code, t.label)).join(''))}
       </div>
-
-      <div class="mna-fs-group">
-        <div class="mna-fs-label">Trạng thái gửi</div>
-        <div class="mna-fs-chips">
-          <button class="mna-fs-chip ${!f.trang_thai ? 'active' : ''}" data-fs-key="trang_thai" data-fs-val="__null__" onclick="mnaFilterSheetSet('trang_thai', null)">Tất cả</button>
-          <button class="mna-fs-chip ${f.trang_thai === 'DUNG_HAN' ? 'active' : ''}" data-fs-key="trang_thai" data-fs-val="DUNG_HAN" onclick="mnaFilterSheetSet('trang_thai', 'DUNG_HAN')">Đúng hạn</button>
-          <button class="mna-fs-chip ${f.trang_thai === 'TRE' ? 'active' : ''}" data-fs-key="trang_thai" data-fs-val="TRE" onclick="mnaFilterSheetSet('trang_thai', 'TRE')">Trễ</button>
-        </div>
+      <div class="nsh-hop-chan">
+        <button type="button" class="nsh-nut phu" onclick="mnaClearAllFilters()">Xóa tất cả</button>
+        <button type="button" class="nsh-nut" onclick="mnaCloseFilterSheet()">Đóng</button>
       </div>
-
-      <div class="mna-fs-group">
-        <div class="mna-fs-label">Khoảng thời gian gửi</div>
-        <div class="mna-fs-chips">
-          <button class="mna-fs-chip ${tr.mode === 'all' ? 'active' : ''}" onclick="mnaSetTimeRange('all')">Tất cả</button>
-          <button class="mna-fs-chip ${tr.mode === 'today' ? 'active' : ''}" onclick="mnaSetTimeRange('today')">Hôm nay</button>
-          <button class="mna-fs-chip ${tr.mode === 'week' ? 'active' : ''}" onclick="mnaSetTimeRange('week')">Tuần này</button>
-          <button class="mna-fs-chip ${tr.mode === 'month' ? 'active' : ''}" onclick="mnaSetTimeRange('month')">Tháng này</button>
-          <button class="mna-fs-chip ${tr.mode === 'custom' ? 'active' : ''}" onclick="mnaSetTimeRange('custom')">Tuỳ chọn</button>
-        </div>
-        <div class="mna-fs-date-row" id="mna-fs-date-row" style="${tr.mode === 'custom' ? '' : 'display:none'}">
-          <div class="mna-fs-date-col">
-            <div class="mna-fs-date-lbl">Từ ngày</div>
-            <input type="date" class="mna-fs-date-input" value="${tr.from_date || ''}" onchange="mnaSetCustomDate('from', this.value)"/>
-          </div>
-          <div class="mna-fs-date-col">
-            <div class="mna-fs-date-lbl">Đến ngày</div>
-            <input type="date" class="mna-fs-date-input" value="${tr.to_date || ''}" onchange="mnaSetCustomDate('to', this.value)"/>
-          </div>
-        </div>
-      </div>
-
-      ${kvHtml ? `
-      <div class="mna-fs-group">
-        <div class="mna-fs-label">Khu vực</div>
-        <div class="mna-fs-chips">
-          <button class="mna-fs-chip ${!f.kv ? 'active' : ''}" data-fs-key="kv" data-fs-val="__null__" onclick="mnaFilterSheetSet('kv', null)">Tất cả</button>
-          ${kvHtml}
-        </div>
-      </div>
-      ` : ''}
-
-      <div class="mna-fs-group">
-        <div class="mna-fs-label">Loại nón</div>
-        <div class="mna-fs-chips">
-          <button class="mna-fs-chip ${!f.tag ? 'active' : ''}" data-fs-key="tag" data-fs-val="__null__" onclick="mnaFilterSheetSet('tag', null)">Tất cả</button>
-          ${tagsHtml}
-        </div>
-      </div>
-
-      <button class="mna-fs-apply" onclick="mnaCloseFilterSheet()">Đóng</button>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -1940,7 +1673,7 @@ function _mnaUpdateFilterSheetActive() {
     const k = btn.getAttribute('data-fs-key');
     const v = btn.getAttribute('data-fs-val');
     const realV = v === '__null__' ? null : v;
-    btn.classList.toggle('active', MUANON_ADMIN.filters[k] === realV);
+    btn.classList.toggle('active', (MUANON_ADMIN.filters[k] || null) === realV);
   });
 }
 
@@ -1952,25 +1685,14 @@ function mnaSetTimeRange(mode) {
   // Update sheet UI in-place if open
   const dateRow = document.getElementById('mna-fs-date-row');
   if (dateRow) dateRow.style.display = (mode === 'custom') ? '' : 'none';
-  // Update time chip active state
-  const sheet = document.getElementById('mna-filter-sheet');
-  if (sheet) {
-    sheet.querySelectorAll('.mna-fs-chips button').forEach(b => {
-      const txt = b.textContent.trim();
-      const map = { 'Tất cả': 'all', 'Hôm nay': 'today', 'Tuần này': 'week', 'Tháng này': 'month', 'Tuỳ chọn': 'custom' };
-      if (b.parentElement && b.parentElement.previousElementSibling &&
-          /thời gian/i.test(b.parentElement.previousElementSibling.textContent || '')) {
-        b.classList.toggle('active', map[txt] === mode);
-      }
-    });
-  }
-  // Also update time chips strip (above content)
-  document.querySelectorAll('.mna-time-chip').forEach(c => {
-    c.classList.toggle('active', c.textContent.trim().toLowerCase() ===
-      ({ all: 'tất cả', today: 'hôm nay', week: 'tuần này', month: 'tháng này', custom: 'tuỳ chọn' })[mode]);
-  });
+  _mnaDongBoChipTg();
   if (MUANON_ADMIN.currentTab === 'timeline') mnaLoadTimeline();
   else if (MUANON_ADMIN.currentTab === 'gallery') mnaLoadGallery();
+}
+
+// [v19] Chip khoảng thời gian (trong hộp lọc + dải trên Timeline) luôn khớp giá trị đang chọn
+function _mnaDongBoChipTg() {
+  document.querySelectorAll('[data-fs-tg]').forEach(b => b.classList.toggle('active', b.dataset.fsTg === MUANON_ADMIN.timeRange.mode));
 }
 
 function mnaClearAllFilters() {
@@ -1980,6 +1702,7 @@ function mnaClearAllFilters() {
   MUANON_ADMIN.timelineOffset = 0;
   // Update sheet in-place
   _mnaUpdateFilterSheetActive();
+  _mnaDongBoChipTg();
   const dateRow = document.getElementById('mna-fs-date-row');
   if (dateRow) dateRow.style.display = 'none';
   if (MUANON_ADMIN.currentTab === 'gallery') mnaLoadGallery();
@@ -2029,8 +1752,8 @@ function _mnaRenderTimeRangeChips() {
     { id: 'week', label: 'Tuần này' },
     { id: 'month', label: 'Tháng này' }
   ];
-  return '<div class="mna-time-chips">' + opts.map(o =>
-    `<button class="mna-time-chip ${m === o.id ? 'active' : ''}" onclick="mnaSetTimeRange('${o.id}')">${o.label}</button>`
+  return '<div class="nsh-chips">' + opts.map(o =>
+    `<button type="button" class="nsh-chip ${m === o.id ? 'active' : ''}" data-fs-tg="${o.id}" onclick="mnaSetTimeRange('${o.id}')">${o.label}</button>`
   ).join('') + '</div>';
 }
 
@@ -2041,7 +1764,7 @@ function _mnaFilterBadge() {
   if (f.tag) n++;
   if (f.trang_thai) n++;
   if (MUANON_ADMIN.timeRange.mode !== 'all') n++;
-  return n > 0 ? '<span class="mna-filter-badge">' + n + '</span>' : '';
+  return n > 0 ? '<em>' + n + '</em>' : '';
 }
 
 function _mnaRelativeTime(iso) {
@@ -2075,7 +1798,7 @@ function mnaToggleSelectMode() {
   if (!MUANON_ADMIN.selectMode) MUANON_ADMIN.selectedAnh.clear();
 
   // Toggle class trên container Gallery
-  const grid = document.querySelector('.mna-gallery-grid');
+  const grid = document.querySelector('.mn-gallery');
   if (grid) grid.classList.toggle('sel-mode', MUANON_ADMIN.selectMode);
 
   // Toggle toolbar UI (in-place, không re-render)
@@ -2086,50 +1809,12 @@ function mnaToggleSelectMode() {
 
 // Re-render CHỈ toolbar (không động đến grid)
 function _mnaRenderToolbarOnly() {
-  const sticky = document.querySelector('.mna-filter-sticky');
-  if (!sticky) return;
-  const selMode = MUANON_ADMIN.selectMode;
-  const selCount = MUANON_ADMIN.selectedAnh.size;
-  const onlyFav = !!MUANON_ADMIN.galleryOnlyFav;
-  const inAlbum = !!MUANON_ADMIN.currentAlbumId;
-  const albumName = MUANON_ADMIN.currentAlbumName || '';
-
-  let html = '<div class="mna-toolbar">';
-  if (selMode) {
-    html += `
-      <button class="mna-sel-cancel" onclick="mnaToggleSelectMode()">Hủy chọn</button>
-      <div class="mna-sel-count">Đã chọn <b>${selCount}</b></div>
-      <button class="mna-sel-all" onclick="mnaSelectAllGallery()">Chọn tất cả</button>`;
-  } else {
-    html += `
-      <button class="mna-filter-btn ${onlyFav ? 'on-fav' : ''}" onclick="mnaToggleOnlyFav()" title="${onlyFav ? 'Xem tất cả' : 'Chỉ yêu thích'}" ${inAlbum ? 'disabled' : ''}>
-        <svg viewBox="0 0 24 24" fill="${onlyFav ? '#EF4444' : 'none'}" stroke="${onlyFav ? '#EF4444' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-      </button>
-      <button class="mna-filter-btn" onclick="mnaOpenAlbumSheet()" title="Bộ sưu tập">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-      </button>
-      <button class="mna-filter-btn" onclick="mnaToggleSelectMode()" title="Chọn nhiều">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="9 11 12 14 22 4"/></svg>
-      </button>`;
-    if (!inAlbum && !onlyFav) {
-      html += `
-        <button class="mna-filter-btn" onclick="mnaOpenFilterSheet()" title="Bộ lọc">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          ${_mnaFilterBadge()}
-        </button>`;
-    }
-  }
-  html += '</div>';
-  // Replace toolbar trong sticky (giữ phần khác như zoom-row)
-  const oldTb = sticky.querySelector('.mna-toolbar');
-  if (oldTb) {
-    const tmp = document.createElement('div');
-    tmp.innerHTML = html;
-    oldTb.replaceWith(tmp.firstElementChild);
-  }
+  const cu = document.querySelector('.mn-cong-cu .mn-thanh');
+  if (!cu) return;
+  cu.outerHTML = _mnaThanhCongCu();
   // [v16.96] Ẩn hàng chọn tuần + lọc khi đang chọn nhiều / xem yêu thích / xem album
-  const wfRow = sticky.querySelector('.mna-week-filter-row');
-  if (wfRow) wfRow.style.display = (selMode || onlyFav || inAlbum) ? 'none' : 'flex';
+  const hang = document.querySelector('.mn-cong-cu .mn-hang-loc');
+  if (hang) hang.style.display = (MUANON_ADMIN.selectMode || MUANON_ADMIN.galleryOnlyFav || MUANON_ADMIN.currentAlbumId) ? 'none' : '';
 }
 
 // Hiện/ẩn multi-bar bottom + update count
@@ -2139,42 +1824,28 @@ function _mnaSyncMultiBar() {
   const selCount = MUANON_ADMIN.selectedAnh.size;
   const inAlbum = !!MUANON_ADMIN.currentAlbumId;
 
+  const dem = document.querySelector('.mn-da-chon b');
+  if (dem) dem.textContent = selCount;
   if (!selMode || selCount === 0) {
     if (bar) bar.style.display = 'none';
     return;
   }
   if (!bar) {
-    // Tạo mới (1 lần)
+    // Tạo mới (1 lần) — [v19] đặt TRONG trang để rời trang là ẩn theo, không đè lên trang khác
     bar = document.createElement('div');
     bar.id = 'mna-multi-bar';
-    bar.className = 'mna-multi-bar';
-    document.body.appendChild(bar);
+    bar.className = 'mn-noi mn-nhieu';
+    (document.getElementById('page-muanon-admin') || document.body).appendChild(bar);
   }
   bar.style.display = 'flex';
-  bar.innerHTML = `
-    <div class="mna-multi-info">Đã chọn <b id="mna-multi-count">${selCount}</b></div>
-    <div class="mna-multi-actions">
-      <button class="mna-multi-act" onclick="mnaBulkFav()" title="Yêu thích">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-      </button>
-      <button class="mna-multi-act" onclick="mnaOpenAlbumSheet()" title="Thêm vào bộ sưu tập">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-      </button>
-      <button class="mna-multi-act" onclick="mnaBulkDownload()" title="Tải xuống">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      </button>
-      <button class="mna-multi-act" onclick="mnaBulkShare()" title="Chia sẻ">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-      </button>
-      ${inAlbum ? `
-        <button class="mna-multi-act danger" onclick="mnaBulkRemoveFromAlbum()" title="Xóa khỏi bộ sưu tập">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>` : ''}
-      <button class="mna-multi-act danger" onclick="mnaBulkDelete()" title="Xóa vĩnh viễn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-      </button>
-    </div>
-  `;
+  const nut = (lenh, ic, ten, lop) => `<button type="button" class="nsh-icon ${lop || ''}" onclick="${lenh}" title="${ten}" aria-label="${ten}">${mnIc(ic)}</button>`;
+  bar.innerHTML = '<div class="mn-nhieu-hop"><span>Đã chọn <b>' + selCount + '</b></span>' +
+    nut('mnaBulkFav()', 'tim', 'Yêu thích') +
+    nut('mnaOpenAlbumSheet()', 'thumuc', 'Thêm vào bộ sưu tập') +
+    nut('mnaBulkDownload()', 'tai', 'Tải xuống') +
+    nut('mnaBulkShare()', 'chia', 'Chia sẻ') +
+    (inAlbum ? nut('mnaBulkRemoveFromAlbum()', 'x', 'Xóa khỏi bộ sưu tập', 'mn-do') : '') +
+    nut('mnaBulkDelete()', 'xoa', 'Xóa vĩnh viễn', 'mn-do') + '</div>';
 }
 
 function mnaToggleAnhSelect(anhId, ev) {
@@ -2183,15 +1854,8 @@ function mnaToggleAnhSelect(anhId, ev) {
   const set = MUANON_ADMIN.selectedAnh;
   if (set.has(anhId)) set.delete(anhId); else set.add(anhId);
   // Update DOM của item này (NO re-render)
-  const el = document.querySelector('.mna-gallery-item[data-anh-id="' + anhId + '"]');
-  if (el) {
-    el.classList.toggle('selected', set.has(anhId));
-    const cb = el.querySelector('.mna-sel-cb');
-    if (cb) cb.classList.toggle('on', set.has(anhId));
-    if (cb) cb.innerHTML = set.has(anhId)
-      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
-      : '';
-  }
+  const el = document.querySelector('.mn-gallery .mn-the[data-anh-id="' + anhId + '"]');
+  if (el) el.classList.toggle('selected', set.has(anhId));
   _mnaSyncMultiBar();
 }
 
@@ -2199,25 +1863,14 @@ function _mnaUpdateMultiBar() { _mnaSyncMultiBar(); }
 
 function mnaSelectAllGallery() {
   MUANON_ADMIN.galleryData.forEach(a => MUANON_ADMIN.selectedAnh.add(a.anh_id));
-  document.querySelectorAll('.mna-gallery-item').forEach(el => {
-    el.classList.add('selected');
-    const cb = el.querySelector('.mna-sel-cb');
-    if (cb) {
-      cb.classList.add('on');
-      cb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    }
-  });
+  document.querySelectorAll('.mn-gallery .mn-the').forEach(el => el.classList.add('selected'));
   _mnaRenderToolbarOnly();
   _mnaSyncMultiBar();
 }
 
 function mnaClearSelectAnh() {
   MUANON_ADMIN.selectedAnh.clear();
-  document.querySelectorAll('.mna-gallery-item').forEach(el => {
-    el.classList.remove('selected');
-    const cb = el.querySelector('.mna-sel-cb');
-    if (cb) { cb.classList.remove('on'); cb.innerHTML = ''; }
-  });
+  document.querySelectorAll('.mn-gallery .mn-the').forEach(el => el.classList.remove('selected'));
   _mnaSyncMultiBar();
   _mnaRenderToolbarOnly();
 }
@@ -2314,14 +1967,14 @@ function _mnaDlProgress(done, total, phase) {
   if (!box) {
     box = document.createElement('div');
     box.id = 'mna-dl-progress';
-    box.className = 'mna-dl-progress';
-    box.innerHTML = '<div class="mna-dl-title"></div><div class="mna-dl-track"><div class="mna-dl-fill"></div></div><div class="mna-dl-sub"></div>';
+    box.className = 'mn-dl-progress';
+    box.innerHTML = '<div class="mn-dl-title"></div><div class="mn-dl-track"><div class="mn-dl-fill"></div></div><div class="mn-dl-sub"></div>';
     document.body.appendChild(box);
   }
   const pct = total > 0 ? Math.round(done / total * 100) : 0;
-  box.querySelector('.mna-dl-title').textContent = phase || 'Đang tải ảnh…';
-  box.querySelector('.mna-dl-fill').style.width = pct + '%';
-  box.querySelector('.mna-dl-sub').textContent = done + ' / ' + total + ' ảnh (' + pct + '%)';
+  box.querySelector('.mn-dl-title').textContent = phase || 'Đang tải ảnh…';
+  box.querySelector('.mn-dl-fill').style.width = pct + '%';
+  box.querySelector('.mn-dl-sub').textContent = done + ' / ' + total + ' ảnh (' + pct + '%)';
 }
 
 async function _mnaDownloadZip(items, zipName) {
@@ -2510,34 +2163,24 @@ async function mnaOpenAlbumSheet() {
 
   const overlay = document.createElement('div');
   overlay.id = 'mna-album-sheet';
-  overlay.className = 'mna-fs-overlay';
+  overlay.className = 'nsh-nen mn-nen';
   overlay.onclick = e => { if (e.target === overlay) mnaCloseAlbumSheet(); };
 
   const isMulti = MUANON_ADMIN.selectMode && MUANON_ADMIN.selectedAnh.size > 0;
   const albumsHtml = MUANON_ADMIN.albums.length > 0
-    ? MUANON_ADMIN.albums.map(al => `
-        <div class="mna-album-card" onclick="${isMulti ? 'mnaAddSelToAlbum(' + al.id + ')' : 'mnaOpenAlbum(' + al.id + ', ' + JSON.stringify(al.ten).replace(/"/g, '&quot;') + ')'}">
-          <div class="mna-album-cover">
-            ${al.cover_url ? '<img src="' + _mnaEscAttr(al.cover_url) + '" loading="lazy"/>' : '<div class="mna-album-empty">📁</div>'}
-            <span class="mna-album-count">${al.so_anh}</span>
-          </div>
-          <div class="mna-album-name">${escHtml(al.ten)}</div>
+    ? '<div class="mn-luoi mn-album">' + MUANON_ADMIN.albums.map(al => `
+        <div class="mn-the bam" onclick="${isMulti ? 'mnaAddSelToAlbum(' + al.id + ')' : 'mnaOpenAlbum(' + al.id + ', ' + escHtml(JSON.stringify(al.ten)) + ')'}">
+          <div class="mn-khung">${al.cover_url ? '<img src="' + _mnaEscAttr(al.cover_url) + '" alt="" loading="lazy"/>' : mnIc('thumuc')}</div>
+          <div class="mn-chu"><b>${escHtml(al.ten)}</b><span>${al.so_anh} ảnh</span></div>
         </div>
-      `).join('')
-    : '<div class="mna-album-empty-state">Chưa có bộ sưu tập nào</div>';
+      `).join('') + '</div>'
+    : '<div class="nsh-trong">' + mnIc('thumuc') + 'Chưa có bộ sưu tập nào</div>';
 
   overlay.innerHTML = `
-    <div class="mna-fs-sheet" onclick="event.stopPropagation()">
-      <div class="mna-fs-handle"></div>
-      <div class="mna-fs-header">
-        <div class="mna-fs-title">${isMulti ? 'Thêm ' + MUANON_ADMIN.selectedAnh.size + ' ảnh vào...' : 'Bộ sưu tập'}</div>
-        <button class="mna-fs-clear" onclick="mnaCloseAlbumSheet()">Đóng</button>
-      </div>
-      <button class="mna-album-create-btn" onclick="mnaPromptCreateAlbum(${isMulti ? 'true' : 'false'})">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Tạo bộ sưu tập mới
-      </button>
-      <div class="mna-album-grid">${albumsHtml}</div>
+    <div class="nsh-hop" role="dialog" aria-modal="true">
+      <div class="nsh-hop-dau"><h3>${isMulti ? 'Thêm ' + MUANON_ADMIN.selectedAnh.size + ' ảnh vào...' : 'Bộ sưu tập'}</h3><button type="button" class="nsh-icon" onclick="mnaCloseAlbumSheet()" aria-label="Đóng">${mnIc('x')}</button></div>
+      <div class="nsh-hop-than">${albumsHtml}</div>
+      <div class="nsh-hop-chan"><button type="button" class="nsh-nut" onclick="mnaPromptCreateAlbum(${isMulti ? 'true' : 'false'})">${mnIc('cong')}Tạo bộ sưu tập mới</button></div>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -2671,7 +2314,7 @@ function _mnaTagColorSafe(tag) { return tag ? (mnaTagColor(tag) || '#64748b') : 
 // ─── Tải tab Nhóm AI (stats + ảnh đã sắp xếp theo cụm) ───────────────────────
 async function mnaLoadCluster() {
   const el = document.getElementById('muanon-admin-content');
-  if (el && !MUANON_ADMIN.aiAnalyzing) el.innerHTML = '<div class="mna-loading">Đang tải nhóm AI...</div>';
+  if (el && !MUANON_ADMIN.aiAnalyzing && _mnaTabDaVe !== 'nhom') el.innerHTML = '<div class="nsh-trong">Đang tải nhóm AI...</div>';
 
   _mnaLoadFacets();   // nạp gợi ý CH/NV/KV cho ô lọc
   const f = MUANON_ADMIN.filters || {};
@@ -2691,10 +2334,11 @@ async function mnaLoadCluster() {
     const favSet = await _mnaEnsureFavSet();
     imgs.forEach(a => { a.is_fav = favSet.has(a.anh_id); });
     MUANON_ADMIN.aiImages = imgs;
+    if (MUANON_ADMIN.currentTab !== 'nhom') return;   // [v19] đã sang tab khác → không đè dữ liệu ảnh của tab đó
     MUANON_ADMIN.galleryData = imgs;   // tái dùng lightbox + điều hướng
     mnaRenderCluster();
   } catch (err) {
-    if (el) el.innerHTML = '<div class="mna-empty">Lỗi: ' + escHtml(err.message || 'network') + '</div>';
+    _mnaBaoLoi(err, 'nhom', 'mnaLoadCluster()');
   }
 }
 
@@ -2707,8 +2351,8 @@ function mnaSetClusterScope(scope) {
 function mnaSetZoomAI(val) {
   MUANON_ADMIN.gridCols = parseInt(val, 10);
   localStorage.setItem('muanon_grid_cols', val);
-  document.querySelectorAll('.mna-ai-grid').forEach(g => g.style.setProperty('--mna-cols', val));
-  const lbl = document.getElementById('mna-ai-zoom-lbl');
+  document.querySelectorAll('.mn-ai').forEach(g => { g.style.setProperty('--mn-cot', val); g.dataset.cot = val; });
+  const lbl = document.querySelector('.mn-cot-so');
   if (lbl) lbl.textContent = val + ' cột';
 }
 
@@ -2721,49 +2365,29 @@ function mnaRenderCluster() {
   const pct = stats.tong > 0 ? Math.round(stats.da_phan_tich * 100 / stats.tong) : 0;
   const cols = MUANON_ADMIN.gridCols || 3;
 
-  // Chips lọc loại nón (gồm tất cả thẻ loại nón)
-  let tagChips = '<button class="mna-gb-chip ' + (!f.tag ? 'active' : '') + '" onclick="mnaSetFilter(\'tag\', null)">Tất cả</button>';
-  MUANON_TAGS_ADMIN.forEach(t => {
-    tagChips += '<button class="mna-gb-chip' + (f.tag === t.code ? ' active' : '') + '" onclick="mnaSetFilter(\'tag\', \'' + t.code + '\')">' + escHtml(t.label) + '</button>';
-  });
+  const chip = (ma, ten) => `<button type="button" class="nsh-chip ${(f.tag || '') === ma ? 'active' : ''}" onclick="mnaSetFilter('tag', ${ma ? "'" + ma + "'" : 'null'})">${escHtml(ten)}</button>`;
 
   let html = `
-    <div class="mna-week-filter-row">
-      <div class="mna-wf-half">${_mnaWeekSelectHtml()}</div>
-      <div class="mna-wf-half">${_mnaFacetFilterInputHtml()}</div>
-    </div>
-    <div class="mna-groupby-bar"><span class="mna-gb-label">Loại nón</span>${tagChips}</div>
+    <div class="mn-hang-loc">${_mnaWeekSelectHtml()}${_mnaFacetFilterInputHtml()}</div>
+    <div class="nsh-chips">${chip('', 'Tất cả')}${MUANON_TAGS_ADMIN.map(t => chip(t.code, t.label)).join('')}</div>
 
-    <div class="mna-ai-stat" id="mna-ai-stat">
-      <div class="mna-ai-stat-row">
-        <span class="mna-ai-stat-label">Đã phân tích AI</span>
-        <span class="mna-ai-stat-num"><b id="mna-ai-done">${stats.da_phan_tich}</b> / ${stats.tong} ảnh</span>
-      </div>
-      <div class="mna-ai-bar"><div class="mna-ai-bar-fill" id="mna-ai-fill" style="width:${pct}%"></div></div>
-      <div class="mna-ai-stat-foot" id="mna-ai-foot">${_mnaAnalyzeBtnHtml(stats, analyzing)}</div>
+    <div class="nsh-the mn-ai-the" id="mna-ai-stat">
+      <div class="mn-ai-chu"><span>Đã phân tích AI</span><span><b id="mna-ai-done">${stats.da_phan_tich}</b> / ${stats.tong} ảnh</span></div>
+      <div class="mn-thanh-so"><i id="mna-ai-fill" style="width:${pct}%"></i></div>
+      <div class="mn-ai-nut" id="mna-ai-foot">${_mnaAnalyzeBtnHtml(stats, analyzing)}</div>
     </div>
   `;
 
   if (imgs.length === 0) {
-    html += `<div class="mna-empty">${
-      stats.da_phan_tich === 0
-        ? (stats.tong === 0 ? 'Chưa có ảnh nào được gửi.' : 'Chưa phân tích ảnh nào. Bấm "Phân tích AI" để bắt đầu.')
-        : 'Không có ảnh.'
-    }</div>`;
-    const el0 = document.getElementById('muanon-admin-content');
-    if (el0) el0.innerHTML = html;
+    html += stats.da_phan_tich === 0
+      ? (stats.tong === 0 ? mnTrong('anh', 'Chưa có ảnh nào được gửi.') : mnTrong('anh', 'Chưa phân tích ảnh nào.', 'Bấm "Phân tích AI" để bắt đầu.'))
+      : mnTrong('anh', 'Không có ảnh.');
+    _mnaDatNoiDung(html, 'nhom');
     return;
   }
 
-  // Thanh zoom (như Gallery) — chỉnh cỡ ảnh tất cả nhóm
-  html += `
-    <div class="mna-zoom-row">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-      <input type="range" min="2" max="5" step="1" value="${cols}" class="mna-zoom-slider" oninput="mnaSetZoomAI(this.value)"/>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-      <span class="mna-zoom-label" id="mna-ai-zoom-lbl">${cols} cột</span>
-    </div>
-  `;
+  // Thanh số cột (như Gallery) — chỉnh cỡ ảnh tất cả nhóm
+  html += '<div class="mn-thong-tin"><span><b>' + imgs.length + '</b> ảnh</span>' + _mnaHangCot('mnaSetZoomAI') + '</div>';
 
   let curTag = '\u0000';
   let open = false;
@@ -2773,46 +2397,27 @@ function mnaRenderCluster() {
       if (open) html += '</div>';
       curTag = tagKey;
       html += `
-        <div class="mna-tag-head">
-          <span class="mna-tag-dot" style="background:${_mnaTagColorSafe(a.tag)}"></span>
-          <span class="mna-tag-name">${escHtml(_mnaTagLabelSafe(a.tag))}</span>
-          <span class="mna-tag-cnt">${a.tag_total} ảnh</span>
-        </div>
-        <div class="mna-gallery-grid mna-ai-grid" style="--mna-cols:${cols}">`;
+        <div class="nsh-muc"><span class="nsh-muc-ten">${escHtml(_mnaTagLabelSafe(a.tag))}</span><span class="nsh-nhan-tt">${a.tag_total} ảnh</span></div>
+        <div class="mn-luoi mn-ai" style="--mn-cot:${cols}" data-cot="${cols}">`;
       open = true;
     }
-    const tagColor = a.tag ? mnaTagColor(a.tag) : null;
-    html += `
-      <div class="mna-gallery-item" data-anh-id="${a.anh_id}" onclick="mnaOpenLightbox(${idx})">
-        <img src="${_mnaEscAttr(a.url)}" loading="lazy"/>
-        ${a.tag ? '<span class="mna-gallery-tag" style="background:' + tagColor + '">' + escHtml(mnaTagLabel(a.tag)) + '</span>' : ''}
-        <button class="mna-fav-btn ${a.is_fav ? 'on' : ''}" onclick="mnaToggleFav(${a.anh_id}, event)" aria-label="Yêu thích">
-          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </button>
-        <div class="mna-gallery-overlay">
-          <div class="mna-gallery-nv">${escHtml(a.ten_nv || '')}</div>
-          <div class="mna-gallery-ch">${escHtml(a.ten_ch || '')} · ${escHtml(a.khu_vuc || '')}</div>
-        </div>
-      </div>`;
+    html += _mnaOAnh(a, idx, `mnaOpenLightbox(${idx})`, false);
   });
   if (open) html += '</div>';
 
-  const el = document.getElementById('muanon-admin-content');
-  if (el) el.innerHTML = html;
+  _mnaDatNoiDung(html, 'nhom');
 }
 
 // Nút phân tích / dừng (trong thẻ stat)
 function _mnaAnalyzeBtnHtml(stats, analyzing) {
   if (analyzing) {
-    return '<span class="mna-ai-running" id="mna-ai-running">Đang phân tích…</span>'
-         + '<button class="mna-ai-stop-btn" onclick="mnaStopAnalyze()">Dừng</button>';
+    return '<span class="mn-ai-chay" id="mna-ai-running">Đang phân tích…</span>'
+         + '<button type="button" class="nsh-nut nguy-phu nho" onclick="mnaStopAnalyze()">Dừng</button>';
   }
   if (stats.con_lai > 0) {
-    return '<button class="mna-ai-analyze-btn" onclick="mnaAIAnalyze()">'
-      + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
-      + '<span>Phân tích AI · còn ' + stats.con_lai + ' ảnh</span></button>';
+    return '<button type="button" class="nsh-nut" onclick="mnaAIAnalyze()">Phân tích AI · còn ' + stats.con_lai + ' ảnh</button>';
   }
-  return '<span class="mna-ai-done-txt">Đã phân tích xong toàn bộ</span>';
+  return '<span class="nsh-nhan-tt dat">' + mnIc('tich') + 'Đã phân tích xong toàn bộ</span>';
 }
 
 // ─── Vòng phân tích AI theo lô ───────────────────────────────────────────────
