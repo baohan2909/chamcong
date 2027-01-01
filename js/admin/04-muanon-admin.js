@@ -427,11 +427,11 @@ function mnaRenderTongQuan(m, drillRes) {
     { id: 'dagui',   label: 'Đã gửi',   big: daGui,   sub: '/ ' + tongNv + ' NV', mau: 'dat', ic: 'tich' },
     { id: 'chuagui', label: 'Chưa gửi', big: chuaGui, sub: 'NV', mau: 'cho', ic: 'cam' },
     { id: 'bai',     label: 'Tổng bài', big: soBai,   sub: dungHan + ' đúng · ' + tre + ' trễ', mau: '', ic: 'baidang' },
-    { id: 'anh',     label: 'Tổng ảnh', big: soAnh,   sub: 'TB ' + avg + '/bài', mau: '', ic: 'anh' }
+    { id: 'anh',     label: 'Tổng ảnh', big: soAnh,   sub: 'TB ' + String(avg).replace('.', ',') + '/bài', mau: '', ic: 'anh' }
   ];
   let html = '<div class="nsh-so-luoi">' + the.map(c => `
       <button type="button" class="nsh-so mn-so ${c.mau} ${exp === c.id ? 'on' : ''}" onclick="mnaTqExpand('${c.id}')" aria-pressed="${exp === c.id}">
-        <span>${c.label}</span><b>${c.big}</b><small>${c.sub}</small>${mnIc(c.ic)}
+        <span>${c.label}</span><b>${Number(c.big).toLocaleString('vi-VN')}</b><small>${c.sub}</small>${mnIc(c.ic)}
       </button>`).join('') + '</div>';
 
   // ─── DRILL-DOWN PANEL ───

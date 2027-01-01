@@ -2048,6 +2048,8 @@ function stopCamera(){}
 function updateSubmitBtn(){
   if(state.submitted)return;
   const maCH=document.getElementById('sel-cuahang').value;
+  // [v19] nhắc theo đúng thứ tự trên màn: thao tác → cửa hàng → chức vụ → vị trí → ảnh (điều kiện giữ nguyên)
+  if(!state.loai) {setBtn('s-disabled','Chọn thời điểm chấm công');return;}
   if(!maCH)       {setBtn('s-disabled','Chọn cửa hàng trước');return;}
   // [v10.85 YC#8] Nếu CH chọn là vị trí di động (Đội SALE / Cơ Động) → phải chọn thêm CH thực tế
   const tenCHHien = document.getElementById('input-ch-display').value || '';
@@ -2056,7 +2058,6 @@ function updateSubmitBtn(){
     if (!targetMa){ setBtn('s-disabled','Chọn CH thực tế đang đến'); return; }
   }
   if(!(document.getElementById('sel-chucvu-ca')||{}).value){setBtn('s-disabled','Chọn chức vụ trong ca');return;}
-  if(!state.loai) {setBtn('s-disabled','Chọn thời điểm chấm công');return;}
   if(!state.gpsOk){setBtn('s-disabled','Cần xác nhận vị trí GPS');return;}
   if(!state.selfieOk){setBtn('s-disabled','Cần chụp ảnh xác minh');return;}
   setBtn('s-ready','Xác nhận — '+state.loai, state.loai);
@@ -2140,9 +2141,17 @@ function _ccInvalidateStale(){
 setInterval(_ccInvalidateStale, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) _ccInvalidateStale(); });
 
+// [v19] Bấm nút khi còn thiếu → cuộn tới đúng ô cần làm (cùng thứ tự với updateSubmitBtn), không đổi điều kiện
+function _ccCuonToiOThieu(){
+  const o=id=>document.getElementById(id)||{}, diDong=_laViTriDiDong(o('input-ch-display').value||'');
+  const lop=!state.loai?'loai':!o('sel-cuahang').value?'ch':(diDong&&!o('sel-sale-target').value)?'sale':!o('sel-chucvu-ca').value?'cv':!state.gpsOk?'gps':!state.selfieOk?'anh':'';
+  const el=lop&&document.querySelector('#page-chamcong .ccx-o-'+lop); if(!el) return;
+  el.scrollIntoView({block:'center',behavior:'smooth'});
+  el.classList.remove('ccx-nhac'); void el.offsetWidth; el.classList.add('ccx-nhac');
+}
 function doSubmit(){
   if(state.submitting||state.submitted)return;
-  if(document.getElementById('submit-btn').classList.contains('s-disabled'))return;
+  if(document.getElementById('submit-btn').classList.contains('s-disabled')){ _ccCuonToiOThieu(); return; }
   if(!SESSION)return;
 
   // [v10.85] Chặn nếu hệ thống đang bảo trì
@@ -3223,7 +3232,7 @@ function _openGioCongChiTiet(maNV, tenNV, ngayClick){
   const modal = document.getElementById('gcql-detail-modal');
   if (!modal) return;
   document.getElementById('gcql-detail-title').textContent = tenNV + ' (' + maNV + ')';
-  document.getElementById('gcql-detail-thang').textContent = thang;
+  document.getElementById('gcql-detail-thang').textContent = thang.slice(5,7) + '/' + thang.slice(0,4);
   document.getElementById('gcql-detail-content').innerHTML = '<div class="gc-empty">Đang tải...</div>';
   document.getElementById('gcql-detail-so-ngay').textContent = '--';
   document.getElementById('gcql-detail-tong-gio').textContent = '--';
@@ -4161,6 +4170,7 @@ function buildKVTabs(){
   const kvSet=new Set(CH_LIST.map(ch=>ch.khuVuc).filter(Boolean));
   const tabsEl=document.getElementById('ns-kv-tabs');
   if(!tabsEl)return;
+  tabsEl.hidden=_laCuaHang();   // [v19] tài khoản cửa hàng chỉ có một khu vực: hàng lọc khu vực không có tác dụng
   // Xóa tab cũ trừ "Tất cả"
   Array.from(tabsEl.children).slice(1).forEach(el=>el.remove());
   [...kvSet].sort().forEach(kv=>{
@@ -4692,8 +4702,8 @@ function renderNhanSu(){
     if(kv!==lastKV){sep=`<div class="ns-group-sep nsn-kv"><span>${escHtml(kv)}</span><i>${soKV[kv]} người</i></div>`;lastKV=kv;}
     return sep+`<div class="nsh-dong nsn-nv">
       ${_renderAvatar(nv.ma, nv.ten, 40)}
-      <div class="nsh-dong-chu"><b>${escHtml(nv.ten)}${soCB[nv.ma]?` <em>(${soCB[nv.ma]} CB)</em>`:''}</b><span>${[escHtml(nv.ma),ch,escHtml(String(nv.gio||nv.gioLog||'').slice(0,5))].filter(Boolean).join(' · ')}</span></div>
-      <span class="nsh-nhan-tt ${badgeCls}">${escHtml(badgeLbl)}</span>
+      <div class="nsh-dong-chu"><b>${escHtml(nv.ten)}${soCB[nv.ma]?` <em>(${soCB[nv.ma]} CB)</em>`:''}</b><span>${[escHtml(nv.ma),ch].filter(Boolean).join(' · ')}</span></div>
+      <span class="nsn-phai"><span class="nsh-nhan-tt ${badgeCls}">${escHtml(badgeLbl)}</span>${(nv.gio||nv.gioLog)?`<small>${escHtml(String(nv.gio||nv.gioLog).slice(0,5))}</small>`:''}</span>
     </div>`;
   }).join(''));
 }

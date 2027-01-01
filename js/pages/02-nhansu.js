@@ -526,12 +526,19 @@ function _nsdDemLoc(id){
 }
 function nsdDanhDauO(nut){ document.querySelectorAll('#nsd-o-loc > button').forEach(b=>b.classList.toggle('active',b===nut)); }
 // Hàng tab/chip dài hơn màn: mờ mép còn nội dung để biết là cuộn được
-function _nsdMep(el){ const d=el.scrollWidth-el.clientWidth; el.classList.toggle('con-trai',d>4&&el.scrollLeft>4); el.classList.toggle('con-phai',d>4&&el.scrollLeft<d-4); }
-function _nsdQuetMep(){ document.querySelectorAll('.nsd-cuon').forEach(_nsdMep); }
-document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('nsd-cuon')) _nsdMep(t); },true);
+function _nsdMep(el){ const d=el.scrollWidth-el.clientWidth;
+  // lần đầu hiện: kéo mục đang chọn vào giữa tầm nhìn
+  if(!el._nsGiua&&el.clientWidth){ const a=el.querySelector(':scope > :is(.on,.active)'); if(a){ el._nsGiua=1; const x=a.offsetLeft-el.offsetLeft; if(d>4&&(x<el.scrollLeft||x+a.offsetWidth>el.scrollLeft+el.clientWidth-44)) el.scrollLeft=x-(el.clientWidth-a.offsetWidth)/2; } }
+  el.classList.toggle('con-trai',d>4&&el.scrollLeft>4); el.classList.toggle('con-phai',d>4&&el.scrollLeft<d-4); }
+const _NSD_DAI='.nsd-cuon,.nsh-tabs,.nsh-chips';
+function _nsdQuetMep(){ document.querySelectorAll('.page.active :is('+_NSD_DAI+'),.nsh-nen :is('+_NSD_DAI+')').forEach(_nsdMep); }
+document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.matches(_NSD_DAI)) _nsdMep(t); },true);
 function _nsdGiua(nut){ const h=nut.parentElement, a=nut.getBoundingClientRect(), b=h.getBoundingClientRect(); h.scrollBy({left:a.left-b.left-(b.width-a.width)/2,behavior:'smooth'}); }
 document.addEventListener('click',e=>{ const n=e.target&&e.target.closest&&e.target.closest('.nsd-cuon > button'); if(n) _nsdGiua(n); });
 window.addEventListener('resize',_nsdQuetMep);
+// dải do JS vẽ lại ở các trang khác: quét gọn một lần sau mỗi đợt thay đổi
+if(window.MutationObserver){ let hen=0; new MutationObserver(()=>{ if(!hen) hen=setTimeout(()=>{ hen=0; _nsdQuetMep(); },150); }).observe(document.body,{childList:true,subtree:true}); }
+document.addEventListener('click',()=>setTimeout(_nsdQuetMep,220));
 if(window.ResizeObserver) document.querySelectorAll('.nsd-cuon').forEach(el=>new ResizeObserver(()=>_nsdMep(el)).observe(el));
 if(window.MutationObserver) document.querySelectorAll('.nsd-cuon').forEach(el=>new MutationObserver(()=>_nsdMep(el)).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['style']}));
 

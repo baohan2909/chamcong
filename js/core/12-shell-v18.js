@@ -373,7 +373,7 @@
     if (!bg) { bg = document.createElement('div'); bg.id = DRBG_ID; document.body.appendChild(bg); bg.addEventListener('click', ns18CloseDrawer); }
     var dr = document.getElementById(DRAWER_ID);
     if (!dr) { dr = document.createElement('div'); dr.id = DRAWER_ID; dr.className = 'ns18'; document.body.appendChild(dr); }
-    dr.innerHTML = '<div class="ngan-dau"><b>Tất cả chức năng</b><button type="button" class="nsh-icon" aria-label="Đóng">' + _s('<path d="M18 6L6 18M6 6l12 12"/>') + '</button></div><div class="ns18-nav">' + _menuHTML(items) + '</div>' + _whoHTML();
+    dr.innerHTML = '<div class="ngan-dau"><b>Tất cả chức năng</b><button type="button" class="nsh-icon" aria-label="Đóng">' + _s('<path d="M18 6L6 18M6 6l12 12"/>') + '</button></div><div class="ns18-nav' + (items.filter(function (it) { return it.label !== undefined; }).length <= 17 ? ' gon' : '') + '">' + _menuHTML(items) + '</div>' + _whoHTML();
     _wireMenu(dr, items, true);
     dr.querySelector('.ngan-dau .nsh-icon').addEventListener('click', ns18CloseDrawer);
 
