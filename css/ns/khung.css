@@ -60,6 +60,8 @@
 
 /* Lịch ca, lịch hoạt động nằm NGOÀI #main-app → khung rỗng cao 100vh làm trang dư một màn trống bên dưới */
 #main-app:not(:has(.page.active)){min-height:0!important;padding-bottom:0!important}
+/* …nên các trang đó tự chừa chỗ cho thanh dưới (không thì nút cuối trang chui dưới thanh) */
+@media (max-width:899px){body.ns18-shell > .page.ns18.active:not(#page-nvai){padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}}
 
 /* ───── TRANG CHỦ ───── */
 #page-home.ns18{min-height:0!important}
