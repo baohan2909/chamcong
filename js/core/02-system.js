@@ -691,99 +691,6 @@ function _hubItemVisible(it){
 // moLichCaQL wrapper an toàn (taiLichCaQL nằm ở page nhân sự)
 function moLichCaQL_safe(){ try{ goToPage('lichca-ql'); }catch(e){ try{ taiLichCaQL(); }catch(_){} } }
 
-// ═════════════════════════════════════════════════════════════════════════
-//  [B1] SỰ VỤ KHU VỰC — màn hình cho CƠ ĐỘNG (pool / nhận việc)
-//  Sự vụ tự hiện theo khu vực; hiển thị "Điều phối: Ban quản lý" (ẩn việc tự động).
-// ═════════════════════════════════════════════════════════════════════════
-// [v17.67] Bộ lọc view "Sự vụ khu vực"
-let _svcdScope = 'all';     // 'all' | 'mine' | 'done'
-let _svcdStatus = 'all';    // 'all' | 'dang_xu_ly' | 'cho_ch' | 'hoan_tat'
-let _svcdSort = 'thoi_han'; // 'thoi_han' | 'muc_do'
-let _svcdData = [];
-
-async function svcdReload(){
-  const body = document.getElementById('svcd-body');
-  if(!body) return;
-  try{
-    const { data, error } = await supa.rpc('fn_su_vu_co_dong_all', { p_ma_nv: SESSION.ma });
-    if(error) throw error;
-    _svcdData = Array.isArray(data) ? data : [];
-    svcdRender();
-  }catch(e){
-    body.innerHTML = nsLoiHtml('Lỗi tải sự vụ: ' + (e.message||''), 'svcdReload()');
-  }
-}
-
-function svcdFilterBar(){
-  const dd = (fn,val,opts,lop) => `<select class="nsh-o${lop||''}" onchange="${fn}(this.value)">${opts.map(([v,l])=>`<option value="${v}"${val===v?' selected':''}>${l}</option>`).join('')}</select>`;
-  return `<div class="nsh-loc bgn-loc bgn-loc-3">
-      ${dd('svcdSetScope', _svcdScope, [['all','Tất cả sự vụ'],['mine','Của tôi'],['done','Hoàn tất']])}
-      ${dd('svcdSetStatus', _svcdStatus, [['all','Mọi trạng thái'],['dang_xu_ly','Đang xử lý'],['cho_ch','Chờ CH xác nhận'],['hoan_tat','Hoàn tất']])}
-      ${dd('svcdSetSort', _svcdSort, [['thoi_han','Sắp: Thời hạn'],['muc_do','Sắp: Mức độ']], ' full-dt')}
-    </div>`;
-}
-
-function svcdRender(){
-  const body = document.getElementById('svcd-body');
-  if(!body) return;
-  const ma = SESSION.ma;
-  let arr = _svcdData.slice();
-  if(_svcdScope === 'mine') arr = arr.filter(s => (s.nguoi_xu_ly_ma||'') === ma);
-  else if(_svcdScope === 'done') arr = arr.filter(s => s.trang_thai === 'HOAN_TAT');
-  if(_svcdStatus === 'dang_xu_ly') arr = arr.filter(s => ['MOI_TAO','DA_TIEP_NHAN','DANG_XU_LY','DA_PHAN_HOI'].includes(s.trang_thai));
-  else if(_svcdStatus === 'cho_ch') arr = arr.filter(s => s.trang_thai === 'DA_XU_LY_XONG');
-  else if(_svcdStatus === 'hoan_tat') arr = arr.filter(s => s.trang_thai === 'HOAN_TAT');
-  if(_svcdSort === 'thoi_han'){
-    arr.sort((a,b)=>{
-      const da = a.deadline_xu_ly ? new Date(a.deadline_xu_ly).getTime() : Infinity;
-      const db = b.deadline_xu_ly ? new Date(b.deadline_xu_ly).getTime() : Infinity;
-      return da !== db ? da - db : new Date(b.created_at) - new Date(a.created_at);
-    });
-  } else {
-    const o = { KHAN_CAP:0, QUAN_TRONG:1, CAN_THIET:2 };
-    arr.sort((a,b)=>{ const d = (o[a.muc_do]??9) - (o[b.muc_do]??9); return d !== 0 ? d : new Date(b.created_at) - new Date(a.created_at); });
-  }
-  body.innerHTML = svcdFilterBar() +
-    `<div class="nsh-muc-phu bgn-dem">${arr.length} sự vụ</div>` +
-    (arr.length ? '<div class="bgn-ds">' + arr.map(svcdCard).join('') + '</div>' : '<div class="nsh-trong">Không có sự vụ.</div>');
-}
-
-function svcdCard(s){
-  let dl = '';
-  if(s.deadline_xu_ly){
-    const d = new Date(s.deadline_xu_ly);
-    const past = d.getTime() < Date.now() && !['DA_XU_LY_XONG','HOAN_TAT'].includes(s.trang_thai);
-    dl = `<div class="bgn-han${past?' past':''}">${BG_IC.gio}<span>Hạn: <b>${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}</b>${past?' · QUÁ HẠN':''}</span></div>`;
-  }
-  const tt = s.trang_thai === 'HOAN_TAT' ? 'Hoàn tất' : s.trang_thai === 'DA_XU_LY_XONG' ? 'Chờ CH xác nhận' : '';
-  return `<div class="nsh-the bgn-sv">
-    <div class="bgn-sv-dau">${bgNhanMucDo(s.muc_do)}<span class="bgn-day"></span>${bgNhanTrangThai(s.trang_thai, tt)}</div>
-    <div class="bgn-sv-ten">${escHtml(s.tieu_de||'')}</div>
-    <div class="bgn-sv-phu"><b>${escHtml(s.ten_ch_snapshot||s.ma_ch||'')}</b>${s.ma_sv?` · ${escHtml(s.ma_sv)}`:''}</div>
-    <div class="bgn-sv-phu">Điều phối: Ban quản lý</div>
-    ${s.mo_ta?`<div class="bgn-sv-mo">${escHtml(s.mo_ta.slice(0,220))}${s.mo_ta.length>220?'…':''}</div>`:''}
-    ${dl}
-    ${tt?'':`<div class="bgn-sv-nut"><button class="nsh-nut" onclick="svcdXong('${s.id}')">Xác nhận đã xử lý xong</button></div>`}
-  </div>`;
-}
-
-window.svcdXong = async function(id){
-  if(!await bgHoi('Xác nhận đã xử lý xong sự vụ này?', 'Đã xử lý xong', 'Xác nhận')) return;
-  if (window._svActing) return; window._svActing = true;
-  try{
-    const { data, error } = await supa.rpc('fn_su_vu_xac_nhan_xong', {
-      p_id: id, p_ma_nv: SESSION.ma, p_ten_nv: (SESSION.ten||SESSION.hoTen||SESSION.ma)
-    });
-    if(error || (data && data.ok===false)) throw new Error((data&&data.error) || (error&&error.message) || 'Lỗi');
-    if(typeof showToast==='function') showToast('✓ Đã xác nhận xong','ok');
-    svcdReload();
-  }catch(e){ if(typeof showToast==='function') showToast('⚠ '+e.message,'warn'); }
-  finally { window._svActing = false; }
-};
-window.svcdSetScope  = function(v){ _svcdScope = v || 'all'; svcdRender(); };
-window.svcdSetStatus = function(v){ _svcdStatus = v || 'all'; svcdRender(); };
-window.svcdSetSort   = function(v){ _svcdSort = v || 'thoi_han'; svcdRender(); };
-
 // [v19] Hộp các mục của một phân hệ (điện thoại). Danh mục lấy từ NS_MENU (js/core/12-shell-v18.js).
 function hubOpenGroup(key){
   const g = (typeof nsMenuNhom==='function') ? nsMenuNhom(key) : null; if(!g) return;
@@ -1262,8 +1169,6 @@ function khoiDongApp(){
   const nBD = document.getElementById('nav-bandochidung');
   if (isNV || isCH) {
     // [v13.19] Menu Bàn giao ca thay thế hoàn toàn "Kiểm tra cửa hàng" cũ
-    const mBG = document.getElementById('menu-bangiao');
-    if (mBG) mBG.style.display = '';
   }
   if (isNV) {
     // NV: bật bản đồ + chương trình ở bottom nav
@@ -1296,22 +1201,6 @@ function khoiDongApp(){
     });
   } catch (e) {}
 
-  // [v12.1] Admin Face Config — show entry "Quản lý chấm công khuôn mặt" cho ADMIN/QLNS
-  if (isAdminAll || (SESSION.role === 'QLNS')) {
-    const adminFaceEl = document.getElementById('menu-face-admin');
-    if (adminFaceEl) adminFaceEl.style.display = '';
-    // Load trạng thái enabled
-    try {
-      supa.rpc('fn_face_get_config').then(({ data }) => {
-        if (!data) return;
-        const lbl = document.getElementById('menu-face-admin-status');
-        if (lbl) {
-          lbl.textContent = data.enabled ? 'BẬT' : 'TẮT';
-          lbl.className = 'menu-badge-pill ' + (data.enabled ? 'on' : 'off');
-        }
-      });
-    } catch (e) {}
-  }
   if (isAdminAll) {
     // [v13.42] ADMIN bottom-nav: chỉ 5 mục (Nhân sự + Bán hàng + QL bàn giao + Hình ảnh SP + Admin).
     // ẨN tất cả nav NV: chamcong/giocong/bandochidung/lichca/muanon/chuongtrinh/taikhoan
@@ -3293,7 +3182,6 @@ async function _fetchAvatarUrl() {
         renderTaiKhoan();
       }
       // Update header avatar nếu có
-      if (typeof _renderHeaderAvatar === 'function') _renderHeaderAvatar();
     }
   } catch (e) {
     console.warn('[Avatar] Fetch lỗi (bỏ qua):', e.message);
@@ -3727,8 +3615,6 @@ async function _uploadAvatarBlob(blob) {
     const init = SESSION.ten.split(' ').map(w=>w[0]).slice(-2).join('').toUpperCase();
     _renderAvatarUI(publicUrl, init);
     
-    if (typeof _renderHeaderAvatar === 'function') _renderHeaderAvatar();
-    
     showToast('✓ Đã đổi ảnh đại diện', 'ok');
   } catch (e) {
     console.error('[Avatar Upload] Lỗi:', e);
@@ -3790,7 +3676,6 @@ async function xoaAvatar() {
     // Re-render
     const init = SESSION.ten.split(' ').map(w=>w[0]).slice(-2).join('').toUpperCase();
     _renderAvatarUI(null, init);
-    if (typeof _renderHeaderAvatar === 'function') _renderHeaderAvatar();
     
     showToast('✓ Đã xóa ảnh đại diện', 'ok');
   } catch (e) {

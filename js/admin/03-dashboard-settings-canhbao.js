@@ -5,7 +5,6 @@ const ADM2 = {
   currentTab: 'tongquan',
   dashboardData: null,
   searchTimer: null,
-  phienTimer: null,
   activeDetail: null,
 };
 
@@ -20,7 +19,6 @@ function adm2InitPage() {
     return;
   }
   adm2ApplyTabPerms();   // ẩn tab không được cấp + chọn tab hợp lệ
-  if (ADM2.currentTab === 'phienbh') adm2StartPhienAutoRefresh();
 }
 
 // [v18.159] Quyền TỪNG tab Admin. ADMIN (vai trò) thấy hết; admin "một phần" chỉ thấy tab được cấp.
@@ -64,12 +62,12 @@ function adm2SwitchTab(tab) {
   document.getElementById('adm2-pane-' + tab).classList.add('active');
   { const t = document.querySelector('.adm2-tab.active'); if (t) t.parentNode.scrollLeft = t.offsetLeft - t.parentNode.offsetLeft - 60; }   // [v19] điện thoại: kéo tab đang chọn vào tầm nhìn
 
-  if (tab === 'tongquan') { adm2LoadDashboard(); adm2StopPhienAutoRefresh(); adm2StopLiveTimer(); }
-  if (tab === 'taikhoan') { adm2StopPhienAutoRefresh(); adm2StopLiveTimer(); adm2SearchAcc(); }
-  if (tab === 'phienbh')  { adm2StopPhienAutoRefresh(); adm2StopLiveTimer(); }
-  if (tab === 'chamcong') { adm2StopPhienAutoRefresh(); adm2StopLiveTimer(); }
-  if (tab === 'phanquyen'){ adm2StopPhienAutoRefresh(); adm2StopLiveTimer(); if (typeof pqInit === 'function') pqInit(); }
-  if (tab === 'khancap'){ adm2StopPhienAutoRefresh(); adm2StopLiveTimer(); if (typeof xkcInit === 'function') xkcInit(); }
+  if (tab === 'tongquan') { adm2LoadDashboard(); adm2StopLiveTimer(); }
+  if (tab === 'taikhoan') { adm2StopLiveTimer(); adm2SearchAcc(); }
+  if (tab === 'phienbh')  { adm2StopLiveTimer(); }
+  if (tab === 'chamcong') { adm2StopLiveTimer(); }
+  if (tab === 'phanquyen'){ adm2StopLiveTimer(); if (typeof pqInit === 'function') pqInit(); }
+  if (tab === 'khancap'){ adm2StopLiveTimer(); if (typeof xkcInit === 'function') xkcInit(); }
 }
 
 // ─── Helpers ───────────────────────────────────────────────
@@ -1215,8 +1213,6 @@ async function adm2DuyetCanhBao(id, loaiCb) {
     // [v9.45] Reload list để cập nhật trạng thái
     if (typeof adm2LoadCBList === 'function' && document.getElementById('adm2-cb-listbody')) {
       adm2LoadCBList();
-    } else if (typeof renderLSDList === 'function') {
-      renderLSDList();  // [v10.85] Reload list Lịch sử duyệt trong tab Nhân sự
     } else {
       const row = document.getElementById('adm2-cb-' + id);
       if (row) row.remove();
@@ -2057,28 +2053,6 @@ function adm2RefreshActive() {
 }
 
 // ─── 3. PHIÊN BH TAB ──────────────────────────────────────
-async function adm2LoadPhienDangMo() {
-  const el = document.getElementById('adm2-phien-list');
-  el.innerHTML = '<div class="adm2-empty nsh-trong">Đang tải...</div>';
-  try {
-    const { data, error } = await supa.from('phien_ban_hang')
-      .select('id, ma_ch, ten_ch_snapshot, khu_vuc, ma_nv, ten_nv_snapshot, gio_mo, stt_trong_ngay, ngay')
-      .eq('trang_thai', 'DANG_MO').order('gio_mo', { ascending:false }).limit(500);
-    if (error) throw error;
-    document.getElementById('adm2-phien-count').textContent = data.length;
-    adm2RenderPhienMoList(data, el);
-  } catch (e) { el.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
-}
-
-function adm2StartPhienAutoRefresh() {
-  adm2StopPhienAutoRefresh();
-  ADM2.phienTimer = setInterval(() => {
-    if (ADM2.currentTab === 'phienbh') adm2LoadPhienDangMo();
-  }, 15000);
-}
-function adm2StopPhienAutoRefresh() {
-  if (ADM2.phienTimer) { clearInterval(ADM2.phienTimer); ADM2.phienTimer = null; }
-}
 
 // [v5.5] Mở giao diện giám sát BH (giống QLBH) cho ADMIN
 function adm2OpenQLBHView() {
