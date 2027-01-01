@@ -1,15 +1,3 @@
-/* ============================================================
-   22-v18-polish.css — HIỆU CHỈNH ĐỒNG BỘ (load CUỐI, thắng mọi cụm + legacy).
-   Legacy 08-redesign có `.cc-redesign-active #page-X > .card{margin:.. 14px ..!important}`
-   (đặc hiệu 1,2,0) → phải dùng `#page-X.ns18 .card` (1,3,0) mới đè được.
-   ============================================================ */
-
-/* [v18.26] TÀI KHOẢN: acc-top/acc-menu có margin ngang 14px legacy (01-base) →
-   thụt vào 14px so với hero (.cc-hero-page margin 0) → "lề lớn không đồng đều"
-   (Aroma báo, khoanh thẻ Điểm phong độ). Bỏ margin ngang → thẳng lề hero mọi khổ. */
-#page-taikhoan.ns18 .acc-top,
-#page-taikhoan.ns18 .acc-menu{margin-left:0!important;margin-right:0!important}
-
 /* ===== LỀ TRANG desktop đồng nhất ===== */
 @media (min-width:900px){
   body.ns18-shell #page-chamcong.ns18.active, body.ns18-shell #page-taikhoan.ns18.active,
@@ -29,16 +17,34 @@
   }
 
   /* ===== THẺ + HERO căn THẲNG mép trang (đè legacy #page-X > .card margin 14px) ===== */
-  #page-chamcong.ns18 .card, #page-taikhoan.ns18 .card, #page-giocong.ns18 .card,
-  #page-giocong-ql.ns18 .card, #page-bandochidung.ns18 .card, #page-lichca.ns18 .card,
-  #page-lichca-ql.ns18 .card, #page-lichhd-ch.ns18 .card, #page-lichhd-ql.ns18 .card,
-  #page-nhansu.ns18 .card, #page-donnghi-acc.ns18 .card, #page-duyetyc.ns18 .card,
-  #page-bangiao.ns18 .card, #page-bangiao-ql.ns18 .card, #page-banhang.ns18 .card,
-  #page-dashboard.ns18 .card, #page-chuongtrinh.ns18 .card,
-  #page-donhang.ns18 .card, #page-donhang-nhan.ns18 .card, #page-donhang-ql.ns18 .card,
-  #page-muanon.ns18 .card, #page-muanon-admin.ns18 .card, #page-admin.ns18 .card,
-  #page-chamcong.ns18 .cc-hero, #page-chamcong.ns18 .cc-diem, #page-chamcong.ns18 .summary-card,
-  .ns18 .cc-hero-page, .ns18 .hub-head, .ns18 .hub-shell{
+  #page-chamcong.ns18 .card,
+#page-taikhoan.ns18 .card,
+#page-giocong.ns18 .card,
+#page-giocong-ql.ns18 .card,
+#page-bandochidung.ns18 .card,
+#page-lichca.ns18 .card,
+#page-lichca-ql.ns18 .card,
+#page-lichhd-ch.ns18 .card,
+#page-lichhd-ql.ns18 .card,
+#page-nhansu.ns18 .card,
+#page-donnghi-acc.ns18 .card,
+#page-duyetyc.ns18 .card,
+#page-bangiao.ns18 .card,
+#page-bangiao-ql.ns18 .card,
+#page-banhang.ns18 .card,
+#page-dashboard.ns18 .card,
+#page-chuongtrinh.ns18 .card,
+#page-donhang.ns18 .card,
+#page-donhang-nhan.ns18 .card,
+#page-donhang-ql.ns18 .card,
+#page-muanon.ns18 .card,
+#page-muanon-admin.ns18 .card,
+#page-admin.ns18 .card,
+#page-chamcong.ns18 .cc-hero,
+#page-chamcong.ns18 .cc-diem,
+#page-chamcong.ns18 .summary-card,
+.ns18 .hub-head,
+.ns18 .hub-shell{
     margin-left:0!important; margin-right:0!important;
   }
 }
@@ -83,15 +89,10 @@
 /* ===== [v18.20] STICKY SUBTABS mobile — thanh tab con DÍNH dưới header (59px)
    khi cuộn: đổi tab không phải cuộn ngược lên (Aroma: hiện đại/pro). ===== */
 @media (max-width:899px){
-  body.ns18-shell #page-nhansu.ns18 .ns-subtabs,
-  body.ns18-shell #page-duyetyc.ns18 .ns-subtabs,
-  body.ns18-shell #page-lichca.ns18 .lcnv-subtabs,
-  body.ns18-shell #page-bangiao.ns18 .chk-topbar,
-  body.ns18-shell #page-bangiao-ql.ns18 .chk-topbar{
+  body.ns18-shell #page-nhansu.ns18 .ns-subtabs,body.ns18-shell #page-duyetyc.ns18 .ns-subtabs,body.ns18-shell #page-lichca.ns18 .lcnv-subtabs{
     position:sticky!important;top:59px!important;z-index:40;
   }
-  body.ns18-shell #page-bangiao.ns18 .chk-topbar,
-  body.ns18-shell #page-bangiao-ql.ns18 .chk-topbar{background:var(--bg)!important}
+
 }
 
 /* ===== [v18.20] PAGE TRANSITION — vào trang fade+trượt nhẹ 0.18s ===== */
@@ -109,16 +110,7 @@
    Mọi dãy tab/chip filter chuyển WRAP xuống dòng — thấy trọn một lúc.
    Bảng dữ liệu (.tbl-wrap/.gc-table-wrap) + gallery ảnh (.bgql-gal-scroll)
    GIỮ scroll ngang vì đó là đúng chức năng. */
-body.ns18-shell .ns-tabs,
-body.ns18-shell .ns-time-tabs,
-body.ns18-shell .dnp-filter-row,
-body.ns18-shell .dash-time-tabs,
-body.ns18-shell .adm2-tabs,
-body.ns18-shell .muanon-gl-filters,
-body.ns18-shell .mna-time-chips,
-body.ns18-shell .mna-tq-grp-chips,
-body.ns18-shell .bg-steps,
-body.ns18-shell .set-sidebar{
+body.ns18-shell .ns-time-tabs,body.ns18-shell .adm2-tabs{
   flex-wrap:wrap!important;
   overflow-x:visible!important;
   overflow:visible!important;

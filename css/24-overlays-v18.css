@@ -48,7 +48,6 @@ body.ns18-shell #tcgs-overlay,
 body.ns18-shell #tc-modal-root,
 body.ns18-shell #svcd-overlay,
 body.ns18-shell #bgsv-detail,
-body.ns18-shell #hub-submenu-overlay,
 body.ns18-shell .app-confirm{
   font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
@@ -69,9 +68,7 @@ body.ns18-shell #diem-hub-ov,
 body.ns18-shell #tcgs-overlay,
 body.ns18-shell #svcd-overlay{
   --cc-hero-gradient:var(--grad);
-  --cc-hero-gradient-cam:var(--grad);
   --cc-hero-shadow:0 16px 32px -12px rgba(24,45,61,.5);
-  --cc-hero-shadow-cam:0 16px 32px -12px rgba(24,45,61,.5);
   background:#F7F5F1!important;   /* nền kem chuẩn v18 (đè inline #f4f3ef) */
 }
 
@@ -86,78 +83,19 @@ body.ns18-shell #svcd-overlay select:focus{
   border-color:var(--teal)!important;
 }
 
-/* ===== 4. appConfirm — hộp thoại xác nhận DÙNG TOÀN APP =================== */
-body.ns18-shell .app-confirm{
-  border-radius:16px;
-  box-shadow:var(--shadow-lg);
-}
-body.ns18-shell .app-confirm-title{ color:var(--ink); font-weight:800; }
-body.ns18-shell .app-confirm-body{ color:var(--ink-2); }
-body.ns18-shell .app-confirm-btn{ border-radius:11px; font-weight:600; }
-body.ns18-shell .app-confirm-btn.cancel{
-  background:#fff; color:var(--ink); border:1.5px solid var(--line);
-}
-body.ns18-shell .app-confirm-btn.confirm{
-  background:var(--grad); color:#fff; box-shadow:var(--glow);
-}
-body.ns18-shell .app-confirm-btn.confirm.danger{
-  background:var(--grad-mag); color:#fff;
-  box-shadow:0 8px 20px -8px rgba(214,0,108,.42);
-}
-/* icon cảnh báo: giữ nền hổ phách (ngữ nghĩa "chú ý"), chỉ mềm góc */
-
-/* Busy spinner → teal */
-body.ns18-shell .busy-box .spinner{
-  border-color:rgba(var(--td-rgb,63,182,168),.25)!important;
-  border-top-color:var(--teal)!important;
-}
-
-/* ===== 5. FACE modal — retint MÀU (giữ nền đen camera + hình học) ========= */
-/* KHÔNG đụng .ns-face-cam / <video> / canvas / transform — chỉ đổi màu nhấn. */
-body.ns18-shell .ns-face-btn-primary{
-  background:linear-gradient(135deg,var(--td-sang,#3FB6A8),var(--td-dam,#1E5F63))!important;
-  box-shadow:0 10px 24px rgba(var(--td-rgb,63,182,168),.42)!important;
-}
-body.ns18-shell .ns-face-privacy b{ color:var(--td-sang,#3FB6A8); }
-/* icon giới thiệu (không phải .success) → vầng teal */
-body.ns18-shell .ns-face-icon-big:not(.success){
-  background:linear-gradient(135deg,rgba(var(--td-rgb,63,182,168),.16),rgba(var(--td-rgb2,30,95,99),.05))!important;
-  box-shadow:0 0 60px rgba(var(--td-rgb,63,182,168),.26)!important;
-}
-body.ns18-shell .ns-face-icon-big:not(.success) svg{ stroke:var(--td-sang,#3FB6A8); }
-/* .ns-face-icon-big.success GIỮ xanh lá = xác minh THÀNH CÔNG (semantic) */
-
-/* ===== 6. hub-submenu (drawer "Thêm" legacy) — phòng khi còn hiện ========= */
-body.ns18-shell #hub-submenu-overlay .hubsub-title{ color:var(--ink); }
-body.ns18-shell #hub-submenu-overlay .hubsub-lb{ color:var(--ink); }
-
 /* ===== 7. PAGE-NVAI (chat AI) — retint xanh lá/xanh dương cũ → teal ======= */
 /* Nút nổi FAB (nằm NGOÀI #page-nvai) — bỏ pulse xanh lá, nền teal */
 body.ns18-shell .nvai-fab{background:var(--grad);box-shadow:0 6px 20px rgba(24,45,61,.35),0 2px 6px rgba(0,0,0,.15);animation:none}
 body.ns18-shell .nvai-fab:hover{box-shadow:0 8px 24px rgba(24,45,61,.45)}
 /* Trong trang chat */
-#page-nvai.ns18 .nvai-new-btn{background:var(--teal-deep)}
-#page-nvai.ns18 .nvai-new-btn:active{background:var(--ink)}
-#page-nvai.ns18 .nvai-sess-row.active{background:var(--teal-tint)}
-#page-nvai.ns18 .nvai-sess-row.active .nvai-sess-ttl{color:var(--teal-deep)}
-#page-nvai.ns18 .nvai-welcome-ttl{color:var(--ink)}
-#page-nvai.ns18 .nvai-suggest{color:var(--ink);border-color:var(--line)}
-#page-nvai.ns18 .nvai-suggest:hover{background:var(--teal-tint);border-color:var(--teal);transform:translateY(-1px)}
-#page-nvai.ns18 .nvai-avatar{background:var(--grad)}
-#page-nvai.ns18 .nvai-bubble.user{background:var(--grad);box-shadow:0 3px 10px rgba(24,45,61,.2)}
-#page-nvai.ns18 .nvai-tool-hint{color:var(--teal-deep)}
-#page-nvai.ns18 .nvai-input:focus{background:#fff;border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)}
-#page-nvai.ns18 .nvai-send-btn{background:var(--grad);box-shadow:var(--glow)}
-#page-nvai.ns18 .nvai-send-btn:disabled{background:var(--ink-3);box-shadow:none}
+
+#page-nvai.ns18 .nvai-input:focus{box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)}
 
 /* ===== 8. LONG-TAIL: modal admin body-appended (audit 06/08) ============== */
 /* Bàn giao QL — .bgql-modal/.bgql-multiselect-bar re-parent ra body, rơi về
    legacy 06-modules.css → gated retint tại đây. Giữ nút .bgql-act-success
    (xanh lá = Hoàn tất, semantic) + .bgql-svd-reply (sky chủ ý) + amber/đỏ. */
-body.ns18-shell .bgql-act-primary{background:var(--grad)!important;box-shadow:var(--glow)!important}
-body.ns18-shell .bgql-modal-input:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
-body.ns18-shell .bgql-xl-it-tag{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
-body.ns18-shell .bgql-xl-selected{background:var(--teal-tint)!important;border-color:rgba(var(--td-rgb,63,182,168),.35)!important;color:var(--teal-deep)!important}
+
 body.ns18-shell .bgql-xl-selected b,
 body.ns18-shell .bgql-xl-selected small{color:var(--teal-deep)!important}
 
@@ -184,7 +122,7 @@ body.ns18-shell strong[style*="color:#1D4ED8"]{color:var(--teal-deep)!important}
    tách biệt nhờ khác hex+thuộc-tính (background:#1D9E75 stepper) hoặc scope. */
 /* Nút nền xanh-lá cũ đặc → gradient teal (svcd 'Xác nhận', editor mục '+Thêm'/'Lưu') */
 body.ns18-shell button[style*="background:#0F6E56"]{background:var(--grad)!important}
-body.ns18-shell #mucbg-ov button[onclick^="mucBGToggleSL"][style*="background:#0F6E56"]{background:var(--teal-deep)!important;border-color:var(--teal-deep)!important}
+
 /* Lịch hoạt động (07-lichhd): input giờ, gạch tab active, chevron/nút, caption tuần */
 body.ns18-shell #lhd-content input[type=time]{accent-color:var(--teal-deep)!important}
 body.ns18-shell #lhd-subtabs button[style*="#0F6E56"]{border-bottom-color:var(--teal-deep)!important}
@@ -202,22 +140,12 @@ body.ns18-shell #diem-search-dd div[style*="color:#0F6E56"],
 body.ns18-shell #tcgs-search-dd [style*="color:#0F6E56"]{color:var(--teal-deep)!important}
 /* Chữ ngày-giờ header thẻ sự vụ (.chk-rec) */
 body.ns18-shell .chk-rec span[style*="color:#0F6E56"]{color:var(--teal-deep)!important}
-/* Editor mục bàn giao (#mucbg-ov): dot custom + đường kéo-thả */
-body.ns18-shell #mucbg-ov [style*="width:6px"][style*="background:#0F6E56"]{background:var(--teal)!important}
-body.ns18-shell .mucbg-drop-line{background:var(--teal)!important;box-shadow:0 0 6px rgba(var(--td-rgb,63,182,168),.5)!important}
-/* Mua nón admin — nút gallery (toggle active + Tải) */
-body.ns18-shell .mna-gallery-info button[style*="background:#1D9E75"]{background:var(--teal)!important;border-color:var(--teal)!important}
-body.ns18-shell .mna-gallery-info button[style*="color:#0F6E56"]{color:var(--teal-deep)!important;border-color:var(--teal)!important}
-/* Bán hàng — ngày highlight lịch sử phiên */
-body.ns18-shell .bh-hist-meta span[style*="color:#0F6E56"]{color:var(--teal-deep)!important}
 
 /* [v18.09] Face ADMIN modal (.ns-fa-*): công tắc/slider/nút Lưu dùng xanh thép
    #1B4965/#0F2E45 (11-face.css) chưa được retint → kéo về teal v18. Chỉ NS00490. */
-body.ns18-shell .ns-fa-toggle.on{background:var(--grad)!important}
+
 body.ns18-shell .ns-fa-btn-save,
 body.ns18-shell .ns-fa-btn-done{background:var(--grad)!important;box-shadow:var(--glow)!important}
-body.ns18-shell .ns-fa-slider{background:linear-gradient(90deg,#E4E7EC,var(--td-sang,#3FB6A8))!important}
-body.ns18-shell .ns-fa-slider::-webkit-slider-thumb{border-color:var(--teal-deep)!important}
 
 /* [v18.09] "TRANG THẬT TRONG SHELL" (Aroma chốt): trên DESKTOP, overlay-hub bắt đầu
    SAU sidebar (246px) → sidebar hiện + nội dung ở vùng chính, không phủ toàn màn như tab.
@@ -237,13 +165,13 @@ body.ns18-shell .ns-fa-slider::-webkit-slider-thumb{border-color:var(--teal-deep
    → iOS bản mới vẽ viền/bóng UA mặc định = "viền đen nét cứng không loang"
    (Theo tháng/Khoảng ngày, Vào ca/Ra ca...). Reset toàn cục trong shell v18. */
 body.ns18-shell button{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
-body.ns18-shell button:focus{outline:none}
+
 /* ô ngày/giờ native cũng bị iOS vẽ UA style viền cứng → reset (giữ select nguyên
    để không mất mũi tên hệ thống) */
 body.ns18-shell input[type="date"],
 body.ns18-shell input[type="time"]{-webkit-appearance:none;appearance:none;background:#fff}
 /* (b) HEADER mobile (#main-header): avatar + đồng hồ + nút Home → v18 */
-body.ns18-shell .cc-header-avatar{background:var(--grad)!important;box-shadow:0 4px 12px rgba(var(--td-rgb2,30,95,99),.28)!important;border-radius:12px!important}
+body.ns18-shell .cc-header-avatar{box-shadow:0 4px 12px rgba(var(--td-rgb2,30,95,99),.28)!important;border-radius:12px!important}
 body.ns18-shell .cc-header-meta .cc-clock-live{color:var(--teal-deep)!important}
 body.ns18-shell .cc-header-name{color:var(--ink)!important}
 body.ns18-shell .cc-header-meta{color:var(--ink-3)!important}
@@ -258,21 +186,7 @@ body.ns18-shell #main-header.cc-header-modern{background:#FFFFFF!important;-webk
 /* (c) MENU CON CỦA HUB (#hub-submenu-overlay — body-level, trước giờ dark+icon
    hộp gradient xanh lá): về nền sáng v18, icon KHÔNG hộp, 1 thẻ + gạch chìm ngắn. */
 body.ns18-shell #hub-submenu-overlay{background:var(--bg, #F7F5F1)!important;color:var(--ink)!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-head{background:transparent!important;border:none!important;padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-title{color:var(--ink)!important;font-weight:800!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-back{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;color:var(--teal-deep)!important;box-shadow:var(--shadow)!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-back svg{stroke:var(--teal-deep)!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-list{gap:0!important;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 24px)!important;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin:0 14px}
-body.ns18-shell #hub-submenu-overlay .hubsub-item{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:13px 6px!important;position:relative}
-body.ns18-shell #hub-submenu-overlay .hubsub-item:active{background:var(--teal-tint)!important;transform:none!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-item::after{content:'';position:absolute;left:46px;right:6px;bottom:0;height:1px;background:var(--line)}
-body.ns18-shell #hub-submenu-overlay .hubsub-item:last-child::after{display:none}
-body.ns18-shell #hub-submenu-overlay .hubsub-ic{background:none!important;border:none!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important;color:var(--teal-deep)!important;margin-right:4px}
-body.ns18-shell #hub-submenu-overlay .hubsub-ic svg{width:24px!important;height:24px!important;stroke:var(--teal-deep)!important;color:var(--teal-deep)!important;fill:none!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-lb{color:var(--ink)!important;font-weight:600!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-ds{color:var(--ink-2)!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-arr{color:var(--ink-3)!important;stroke:var(--ink-3)!important}
-body.ns18-shell #hub-submenu-overlay .hubsub-empty{color:var(--ink-2)!important}
+
 /* (d) BỎ nút AI (FAB) + nút "Tải lại" ở hero Điểm HT / Giám sát TC (Aroma chốt) */
 body.ns18-shell #nvai-fab{display:none!important}
 body.ns18-shell #diem-hub-ov button[onclick="diemHubLoad()"]{display:none!important}
@@ -302,76 +216,40 @@ body.ns18-shell [style*="background:#F0FDFA"]{background:var(--teal-tint)!import
 body.ns18-shell [style*="background:#FFF7ED"]{background:#FCF6E9!important}
 body.ns18-shell [style*="#FED7AA"]{border-color:var(--line)!important}
 /* (g) Ô GỢI Ý TÌM KIẾM (mọi màn): hover/active mint xanh-lá → teal-tint */
-body.ns18-shell .suggest-item:active,
-body.ns18-shell .suggest-item:hover,
-body.ns18-shell .map-suggest-item:active,
-body.ns18-shell .map-suggest-item:hover,
-body.ns18-shell .ns-suggest-item:active,
-body.ns18-shell .ns-suggest-item:hover{background:var(--teal-tint)!important}
+body.ns18-shell .suggest-item:active,body.ns18-shell .suggest-item:hover,body.ns18-shell .map-suggest-item:active,body.ns18-shell .map-suggest-item:hover{background:var(--teal-tint)!important}
 body.ns18-shell .suggest-list,
 body.ns18-shell .map-suggest-list{border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--shadow-lg)!important}
-/* (h) TOAST: success xanh lá cũ → TEAL brand v18 (Aroma: "thông báo xóa phiên còn xanh cũ") */
-body.ns18-shell .bh-toast.success{background:var(--td-dam,#1E5F63)!important;color:#fff!important}
-/* (i) PANEL THÔNG BÁO: mint/emerald/slate → token v18 */
-body.ns18-shell .notif-mark-all{color:var(--teal-deep)!important}
-body.ns18-shell .notif-item:hover,
-body.ns18-shell .notif-item:active{background:#FBFAF7!important}
-body.ns18-shell .notif-item.unread{background:var(--teal-tint)!important}
-body.ns18-shell .notif-item.unread:hover,
-body.ns18-shell .notif-item.unread:active{background:#E2F0EE!important}
-body.ns18-shell .notif-item-icon.don-duyet,
-body.ns18-shell .notif-item-icon.cb-duyet{background:rgba(46,139,87,.14)!important;color:#2E8B57!important}
-body.ns18-shell .notif-panel-close:hover,
-body.ns18-shell .notif-panel-close:active{background:var(--teal-tint)!important}
+
 /* [v18.24] CHUÔNG: bỏ nốt màu emerald/mint/blue/pink "quê" → bộ màu v18 */
-body.ns18-shell .notif-item.unread{background:var(--teal-tint)!important}
-body.ns18-shell .notif-item.unread:hover,
-body.ns18-shell .notif-item.unread:active{background:#E2F0EE!important}
-body.ns18-shell .notif-item-icon.dn-duyet{background:rgba(46,139,87,.14)!important;color:#2E8B57!important}
-body.ns18-shell .notif-item-icon.cb-moi{background:rgba(203,164,90,.18)!important;color:#8a6a1f!important}
-body.ns18-shell .notif-item-icon.gt-moi{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
-body.ns18-shell .notif-item-icon.don-nghi-moi{background:var(--pink-card)!important;color:var(--magenta)!important}
-body.ns18-shell .notif-panel-title{color:var(--ink)!important}
+
 body.ns18-shell .notif-panel-title::before{background:var(--teal)!important}
-body.ns18-shell .notif-panel-head{border-bottom-color:var(--line)!important}
-body.ns18-shell .notif-mark-all{color:var(--teal-deep)!important}
+
 body.ns18-shell .notif-empty svg{stroke:var(--teal)!important}
-body.ns18-shell #cc-header-bell-badge,
-body.ns18-shell #header-bell-badge,
-body.ns18-shell #ns18-bell-badge{background:var(--magenta)!important}
+body.ns18-shell #cc-header-bell-badge,body.ns18-shell #header-bell-badge{background:var(--magenta)!important}
 
 /* ============================================================
    [v18.14] MÀN ĐĂNG NHẬP → brand teal v18 (Aroma chốt "giao diện đăng nhập
    cũng vậy"). KHÔNG gated được (trước đăng nhập chưa biết ai) → áp cho TẤT CẢ,
    chỉ đổi MÀU (không đổi layout/hành vi). Literal vì :root chưa có token v18. */
-#login-screen .login-logo-icon{background:var(--td-nhat,#EEF6F5)!important;color:var(--td-dam,#1E5F63)!important}
+#login-screen .login-logo-icon{color:var(--td-dam,#1E5F63)!important}
 #login-screen .login-logo-icon svg{stroke:var(--td-dam,#1E5F63)!important}
-#login-screen .login-title{color:var(--td-dam,#1E5F63)!important}
-#login-screen .login-btn{background:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 50%,#3FB6A8 100%))!important;box-shadow:0 0 16px rgba(var(--td-rgb,63,182,168),.45)!important;-webkit-appearance:none;appearance:none}
-#login-screen .login-btn:disabled{background:#c5c3bb!important;box-shadow:none!important}
-#login-screen .login-input:focus{border-color:var(--td-sang,#3FB6A8)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
+
+#login-screen .login-btn{-webkit-appearance:none;}
 
 /* [v18.09] Chi tiết sự vụ (#bgsv-detail): xanh thép #1B4965 / navy #0F2E45 → teal/ink */
 body.ns18-shell #bgsv-ph-btn{background:var(--grad)!important;box-shadow:var(--glow)!important}
 body.ns18-shell #bgsv-detail b[style*="color:#1B4965"]{color:var(--teal-deep)!important}
-body.ns18-shell #bgsv-detail div[style*="border:1px solid color-mix(in srgb,#1B4965 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#1B4965 7%,transparent),color-mix(in srgb,#1B4965 7%,transparent))"]{border-left-color:var(--teal)!important;background:var(--teal-tint)!important}
+
 body.ns18-shell #bgsv-detail [style*="color:#0F2E45"]{color:var(--ink)!important}
 
 /* ============================================================
    [v18.17-uplift] NÂNG CẤP MOBILE — Admin · Overlay Điểm/Giám sát/Sự vụ KV
    ============================================================ */
 @media (max-width:899px){
-  #page-admin.ns18 .adm2-header,
-  #page-admin.ns18 .adm2-tabs,
-  #page-admin.ns18 .adm2-content,
-  #page-taikhoan.ns18 .acc-header,
-  #page-taikhoan.ns18 .acc-content,
-  #page-giaodien.ns18 .gd-header,
-  #page-giaodien.ns18 .gd-content{margin-left:0!important;margin-right:0!important}
   /* KPI admin: đều tầm 88px, số 28px */
   #page-admin.ns18 .adm2-stat-card{min-height:88px;padding:14px 12px!important;display:flex;flex-direction:column;justify-content:center}
-  #page-admin.ns18 .adm2-stat-value{font-size:28px!important;letter-spacing:-1px!important}
-  #page-admin.ns18 .adm2-stat-label{font-size:10.5px!important;margin-top:4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  #page-admin.ns18 .adm2-stat-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* OVERLAY-HUB (Điểm HT / Giám sát / Sự vụ KV): hero nén trên mobile */
   body.ns18-shell #diem-hub-ov > div[style*="border-radius:22px"],
   body.ns18-shell #tcgs-overlay > div[style*="border-radius:22px"],

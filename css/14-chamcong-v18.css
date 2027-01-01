@@ -16,129 +16,84 @@
 #page-chamcong.ns18 > .summary-card,
 #page-chamcong.ns18 > .banner-pw{margin:0 0 12px}
 #page-chamcong.ns18 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
-#page-chamcong.ns18 .card-section{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:12px}
 
 /* ===== Điểm phong độ ===== */
-#page-chamcong.ns18 .cc-diem{position:relative;overflow:hidden;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;padding:16px 18px}
+#page-chamcong.ns18 .cc-diem{overflow:hidden;display:flex;}
 #page-chamcong.ns18 .cc-diem::after{content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(214,0,108,.12),rgba(214,0,108,.03) 70%);pointer-events:none}
-#page-chamcong.ns18 .cc-diem-ring{flex:none;width:86px;height:86px;border-radius:50%;background:var(--pink-card);border:2px solid var(--pink-line);display:flex;flex-direction:column;align-items:center;justify-content:center}
-#page-chamcong.ns18 .cc-diem-so{font-size:36px;font-weight:800;color:var(--magenta);line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
-#page-chamcong.ns18 .cc-diem-max{font-size:10px;font-weight:600;color:var(--ink-3);margin-top:2px}
+
+#page-chamcong.ns18 .cc-diem-so{font-variant-numeric:tabular-nums}
+
 #page-chamcong.ns18 .cc-diem-info{flex:1;min-width:0}
-#page-chamcong.ns18 .cc-diem-badge{display:inline-flex;align-items:center;gap:5px;background:var(--teal-tint);padding:4px 10px;border-radius:999px;margin-bottom:7px;font-size:10px;font-weight:800;color:var(--teal-deep);letter-spacing:.5px}
-#page-chamcong.ns18 .cc-diem-badge svg{width:12px;height:12px;fill:var(--gold)}
-#page-chamcong.ns18 .cc-diem-title{font-size:16px;font-weight:800;color:var(--ink);line-height:1.2}
-#page-chamcong.ns18 .cc-diem-mota{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.4}
 
 /* ===== Hero "Ca hôm nay" ===== */
 #page-chamcong.ns18 .cc-hero{position:relative;overflow:hidden;border-radius:var(--r);background:var(--grad);box-shadow:var(--shadow-lg);padding:0}
-#page-chamcong.ns18 .cc-hero-bubble-1{position:absolute;top:-46px;right:-30px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10);pointer-events:none}
-#page-chamcong.ns18 .cc-hero-bubble-2{position:absolute;top:30px;right:110px;width:96px;height:96px;border-radius:50%;background:rgba(203,164,90,.18);pointer-events:none}
-#page-chamcong.ns18 .cc-hero-body{position:relative;padding:20px 22px}
-#page-chamcong.ns18 .cc-hero-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#page-chamcong.ns18 .cc-hero-label{color:rgba(255,255,255,.82);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
-#page-chamcong.ns18 .cc-hero-time{color:#fff;font-size:28px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px;white-space:nowrap}
-#page-chamcong.ns18 .cc-hero-time-sep{opacity:.7;margin:0 6px}
-#page-chamcong.ns18 .cc-hero-loc{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.9);font-size:13px;font-weight:600;margin-top:9px}
-#page-chamcong.ns18 .cc-hero-loc svg{width:15px;height:15px;flex:none}
-#page-chamcong.ns18 .cc-hero-status{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(6px);padding:7px 13px;border-radius:999px;flex:none;white-space:nowrap}
-#page-chamcong.ns18 .cc-hero-status-dot{width:8px;height:8px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 8px rgba(124,255,178,.8)}
-#page-chamcong.ns18 .cc-hero-status-txt{color:#fff;font-size:12px;font-weight:600}
-#page-chamcong.ns18 .cc-hero-progress-row{display:flex;justify-content:space-between;color:rgba(255,255,255,.86);font-size:12.5px;margin-top:18px}
-#page-chamcong.ns18 .cc-hero-progress-row b{color:#fff;font-weight:800}
-#page-chamcong.ns18 .cc-hero-progress-hl{color:#fff}
-#page-chamcong.ns18 .cc-hero-progress-bar{height:9px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:8px}
-#page-chamcong.ns18 .cc-hero-progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#7FE9D8,#CBEFE8);box-shadow:0 0 12px rgba(127,233,216,.7);transition:width .6s cubic-bezier(.22,.61,.36,1)}
+
+#page-chamcong.ns18 .cc-hero-time{white-space:nowrap}
+
+#page-chamcong.ns18 .cc-hero-status{white-space:nowrap}
+
+#page-chamcong.ns18 .cc-hero-progress-row{display:flex;justify-content:space-between;color:rgba(255,255,255,.86);font-size:12.5px;}
 
 /* ===== Thông tin NV ===== */
 #page-chamcong.ns18 .field{display:flex;flex-direction:column;gap:4px;padding:7px 0}
 #page-chamcong.ns18 .field>label{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
-#page-chamcong.ns18 .field-val-name{font-size:15px;font-weight:800;color:var(--ink)}
-#page-chamcong.ns18 .field-val-readonly{font-size:14px;font-weight:600;color:var(--ink-2)}
 
 /* ===== Ô tìm cửa hàng ===== */
-#page-chamcong.ns18 .ch-input{width:100%;font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
-#page-chamcong.ns18 .ch-input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)}
-#page-chamcong.ns18 .suggest-list{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);margin-top:6px;overflow:hidden}
+#page-chamcong.ns18 .ch-input{width:100%;font-family:inherit;font-size:14px;color:var(--ink);}
+#page-chamcong.ns18 .ch-input:focus{outline:none;}
+#page-chamcong.ns18 .suggest-list{overflow:hidden}
 #page-chamcong.ns18 .suggest-list .suggest-item,#page-chamcong.ns18 .suggest-list>div{padding:11px 14px;font-size:13.5px;color:var(--ink);cursor:pointer}
 #page-chamcong.ns18 .suggest-list .suggest-item:hover,#page-chamcong.ns18 .suggest-list>div:hover{background:var(--teal-tint)}
 
 /* ===== Chọn thời điểm chấm công (thẻ chọn) ===== */
-#page-chamcong.ns18 .type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#page-chamcong.ns18 .type-btn{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 15px;cursor:pointer;transition:.16s;overflow:hidden}
-#page-chamcong.ns18 .type-btn .t-icon{margin:0;color:var(--teal-deep)}
-#page-chamcong.ns18 .type-btn .t-name{font-size:14.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#page-chamcong.ns18 .type-btn .t-sub{font-size:11.5px;color:var(--ink-2);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#page-chamcong.ns18 .type-btn.sel{background:var(--grad);border-color:transparent;box-shadow:var(--glow)}
-#page-chamcong.ns18 .type-btn.sel .t-name,#page-chamcong.ns18 .type-btn.sel .t-sub{color:#fff}
+
+#page-chamcong.ns18 .type-btn{flex-direction:column;overflow:hidden}
+
+#page-chamcong.ns18 .type-btn .t-name{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#page-chamcong.ns18 .type-btn .t-sub{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 /* ===== GPS ===== */
-#page-chamcong.ns18 .gps-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer;transition:.16s}
-#page-chamcong.ns18 .gps-left{display:flex;align-items:center;gap:12px;min-width:0}
-#page-chamcong.ns18 .gps-icon{flex:none;color:var(--teal-deep);font-size:22px;line-height:0}
-#page-chamcong.ns18 .gps-label{font-size:14px;font-weight:800;color:var(--ink)}
-#page-chamcong.ns18 .gps-sub{font-size:11.5px;color:var(--ink-2);margin-top:1px}
-#page-chamcong.ns18 .gps-badge{flex:none;font-size:12px;font-weight:800;color:#fff;background:var(--grad);padding:8px 13px;border-radius:10px;box-shadow:var(--glow);white-space:nowrap}
-#page-chamcong.ns18 .gps-btn.success{background:#EAF7F2;border-color:var(--green)}
-#page-chamcong.ns18 .gps-btn.success .gps-label{color:var(--green)}
-#page-chamcong.ns18 .gps-btn.success .gps-badge{background:var(--green);box-shadow:none}
-#page-chamcong.ns18 .gps-btn.warn{background:#FCF6E9;border-color:var(--gold)}
-#page-chamcong.ns18 .gps-btn.warn .gps-badge{background:var(--gold-d,#A9863F);box-shadow:none}
-#page-chamcong.ns18 .gps-btn.error{background:#FBEDED;border-color:var(--red)}
-#page-chamcong.ns18 .gps-btn.error .gps-label{color:var(--red)}
-#page-chamcong.ns18 .gps-btn.error .gps-badge{background:var(--red);box-shadow:none}
+#page-chamcong.ns18 .gps-btn{transition:.16s}
+
+#page-chamcong.ns18 .gps-icon{line-height:0}
 
 /* ===== Ảnh xác minh ===== */
-#page-chamcong.ns18 .selfie-btn{display:flex;align-items:center;gap:14px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer;transition:.16s}
-#page-chamcong.ns18 .selfie-icon{flex:none;color:var(--teal-deep);line-height:0}
-#page-chamcong.ns18 .selfie-preview{width:46px;height:46px;border-radius:11px;object-fit:cover;display:none}
-#page-chamcong.ns18 .selfie-text{font-size:14px;font-weight:800;color:var(--ink)}
-#page-chamcong.ns18 .selfie-sub{font-size:11.5px;color:var(--ink-2);margin-top:1px}
-#page-chamcong.ns18 .selfie-badge{flex:none;font-size:12px;font-weight:800;color:#fff;background:var(--grad);padding:8px 13px;border-radius:10px;box-shadow:var(--glow);white-space:nowrap}
-#page-chamcong.ns18 .selfie-btn.done{background:#EAF7F2;border-color:var(--green)}
-#page-chamcong.ns18 .selfie-btn.done .selfie-text{color:var(--green)}
-#page-chamcong.ns18 .selfie-btn.done .selfie-badge{background:var(--green);box-shadow:none}
-#page-chamcong.ns18 .camera-err{color:var(--red);font-size:12px;margin-top:8px;font-weight:600}
+#page-chamcong.ns18 .selfie-btn{transition:.16s}
+#page-chamcong.ns18 .selfie-icon{line-height:0}
+#page-chamcong.ns18 .selfie-preview{display:none}
+
+#page-chamcong.ns18 .camera-err{font-weight:600}
 
 /* Ẩn ô icon GPS/selfie (emoji ✅ hộp xanh nhìn sến) — dùng nhãn + badge là đủ */
-#page-chamcong.ns18 .gps-icon,#page-chamcong.ns18 .selfie-icon{display:none!important}
+#page-chamcong.ns18 .selfie-icon{display:none!important}
 
 /* ===== ICON: chỉ SVG, KHÔNG hộp nền (Aroma yêu cầu) ===== */
 #page-chamcong.ns18 .t-icon svg{width:26px;height:26px;stroke-width:2;fill:none}
-#page-chamcong.ns18 .gps-icon svg,#page-chamcong.ns18 .selfie-icon svg{width:26px;height:26px;stroke-width:2;fill:none}
 
 /* ===== Nút gửi ===== */
-#page-chamcong.ns18 .submit-wrap{margin-top:4px}
-#page-chamcong.ns18 .submit-btn{width:100%;text-align:center;font-size:15px;font-weight:800;border-radius:12px;padding:15px;cursor:pointer;transition:.18s;letter-spacing:.02em}
-#page-chamcong.ns18 .submit-btn.s-disabled{background:var(--track);color:var(--ink-3);cursor:not-allowed;box-shadow:none}
-#page-chamcong.ns18 .submit-btn.s-ready{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+
+#page-chamcong.ns18 .submit-btn{cursor:pointer;transition:.18s;}
 
 /* ===== Trưởng ca toggle ===== */
-#page-chamcong.ns18 .tc-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;padding:2px 0 12px}
+#page-chamcong.ns18 .tc-toggle{display:flex;cursor:pointer;}
 #page-chamcong.ns18 .tc-toggle input{position:absolute;opacity:0;width:0;height:0}
-#page-chamcong.ns18 .tc-toggle-slider{flex:none;width:46px;height:27px;border-radius:999px;background:var(--track);position:relative;transition:.2s}
+#page-chamcong.ns18 .tc-toggle-slider{flex:none;width:46px;height:27px;border-radius:999px;position:relative;transition:.2s}
 #page-chamcong.ns18 .tc-toggle-slider::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(20,33,58,.3);transition:.2s}
-#page-chamcong.ns18 .tc-toggle input:checked+.tc-toggle-slider{background:var(--grad)}
+
 #page-chamcong.ns18 .tc-toggle input:checked+.tc-toggle-slider::after{transform:translateX(19px)}
-#page-chamcong.ns18 .tc-toggle-title{font-size:13.5px;font-weight:600;color:var(--ink)}
-#page-chamcong.ns18 .tc-toggle-title strong{color:var(--teal-deep)}
-#page-chamcong.ns18 .tc-toggle-sub{font-size:11.5px;color:var(--ink-2);margin-top:1px}
 
 /* ===== Tóm tắt + lịch sử ===== */
-#page-chamcong.ns18 .summary-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
-#page-chamcong.ns18 .summary-title{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:10px}
-#page-chamcong.ns18 .summary-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
-#page-chamcong.ns18 .summary-label{font-size:13px;color:var(--ink-2);font-weight:600}
-#page-chamcong.ns18 .summary-value{font-size:20px;font-weight:800;color:var(--magenta);font-variant-numeric:tabular-nums}
-#page-chamcong.ns18 .log-list{display:flex;flex-direction:column;gap:8px}
-#page-chamcong.ns18 .log-empty{font-size:13px;color:var(--ink-3);text-align:center;padding:14px}
+#page-chamcong.ns18 .summary-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);}
+
+#page-chamcong.ns18 .summary-total{justify-content:space-between;}
+
+#page-chamcong.ns18 .log-list{flex-direction:column;gap:8px}
 
 /* ===== Banner cảnh báo ===== */
-#page-chamcong.ns18 .banner-pw{background:var(--pink-card);border:1px solid var(--pink-line);border-radius:var(--r);padding:14px 16px;font-size:13px;color:var(--ink);line-height:1.5}
-#page-chamcong.ns18 .banner-pw strong{color:var(--magenta);display:block;margin-bottom:2px}
-#page-chamcong.ns18 .banner-pw-btn{margin-top:9px;background:var(--grad-mag);color:#fff;border:none;border-radius:9px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px -8px rgba(214,0,108,.42)}
+
+#page-chamcong.ns18 .banner-pw strong{margin-bottom:2px}
+
 #page-chamcong.ns18 #card-sale-target{border:1.5px solid var(--gold)!important;background:#FCF6E9!important}
-#page-chamcong.ns18 #card-sale-target .card-section{color:var(--gold-d,#A9863F)}
 
 /* ============================================================
    ĐÈ LEGACY 08-redesign (body.cc-redesign-active + !important).
@@ -154,52 +109,27 @@
 #page-chamcong.ns18 .type-btn.tb-ra-g .t-icon,
 #page-chamcong.ns18 .type-btn.tb-vao-g .t-icon,
 #page-chamcong.ns18 .card .gps-btn .gps-icon,
-#page-chamcong.ns18 .card .selfie-btn .selfie-icon{background:none!important;border:none!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important}
-#page-chamcong.ns18 .type-btn .t-icon svg{stroke:var(--teal-deep)!important;color:var(--teal-deep)!important;fill:none!important}
-#page-chamcong.ns18 .type-btn.sel .t-icon svg{stroke:#fff!important;color:#fff!important}
-#page-chamcong.ns18 .gps-icon svg,#page-chamcong.ns18 .selfie-icon svg{stroke:var(--teal-deep)!important;color:var(--teal-deep)!important;fill:none!important}
-#page-chamcong.ns18 .gps-btn.success .gps-icon svg{stroke:var(--green)!important;color:var(--green)!important}
-#page-chamcong.ns18 .gps-btn.error .gps-icon svg{stroke:var(--red)!important;color:var(--red)!important}
-#page-chamcong.ns18 .selfie-btn.done .selfie-icon svg{stroke:var(--green)!important;color:var(--green)!important}
-/* type-btn nền 4 loại đồng bộ */
-#page-chamcong.ns18 .type-btn.tb-vao,
-#page-chamcong.ns18 .type-btn.tb-ra,
-#page-chamcong.ns18 .type-btn.tb-ra-g,
-#page-chamcong.ns18 .type-btn.tb-vao-g{background:var(--surface-2)!important;border:1.5px solid var(--line)!important}
-#page-chamcong.ns18 .type-btn.sel{background:var(--grad)!important;border-color:transparent!important}
-/* gps/selfie/submit thắng đặc hiệu legacy */
-#page-chamcong.ns18 .card .gps-btn{background:var(--surface-2)!important;border:1.5px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:none!important}
-#page-chamcong.ns18 .card .gps-btn.success{background:#EAF7F2!important;border-color:var(--green)!important}
-#page-chamcong.ns18 .card .gps-btn.warn{background:#FCF6E9!important;border-color:var(--gold)!important}
-#page-chamcong.ns18 .card .gps-btn.error{background:#FBEDED!important;border-color:var(--red)!important}
-#page-chamcong.ns18 .card .selfie-btn{background:var(--surface-2)!important;border:1.5px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:none!important}
-#page-chamcong.ns18 .card .selfie-btn.done{background:#EAF7F2!important;border-color:var(--green)!important}
-#page-chamcong.ns18 .card .submit-btn{border-radius:12px!important}
-#page-chamcong.ns18 .card .submit-btn.s-ready{background:var(--grad)!important;color:#fff!important;box-shadow:var(--glow)!important}
-#page-chamcong.ns18 .card .submit-btn.s-disabled{background:var(--track)!important;color:var(--ink-3)!important;box-shadow:none!important}
+#page-chamcong.ns18 .card .selfie-btn .selfie-icon{border:none!important;box-shadow:none!important;border-radius:0!important}
 
 /* ============================================================
    BỐ CỤC MÁY TÍNH (>=900px) — lưới 2 cột, dùng hết bề ngang.
    Chỉ áp khi trang đang active (tránh hiện khi ẩn).
    ============================================================ */
 @media (min-width:900px){
-  #page-chamcong.ns18.active{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start;padding:22px 28px 60px;max-width:none!important;min-width:0!important;margin:0!important;width:auto!important}
+  #page-chamcong.ns18.active{padding:22px 28px 60px;max-width:none!important;min-width:0!important;margin:0!important;width:auto!important}
   #page-chamcong.ns18 > *{margin:0!important}
   /* full-width (span mọi cột) */
   #page-chamcong.ns18 > #diem-card,
-  #page-chamcong.ns18 > .cc-hero,
-  #page-chamcong.ns18 > #tc-banner,
-  #page-chamcong.ns18 > .banner-pw,
-  #page-chamcong.ns18 > #result-box,
-  #page-chamcong.ns18 > #summary-card,
-  #page-chamcong.ns18 > #countdown-bar,
-  #page-chamcong.ns18 > .card:has(.type-grid),
-  #page-chamcong.ns18 > .card:has(#submit-btn),
-  #page-chamcong.ns18 > .card:has(#log-list){grid-column:1 / -1}
+#page-chamcong.ns18 > .banner-pw,
+#page-chamcong.ns18 > #result-box,
+#page-chamcong.ns18 > #summary-card,
+#page-chamcong.ns18 > #countdown-bar,
+#page-chamcong.ns18 > .card:has(.type-grid),
+#page-chamcong.ns18 > .card:has(#submit-btn),
+#page-chamcong.ns18 > .card:has(#log-list){grid-column:1 / -1}
   /* THỨ TỰ: dải trên → 4 thẻ nhỏ liền nhau (1 hàng lấp đầy) → thời điểm → gửi → tóm tắt → lịch sử */
-  #page-chamcong.ns18 > #tc-banner,#page-chamcong.ns18 > .banner-pw{order:1}
-  #page-chamcong.ns18 > #diem-card{order:2}
-  #page-chamcong.ns18 > .cc-hero{order:3}
+  #page-chamcong.ns18 > .banner-pw{order:1}
+
   #page-chamcong.ns18 > .card:has(#disp-ten-nv){order:4}
   #page-chamcong.ns18 > .card:has(#input-ch-display){order:5}
   #page-chamcong.ns18 > #card-sale-target{order:6}
@@ -208,48 +138,21 @@
   #page-chamcong.ns18 > .card:has(#gps-btn){order:8}
   #page-chamcong.ns18 > .card:has(.type-grid){order:9}
   #page-chamcong.ns18 > .card:has(#submit-btn){order:10}
-  #page-chamcong.ns18 > #result-box{order:11}
-  #page-chamcong.ns18 > #summary-card{order:12}
+
   #page-chamcong.ns18 > .card:has(#log-list){order:13}
-  #page-chamcong.ns18 > #countdown-bar{order:14}
-  /* Thời điểm chấm công: 4 nút hàng ngang trên desktop */
-  #page-chamcong.ns18 .type-grid{grid-template-columns:repeat(4,1fr)!important}
-  /* hero cao thoáng hơn chút */
-  #page-chamcong.ns18 .cc-hero-body{padding:22px 26px}
+
 }
 
-/* ============================================================
-   [v18.09] BỊT NỐT LEGACY 08-redesign trên MÀN CHUẨN.
-   body vẫn giữ cc-redesign-active (không gỡ) → các rule (1,3,0)+!important
-   của 08 còn thắng rule v18 (1,2,0) không-!important. Các override dưới có
-   specificity ngang (1,3,0) + !important + LOAD SAU (14 > 08) nên thắng chắc.
-   Xác minh runtime: card-section/badge/nhãn hết xanh-lá.
-   ============================================================ */
-/* Tiêu đề mục: xám ink-2, bỏ gạch xanh lá */
-#page-chamcong.ns18 .card .card-section{color:var(--ink-2)!important;border-left:none!important;padding:0!important;font-size:11px!important;letter-spacing:.06em!important;margin-bottom:12px!important}
-#page-chamcong.ns18 #card-sale-target .card-section{color:var(--gold-d)!important;border-left:none!important;padding:0!important}
 /* Badge "Lấy vị trí"/"Quét khuôn mặt" mặc định = gradient teal + glow (legacy ép pill xanh lá) */
 #page-chamcong.ns18 .card .gps-badge,
-#page-chamcong.ns18 .card .selfie-badge{background:var(--grad)!important;color:#fff!important;box-shadow:var(--glow)!important;border-radius:10px!important;padding:8px 13px!important;font-size:12px!important;min-width:112px!important;text-align:center!important}
-/* Trạng thái badge vẫn thắng mặc định (đặc hiệu cao hơn + !important) */
-#page-chamcong.ns18 .card .gps-btn.success .gps-badge{background:var(--green)!important;box-shadow:none!important}
-#page-chamcong.ns18 .card .gps-btn.warn .gps-badge{background:var(--gold-d)!important;box-shadow:none!important}
-#page-chamcong.ns18 .card .gps-btn.error .gps-badge{background:var(--red)!important;box-shadow:none!important}
-#page-chamcong.ns18 .card .selfie-btn.done .selfie-badge{background:var(--green)!important;box-shadow:none!important}
-/* Nút GPS/Ảnh: trả padding (legacy ép padding:0 → dán sát mép) */
-#page-chamcong.ns18 .card .gps-btn,
-#page-chamcong.ns18 .card .selfie-btn{padding:14px 16px!important}
+#page-chamcong.ns18 .card .selfie-badge{text-align:center!important}
+
 /* Nhãn field + text phụ về token v18 (legacy ép xám #6b7280 / nâu #BA7517) */
 #page-chamcong.ns18 .card .field label{color:var(--ink-3)!important;font-weight:600!important;font-size:11px!important;letter-spacing:.05em!important;text-transform:uppercase!important}
-#page-chamcong.ns18 .card .field-val-name{color:var(--ink)!important}
-#page-chamcong.ns18 .card .field-val-readonly{color:var(--ink-2)!important}
-#page-chamcong.ns18 .card .gps-label,
-#page-chamcong.ns18 .card .selfie-text{color:var(--ink)!important}
-#page-chamcong.ns18 .card .gps-sub,
-#page-chamcong.ns18 .card .selfie-sub{color:var(--ink-2)!important}
+
 /* Ô tìm cửa hàng: nền trắng + viền line + focus teal (legacy ép nền be + focus xanh lá) */
-#page-chamcong.ns18 .ch-input{background:#fff!important;border:1.5px solid var(--line)!important;border-radius:10px!important;padding:12px 14px!important}
-#page-chamcong.ns18 .ch-input:focus{background:#fff!important;border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
+#page-chamcong.ns18 .ch-input{background:#fff!important;}
+#page-chamcong.ns18 .ch-input:focus{background:#fff!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
 
 /* ============================================================
    [v18.13] (1) FULL-WIDTH MOBILE: legacy 08-redesign ép margin 14px 2 bên
@@ -270,37 +173,11 @@
    dễ nhầm; chữ phải TRẮNG khi chọn). Phân biệt: VÀO (vao, vao-g) = teal;
    RA (ra, ra-g) = magenta. Chưa chọn: thẻ trắng, icon mang màu nhóm.
    ============================================================ */
-#page-chamcong.ns18 .type-btn{outline:none!important;box-shadow:var(--shadow)!important}
-/* icon nhóm RA = magenta (chưa chọn) — VÀO giữ teal-deep mặc định */
-#page-chamcong.ns18 .type-btn.tb-ra .t-icon svg,
-#page-chamcong.ns18 .type-btn.tb-ra-g .t-icon svg{stroke:var(--magenta)!important;color:var(--magenta)!important}
-/* CHỌN: VÀO = gradient teal + glow; RA = gradient magenta + glow hồng */
-#page-chamcong.ns18 .type-btn.tb-vao.sel,
-#page-chamcong.ns18 .type-btn.tb-vao-g.sel{background:var(--grad)!important;border-color:transparent!important;box-shadow:var(--glow)!important}
-#page-chamcong.ns18 .type-btn.tb-ra.sel,
-#page-chamcong.ns18 .type-btn.tb-ra-g.sel{background:var(--grad-mag)!important;border-color:transparent!important;box-shadow:0 0 16px rgba(214,0,108,.4)!important}
-/* ============================================================
-   [v18.24] MÀU BÁO THÀNH CÔNG (GPS / khuôn mặt) → BỘ MÀU v18
-   (Aroma: xanh success cũ #EAF7F2/#2E8B57 "quê" → gradient teal thương hiệu
-   + nền teal-tint + glow — nhìn hiện đại, đồng bộ app).
-   ============================================================ */
-#page-chamcong.ns18 .card .gps-btn.success{background:var(--teal-tint)!important;border-color:var(--teal)!important}
-#page-chamcong.ns18 .card .gps-btn.success .gps-label{color:var(--teal-deep)!important}
-#page-chamcong.ns18 .card .gps-btn.success .gps-badge{background:var(--grad)!important;box-shadow:var(--glow)!important;color:#fff!important}
-#page-chamcong.ns18 .card .gps-btn.success .gps-sub{color:var(--teal-deep)!important}
-#page-chamcong.ns18 .card .gps-btn.success .gps-icon svg{stroke:var(--teal-deep)!important;color:var(--teal-deep)!important}
-#page-chamcong.ns18 .card .selfie-btn.done{background:var(--teal-tint)!important;border-color:var(--teal)!important}
-#page-chamcong.ns18 .card .selfie-btn.done .selfie-text{color:var(--teal-deep)!important}
-#page-chamcong.ns18 .card .selfie-btn.done .selfie-badge{background:var(--grad)!important;box-shadow:var(--glow)!important;color:#fff!important}
-#page-chamcong.ns18 .card .selfie-btn.done .selfie-icon svg{stroke:var(--teal-deep)!important;color:var(--teal-deep)!important}
-/* Hộp kết quả "Đã chấm công thành công" + badge log (nếu render class .r-ok/.lb-v) */
-#page-chamcong.ns18 .result-box.r-ok{background:var(--teal-tint)!important;border-color:var(--teal)!important;color:var(--teal-deep)!important}
-#page-chamcong.ns18 .log-item .lb-v,#page-chamcong.ns18 .log-item .lb-vg{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
+#page-chamcong.ns18 .type-btn{outline:none!important;}
 
-/* CHỌN: chữ + mô tả + icon TRẮNG (đè legacy #1a1d18/#6b7280 !important) */
-#page-chamcong.ns18 .type-btn.sel .t-name{color:#fff!important}
-#page-chamcong.ns18 .type-btn.sel .t-sub{color:rgba(255,255,255,.85)!important}
-#page-chamcong.ns18 .type-btn.sel .t-icon svg{stroke:#fff!important;color:#fff!important}
+/* Hộp kết quả "Đã chấm công thành công" + badge log (nếu render class .r-ok/.lb-v) */
+
+#page-chamcong.ns18 .log-item .lb-v,#page-chamcong.ns18 .log-item .lb-vg{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
 
 /* ============================================================
    [v18.17-uplift] CHẤM CÔNG MOBILE LÀM MỚI — nhịp gọn, bớt phí chỗ
@@ -314,14 +191,7 @@
   #page-chamcong.ns18 > .summary-card,
   #page-chamcong.ns18 > .banner-pw{margin-bottom:10px!important}
   #page-chamcong.ns18 .card{padding:14px!important}
-  #page-chamcong.ns18 .summary-card{padding:14px!important}
-  #page-chamcong.ns18 .cc-hero-body{padding:16px 18px!important}
-  #page-chamcong.ns18 .cc-hero-time{font-size:26px!important}
-  #page-chamcong.ns18 .cc-diem{padding:13px 14px!important;gap:13px!important}
-  #page-chamcong.ns18 .cc-diem-ring{width:72px!important;height:72px!important}
-  #page-chamcong.ns18 .cc-diem-so{font-size:30px!important}
-  #page-chamcong.ns18 .type-btn{padding:12px!important}
+
   #page-chamcong.ns18 .t-icon svg{width:24px!important;height:24px!important}
-  #page-chamcong.ns18 .card .gps-btn,
-  #page-chamcong.ns18 .card .selfie-btn{padding:12px 13px!important}
+
 }

@@ -175,15 +175,17 @@ TIEN = {m.group(1).lower() for m in re.finditer(r'([-\w]+)(?:\$\{|[\'"`]\s*\)?\s
      | {m.lower() for m in re.findall(r'[\'"`\s]([-\w]+[-_])[\'"`](?!\s*\+)', NOI)}
 HAU = {m.group(1).lower() for m in re.finditer(r'(?:\}|\+\s*\(?[\'"`])([-_][-\w]+)', NOI)
        if not re.search(r'[-\w]' + BIEN + '$', NOI[max(0, m.start() - 120):m.start(1)])}
-TIEN = {t for t in TIEN if len(t.strip('-_')) >= 2 and (t[-1] in '-_' or len(t) >= 3)}
+TIEN = {t for t in TIEN if t.strip('-_')}
 # đầu không có gạch cuối chỉ tính khi nằm trong ngữ cảnh lớp/id
 NGUCANH = {m.lower() for m in re.findall(r'(?:class(?:Name)?\s*\+?=\s*\\?[\'"`][^\'"`<>]*?|classList\.\w+\([\'"`]|id=\\?[\'"`]|ById\([\'"`]|querySelector(?:All)?\([\'"`][^\'"`]*?[.#])([-\w]+)(?:\$\{|[\'"`]\s*\+)', NOI)}
-TIEN = {t for t in TIEN if t[-1] in '-_' or t in NGUCANH}
+TIEN_SO = {t for t in TIEN if t[-1] not in '-_'}          # 'top' + (i+1) → top1, top2…
+TIEN = {t for t in TIEN if t[-1] in '-_' or t in NGUCANH or len(t) >= 3}
+hop_dau = lambda t, p: t.startswith(p) and len(t) > len(p) and (p[-1] in '-_' or len(p) >= 3 or '-' not in t[len(p):])
 LY = {}
 def con_dung(ten):
     t = ten.replace('\\', '').lower()
     if t in LY: return LY[t]
-    ok = t in TU or any(t.startswith(p) and len(t) > len(p) for p in TIEN) or any(t.endswith(h) and len(t) > len(h) for h in HAU) or any(t.startswith(x) and t.endswith(y) and len(t) > len(x) + len(y) for x, y in MAU)
+    ok = t in TU or any(hop_dau(t, p) for p in TIEN) or (t[-1:].isdigit() and t.rstrip('0123456789') in TIEN_SO) or any(t.endswith(h) and len(t) > len(h) for h in HAU) or any(t.startswith(x) and t.endswith(y) and len(t) > len(x) + len(y) for x, y in MAU)
     LY[t] = ok; return ok
 CHET = collections.Counter()
 def chet_don(d):
@@ -445,6 +447,6 @@ if '--dong' in sys.argv:   # lớp được giữ chỉ vì có thể ghép đ�
     g = collections.defaultdict(list)
     for t, ok in sorted(LY.items()):
         if ok and t not in TU:
-            vi = [p + '*' for p in TIEN if t.startswith(p) and len(t) > len(p)] or ['*' + h for h in HAU if t.endswith(h)] or ['%s*%s' % m for m in MAU if t.startswith(m[0]) and t.endswith(m[1])]
+            vi = [p + '*' for p in TIEN if hop_dau(t, p)] or [p + '<số>' for p in TIEN_SO if t.rstrip('0123456789') == p] or ['*' + h for h in HAU if t.endswith(h)] or ['%s*%s' % m for m in MAU if t.startswith(m[0]) and t.endswith(m[1])]
             g[max(vi, key=len)].append(t)
     for k, v in sorted(g.items(), key=lambda x: -len(x[1])): print(f'{k:22}{len(v):>4}  ' + ' '.join(v)[:230])
