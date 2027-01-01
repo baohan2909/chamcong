@@ -10,6 +10,8 @@
 var HD_KEY = 'huongdan.noidung';
 var HD_BUCKET = 'muanon-images';   // tái dùng bucket public sẵn có (anon upload)
 var hdEditData = null;
+var HD_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var HD_IC = { mui:HD_SVG+'<path d="M9 6l6 6-6 6"/></svg>', but:HD_SVG+'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', len:HD_SVG+'<path d="M6 15l6-6 6 6"/></svg>', xuong:HD_SVG+'<path d="M6 9l6 6 6-6"/></svg>', trai:HD_SVG+'<path d="M15 6l-6 6 6 6"/></svg>', dong:HD_SVG+'<path d="M18 6L6 18M6 6l12 12"/></svg>', nhac:HD_SVG+'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>' };
 
 // ─── Nội dung MẶC ĐỊNH (dùng khi admin chưa soạn) ───
 var HD_DEFAULT = {
@@ -129,15 +131,15 @@ function hdRenderPage(){
   var root = document.getElementById('hd-root'); if(!root) return;
   var data = hdGetData();
   var h = '';
-  h += '<div class="hd-hero"><div class="hd-eye">Chấm công &amp; Nhân sự</div>'
-     + '<h2>Hướng dẫn &amp; xử lý sự cố chấm công</h2>'
-     + '<p>Cách xử lý nhanh khi chấm công gặp sự cố.</p>'
-     + (hdCanEdit() ? '<button class="hd-edit-btn" onclick="hdOpenEditor()">✎ Soạn nội dung</button>' : '')
+  var dau = document.getElementById('hd-dau');   // [v19] băng đầu là con đầu tiên của trang
+  if(dau) dau.innerHTML = '<div class="nsh-dau-hang"><div><div class="nsh-dau-ten">Hướng dẫn &amp; xử lý sự cố chấm công</div>'
+     + '<div class="nsh-dau-mo">Cách xử lý nhanh khi chấm công gặp sự cố.</div></div>'
+     + (hdCanEdit() ? '<button class="nsh-nut kinh nho" onclick="hdOpenEditor()">'+HD_IC.but+'Soạn nội dung</button>' : '')
      + '</div>';
-  if(data.luuY) h += '<div class="hd-callout warn">'+hdFmtInline(data.luuY)+'</div>';
-  h += '<div class="hd-seclbl">Các tình huống thường gặp</div><div class="hd-acc">';
+  if(data.luuY) h += '<div class="nsh-bao cho">'+HD_IC.nhac+'<div>'+hdFmtInline(data.luuY)+'</div></div>';
+  h += '<div class="nsh-muc-ten hd-tieu">Các tình huống thường gặp</div><div class="hd-acc">';
   (data.muc||[]).forEach(function(m,i){
-    h += '<details open><summary><span class="hd-num">'+(i+1)+'</span><span class="hd-t">'+hdEsc(m.tieuDe||'')+'</span><span class="hd-caret">▶</span></summary>'
+    h += '<details open><summary><span class="hd-num">'+(i+1)+'</span><span class="hd-t">'+hdEsc(m.tieuDe||'')+'</span><span class="hd-caret">'+HD_IC.mui+'</span></summary>'
        + '<div class="hd-body">' + hdFmt(m.noiDung||'')
        + ((m.anh&&m.anh.length) ? m.anh.map(function(u){ return '<div class="hd-fig"><img src="'+hdEsc(u)+'" loading="lazy" onclick="hdZoom(this.src)"></div>'; }).join('') : '')
        + '</div></details>';
@@ -162,8 +164,8 @@ function hdOpenEditor(){
   if(!ov){ ov=document.createElement('div'); ov.id='hd-ed-ov'; document.body.appendChild(ov); }
   ov.className='hd-ed-ov';
   ov.innerHTML = '<div class="hd-ed-head"><div class="hd-ed-ttl">Soạn nội dung hướng dẫn</div>'
-    + '<div class="hd-ed-headbtn"><button class="hd-ed-x" onclick="hdCloseEditor()">Hủy</button>'
-    + '<button class="hd-ed-save" id="hd-ed-save" onclick="hdSaveEditor()">Lưu</button></div></div>'
+    + '<div class="hd-ed-headbtn"><button class="nsh-nut kinh nho" onclick="hdCloseEditor()">Hủy</button>'
+    + '<button class="nsh-nut phu nho" id="hd-ed-save" onclick="hdSaveEditor()">Lưu</button></div></div>'
     + '<div class="hd-ed-body" id="hd-ed-body"></div>';
   hdRenderEditor();
 }
@@ -172,7 +174,7 @@ function hdRenderEditor(){
   var b=document.getElementById('hd-ed-body'); if(!b) return;
   var h='';
   h += '<label class="hd-ed-lbl">Lưu ý quan trọng (ô đầu trang)</label>';
-  h += '<textarea class="hd-ed-ta" rows="3" oninput="hdEditData.luuY=this.value">'+hdEscTa(hdEditData.luuY||'')+'</textarea>';
+  h += '<textarea class="nsh-o" rows="3" oninput="hdEditData.luuY=this.value">'+hdEscTa(hdEditData.luuY||'')+'</textarea>';
   h += '<div class="hd-ed-tip"><b>Mẹo định dạng:</b><br>'
      + '• Đầu dòng <b>- </b> = gạch đầu dòng · <b>**chữ**</b> = in đậm · dòng trống = ngắt đoạn.<br>'
      + '• Dòng có <b>Vào ca →</b> hoặc <b>Ra ca →</b> (kể cả khi thêm "Bước 1:" phía trước) sẽ tự thành <b>khung xanh</b> — chữ "Cơ động"/"Đội SALE" được tô màu.<br>'
@@ -181,25 +183,25 @@ function hdRenderEditor(){
   hdEditData.muc.forEach(function(m,i){
     h += '<div class="hd-ed-card">';
     h += '<div class="hd-ed-row"><span class="hd-ed-ord">'+(i+1)+'</span>'
-       + '<button class="hd-ed-mini"'+(i===0?' disabled':'')+' onclick="hdMove('+i+',-1)" title="Lên">▲</button>'
-       + '<button class="hd-ed-mini"'+(i===hdEditData.muc.length-1?' disabled':'')+' onclick="hdMove('+i+',1)" title="Xuống">▼</button>'
+       + '<button class="hd-ed-mini"'+(i===0?' disabled':'')+' onclick="hdMove('+i+',-1)" title="Lên" aria-label="Lên">'+HD_IC.len+'</button>'
+       + '<button class="hd-ed-mini"'+(i===hdEditData.muc.length-1?' disabled':'')+' onclick="hdMove('+i+',1)" title="Xuống" aria-label="Xuống">'+HD_IC.xuong+'</button>'
        + '<span style="flex:1"></span>'
-       + '<button class="hd-ed-del" onclick="hdDelMuc('+i+')">Xóa</button></div>';
-    h += '<input class="hd-ed-inp" placeholder="Tiêu đề tình huống" value="'+hdEsc(m.tieuDe||'')+'" oninput="hdEditData.muc['+i+'].tieuDe=this.value">';
-    h += '<textarea class="hd-ed-ta" rows="5" placeholder="Nội dung hướng dẫn..." oninput="hdEditData.muc['+i+'].noiDung=this.value">'+hdEscTa(m.noiDung||'')+'</textarea>';
+       + '<button class="nsh-nut nguy-phu nho" onclick="hdDelMuc('+i+')">Xóa</button></div>';
+    h += '<input class="nsh-o" placeholder="Tiêu đề tình huống" value="'+hdEsc(m.tieuDe||'')+'" oninput="hdEditData.muc['+i+'].tieuDe=this.value">';
+    h += '<textarea class="nsh-o" rows="5" placeholder="Nội dung hướng dẫn..." oninput="hdEditData.muc['+i+'].noiDung=this.value">'+hdEscTa(m.noiDung||'')+'</textarea>';
     h += '<div class="hd-ed-anh" id="hd-ed-anh-'+i+'">';
     (function(){ var n=(m.anh||[]).length; (m.anh||[]).forEach(function(u,j){
       h += '<div class="hd-ed-thumb"><img src="'+hdEsc(u)+'">'
-         + '<button class="hd-ed-xoa" onclick="hdDelAnh('+i+','+j+')" title="Xóa ảnh">✕</button>'
+         + '<button class="hd-ed-xoa" onclick="hdDelAnh('+i+','+j+')" title="Xóa ảnh" aria-label="Xóa ảnh">'+HD_IC.dong+'</button>'
          + '<div class="hd-ed-move">'
-         +   '<button onclick="hdMoveAnh('+i+','+j+',-1)" title="Qua trái"'+(j===0?' disabled':'')+'>◀</button>'
-         +   '<button onclick="hdMoveAnh('+i+','+j+',1)" title="Qua phải"'+(j===n-1?' disabled':'')+'>▶</button>'
+         +   '<button onclick="hdMoveAnh('+i+','+j+',-1)" title="Qua trái"'+(j===0?' disabled':'')+'>'+HD_IC.trai+'</button>'
+         +   '<button onclick="hdMoveAnh('+i+','+j+',1)" title="Qua phải"'+(j===n-1?' disabled':'')+'>'+HD_IC.mui+'</button>'
          + '</div></div>';
     }); })();
     h += '<label class="hd-ed-addimg">+ Ảnh<input type="file" accept="image/*" style="display:none" onchange="hdAddAnh('+i+',this)"></label>';
     h += '</div></div>';
   });
-  h += '<button class="hd-ed-addmuc" onclick="hdAddMuc()">+ Thêm tình huống</button>';
+  h += '<button class="nsh-nut phu full" onclick="hdAddMuc()">+ Thêm tình huống</button>';
   b.innerHTML = h;
 }
 function hdMove(i,d){ var a=hdEditData.muc, j=i+d; if(j<0||j>=a.length) return; var t=a[i]; a[i]=a[j]; a[j]=t; hdRenderEditor(); }

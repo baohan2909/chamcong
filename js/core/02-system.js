@@ -1821,6 +1821,22 @@ function hideSaleTargetSuggest(){
 }
 
 // ─── LOẠI CHẤM CÔNG ─────────────────────────────────────────
+// [v19] Biểu tượng 4 thao tác chấm công — MỘT nguồn cho nút xác nhận, kết quả, lịch sử, tóm tắt (nút chọn trong index.html dùng đúng các nét này).
+//   Vào ca = mũi tên đi vào cửa · Ra ca = mũi tên đi ra cửa · Ra giữa ca = tách cà phê · Vào giữa ca = mũi tên quay lại.
+const _CC_IC = {
+  'Vào ca':'<path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M10 7l5 5-5 5"/><path d="M15 12H3"/>',
+  'Ra ca':'<path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 7l5 5-5 5"/><path d="M21 12H9"/>',
+  'Ra giữa ca':'<path d="M4 9h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2.5M13 3v2.5"/>',
+  'Vào giữa ca':'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H8"/>',
+  dung:'<path d="M20 6L9 17l-5-5"/>', sai:'<path d="M18 6L6 18M6 6l12 12"/>',
+  nhac:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  ghim:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  may:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  toi:'<path d="M9 6l6 6-6 6"/>'
+};
+const _CC_LOAI = { VAO_CA:'Vào ca', RA_CA:'Ra ca', RA_GIUA_CA:'Ra giữa ca', VAO_GIUA_CA:'Vào giữa ca' };
+function ccIcThaoTac(loai){ const d=_CC_IC[_CC_LOAI[loai]||loai]; return d?'<svg class="cc-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>':''; }
+window.ccIcThaoTac=ccIcThaoTac;
 const TYPE_MAP={vao:{cls:'tb-vao'},ra:{cls:'tb-ra'},'ra-g':{cls:'tb-ra-g'},'vao-g':{cls:'tb-vao-g'}};
 function selType(loai,btnId){
   if(state.submitted)return;
@@ -1836,7 +1852,7 @@ function selType(loai,btnId){
 function layViTri(){
   if(state.gpsOk||state.submitted)return;
   const btn=document.getElementById('gps-btn'),label=document.getElementById('gps-label'),sub=document.getElementById('gps-sub'),badge=document.getElementById('gps-badge');
-  btn.className='gps-btn loading';label.textContent='Đang lấy tọa độ...';sub.textContent='Vui lòng giữ yên thiết bị';badge.innerHTML='<span class="blinking">●</span> Đang lấy';
+  btn.className='gps-btn loading';label.textContent='Đang lấy tọa độ...';sub.textContent='Vui lòng giữ yên thiết bị';badge.textContent='Đang lấy';
   if(!navigator.geolocation){setGpsErr('Thiết bị không hỗ trợ GPS');return;}
   navigator.geolocation.getCurrentPosition(
     pos=>{
@@ -1849,10 +1865,10 @@ function layViTri(){
       const accVal = state.gpsAcc;
       const isWeak = accVal > Number(_getSetting("cc.gps_weak_threshold_m", 100));
       btn.className = isWeak ? 'gps-btn warn' : 'gps-btn success';
-      label.textContent = isWeak ? 'GPS YẾU — vị trí có thể sai' : 'ĐÃ XÁC NHẬN VỊ TRÍ';
+      label.textContent = isWeak ? 'GPS yếu — vị trí có thể sai' : 'Đã xác nhận vị trí';
       sub.textContent = '±' + accVal + 'm' + (isWeak ? ' · Hãy ra ngoài trời / bật wifi để chính xác hơn' : '');
-      badge.textContent = isWeak ? '⚠ ' + accVal + 'm' : '✓ ĐÃ XÁC NHẬN';
-      document.getElementById('gps-icon').textContent = isWeak ? '⚠️' : '✅';
+      badge.textContent = isWeak ? '±' + accVal + 'm' : 'Xong';
+      document.getElementById('gps-icon').innerHTML = ccIcThaoTac(isWeak ? 'nhac' : 'dung');
       try{ chVeGoiY(); }catch(e){}
       updateSubmitBtn();
     },
@@ -1860,7 +1876,7 @@ function layViTri(){
     {enableHighAccuracy:true,timeout:10000,maximumAge:0}
   );
 }
-function setGpsErr(msg){document.getElementById('gps-btn').className='gps-btn error';document.getElementById('gps-label').textContent=msg;document.getElementById('gps-sub').textContent='Bấm để thử lại';document.getElementById('gps-badge').textContent='Thử lại';document.getElementById('gps-icon').textContent='❌';state.gpsOk=false;updateSubmitBtn();}
+function setGpsErr(msg){document.getElementById('gps-btn').className='gps-btn error';document.getElementById('gps-label').textContent=msg;document.getElementById('gps-sub').textContent='Bấm để thử lại';document.getElementById('gps-badge').textContent='Thử lại';document.getElementById('gps-icon').innerHTML=ccIcThaoTac('sai');state.gpsOk=false;updateSubmitBtn();}
 
 // ─── CAMERA ─────────────────────────────────────────────────
 // [v12-FIX] Camera stream thực sự - không cho chọn từ thư viện
@@ -2032,7 +2048,8 @@ function _finalizeSelfie(canvas, verifyResult) {
   const btn = document.getElementById('selfie-btn');
   if (btn) btn.className = 'selfie-btn done face-verified';
   const txt = document.getElementById('selfie-text');
-  if (txt) txt.textContent = '✓ Đã xác minh khuôn mặt';
+  if (txt) txt.textContent = 'Đã xác minh khuôn mặt';
+  const bdg = document.getElementById('selfie-badge'); if (bdg) bdg.textContent = 'Quét lại';
   const sub = document.getElementById('selfie-sub');
   const simPct = verifyResult && verifyResult.match_pct !== undefined
     ? verifyResult.match_pct
@@ -2046,13 +2063,13 @@ async function _moCameraDialog(facingMode){
   if(!dlg){
     dlg = document.createElement('div');
     dlg.id = 'cameraDialog';
-    dlg.style.cssText = 'position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;';
+    dlg.className = 'ccx-may';
     dlg.innerHTML = `
-      <video id="cameraVideo" autoplay playsinline style="max-width:100%;max-height:75vh;background:#000"></video>
-      <div style="position:absolute;top:16px;left:16px;color:#fff;font-size:14px" id="cameraStatus">Đang mở camera...</div>
-      <div style="position:absolute;bottom:30px;left:0;right:0;display:flex;gap:16px;justify-content:center;align-items:center">
-        <button onclick="dongCamera()" style="padding:14px 22px;background:#444;color:#fff;border:none;border-radius:50px;font-size:14px">Hủy</button>
-        <button onclick="chupAnhCamera()" id="btn-chup-anh" style="width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid #ccc;font-size:32px">📷</button>
+      <video id="cameraVideo" autoplay playsinline></video>
+      <div class="ccx-may-tt" id="cameraStatus">Đang mở camera...</div>
+      <div class="ccx-may-nut">
+        <button class="nsh-nut kinh" onclick="dongCamera()">Hủy</button>
+        <button class="ccx-may-chup" onclick="chupAnhCamera()" id="btn-chup-anh" aria-label="Chụp ảnh">${ccIcThaoTac('may')}</button>
       </div>
     `;
     document.body.appendChild(dlg);
@@ -2076,7 +2093,7 @@ async function _moCameraDialog(facingMode){
     const btnChup = document.getElementById('btn-chup-anh');
     if(btnChup) btnChup.style.display = 'none';
     status.innerHTML = 'Thiết bị không có camera hoặc chưa cấp quyền.<br><br>' +
-      '<span style="font-size:13px;color:#ccc">Vui lòng:<br>' +
+      '<span>Vui lòng:<br>' +
       '• Sử dụng điện thoại có camera<br>' +
       '• Cấp quyền truy cập camera cho trình duyệt</span>';
   }
@@ -2125,7 +2142,7 @@ function chupAnhCamera(){
     preview.src = b64; preview.style.display = 'block';
     document.getElementById('selfie-icon').style.display = 'none';
     document.getElementById('selfie-btn').className = 'selfie-btn done';
-    document.getElementById('selfie-text').textContent = 'Ảnh đã chụp ✓';
+    document.getElementById('selfie-text').textContent = 'Ảnh đã chụp'; document.getElementById('selfie-badge').textContent = 'Chụp lại';
     document.getElementById('selfie-sub').textContent = 'Bấm để chụp lại nếu cần';
     updateSubmitBtn();
   } else if(_cameraTarget === 'don_nghi'){
@@ -2191,7 +2208,7 @@ function xuLyAnhChup(input){
       preview.src=state.selfieB64;preview.style.display='block';
       document.getElementById('selfie-icon').style.display='none';
       document.getElementById('selfie-btn').className='selfie-btn done';
-      document.getElementById('selfie-text').textContent='Ảnh đã chụp ✓';
+      document.getElementById('selfie-text').textContent='Ảnh đã chụp';document.getElementById('selfie-badge').textContent='Chụp lại';
       document.getElementById('selfie-sub').textContent='Bấm để chụp lại nếu cần';
       updateSubmitBtn();
     };
@@ -2216,9 +2233,9 @@ function updateSubmitBtn(){
   if(!state.loai) {setBtn('s-disabled','Chọn thời điểm chấm công');return;}
   if(!state.gpsOk){setBtn('s-disabled','Cần xác nhận vị trí GPS');return;}
   if(!state.selfieOk){setBtn('s-disabled','Cần chụp ảnh xác minh');return;}
-  setBtn('s-ready','XÁC NHẬN — '+state.loai.toUpperCase());
+  setBtn('s-ready','Xác nhận — '+state.loai, state.loai);
 }
-function setBtn(cls,txt){const b=document.getElementById('submit-btn');b.className='submit-btn '+cls;b.textContent=txt;}
+function setBtn(cls,txt,ic){const b=document.getElementById('submit-btn');b.className='submit-btn '+cls;b.textContent=txt;if(ic)b.insertAdjacentHTML('afterbegin',ccIcThaoTac(ic));b.setAttribute('aria-disabled',cls==='s-disabled'?'true':'false');}
 
 // [v11.3 CC-05] Handler khi user tick/bỏ tick checkbox Trưởng ca
 function onTruongCaChange(){
@@ -2250,7 +2267,7 @@ function _ccCountdownTick(){
       if (sub && state.gpsAcc != null) {
         const isWeak = state.gpsAcc > Number(_getSetting("cc.gps_weak_threshold_m", 100));
         const baseTxt = '±' + state.gpsAcc + 'm';
-        sub.innerHTML = baseTxt + ' · <span style="color:'+(left<=15?'#DC2626':'#D97706')+';font-weight:600">Còn ' + left + 's</span>';
+        sub.innerHTML = baseTxt + ' · <span class="ccx-dem'+(left<=15?' gap':'')+'">Còn ' + left + 's</span>';
       }
     }
   }
@@ -2259,7 +2276,7 @@ function _ccCountdownTick(){
     const left = Math.ceil((_ccFreshLimitMs() - (now - state.selfieCaptureTs)) / 1000);
     if (left > 0 && left <= 60) {
       const sub = document.getElementById('selfie-sub');
-      if (sub) sub.innerHTML = '<span style="color:'+(left<=15?'#DC2626':'#D97706')+';font-weight:600">Còn ' + left + 's trước khi hết hạn</span>';
+      if (sub) sub.innerHTML = '<span class="ccx-dem'+(left<=15?' gap':'')+'">Còn ' + left + 's trước khi hết hạn</span>';
     }
   }
 }
@@ -2274,7 +2291,7 @@ function _ccInvalidateStale(){
     const lbl = document.getElementById('gps-label'); if (lbl) lbl.textContent = 'Bấm để lấy vị trí';
     const sub = document.getElementById('gps-sub'); if (sub) sub.textContent = 'Đã quá ' + (_ccFreshLimitMs()/1000) + 's — cần lấy lại';
     const badge = document.getElementById('gps-badge'); if (badge) badge.textContent = 'Lấy lại';
-    const icon = document.getElementById('gps-icon'); if (icon) icon.textContent = '📍';
+    const icon = document.getElementById('gps-icon'); if (icon) icon.innerHTML = ccIcThaoTac('ghim');
     changed = true;
   }
   if (state.selfieOk && state.selfieCaptureTs && (now - state.selfieCaptureTs > _ccFreshLimitMs())) {
@@ -2284,6 +2301,7 @@ function _ccInvalidateStale(){
     const sIcon = document.getElementById('selfie-icon'); if (sIcon) sIcon.style.display = '';
     const sBtn = document.getElementById('selfie-btn'); if (sBtn) sBtn.className = 'selfie-btn';
     const sText = document.getElementById('selfie-text'); if (sText) sText.textContent = 'Chụp ảnh xác minh';
+    const sBdg = document.getElementById('selfie-badge'); if (sBdg) sBdg.textContent = 'Quét khuôn mặt';
     const sSub = document.getElementById('selfie-sub'); if (sSub) sSub.textContent = 'Đã quá ' + (_ccFreshLimitMs()/1000) + 's — cần chụp lại';
     changed = true;
   }
@@ -2443,7 +2461,7 @@ function _doSubmitFinal(){
   setBtn('s-loading', 'Đang chấm công...');
   const rb = document.getElementById('result-box');
   rb.style.display = 'block';
-  rb.className = 'result-box r-ok';
+  rb.className = 'result-box r-cho';
   rb.innerHTML = 'Đang gửi lên hệ thống, vui lòng đợi...';
 
   // [v12-P2] Gửi server qua Supabase Storage + RPC
@@ -2525,14 +2543,14 @@ function _doSubmitFinal(){
 
     // [v16.7] ĐÃ XÁC NHẬN từ server (idempotency_key chống ghi trùng) → giờ mới báo thành công
     const realTime = res.timestamp ? res.timestamp.substring(11,19) : nowStr;
-    setBtn('s-done', '✓ Đã chấm công thành công');
+    setBtn('s-done', 'Đã chấm công thành công', 'dung');
     try { if (typeof csSauChamCong === 'function') setTimeout(function(){ csSauChamCong(state.loai); }, 1800); } catch(e){}  // [v18.252] nhắc Chia sẻ bán hàng sau khi vào ca
     if (res.coLoiGPS){
       rb.className = 'result-box r-warn';
-      rb.innerHTML = '⚠ <strong>' + state.loai + '</strong> · Ngoài vùng (' + (res.khoangCach||preKhoangCach||'?') + 'm) · Đã cảnh báo QLNS';
+      rb.innerHTML = ccIcThaoTac(state.loai) + '<span><strong>' + state.loai + '</strong> · Ngoài vùng (' + (res.khoangCach||preKhoangCach||'?') + 'm) · Đã cảnh báo QLNS</span>';
     } else {
       rb.className = 'result-box r-ok';
-      rb.innerHTML = '✓ <strong>' + state.loai + '</strong> · ' + realTime;
+      rb.innerHTML = ccIcThaoTac(state.loai) + '<span><strong>' + state.loai + '</strong> · ' + realTime + '</span>';
     }
     // Thêm vào lịch sử local (giờ chắc chắn đã vào DB)
     const lbMap = {'Vào ca':'lb-v','Ra ca':'lb-r','Ra giữa ca':'lb-rg','Vào giữa ca':'lb-vg'};
@@ -2553,7 +2571,7 @@ function _doSubmitFinal(){
       const loiParts = [];
       if(res.coLoiGPS) loiParts.push('Sai vị trí (' + khoangCach + 'm)');
       if(res.coLoiThuTu) loiParts.push('Sai ca');
-      const title = '⚠️ ' + (loiParts.length ? loiParts.join(' + ') : 'Cần giải trình');
+      const title = (loiParts.length ? loiParts.join(' + ') : 'Cần giải trình');
       const subParts = [];
       if(res.coLoiGPS) subParts.push('Vị trí chấm công cách cửa hàng ' + khoangCach + 'm');
       if(res.coLoiThuTu) subParts.push('Chấm công không đúng trình tự ca');
@@ -2587,10 +2605,10 @@ function _ccChamThatBai(msg){
   if (rb){
     rb.style.display = 'block';
     rb.className = 'result-box r-warn';
-    rb.innerHTML = '✗ <strong>Chấm công CHƯA thành công</strong> · ' + (msg || 'Vui lòng chấm lại');
+    rb.innerHTML = ccIcThaoTac('sai') + '<span><strong>Chấm công CHƯA thành công</strong> · ' + (msg || 'Vui lòng chấm lại') + '</span>';
   }
   // [v18.249] Lỗi chặn thao tác → cửa sổ nổi (mức 3), thay thông báo nhỏ dễ bị bỏ qua
-  if (typeof nsHopLoi === 'function') nsHopLoi('Chấm công chưa thành công', (msg || 'Vui lòng chấm lại') + '\nDữ liệu chưa được ghi. Bấm XÁC NHẬN để chấm lại.');
+  if (typeof nsHopLoi === 'function') nsHopLoi('Chấm công chưa thành công', (msg || 'Vui lòng chấm lại') + '\nDữ liệu chưa được ghi. Bấm Xác nhận để chấm lại.');
   else showToast('✗ Chưa gửi được — vui lòng chấm lại', 'warn');
   updateSubmitBtn(); // dựng lại nút XÁC NHẬN để chấm lại
 }
@@ -2618,15 +2636,15 @@ function _ccHideAutoTc(ghiChu){
 // ─── TÓM TẮT CA ─────────────────────────────────────────────
 function hienTomTatCa(gioRaCa){
   const card=document.getElementById('summary-card'),rows=document.getElementById('summary-rows');
-  card.style.display='block';rows.innerHTML='<div style="font-size:12px;color:var(--text-m)">Đang tải...</div>';
+  card.style.display='block';rows.innerHTML='<div class="log-empty">Đang tải...</div>';
   document.getElementById('summary-total-val').textContent='--';
   // [v12-P2] Supabase RPC
   supa.rpc('fn_get_lich_su_hom_nay', { p_ma_nv: SESSION.ma }).then(({ data, error }) => {
     const ls = ((!error && Array.isArray(data)) ? data : []).filter(l => !_ccHideAutoTc(l.ghiChu));
-    if(!ls.length){rows.innerHTML='<div style="font-size:12px;color:var(--text-m)">Không có dữ liệu</div>';return;}
+    if(!ls.length){rows.innerHTML='<div class="log-empty">Không có dữ liệu</div>';return;}
     let html='',gioVao='',gioRaG='',tgRaNgoai=0;
     ls.forEach(l=>{
-      html+='<div class="summary-row"><span class="summary-label">'+l.loai+'</span><span class="summary-value">'+l.gio+'</span></div>';
+      html+='<div class="summary-row">'+ccIcThaoTac(l.loai)+'<span class="summary-label">'+l.loai+'</span><span class="summary-value">'+l.gio+'</span></div>';
       if(l.loai==='Vào ca')gioVao=l.gio;if(l.loai==='Ra giữa ca')gioRaG=l.gio;
       if(l.loai==='Vào giữa ca'&&gioRaG){tgRaNgoai+=toPhut(l.gio)-toPhut(gioRaG);gioRaG='';}
     });
@@ -2691,6 +2709,7 @@ function taiLichSu(){
 
 function renderLog(){
   const el=document.getElementById('log-list');
+  if(typeof tcUpdateHero==='function'){ try{ tcUpdateHero(); }catch(e){} }   // [v19] khối ca hôm nay hiện đúng "đang nghỉ giữa ca / đã ra ca"
   if(!logs.length){el.innerHTML='<div class="log-empty">Chưa có dữ liệu hôm nay.</div>';return;}
   el.innerHTML=logs.map((l,i)=>{
     const cbList = l.canhBaoList || [];
@@ -2726,7 +2745,7 @@ function renderLog(){
 
     let errRows='';
     if(logStatus === 'CHO'){
-      const loiLabels = cbCho.map(cb=>cb.loiType==='gps'?'Sai vị trí':cb.loiType==='ca'?'Sai ca':cb.loiType==='thieu'?'Thiếu Ra ca':'⚠ '+cb.loaiCB);
+      const loiLabels = cbCho.map(cb=>cb.loiType==='gps'?'Sai vị trí':cb.loiType==='ca'?'Sai ca':cb.loiType==='thieu'?'Thiếu Ra ca':cb.loaiCB);
       const tatCaDaGT = cbCho.every(cb => cb.daGiaiTrinh || !!cb.giaiTrinh);
       const giaiTrinhText = (cbCho.find(cb => cb.giaiTrinh) || {}).giaiTrinh || '';
       const loiDisplay = loiLabels.join(' · ');
@@ -2744,9 +2763,9 @@ function renderLog(){
       }
       errRows=`<div class="log-item-err"><span class="log-err-txt">${loiDisplay}: ${ghiChuShow}</span>${btn}</div>`;
     } else if(logStatus === 'TUCHOI'){
-      errRows='<div class="log-item-err"><span class="log-err-txt" style="color:var(--red)">✗ Giải trình bị từ chối</span></div>';
+      errRows='<div class="log-item-err"><span class="log-err-txt loi">Giải trình bị từ chối</span></div>';
     } else if(logStatus === 'DUYET'){
-      errRows='<div class="log-item-err"><span class="log-err-txt" style="color:var(--green-m)">✓ Đã được duyệt</span></div>';
+      errRows='<div class="log-item-err"><span class="log-err-txt dat">Đã được duyệt</span></div>';
     }
 
     // [v18.90] Nhãn CH theo TỪNG LOG (khớp id → ghi_chu/device_info của chính log; fallback ghiChu)
@@ -2756,10 +2775,9 @@ function renderLog(){
     const _chLog = (typeof _fmtChPerLog === 'function') ? _fmtChPerLog(l.tenCH, _teamLog) : l.tenCH;
     return `<div class="log-item">
       <div class="log-item-top">
-        <span class="log-badge ${l.lbcls}">${l.loai}</span>
-        <span class="log-time">${l.time}</span>
-        ${l.tenCH?`<span class="log-ch">· ${_chLog}</span>`:''}
-        ${isLoi?`<span class="log-st ${stCls}">${stTxt}</span>`:`<span class="log-st ls-ok">✓ Hợp lệ</span>`}
+        <span class="log-ic">${ccIcThaoTac(l.loai)}</span>
+        <span class="log-chu"><b>${l.loai}</b>${l.tenCH?`<span class="log-ch">${_chLog}</span>`:''}</span>
+        <span class="log-phai"><span class="log-time">${l.time}</span>${isLoi?`<span class="log-st ${stCls}">${stTxt}</span>`:`<span class="log-st ls-ok">Hợp lệ</span>`}</span>
       </div>
       ${errRows}
     </div>`;
@@ -4123,7 +4141,7 @@ function openGiaiTrinh(title,sub,ngay,ccId){
   const btn = document.getElementById('gt-btn');
   btn.disabled=true;
   btn.style.opacity='0.5';
-  btn.textContent='GỬI GIẢI TRÌNH';
+  btn.textContent='Gửi giải trình';
   document.querySelectorAll('.gt-opt').forEach(el=>el.classList.remove('sel'));
   document.getElementById('gt-modal').classList.add('show');
 }
@@ -4292,7 +4310,7 @@ function guiGiaiTrinh(){
   const coSua = (maChMoi || loaiMoi) && _gtCbId;
 
   const submitDone = (res, error) => {
-    btn.disabled=false;btn.textContent='GỬI GIẢI TRÌNH';
+    btn.disabled=false;btn.textContent='Gửi giải trình';
     if(!error && res && res.success){
       clearInterval(_gtTimerInterval);
       closeGiaiTrinh();
@@ -5124,7 +5142,7 @@ function onMapSearch(){
   if(!q){list.style.display='none';mapSearchResults=[];return;}
   mapSearchResults=CH_LIST.filter(ch=>ch.ma.nsCo(q)||ch.ten.nsCo(q)).slice(0,10);
   if(!mapSearchResults.length){list.style.display='none';return;}
-  list.innerHTML=mapSearchResults.map((ch,i)=>`<div class="map-suggest-item" data-idx="${i}"><span class="map-si-pin">📍</span><div><div class="map-si-main">${ch.ten}</div><div class="map-si-sub">${ch.ma}${ch.khuVuc?' · '+ch.khuVuc:''}</div></div></div>`).join('');
+  list.innerHTML=mapSearchResults.map((ch,i)=>`<div class="map-suggest-item" data-idx="${i}"><span class="map-si-pin">${ccIcThaoTac('ghim')}</span><div><div class="map-si-main">${ch.ten}</div><div class="map-si-sub">${ch.ma}${ch.khuVuc?' · '+ch.khuVuc:''}</div></div></div>`).join('');
   list.style.display='block';
 }
 function hideMapSuggest(){setTimeout(()=>{document.getElementById('map-suggest-list').style.display='none';},150);}
@@ -5142,7 +5160,7 @@ function chonCuaHangBanDo(ch){
   document.getElementById('map-store-name').textContent=ch.ten;
   document.getElementById('map-store-kv').textContent=ch.khuVuc||ch.ma;
   const diaChiEl=document.getElementById('map-store-diachi');
-  if(ch.diaChi){diaChiEl.innerHTML='<span class="map-store-diachi-pin">📍</span><span>'+ch.diaChi+'</span>';}
+  if(ch.diaChi){diaChiEl.innerHTML='<span class="map-store-diachi-pin">'+ccIcThaoTac('ghim')+'</span><span>'+ch.diaChi+'</span>';}
   else{diaChiEl.innerHTML='';}
   const bar=document.getElementById('map-distance-bar');bar.style.display='none';
   document.getElementById('map-result-card').style.display='block';
@@ -5196,11 +5214,11 @@ function renderNearby(){
     list=list.filter(ch=>ch.lat&&ch.lng).map(ch=>({...ch,dist:haversineMap(userLatLng.lat,userLatLng.lng,parseFloat(ch.lat),parseFloat(ch.lng))})).sort((a,b)=>a.dist-b.dist).slice(0,8);
   }else{list=list.slice(0,8);}
   const wrap=document.getElementById('map-nearby-wrap'),el=document.getElementById('map-nearby-list');
-  if(!list.length){el.innerHTML='<div style="padding:16px;font-size:13px;color:var(--text-m);text-align:center">Chưa có dữ liệu cửa hàng.</div>';wrap.style.display='block';return;}
+  if(!list.length){el.innerHTML='<div class="nsh-trong">Chưa có dữ liệu cửa hàng.</div>';wrap.style.display='block';return;}
   el.innerHTML=list.map(ch=>{
     const distTxt=ch.dist!=null?(ch.dist<1000?Math.round(ch.dist)+'m':(ch.dist/1000).toFixed(1)+'km'):'';
     const sub=ch.diaChi||ch.khuVuc||ch.ma;
-    return `<div class="map-nearby-item" onclick="chonCuaHangBanDo(${JSON.stringify(ch).replace(/"/g,'&quot;')})"><div class="map-nearby-pin">📍</div><div style="flex:1;min-width:0"><div class="map-nearby-name">${ch.ten}</div><div class="map-nearby-kv" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sub}${distTxt?' · <strong>'+distTxt+'</strong>':''}</div></div><div class="map-nearby-arrow">›</div></div>`;
+    return `<div class="map-nearby-item" onclick="chonCuaHangBanDo(${JSON.stringify(ch).replace(/"/g,'&quot;')})"><div class="map-nearby-pin">${ccIcThaoTac('ghim')}</div><div class="ccx-chu"><div class="map-nearby-name">${ch.ten}</div><div class="map-nearby-kv">${sub}</div></div>${distTxt?'<strong class="map-nearby-xa">'+distTxt+'</strong>':''}<div class="map-nearby-arrow">${ccIcThaoTac('toi')}</div></div>`;
   }).join('');
   wrap.style.display='block';
 }
