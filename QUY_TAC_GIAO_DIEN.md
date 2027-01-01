@@ -6,6 +6,8 @@ Một nguồn duy nhất: `css/50-he-thong.css` (biến + thành phần `.nsh-*`
 - Mọi luật trong `css/ns/*.css` bọc trong `@layer ns{ … }` và có `!important`. Luật !important trong lớp thắng mọi !important ngoài lớp → KHÔNG dùng `:not(#_)`, không nối ID, không sửa 40 tệp cũ. Trong cùng lớp thì độ cụ thể và thứ tự vẫn tính: tệp phân hệ nạp sau tệp chung.
 - Style viết thẳng `style="…!important"` trong JS/HTML vẫn thắng lớp → gặp thì bỏ khỏi JS.
 - Ưu tiên GẮN LỚP `.nsh-*` vào HTML/JS cũ (giữ nguyên lớp cũ, id, data-*, onclick vì logic bám vào) thay vì viết CSS mới. Chỉ viết CSS riêng khi khuôn chung không có.
+- Thẻ `<script src>` trong index.html LUÔN có `defer` (thiếu là tệp đó chạy trước cả 01-config → hỏng app). Tệp CSS cũ (01…40) chỉ bớt, không thêm.
+- Dọn rác sau mỗi đợt sửa: `python3 tools/don_css.py` (xem) → `--ghi` (ghi), chạy lại tới khi không giảm nữa; `node tools/quet_js.js .` (hàm chết) và `--thieu` (nút gọi hàm không tồn tại).
 - Màu, bo góc, khoảng cách: chỉ dùng biến (`--n-*`, `--chu*`, `--vien*`, `--dat/--cho/--loi`, `--bo-*`, `--le/--dem/--cach`). Không mã màu lẻ, trừ biểu đồ.
 
 ## 2. Màu
