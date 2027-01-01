@@ -121,6 +121,12 @@ body.ns18-shell .page.ns18 > *{min-width:0}
   body.ns18-shell #main-header .header-inner{max-width:none!important;padding:10px var(--le)!important}
   body.ns18-shell .cc-header-row{gap:10px!important}
 }
+/* iPhone mở từ biểu tượng [v19.4]: nền gốc navy để lớp mờ của iOS 26 (máy cài từ trước) ngả xanh navy chứ không trắng; nền sáng của trang chuyển sang <body> */
+html.ios-app{background:#0A1B3A!important;overscroll-behavior-y:none!important}
+html.ios-app body{isolation:isolate;min-height:100vh!important;min-height:100dvh!important;background:var(--nen)!important}
+/* máy cài từ trước (còn vùng đồng hồ đè lên app): hạ hàng tên + chuông khỏi tầm lớp mờ. Cài lại thì vùng này = 0 nên tự mất */
+html.ios26 body.ns18-shell #main-header{padding-top:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),20px))!important}
+html.ios26 :is(.cs-tc-dau,.set-header){padding-top:calc(10px + env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),20px))!important}
 /* ánh sáng nền đầu trang + trang mới hiện êm (chỉ độ mờ: không tạo khung chứa cho hộp position:fixed) */
 body.ns18-shell::before{content:"";position:fixed;inset:0 0 auto 0;height:340px;z-index:-1;pointer-events:none;background:radial-gradient(70% 100% at 78% 0%,rgba(59,125,196,.13),transparent 70%),linear-gradient(180deg,#E9F1FA 0%,rgba(244,247,251,0) 100%)}
 @keyframes nsHien{from{opacity:0}to{opacity:1}}

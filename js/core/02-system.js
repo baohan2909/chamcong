@@ -26,7 +26,7 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_mode': false,
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
-  'sys.cache_version': 'v19.3',
+  'sys.cache_version': 'v19.4',
   // [v10.85] Lịch ca
   'lc.cho_phep_tuan_hien_tai': false
 };

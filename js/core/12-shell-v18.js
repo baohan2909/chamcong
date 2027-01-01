@@ -215,7 +215,7 @@
   //    (nhóm chỉ có 1 mục thì thẻ mở thẳng mục đó).
   // dòng phụ của thẻ = các mục người đó THẬT SỰ có (không ghi mục họ không dùng được)
   function _moNhom(g) {
-    return g.muc.slice(0, 3).map(function (m, i) { var t = m.ngan || m.label; return i && t !== t.toUpperCase() ? t.charAt(0).toLowerCase() + t.slice(1) : t; }).join(', ');
+    return g.muc.slice(0, 3).map(function (m, i) { var t = m.ngan || m.label; t = i && t !== t.toUpperCase() ? t.charAt(0).toLowerCase() + t.slice(1) : t; return i && i === Math.min(g.muc.length, 3) - 1 ? t.replace(/ /g, '\u00a0') : t; }).join(', ');   // mục cuối dùng dấu cách cứng → không rớt lẻ một chữ xuống dòng
   }
   window.nsVeTrangChu = function () {
     var o = document.getElementById('hub-luoi'); if (!o || typeof SESSION === 'undefined' || !SESSION) return;

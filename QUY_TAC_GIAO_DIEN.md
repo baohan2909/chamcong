@@ -45,6 +45,7 @@ Tên trang 20 (PC 24)/800 · tên mục 16/800 · nội dung 14–14,5 · nhãn 
 - Trong khối CHỈ có tên trang, một dòng mô tả và tối đa 2 nút biểu tượng. Công tắc Quản lý / Của tôi, tab, số liệu, giờ ca… nằm NGOÀI khối.
 - Tên và mô tả vừa một hàng ở máy rộng 360. Không thêm nút Trang chủ ở đầu app (đã có ở thanh dưới).
 - KHÔNG hiệu ứng hiện dần/trượt cho trang hay khối này.
+- iOS 26+: không đặt thẻ `apple-mobile-web-app-status-bar-style`; giữ `#ns-mep` (mép cố định 12px, nền đặc) đứng đầu `<body>`; đầu app phải nền ĐẶC, không `backdrop-filter`. Thiếu một trong ba là iOS phủ lớp mờ lên vùng đồng hồ.
 
 ## 6. Không được có
 Vòng tròn/vòng cung/chấm trang trí trong băng đầu, màn đăng nhập, màn chờ · thẻ hay khối bên dưới trồi lên, đè lên băng đầu.
