@@ -148,12 +148,7 @@ function hdRenderPage(){
   root.innerHTML = h;
 }
 
-function hdZoom(src){
-  if(typeof nsXemAnh==='function'){ nsXemAnh([src],0); return; }   // [v18.249] bộ xem ảnh chung
-  var d=document.getElementById('hd-lb'); if(d) d.remove();
-  d=document.createElement('div'); d.id='hd-lb'; d.onclick=function(){ d.remove(); };
-  var i=new Image(); i.src=src; d.appendChild(i); document.body.appendChild(d);
-}
+function hdZoom(src){ nsXemAnh([src],0); }   // [v18.249] bộ xem ảnh chung
 
 // ─── MÀN SOẠN NỘI DUNG (admin) ───
 function hdOpenEditor(){

@@ -1477,14 +1477,7 @@ function bgSuVuDetailFlow(s){
   return `<div class="bgn-muc"><div class="bgn-nhan">Lộ trình xử lý</div>${bgMocDocHtml(steps.map(st=>({ lbl:st.lbl, who:st.who, t:st.t?bgFmtDateTimeShort(st.t):'' })))}</div>`;
 }
 
-window.bgSuVuLightbox = function(url){
-  if (typeof nsXemAnh === 'function') { nsXemAnh([url], 0); return; }   // [v18.249] bộ xem ảnh chung
-  let lb = document.getElementById('bgsv-lightbox');
-  if (!lb){ lb = document.createElement('div'); lb.id='bgsv-lightbox'; document.body.appendChild(lb); }
-  lb.style.cssText = 'position:fixed;inset:0;z-index:11000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
-  lb.onclick = function(){ lb.remove(); };
-  lb.innerHTML = `<img src="${escHtml(url)}" style="max-width:94vw;max-height:90vh;object-fit:contain;border-radius:8px">`;
-};
+window.bgSuVuLightbox = function(url){ nsXemAnh([url], 0); };   // [v18.249] bộ xem ảnh chung
 
 window.bgSuVuDetailPhanHoi = async function(id){
   const elN = document.getElementById('bgsv-ph-noidung');
@@ -1741,14 +1734,7 @@ window.bgSetTimelineMode = function(m){ bgTimelineMode = m; bgRenderTimelineMode
 window.bgSetTimelineCond = function(c){ bgTimelineCond = c; bgRenderTimelineMode(); };
 window.bgSetTimelineDay = function(d){ bgTimelineDay = d; bgRenderTimelineMode(); };
 
-window.bgViewImage = function(url){
-  if (typeof nsXemAnh === 'function') { nsXemAnh([url], 0); return; }   // [v18.249] bộ xem ảnh chung
-  const ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99999;display:flex;align-items:center;justify-content:center;cursor:pointer';
-  ov.onclick = ()=>ov.remove();
-  ov.innerHTML = `<img src="${url}" style="max-width:96%;max-height:96%;object-fit:contain;border-radius:6px">`;
-  document.body.appendChild(ov);
-};
+window.bgViewImage = function(url){ nsXemAnh([url], 0); };
 
 window.bgOpenBanGiaoDetail = async function(id){
   // Modal full-screen với loading

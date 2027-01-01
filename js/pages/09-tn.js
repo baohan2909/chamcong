@@ -580,7 +580,7 @@ function tnAdminRenderMain(){
     TC.moPhieu({p:'tn',on:hienAllEff,bat:'tnAdOpenAll('+(!hienAllEff)+')',st:tnOpenAllStatus(hienAllEff,den),dur:'tnAdDurChange',
       them:TC.o('Ngày chi lương','<input type="date" id="tn-ngaychi" class="nsh-o" value="'+_tnEsc((TN.adData.ngayChi||'').slice(0,10))+'" onchange="tnAdSetNgayChi(this.value)">')})+
     TC.loc('tn',TN.adSearch,TN.adCH,chSet,'tnAdApplyFilter')+
-    '<div id="tn-ad-tbl"></div>'+TC.xoa(TN.adKy,'tnAdClearResponses','tnAdClearData')+'<div id="tn-ad-thread"></div>';
+    '<div id="tn-ad-tbl"></div>'+TC.xoa(TN.adKy,'tnAdClearResponses','tnAdClearData');
   tnAdRenderTable();
   tnStartCountdown();
 }

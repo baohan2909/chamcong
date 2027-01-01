@@ -55,7 +55,6 @@ function _markLCChanged(ngay){
   const today = new Date().toISOString().substring(0,10);
   if (ngay > today) lcDaysChanged.add(ngay);
 }
-let _npCamB64={}; // base64 ảnh đơn theo ngày
 
 function moLichCa(){
   const now=new Date();
@@ -134,7 +133,6 @@ function taiLichCa(){
     };
     lcEdit={};
     lcDaysChanged = new Set();  // [v10.85] reset track changes mỗi khi load tuần mới
-    _npCamB64={};
     arr.forEach(ng=>{
       if(ng.daDangKy && ng.slots.length){
         const firstLoai=ng.slots[0].loai;

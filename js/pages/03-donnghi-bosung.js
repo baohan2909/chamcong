@@ -82,7 +82,6 @@ window.dycHoiLyDo=dycHoiLyDo;
 // ═══════════════════════════════════════════════════════════
 let _lcnvSubTab='lich'; // 'lich' | 'nghi'
 let _donCuaToi=null;
-let _dnAnhB64=null; // base64 ảnh đơn đang soạn
 
 function setLCNVSubTab(tab){
   _lcnvSubTab=tab;

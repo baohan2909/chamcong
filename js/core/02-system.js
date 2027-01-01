@@ -1688,8 +1688,7 @@ function setGpsErr(msg){document.getElementById('gps-btn').className='gps-btn er
 // [v12-FIX] Camera stream thực sự - không cho chọn từ thư viện
 let _cameraStream = null;
 let _cameraVideo = null;
-let _cameraTarget = 'cham_cong'; // 'cham_cong' | 'don_nghi' | 'lich_nghi'
-let _cameraNgay = '';
+let _cameraTarget = 'cham_cong';
 
 // Detect mobile
 function _isMobile(){
@@ -1951,16 +1950,6 @@ function chupAnhCamera(){
     document.getElementById('selfie-text').textContent = 'Ảnh đã chụp'; document.getElementById('selfie-badge').textContent = 'Chụp lại';
     document.getElementById('selfie-sub').textContent = 'Bấm để chụp lại nếu cần';
     updateSubmitBtn();
-  } else if(_cameraTarget === 'don_nghi'){
-    _dnAnhB64 = b64;
-    const prev = document.getElementById('dn-anh-preview');
-    if(prev){ prev.src = b64; prev.style.display = 'block'; }
-    const btn = document.getElementById('dn-anh-btn');
-    if(btn) btn.textContent = '✓ Đã đính kèm ảnh';
-  } else if(_cameraTarget === 'lich_nghi' && _cameraNgay){
-    _npCamB64[_cameraNgay] = b64;
-    const prev = document.getElementById('lcnghi-preview-' + _cameraNgay);
-    if(prev){ prev.src = b64; prev.style.display = 'block'; }
   }
 }
 
