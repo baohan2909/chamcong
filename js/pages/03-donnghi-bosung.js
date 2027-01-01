@@ -921,6 +921,7 @@ function taiDonNghiACC(){
   const isQLBH = _role.startsWith('QLBH');
   const isCH = _role === 'CUA_HANG';
   const showListView = isQL || isQLBH || isCH;
+  if(isCH){ document.getElementById('accdnp-ten').textContent='Đơn nghỉ phép'; document.getElementById('accdnp-mo').textContent='Xem đơn nghỉ tại cửa hàng'; }   // [v19] cùng chữ với mục trong menu cửa hàng
   document.getElementById('accdnp-qlns-filter').style.display = showListView ? '' : 'none';
   const listEl=document.getElementById('accdnp-list');
   _dycDangTai(listEl,'Đang tải đơn...');
