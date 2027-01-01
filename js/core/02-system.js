@@ -4872,11 +4872,11 @@ function renderNhanSu(){
       return `<div class="nsn-cb" id="cb-row-${cb.cbRowIdx}">
         <div class="nsn-cb-dau">
           ${_renderAvatar(cb.maNV, cb.tenNV, 40)}
-          <div class="nsh-dong-chu"><b>${escHtml(cb.tenNV)}</b><span>${[escHtml(cb.maNV),_nsNgayVN(cb.ngay),escHtml(cb.gio)].filter(Boolean).join(' · ')}</span></div>
+          <div class="nsh-dong-chu"><b>${escHtml(cb.tenNV)}</b><span>${escHtml(cb.maNV)}</span></div>
           <span class="nsh-nhan-tt ${daDaGT?'':'cho'}">${daDaGT?'Đã giải trình':'Chưa giải trình'}</span>
         </div>
         <div class="nsn-cb-than">
-          <div class="nsn-cb-loai">${escHtml(_nsHoa(cb.loaiCB))}${isRequireFix?'<i>Cần sửa giờ</i>':''}</div>
+          <div class="nsn-cb-loai"><b>${escHtml(_nsHoa(cb.loaiCB))}</b><span>${[_nsNgayVN(cb.ngay),escHtml(cb.gio)].filter(Boolean).join(' · ')}</span>${isRequireFix?'<i>Cần sửa giờ</i>':''}</div>
           ${noiDung?`<p>${escHtml(noiDung)}</p>`:''}
           ${daDaGT?`<p><b>Giải trình:</b> ${escHtml(cb.giaiTrinh)}</p>`:''}
         </div>
