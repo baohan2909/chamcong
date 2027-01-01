@@ -542,6 +542,36 @@ function duyetLichTuModal(qd){
 let _nsSubTab='nhansu'; // 'nhansu' | 'donnghi'
 let _dnpData=null;
 
+// [v19] PHẦN NHÌN trang Nhân sự — không đụng dữ liệu
+const _NSD_IC={
+  lich:'<path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M8 2v4M16 2v4"/>', dongHo:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  but:'<path d="M12 20h9M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/>', chon:'<path d="M20 6L9 17l-5-5"/>', x:'<path d="M18 6L6 18M6 6l12 12"/>', lui:'<path d="M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5"/>',
+  rac:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', nguoi:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  anh:'<path d="M21.400 11l-9.200 9.200a6 6 0 0 1-8.500-8.500l9.200-9.200a4 4 0 0 1 5.700 5.700l-9.200 9.200a2 2 0 0 1-2.900-2.900l8.500-8.400"/>', xuong:'<path d="M6 9l6 6 6-6"/>'
+};
+function _nsdIc(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+_NSD_IC[k]+'</svg>'; }
+function _nsdTrong(chu,ic){ return '<div class="nsh-trong">'+_nsdIc(ic||'lich')+chu+'</div>'; }
+// Đang tải: lần đầu hiện khung chờ; các lần sau GIỮ nội dung cũ, chỉ mờ đi → không nhấp nháy, không nhảy trang
+function _nsdTai(el,chu){ if(el.dataset.co==='1') el.classList.add('nsd-dang-tai'); else el.innerHTML='<div class="nsh-trong">'+(chu||'Đang tải...')+'</div>'; }
+function _nsdXong(el){ el.classList.remove('nsd-dang-tai'); el.dataset.co='1'; }
+function nsdMoLoc(nut){ const mo=nut.closest('.nsd-loc').classList.toggle('mo'); nut.setAttribute('aria-expanded',mo?'true':'false'); }
+// Số ô lọc đang dùng trong phần thu gọn (điện thoại) — để không quên là đang lọc
+function _nsdDemLoc(id){
+  const the=document.getElementById(id); if(!the) return;
+  let n=0; the.querySelectorAll('.nsd-them .nsh-o').forEach(o=>{ if(o.value && o.id!=='lsd-sort') n++; });
+  const i=the.querySelector('.nsd-nut-loc i'); if(i){ i.textContent=n; i.hidden=!n; }
+}
+function nsdDanhDauO(nut){ document.querySelectorAll('#nsd-o-loc > button').forEach(b=>b.classList.toggle('active',b===nut)); }
+// Hàng tab/chip dài hơn màn: mờ mép còn nội dung để biết là cuộn được
+function _nsdMep(el){ const d=el.scrollWidth-el.clientWidth; el.classList.toggle('con-trai',d>4&&el.scrollLeft>4); el.classList.toggle('con-phai',d>4&&el.scrollLeft<d-4); }
+function _nsdQuetMep(){ document.querySelectorAll('.nsd-cuon').forEach(_nsdMep); }
+document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('nsd-cuon')) _nsdMep(t); },true);
+function _nsdGiua(nut){ const h=nut.parentElement, a=nut.getBoundingClientRect(), b=h.getBoundingClientRect(); h.scrollBy({left:a.left-b.left-(b.width-a.width)/2,behavior:'smooth'}); }
+document.addEventListener('click',e=>{ const n=e.target&&e.target.closest&&e.target.closest('.nsd-cuon > button'); if(n) _nsdGiua(n); });
+window.addEventListener('resize',_nsdQuetMep);
+if(window.ResizeObserver) document.querySelectorAll('.nsd-cuon').forEach(el=>new ResizeObserver(()=>_nsdMep(el)).observe(el));
+if(window.MutationObserver) document.querySelectorAll('.nsd-cuon').forEach(el=>new MutationObserver(()=>_nsdMep(el)).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['style']}));
+
 function setNSSubTab(tab){
   _nsSubTab=tab;
   document.getElementById('nssub-nhansu').classList.toggle('active',tab==='nhansu');
@@ -562,6 +592,9 @@ function setNSSubTab(tab){
   // [v10.86] Panel Chuyển đổi mã
   const elCDMPanel = document.getElementById('ns-sub-chuyenma');
   if (elCDMPanel) elCDMPanel.style.display=tab==='chuyenma'?'':'none';
+  const _tabOn=document.getElementById('nssub-'+tab);   // [v19] đưa tab đang chọn vào giữa hàng tab
+  if(_tabOn) _nsdGiua(_tabOn);
+  document.querySelectorAll('#ns-sub-'+tab+' .nsd-cuon > .active').forEach(_nsdGiua);
   if(tab==='donnghi')taiDonNghiPhep();
   if(tab==='lichsu') taiLichSuDuyet();
   if(tab==='lichsucc') taiLichSuCC();
@@ -600,7 +633,7 @@ async function taiLichSuCC(){
   const el = document.getElementById('lscc-list');
   if (!el) return;
   const _mySeq = ++_lscReqSeq;   // [v18.106] đánh dấu lần tải này; lần tải sau sẽ tăng _lscReqSeq
-  el.innerHTML = '<div class="ns-empty">Đang tải...</div>';
+  _nsdTai(el); _nsdDemLoc('lscc-loc');
 
   if (!_lsdNVList && typeof _lsdLoadNVList === 'function') {
     await _lsdLoadNVList().catch(()=>{});
@@ -672,14 +705,15 @@ async function taiLichSuCC(){
       nsDatTb(document.getElementById('lscc-stat-auto'), _v(all.filter(_ccIsAuto).length), _sn);
     }
 
+    _nsdXong(el);
     if (!list.length) {
-      el.innerHTML = '<div class="ns-empty">' + (all.length ? 'Không có dòng nào khớp bộ lọc' : 'Không có log nào trong khoảng thời gian này') + '</div>';
+      el.innerHTML = _nsdTrong(all.length ? 'Không có dòng nào khớp bộ lọc' : 'Không có log nào trong khoảng thời gian này', 'dongHo');
       if (typeof _lscUpdateActiveCard === 'function') _lscUpdateActiveCard();
       return;
     }
     let warning = '';
     if (all.length >= MAX) {
-      warning = '<div style="background:#FEF3C7;color:#92400E;padding:10px 12px;border-radius:8px;margin-bottom:10px;font-size:12.5px;font-weight:600">Đạt ngưỡng ' + MAX.toLocaleString() + ' dòng. Thu hẹp khoảng ngày để xem đầy đủ.</div>';
+      warning = '<div class="nsh-bao cho nsd-bao-trong">Đạt ngưỡng ' + MAX.toLocaleString() + ' dòng. Thu hẹp khoảng ngày để xem đầy đủ.</div>';
     }
 
     const nvMap = {};
@@ -698,37 +732,33 @@ async function taiLichSuCC(){
     const _renderCCItem = (r, allowLive) => {
       const gio = r.thoi_gian ? new Date(r.thoi_gian).toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}) : '--:--';
       let xnBadge;
-      if (_ccIsHopLe(r.xac_nhan)) {
-        xnBadge = '<span style="background:#DCFCE7;color:#15803D;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600">HỢP LỆ</span>';
-      } else {
+      if (_ccIsHopLe(r.xac_nhan)) xnBadge = '<span class="nsh-nhan-tt dat">Hợp lệ</span>';
+      else {
         const u = r.xac_nhan ? r.xac_nhan.toString().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
-        const isStandard = /KHONG_?HOP_?LE/.test(u);
-        const extra = isStandard ? '' : ` <span style="background:#FECACA;color:#7F1D1D;padding:1px 5px;border-radius:3px;font-size:9px;font-weight:600;margin-left:3px" title="Giá trị xac_nhan thật">${escHtml(r.xac_nhan || 'NULL')}</span>`;
-        xnBadge = `<span style="background:#FEE2E2;color:#B91C1C;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600">KHÔNG HỢP LỆ</span>${extra}`;
+        const extra = /KHONG_?HOP_?LE/.test(u) ? '' : `<span class="nsh-nhan-tt mo" title="Giá trị xac_nhan thật">${escHtml(r.xac_nhan || 'NULL')}</span>`;
+        xnBadge = `<span class="nsh-nhan-tt loi">Không hợp lệ</span>${extra}`;
       }
       const ttoBadge = !allowLive ? ''
-        : (r.trang_thai_o === 'DANG_LAM_VIEC'
-          ? '<span style="background:#DBEAFE;color:#1E40AF;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;margin-left:4px">ĐANG LV</span>'
-          : (r.trang_thai_o === 'RA_GIUA_CA' ? '<span style="background:#FEF3C7;color:#92400E;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;margin-left:4px">RA GIỮA</span>' : ''));
-      const autoTag = _ccIsAuto(r)
-        ? ' <span style="background:#F0FDFA;color:#0F766E;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:600">AUTO</span>' : '';
+        : (r.trang_thai_o === 'DANG_LAM_VIEC' ? '<span class="nsh-nhan-tt">Đang làm việc</span>'
+          : (r.trang_thai_o === 'RA_GIUA_CA' ? '<span class="nsh-nhan-tt cho">Ra giữa ca</span>' : ''));
+      const autoTag = _ccIsAuto(r) ? ' <i class="nsd-the-nho">Tự động</i>' : '';
       // [#5] Nhãn đội/cơ động theo CHÍNH log này — log thường tại CH chỉ hiện tên CH
       const _teamName = _logSaleTeamName(r);
       let tenCH;
       if (/đội\s*sale/i.test(r.ten_ch_snapshot || '')) {
-        tenCH = `<span style="color:#0F766E;font-weight:600">${escHtml(r.ten_ch_snapshot || '')}</span>`;
+        tenCH = `<span class="nsd-doi">${escHtml(r.ten_ch_snapshot || '')}</span>`;
       } else if (_teamName && r.ten_ch_snapshot) {
-        tenCH = `<span style="color:#0F766E;font-weight:600">${escHtml(_teamName)}</span> - ${escHtml(r.ten_ch_snapshot)}`;
+        tenCH = `<span class="nsd-doi">${escHtml(_teamName)}</span> - ${escHtml(r.ten_ch_snapshot)}`;
       } else {
         tenCH = escHtml(r.ten_ch_snapshot || '');
       }
       return `
-        <div class="lscc-item">
-          <div class="lscc-item-main">
-            <div class="lscc-item-line"><strong>${loaiLabel[r.loai] || r.loai}</strong> <b>${gio}</b>${autoTag} · ${tenCH}</div>
-            ${r.ghi_chu ? `<div class="lsd-card-noidung" style="margin-top:4px">${escHtml(r.ghi_chu)}</div>` : ''}
+        <div class="nsd-muc">
+          <div class="nsd-muc-dau">
+            <div class="nsd-muc-chu"><div class="nsd-muc-ten"><b>${loaiLabel[r.loai] || r.loai} ${gio}</b>${autoTag} · ${tenCH}</div></div>
+            <div class="nsd-muc-tt">${xnBadge}${ttoBadge}</div>
           </div>
-          <div class="lscc-item-badges">${xnBadge}${ttoBadge}</div>
+          ${r.ghi_chu ? `<div class="nsd-muc-nd">${escHtml(r.ghi_chu)}</div>` : ''}
         </div>`;
     };
 
@@ -754,36 +784,33 @@ async function taiLichSuCC(){
       const loaiCount = {};
       items.forEach(r => { const l = loaiLabel[r.loai] || r.loai || '—'; loaiCount[l] = (loaiCount[l] || 0) + 1; });
       const chips = Object.keys(loaiCount).map(l =>
-        `<span class="lsd-gchip">${escHtml(l)}${loaiCount[l] > 1 ? ' ×' + loaiCount[l] : ''}</span>`).join('');
+        `<span class="nsd-chip-loai">${escHtml(l)}${loaiCount[l] > 1 ? ' ×' + loaiCount[l] : ''}</span>`).join('');
       const gBadge = nKHL > 0
-        ? `<span class="lsd-gbadge lsd-gbadge-no">${nKHL} không hợp lệ</span>`
-        : `<span class="lsd-gbadge lsd-gbadge-ok">Hợp lệ</span>`;
+        ? `<span class="nsh-nhan-tt loi">${nKHL} không hợp lệ</span>`
+        : `<span class="nsh-nhan-tt dat">Hợp lệ</span>`;
       const nv2 = nvMap[maNV];
       const avatarUrl = nv2 && nv2.avatar ? nv2.avatar : '';
       const initial = (tenNV || maNV || '?').trim().charAt(0).toUpperCase();
       const avatarHtml = (avatarUrl && !(window._avatarHong && window._avatarHong.has(avatarUrl)))
-        ? `<img class="lscc-avatar" src="${escHtml(avatarUrl)}" alt="" onerror="_avHong(this)"><div class="lscc-avatar lscc-avatar-fallback" style="display:none">${escHtml(initial)}</div>`
-        : `<div class="lscc-avatar lscc-avatar-fallback">${escHtml(initial)}</div>`;
+        ? `<img src="${escHtml(avatarUrl)}" alt="" onerror="_avHong(this)"><div style="display:none">${escHtml(initial)}</div>`
+        : `<div>${escHtml(initial)}</div>`;
       const gid = 'lscg_' + k.replace(/[^a-zA-Z0-9]/g, '_');
       const gAction = _isAdminCC
-        ? `<div class="lsd-group-actions"><button class="lsd-btn-mini lsd-btn-sua" onclick="event.stopPropagation();adm2OpenSuaLog('${maNV}','${ngay}','')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Sửa lịch ngày này</button></div>`
+        ? `<div class="nsd-nhom-nut"><button type="button" class="nsh-nut nho phu" onclick="event.stopPropagation();adm2OpenSuaLog('${maNV}','${ngay}','')">${_nsdIc('but')}Sửa lịch ngày này</button></div>`
         : '';
       return `
-      <div class="lsd-group lscc-group" id="${gid}_wrap">
-        <div class="lsd-group-head" onclick="_lsdToggleGroup('${gid}')">
-          <div class="lscc-avatar-wrap">${avatarHtml}</div>
-          <div class="lsd-group-main">
-            <div class="lsd-group-name">${escHtml(tenNV)} <span class="lsd-group-nv">${escHtml(maNV)}</span></div>
-            <div class="lsd-group-meta">${ngayFmt} · ${total} lần chấm</div>
-            <div class="lsd-group-chips">${chips}</div>
+      <div class="nsd-nhom" id="${gid}_wrap">
+        <div class="nsd-nhom-dau" role="button" tabindex="0" aria-expanded="false" onclick="_lsdToggleGroup('${gid}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();_lsdToggleGroup('${gid}')}">
+          <div class="nsd-av">${avatarHtml}</div><div class="nsd-nhom-chu">
+            <div class="nsd-nhom-ten">${escHtml(tenNV)} <span>${escHtml(maNV)}</span></div>
+            <div class="nsd-nhom-phu">${ngayFmt} · ${total} lần chấm</div>
           </div>
-          <div class="lsd-group-right">
-            ${gBadge}
-            <svg class="lsd-group-caret" id="${gid}_caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
+          <div class="nsd-nhom-loai">${chips}</div>
+          ${gBadge}
+          <svg class="nsh-mui nsd-mui" id="${gid}_caret" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_NSD_IC.xuong}</svg>
         </div>
         ${gAction}
-        <div class="lsd-group-body" id="${gid}_body" style="display:none">
+        <div class="nsd-nhom-than" id="${gid}_body" style="display:none">
           ${items.map((r, _i) => _renderCCItem(r, _i === 0 && ngay === _todayStr)).join('')}
         </div>
       </div>`;
@@ -791,7 +818,7 @@ async function taiLichSuCC(){
     if (typeof _lscUpdateActiveCard === 'function') _lscUpdateActiveCard();
   } catch (e) {
     if (_mySeq !== _lscReqSeq) return;   // [v18.106] lỗi của lần tải cũ → không ghi đè kết quả mới
-    el.innerHTML = `<div class="ns-empty" style="color:#DC2626">Lỗi: ${escHtml(e.message)}</div>`;
+    _nsdXong(el); el.innerHTML = nsLoiHtml(e.message, 'taiLichSuCC()');
   }
 }
 
@@ -887,16 +914,14 @@ async function openAdminThemLog(opts) {
     const nv = window._adminNVList.find(n => n.ma_nv === opts.maNV);
     nvInp.value = nv ? `${nv.ho_ten} (${opts.maNV})` : opts.maNV;
     nvInp.disabled = (opts.mode === 'add_log'); // Không cho đổi NV trong mod sửa lịch
-    nvInp.style.background = nvInp.disabled ? '#F1F5F9' : '#fff';
   } else {
-    nvHid.value = ''; nvInp.value = ''; nvInp.disabled = false; nvInp.style.background = '#fff';
+    nvHid.value = ''; nvInp.value = ''; nvInp.disabled = false;
   }
 
   // Set ngày
   const ngayInp = document.getElementById('atl-ngay');
   ngayInp.value = opts.ngay || _toDateStr(new Date());
   ngayInp.disabled = (opts.mode === 'add_log');
-  ngayInp.style.background = ngayInp.disabled ? '#F1F5F9' : '#fff';
 
   // Reset các field khác
   document.getElementById('atl-gio').value = '08:00';
@@ -932,11 +957,9 @@ function atlShowNVSug() {
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(n =>
-    `<div onmousedown="event.preventDefault();atlPickNV('${n.ma_nv}', \`${(n.ho_ten||'').replace(/`/g,"'")}\`)"
-         style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
-         onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${(n.ho_ten || '').replace(/</g,'&lt;')}</div>
-      <div style="font-size:10.5px;color:#64748B;margin-top:2px">${n.ma_nv}${n.ma_ch_mac_dinh ? ' · ' + n.ma_ch_mac_dinh : ''}</div>
+    `<div onmousedown="event.preventDefault();atlPickNV('${n.ma_nv}', \`${(n.ho_ten||'').replace(/`/g,"'")}\`)" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${(n.ho_ten || '').replace(/</g,'&lt;')}</div>
+      <div class="nsd-gy-phu">${n.ma_nv}${n.ma_ch_mac_dinh ? ' · ' + n.ma_ch_mac_dinh : ''}</div>
     </div>`
   ).join('');
   sug.style.display = 'block';
@@ -969,12 +992,10 @@ function atlShowCHSug() {
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
     const isDoi = (typeof _laViTriDiDong === 'function') ? _laViTriDiDong(ch.ten_ch || '', ch.ma_ch || '') : /đội\s*sale/i.test(ch.ten_ch || '');  // [v18.14] nhận cả Cơ Động (CODONG)
-    const tagHtml = isDoi ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>` : '';
-    return `<div onmousedown="event.preventDefault();atlPickCH('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
-         style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
-         onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${(ch.ten_ch || '').replace(/</g,'&lt;')}${tagHtml}</div>
-      <div style="font-size:10.5px;color:#64748B;margin-top:2px">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
+    const tagHtml = isDoi ? `<i class="nsd-the-nho">Di động</i>` : '';
+    return `<div onmousedown="event.preventDefault();atlPickCH('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${(ch.ten_ch || '').replace(/</g,'&lt;')}${tagHtml}</div>
+      <div class="nsd-gy-phu">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
     </div>`;
   }).join('');
   sug.style.display = 'block';
@@ -1017,11 +1038,9 @@ function atlShowCHThucSug() {
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch =>
-    `<div onmousedown="event.preventDefault();atlPickCHThuc('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
-         style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
-         onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${(ch.ten_ch || '').replace(/</g,'&lt;')}</div>
-      <div style="font-size:10.5px;color:#64748B;margin-top:2px">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
+    `<div onmousedown="event.preventDefault();atlPickCHThuc('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${(ch.ten_ch || '').replace(/</g,'&lt;')}</div>
+      <div class="nsd-gy-phu">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
     </div>`
   ).join('');
   sug.style.display = 'block';
@@ -1146,6 +1165,7 @@ function _lsdToggleGroup(gid){
   const open = body.style.display !== 'none';
   body.style.display = open ? 'none' : '';
   if (caret) caret.style.transform = open ? '' : 'rotate(180deg)';
+  const wrap = document.getElementById(gid + '_wrap'); if (wrap) { wrap.classList.toggle('mo', !open); const h = wrap.firstElementChild; if (h) h.setAttribute('aria-expanded', open ? 'false' : 'true'); }
 }
 
 // [v13.98] Duyệt cả nhóm (mọi cảnh báo chờ duyệt của 1 NV trong 1 ngày)
@@ -1191,7 +1211,6 @@ async function adm2DuyetNhom(maNV, ngay){
 //   Nguồn: gio_cong_ngay_ch có ly_do_khong_hop_le='THIEU_RA' — KHÁC canh_bao (không có gì để duyệt),
 //   nên render danh sách riêng, chỉ đọc. RPC fn_get_thieu_ra_ca (SECURITY DEFINER + grant anon).
 async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
-  listEl.style.opacity = '1';  // nhánh return sớm → tự khôi phục opacity (taiLichSuDuyet đã hạ 0.45 khi reload)
   try {
     // Thiếu ra ca chỉ tính tới hôm qua (hôm nay ca chưa kết thúc)
     const _hqua = new Date(Date.now() - 86400000).toISOString().substring(0,10);
@@ -1213,7 +1232,7 @@ async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
     const badge = document.getElementById('lsd-badge'); if (badge) badge.style.display='none';
 
     if (!list.length) {
-      listEl.innerHTML = '<div class="ns-empty" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;color:#94A3B8;font-size:13px"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Không có ca nào quên ra trong khoảng này</span></div>';
+      listEl.innerHTML = _nsdTrong('Không có ca nào quên ra trong khoảng này', 'dongHo');
       return;
     }
     const isAdmin = SESSION && (SESSION.vaiTro==='QLNS' || SESSION.vaiTro==='ADMIN');
@@ -1221,36 +1240,29 @@ async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
       const p = (r.ngay||'').split('-');
       const ngayFmt = p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : (r.ngay||'');
       const suaBtn = isAdmin
-        ? `<div class="lsd-card-actions"><button class="lsd-btn-mini lsd-btn-sua" onclick="adm2OpenSuaLog('${escHtml(r.ma_nv||'')}','${escHtml(r.ngay||'')}','')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Sửa lịch (thêm giờ ra)</button></div>`
+        ? `<div class="nsd-nhom-nut"><button type="button" class="nsh-nut nho phu" onclick="adm2OpenSuaLog('${escHtml(r.ma_nv||'')}','${escHtml(r.ngay||'')}','')">${_nsdIc('but')}Sửa lịch (thêm giờ ra)</button></div>`
         : '';
-      return `<div class="lsd-card">
-        <div class="lsd-card-head">
-          <div style="flex:1;min-width:0">
-            <div class="lsd-card-name">${escHtml(r.ten_nv||r.ma_nv||'')}</div>
-            <div class="lsd-card-meta"><strong style="color:#C2410C">Quên ra ca</strong> · ${ngayFmt}${r.gio_vao?` · vào ${escHtml(r.gio_vao)}`:''} · ${escHtml(r.ten_ch||r.ma_ch||'')}</div>
-            <div class="lsd-card-noidung">Nhân viên chưa bấm ra ca — hệ thống chưa ghi nhận giờ ra.</div>
+      return `<div class="nsd-nhom">
+        <div class="nsd-nhom-dau tinh">
+          <div class="nsd-nhom-chu">
+            <div class="nsd-nhom-ten">${escHtml(r.ten_nv||r.ma_nv||'')} <span>${escHtml(r.ten_nv?(r.ma_nv||''):'')}</span></div>
+            <div class="nsd-nhom-phu">Quên ra ca · ${ngayFmt}${r.gio_vao?` · vào ${escHtml(r.gio_vao)}`:''} · ${escHtml(r.ten_ch||r.ma_ch||'')}</div>
+            <div class="nsd-nhom-phu">Nhân viên chưa bấm ra ca — hệ thống chưa ghi nhận giờ ra.</div>
           </div>
-          <span class="lsd-badge lsd-badge-no"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>THIẾU RA</span>
+          <span class="nsh-nhan-tt loi">Thiếu ra</span>
         </div>
         ${suaBtn}
       </div>`;
     }).join('');
   } catch(e) {
-    listEl.innerHTML = '<div class="ns-empty" style="color:#DC2626;padding:30px;text-align:center">Lỗi tải "Thiếu ca": ' + escHtml((e&&e.message)||'') + '<br><span style="color:#94A3B8;font-size:12px">Nếu báo thiếu hàm fn_get_thieu_ra_ca → cần chạy SQL tạo RPC.</span></div>';
+    listEl.innerHTML = nsLoiHtml((e&&e.message)||'', 'taiLichSuDuyet()');
   }
 }
 
 async function taiLichSuDuyet(){
   const listEl = document.getElementById('lsd-list');
   if (!listEl) return;
-  // [v10.85] Smooth loading: không clear DOM, chỉ giảm opacity
-  const isFirstLoad = !listEl.querySelector('.lsd-card');
-  if (isFirstLoad) {
-    listEl.innerHTML = '<div class="ns-empty" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:30px;color:#94A3B8;font-size:13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1s linear infinite"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg><span>Đang tải...</span></div>';
-  } else {
-    listEl.style.opacity = '0.45';
-    listEl.style.transition = 'opacity .15s';
-  }
+  _nsdTai(listEl); _nsdDemLoc('lsd-loc');   // [v19] tải lại giữ danh sách cũ
 
   const today = new Date().toISOString().substring(0,10);
   const ago30 = new Date(Date.now() - 30*86400000).toISOString().substring(0,10);
@@ -1315,7 +1327,7 @@ async function taiLichSuDuyet(){
       p_q: q || null, p_limit: 1000, p_ma_ch: maCH
     });
     if (error || !data) {
-      listEl.innerHTML = nsLoiHtml('Lỗi tải: ' + ((error?.message || 'không có dữ liệu')));
+      listEl.innerHTML = nsLoiHtml('Lỗi tải: ' + ((error?.message || 'không có dữ liệu')), 'taiLichSuDuyet()');
       return;
     }
 
@@ -1422,7 +1434,7 @@ async function taiLichSuDuyet(){
     _lsdUpdateActiveStat(tt);
 
     if (!list.length) {
-      listEl.innerHTML = '<div class="ns-empty" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;color:#94A3B8;font-size:13px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Không có lịch sử duyệt phù hợp</span></div>';
+      listEl.innerHTML = _nsdTrong('Không có lịch sử duyệt phù hợp', 'dongHo');
       return;
     }
 
@@ -1473,58 +1485,34 @@ async function taiLichSuDuyet(){
       const dtDuyet = r.thoiGianDuyet ? new Date(r.thoiGianDuyet) : null;
       const gioDuyet = dtDuyet ? (pad(dtDuyet.getDate())+'/'+pad(dtDuyet.getMonth()+1)+' '+pad(dtDuyet.getHours())+':'+pad(dtDuyet.getMinutes())) : '';
 
-      let ttBadge;
-      if (r.trangThai === 'DA_DUYET') {
-        ttBadge = '<span class="lsd-badge lsd-badge-ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>DUYỆT</span>';
-      } else if (r.trangThai === 'TU_CHOI') {
-        ttBadge = '<span class="lsd-badge lsd-badge-no"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>TỪ CHỐI</span>';
-      } else {
-        ttBadge = '<span class="lsd-badge lsd-badge-wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>CHỜ DUYỆT</span>';
-      }
+      const ttBadge = r.trangThai === 'DA_DUYET' ? '<span class="nsh-nhan-tt dat">Đã duyệt</span>'
+        : r.trangThai === 'TU_CHOI' ? '<span class="nsh-nhan-tt loi">Từ chối</span>' : '<span class="nsh-nhan-tt cho">Chờ duyệt</span>';
       const isRequireFix = (r.loaiCB === 'SAI CA' || r.loaiCB === 'THIẾU CA');
-      const badgeFix = isRequireFix ? '<span class="lsd-badge-fix">CẦN SỬA GIỜ</span>' : '';
-      const noiDung = r.noiDung ? `<div class="lsd-card-noidung">${escHtml(r.noiDung)}</div>` : '';
+      const badgeFix = isRequireFix ? '<i class="nsd-the-nho cho">Cần sửa giờ</i>' : '';
       const isPending = (r.trangThai === 'CHO_DUYET' || r.trangThai === 'CHUA_GIAI_TRINH' || r.trangThai === 'DA_GIAI_TRINH');
       const isDuyetRoi = (r.trangThai === 'DA_DUYET' || r.trangThai === 'TU_CHOI');
       const isAdmin = SESSION && (SESSION.vaiTro==='QLNS' || SESSION.vaiTro==='ADMIN');
       // [v10.85 V#1] Cho phép sửa lịch CHO MỌI loại + MỌI trạng thái (sau duyệt vẫn sửa được)
-      const suaLichBtn = isAdmin
-        ? `<button class="lsd-btn-mini lsd-btn-sua" onclick="adm2OpenSuaLog('${r.maNV||r.ma_nv||''}','${r.ngay||''}','${r.id||''}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Sửa lịch</button>` : '';
-      const datLaiBtn = (isAdmin && isDuyetRoi)
-        ? `<button class="lsd-btn-mini" style="background:#F3F4F6;color:#374151;border:1px solid #D1D5DB" onclick="adm2RevertCanhBao('${r.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:3px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Đặt lại</button>` : '';
+      const suaLichBtn = isAdmin ? `<button type="button" class="nsh-nut nho phu" onclick="adm2OpenSuaLog('${r.maNV||r.ma_nv||''}','${r.ngay||''}','${r.id||''}')">${_nsdIc('but')}Sửa lịch</button>` : '';
+      const datLaiBtn = (isAdmin && isDuyetRoi) ? `<button type="button" class="nsh-nut nho phu" onclick="adm2RevertCanhBao('${r.id}')">${_nsdIc('lui')}Đặt lại</button>` : '';
       const actionBtn = isAdmin
-        ? `<div class="lsd-card-actions">
-             ${suaLichBtn}
-             ${isPending ? `<button class="lsd-btn-mini lsd-btn-duyet" onclick="adm2DuyetCanhBao('${r.id}','${r.loaiCB||''}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Duyệt</button>
-             <button class="lsd-btn-mini lsd-btn-tuchoi" onclick="adm2TuChoiCanhBao('${r.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Từ chối</button>` : ''}
-             ${datLaiBtn}
-           </div>`
+        ? `<div class="nsd-nhom-nut trong">${suaLichBtn}${isPending ? `<button type="button" class="nsh-nut nho nguy-phu" onclick="adm2TuChoiCanhBao('${r.id}')">${_nsdIc('x')}Từ chối</button><button type="button" class="nsh-nut nho " onclick="adm2DuyetCanhBao('${r.id}','${r.loaiCB||''}')">${_nsdIc('chon')}Duyệt</button>` : ''}${datLaiBtn}</div>`
         : '';
-      const giaiTrinhBlock = r.giaiTrinh
-        ? `<div class="lsd-quote lsd-quote-giai"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><div><strong style="color:#92400E">Giải trình:</strong> ${escHtml(r.giaiTrinh)}</div></div>`
-        : '';
-      const ghiChuBlock = r.ghiChuDuyet
-        ? `<div class="lsd-quote lsd-quote-ghi"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div><strong>Ghi chú QLNS:</strong> ${escHtml(r.ghiChuDuyet)}</div></div>`
-        : '';
+      const nguoi = [r.nguoiDuyet ? 'Người duyệt: <b>' + escHtml(r.nguoiDuyet) + '</b>' : '', gioDuyet].filter(Boolean).join(' · ');
 
       return `
-      <div class="lsd-card">
-        <div class="lsd-card-head">
-          <div style="flex:1;min-width:0">
-            <div class="lsd-card-name">${escHtml(r.tenNV||r.maNV)}</div>
-            <div class="lsd-card-meta">
-              <strong>${escHtml(_loaiTxt)}</strong>${badgeFix} · ${ngayFmt} ${r.gioCham||''} · ${_fmtChVoiDoiSale(r.maNV||r.ma_nv, r.tenCH, r.ngay)}
-            </div>
-            ${noiDung}
+      <div class="nsd-muc">
+        <div class="nsd-muc-dau">
+          <div class="nsd-muc-chu">
+            <div class="nsd-muc-ten"><b class="nsd-hoa">${escHtml(_loaiTxt)}</b>${badgeFix}</div>
+            <div class="nsd-nhom-phu">${ngayFmt} ${r.gioCham||''} · ${_fmtChVoiDoiSale(r.maNV||r.ma_nv, r.tenCH, r.ngay)}</div>
           </div>
-          ${ttBadge}
+          <div class="nsd-muc-tt">${ttBadge}</div>
         </div>
-        ${giaiTrinhBlock}
-        ${ghiChuBlock}
-        <div class="lsd-card-foot">
-          <span>${r.nguoiDuyet ? 'Người duyệt: <strong>'+escHtml(r.nguoiDuyet)+'</strong>' : ''}</span>
-          <span>${gioDuyet}</span>
-        </div>
+        ${r.noiDung ? `<div class="nsd-muc-nd">${escHtml(r.noiDung)}</div>` : ''}
+        ${r.giaiTrinh ? `<div class="nsd-muc-nd"><b>Giải trình:</b> ${escHtml(r.giaiTrinh)}</div>` : ''}
+        ${r.ghiChuDuyet ? `<div class="nsd-muc-nd"><b>Ghi chú QLNS:</b> ${escHtml(r.ghiChuDuyet)}</div>` : ''}
+        ${nguoi ? `<div class="nsd-nhom-phu">${nguoi}</div>` : ''}
         ${actionBtn}
       </div>`;
     };
@@ -1551,48 +1539,43 @@ async function taiLichSuDuyet(){
       const loaiCount = {};
       items.forEach(r => { const l = r.loaiCB || '—'; loaiCount[l] = (loaiCount[l] || 0) + 1; });
       const chips = Object.keys(loaiCount).map(l =>
-        `<span class="lsd-gchip">${escHtml(l)}${loaiCount[l] > 1 ? ' ×' + loaiCount[l] : ''}</span>`).join('');
+        `<span class="nsd-chip-loai">${escHtml(l)}${loaiCount[l] > 1 ? ' ×' + loaiCount[l] : ''}</span>`).join('');
       // Trạng thái tổng của nhóm
       const nPend = items.filter(_isPendCB).length;
       const nDuyet = items.filter(r => r.trangThai === 'DA_DUYET').length;
       const nTuChoi = items.filter(r => r.trangThai === 'TU_CHOI').length;
       const total = items.length;
       let gBadge;
-      if (nPend > 0) gBadge = `<span class="lsd-gbadge lsd-gbadge-wait">${nPend} chờ duyệt</span>`;
-      else if (nTuChoi === total) gBadge = `<span class="lsd-gbadge lsd-gbadge-no">Đã từ chối</span>`;
-      else if (nTuChoi > 0) gBadge = `<span class="lsd-gbadge lsd-gbadge-ok">Đã xử lý</span>`;
-      else gBadge = `<span class="lsd-gbadge lsd-gbadge-ok">Đã duyệt</span>`;
+      if (nPend > 0) gBadge = `<span class="nsh-nhan-tt cho">${nPend} chờ duyệt</span>`;
+      else if (nTuChoi === total) gBadge = `<span class="nsh-nhan-tt loi">Đã từ chối</span>`;
+      else if (nTuChoi > 0) gBadge = `<span class="nsh-nhan-tt dat">Đã xử lý</span>`;
+      else gBadge = `<span class="nsh-nhan-tt dat">Đã duyệt</span>`;
       const gid = 'lsdg_' + k.replace(/[^a-zA-Z0-9]/g, '_');
       // Nút cấp nhóm (chỉ khi còn cảnh báo chờ duyệt)
       const gActions = (_isAdminG && nPend > 0) ? `
-        <div class="lsd-group-actions">
-          <button class="lsd-btn-mini lsd-btn-sua" onclick="event.stopPropagation();adm2OpenSuaLog('${maNV}','${ngay}','${r0.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Sửa lịch</button>
-          <button class="lsd-btn-mini lsd-btn-duyet" onclick="event.stopPropagation();adm2DuyetNhom('${maNV}','${ngay}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Duyệt nhóm</button>
-        </div>` : '';
+        <div class="nsd-nhom-nut"><button type="button" class="nsh-nut nho phu" onclick="event.stopPropagation();adm2OpenSuaLog('${maNV}','${ngay}','${r0.id}')">${_nsdIc('but')}Sửa lịch</button><button type="button" class="nsh-nut nho " onclick="event.stopPropagation();adm2DuyetNhom('${maNV}','${ngay}')">${_nsdIc('chon')}Duyệt nhóm</button></div>` : '';
       return `
-      <div class="lsd-group" id="${gid}_wrap">
-        <div class="lsd-group-head" onclick="_lsdToggleGroup('${gid}')">
-          <div class="lsd-group-main">
-            <div class="lsd-group-name">${escHtml(tenNV)} <span class="lsd-group-nv">${escHtml(maNV)}</span></div>
-            <div class="lsd-group-meta">${ngayFmt} · ${total} cảnh báo</div>
-            <div class="lsd-group-chips">${chips}</div>
+      <div class="nsd-nhom" id="${gid}_wrap">
+        <div class="nsd-nhom-dau" role="button" tabindex="0" aria-expanded="false" onclick="_lsdToggleGroup('${gid}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();_lsdToggleGroup('${gid}')}">
+          <div class="nsd-nhom-chu">
+            <div class="nsd-nhom-ten">${escHtml(tenNV)} <span>${escHtml(maNV)}</span></div>
+            <div class="nsd-nhom-phu">${ngayFmt} · ${total} cảnh báo</div>
           </div>
-          <div class="lsd-group-right">
-            ${gBadge}
-            <svg class="lsd-group-caret" id="${gid}_caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
+          <div class="nsd-nhom-loai">${chips}</div>
+          ${gBadge}
+          <svg class="nsh-mui nsd-mui" id="${gid}_caret" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_NSD_IC.xuong}</svg>
         </div>
         ${gActions}
-        <div class="lsd-group-body" id="${gid}_body" style="display:none">
+        <div class="nsd-nhom-than" id="${gid}_body" style="display:none">
           ${items.map(_renderCBItem).join('')}
         </div>
       </div>`;
     }).join('');
-    // [v10.85] Reset opacity sau khi render thành công
-    listEl.style.opacity = '1';
   } catch(e) {
-    listEl.innerHTML = '<div class="ns-empty" style="color:#DC2626">Lỗi: '+escHtml(e.message)+'</div>';
-    listEl.style.opacity = '1';
+    listEl.innerHTML = nsLoiHtml(e.message, 'taiLichSuDuyet()');
+  } finally {
+    if (listEl.dataset.co !== '1' && _nsSubTab === 'lichsu') { const _t = document.getElementById('nssub-lichsu'); if (_t) _nsdGiua(_t); }   // số đếm vừa hiện làm tab dài ra
+    _nsdXong(listEl);
   }
 }
 
@@ -1617,21 +1600,21 @@ function _fmtChVoiDoiSale(maNV, tenCH, ngay, maCH) {
   if (!tenCH) return '';
   // Bản ghi này TẠI Đội SALE → tô nguyên tên
   if (/đội\s*sale/i.test(tenCH)) {
-    return `<span style="color:#0F766E;font-weight:600">${escHtml(tenCH)}</span>`;
+    return `<span class="nsd-doi">${escHtml(tenCH)}</span>`;
   }
   // [FIX] Có mã CH + map theo CH → chỉ ca CH này thực sự chấm đội sale mới gắn nhãn
   if (maCH && ngay && window._doiSaleMapByCH) {
     const doi = window._doiSaleMapByCH[maNV + ':' + ngay + ':' + maCH];
-    if (doi) return `<span style="color:#0F766E;font-weight:600">${escHtml(doi)}</span> - ${escHtml(tenCH)}`;
+    if (doi) return `<span class="nsd-doi">${escHtml(doi)}</span> - ${escHtml(tenCH)}`;
     return escHtml(tenCH);   // ca này KHÔNG phải đội sale → tên thường (không lây cả ngày)
   }
   // (Call site cũ không truyền mã CH) — map cả ngày, rồi fallback NV cố định
   if (ngay && window._doiSaleMap) {
     const doi = window._doiSaleMap[maNV + ':' + ngay];
-    if (doi) return `<span style="color:#0F766E;font-weight:600">${escHtml(doi)}</span> - ${escHtml(tenCH)}`;
+    if (doi) return `<span class="nsd-doi">${escHtml(doi)}</span> - ${escHtml(tenCH)}`;
   }
   const doi = _getDoiSaleNV(maNV);
-  if (doi) return `<span style="color:#0F766E;font-weight:600">${escHtml(doi)}</span> - ${escHtml(tenCH)}`;
+  if (doi) return `<span class="nsd-doi">${escHtml(doi)}</span> - ${escHtml(tenCH)}`;
   return escHtml(tenCH);
 }
 
@@ -1658,8 +1641,8 @@ function _nhanDoiSaleLog(row){
 // [v18.90] Dựng nhãn CH per-log: Đội SALE trực tiếp → xanh; cơ động/sale hỗ trợ → "Đội X - CH"; thường → chỉ CH
 function _fmtChPerLog(tenCH, teamName){
   if (!tenCH) return '';
-  if (/đội\s*sale/i.test(tenCH)) return `<span style="color:#0F766E;font-weight:600">${escHtml(tenCH)}</span>`;
-  if (teamName) return `<span style="color:#0F766E;font-weight:600">${escHtml(teamName)}</span> - ${escHtml(tenCH)}`;
+  if (/đội\s*sale/i.test(tenCH)) return `<span class="nsd-doi">${escHtml(tenCH)}</span>`;
+  if (teamName) return `<span class="nsd-doi">${escHtml(teamName)}</span> - ${escHtml(tenCH)}`;
   return escHtml(tenCH);
 }
 if (typeof window !== 'undefined') { window._nhanDoiSaleLog = _nhanDoiSaleLog; window._fmtChPerLog = _fmtChPerLog; }
@@ -1825,11 +1808,9 @@ async function lsdShowNVSuggest(){
   }
   if (!matched.length){ sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(nv =>
-    `<div onmousedown="event.preventDefault();lsdPickNV('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}')"
-       style="padding:8px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${nv.ten_nv || ''}</div>
-      <div style="font-size:10.5px;color:#64748B">${nv.ma_nv || ''}${nv.role && nv.role!=='NV' ? ' · '+nv.role : ''}</div>
+    `<div onmousedown="event.preventDefault();lsdPickNV('${nv.ma_nv}','${(nv.ten_nv||'').replace(/'/g,"\\'")}')" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${nv.ten_nv || ''}</div>
+      <div class="nsd-gy-phu">${nv.ma_nv || ''}${nv.role && nv.role!=='NV' ? ' · '+nv.role : ''}</div>
     </div>`
   ).join('');
   sug.style.display = 'block';
@@ -1864,11 +1845,9 @@ function lsdShowCHSuggest(){
   ).slice(0, 10);
   if (!matched.length){ sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch =>
-    `<div onmousedown="event.preventDefault();lsdPickCH('${ch.ma}','${(ch.ten||'').replace(/'/g,"\\'")}')"
-       style="padding:8px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${ch.ten || ''}</div>
-      <div style="font-size:10.5px;color:#64748B">${ch.ma || ''}</div>
+    `<div onmousedown="event.preventDefault();lsdPickCH('${ch.ma}','${(ch.ten||'').replace(/'/g,"\\'")}')" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${ch.ten || ''}</div>
+      <div class="nsd-gy-phu">${ch.ma || ''}</div>
     </div>`
   ).join('');
   sug.style.display = 'block';
@@ -1904,11 +1883,9 @@ async function lsdShowNDSuggest(){
   ).slice(0, 10);
   if (!matched.length){ sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ql =>
-    `<div onmousedown="event.preventDefault();lsdPickND('${ql.ma_ql}','${(ql.ho_ten||'').replace(/'/g,"\\'")}')"
-       style="padding:8px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #F1F5F9"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${ql.ho_ten || ''}</div>
-      <div style="font-size:10.5px;color:#64748B">${ql.ma_ql || ''} · ${ql.role || ''}</div>
+    `<div onmousedown="event.preventDefault();lsdPickND('${ql.ma_ql}','${(ql.ho_ten||'').replace(/'/g,"\\'")}')" class="nsd-gy-dong">
+      <div class="nsd-gy-ten">${ql.ho_ten || ''}</div>
+      <div class="nsd-gy-phu">${ql.ma_ql || ''} · ${ql.role || ''}</div>
     </div>`
   ).join('');
   sug.style.display = 'block';
@@ -1983,7 +1960,8 @@ function taiDonNghiPhep(keepScroll){
   if(!listEl)return;
   // [fix request 3] giữ vị trí cuộn khi reload sau khi duyệt → KHÔNG nhảy lên đầu
   const _sy = keepScroll ? window.scrollY : null;
-  listEl.innerHTML='<div class="dnp-empty">Đang tải đơn...</div>';
+  if(listEl.dataset.co==='1') listEl.classList.add('nsd-dang-tai');   // [v19] tải lại giữ danh sách cũ
+  else listEl.innerHTML='<div class="nsh-ds"><div class="nsh-trong">Đang tải đơn...</div></div>';
   const tt=document.getElementById('dnp-f-tt')?.value||'';
   const q=document.getElementById('dnp-f-search')?.value?.trim()||'';
   const [dnpTu,dnpDen]=_getDNPRange();
@@ -1996,7 +1974,8 @@ function taiDonNghiPhep(keepScroll){
     p_q: q || null,
     p_ma_ch: _maCHFilter
   }).then(({ data: res, error }) => {
-    if(error || !res){listEl.innerHTML=nsLoiHtml('Lỗi tải.');return;}
+    _nsdXong(listEl);
+    if(error || !res){listEl.innerHTML=nsLoiHtml('Lỗi tải.','taiDonNghiPhep()');return;}
     // Adapt RPC → Apps Script format
     let ds = res.danhSach || [];
     // [v18.139] Ẩn đơn của NV có phân quyền khỏi tài khoản cửa hàng
@@ -2033,7 +2012,7 @@ function taiDonNghiPhep(keepScroll){
     _capNhatBadgeNS(tongCanXuLy);
     renderDonNghiPhep();
     if(_sy!=null){ requestAnimationFrame(()=>{ try{window.scrollTo(0,_sy);}catch(e){} }); }
-  }).catch((e)=>{listEl.innerHTML='<div class="dnp-empty">Lỗi: '+(e.message||e)+'</div>';});
+  }).catch((e)=>{_nsdXong(listEl);listEl.innerHTML=nsLoiHtml(e.message||e,'taiDonNghiPhep()');});
 }
 
 // [req4a] Hướng sắp xếp danh sách đơn nghỉ theo NGÀY (mới/cũ). Đổi chỉ vẽ lại (không tải lại → không nhảy đầu).
@@ -2044,7 +2023,11 @@ function renderDonNghiPhep(){
   if(!_dnpData||!listEl)return;
   // [v10.85 YC#5] Gộp đơn nghỉ liên tục của cùng NV
   const dsDon = _dnpData.dsDon || [];
-  if(!dsDon.length){listEl.innerHTML='<div class="dnp-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Không có đơn nào.</div>';return;}
+  if(!dsDon.length){
+    listEl.innerHTML='<div class="nsh-ds">'+_nsdTrong('Không có đơn nào.')+'</div>';
+    const _bb=document.getElementById('dnp-bulk-bar'); if(_bb) _bb.style.display='none';
+    return;
+  }
   // Sort theo maNV + ngayNghi
   const sorted = [...dsDon].sort((a,b)=>{
     if(a.maNV !== b.maNV) return a.maNV.localeCompare(b.maNV);
@@ -2111,53 +2094,44 @@ function renderDonNghiPhep(){
     const soDon = groupsInDay.length;
     const soCho = groupsInDay.filter(g => g.trangThai === 'Chờ duyệt').length;
     const itemsHtml = groupsInDay.map(g => {
-      const badgeCls = g.trangThai==='Đã duyệt'?'dnpb-da':g.trangThai==='Từ chối'?'dnpb-tc':'dnpb-cho';
+      const badgeCls = g.trangThai==='Đã duyệt'?'dat':g.trangThai==='Từ chối'?'loi':'cho';
       const lyDoTxt = g.lyDo || '';
       const linkAnh = g.anhUrl || '';
       // [v18.100] Ngày NV tạo/gửi đơn lên hệ thống
-      const ngayTaoInfo = g.createdAt ? (function(){ try{ const _d=new Date(g.createdAt); if(isNaN(_d)) return ''; return '<div style="font-size:11px;color:var(--text-m);margin-top:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Gửi đơn: '+pad(_d.getDate())+'/'+pad(_d.getMonth()+1)+'/'+_d.getFullYear()+' '+pad(_d.getHours())+':'+pad(_d.getMinutes())+'</div>'; }catch(e){ return ''; } })() : '';
+      let guiLuc = '';
+      if (g.createdAt) { const _d=new Date(g.createdAt); if(!isNaN(_d)) guiLuc = 'Gửi đơn: '+pad(_d.getDate())+'/'+pad(_d.getMonth()+1)+'/'+_d.getFullYear()+' '+pad(_d.getHours())+':'+pad(_d.getMinutes()); }
       const timeLabel = g.soNgay === 1
         ? fmtNgay2(g.ngayBatDau)
-        : `<span style="color:#0F6E56;font-weight:600">${fmtNgay2(g.ngayBatDau)} → ${fmtNgay2(g.ngayKetThuc)}</span> <span style="background:#E0F2F1;color:#0F6E56;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-left:4px">${g.soNgay} ngày</span>`;
+        : `${fmtNgay2(g.ngayBatDau)} → ${fmtNgay2(g.ngayKetThuc)} <i class="nsd-the-nho">${g.soNgay} ngày</i>`;
       const ids = g.danhSach.map(x => x.id).filter(Boolean);
       // [v18.213] Nút XÓA đơn (đơn sai / NV không nghỉ nữa) — ADMIN/QLNS, mọi trạng thái; cửa hàng không thấy.
       const _laCH_ = (typeof _laCuaHang==='function'&&_laCuaHang());
       const _canQL_ = !_laCH_ && (typeof _canQuanLyNS!=='function' || _canQuanLyNS());
       const _duyetBtns = (g.trangThai === 'Chờ duyệt' && !_laCH_) ?
-          `<button class="dnp-btn-ok" onclick="duyetGopDonNghi('${ids.join(',')}','Đã duyệt')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><polyline points="20 6 9 17 4 12"/></svg>Duyệt${g.soNgay>1?' cả '+g.soNgay+' ngày':''}</button>
-          <button class="dnp-btn-no" onclick="duyetGopDonNghi('${ids.join(',')}','Từ chối')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Từ chối</button>` : '';
+          `<button type="button" class="nsh-nut nho nguy-phu" onclick="duyetGopDonNghi('${ids.join(',')}','Từ chối')">${_nsdIc('x')}Từ chối</button><button type="button" class="nsh-nut nho " onclick="duyetGopDonNghi('${ids.join(',')}','Đã duyệt')">${_nsdIc('chon')}Duyệt${g.soNgay>1?' cả '+g.soNgay+' ngày':''}</button>` : '';
       const _xoaBtn = _canQL_ ?
-          `<button class="dnp-btn-xoa" onclick="xoaDonNghi('${ids.join(',')}')" title="Xóa đơn (đơn sai hoặc NV không nghỉ nữa) — không hoàn tác" style="background:#fff;color:#B91C1C;border:1px solid #FCA5A5;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Xóa</button>` : '';
-      const actionsHtml = (_duyetBtns || _xoaBtn) ? `<div class="dnp-actions" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${_duyetBtns}${_xoaBtn}</div>` : '';
-      const qlnsNote = g.ghiChuQLNS ? `<div class="dnp-qlns-note">${g.ghiChuQLNS}</div>` : '';
-      const nguoiDuyetInfo = (g.trangThai!=='Chờ duyệt' && g.nguoiDuyet)
-        ? `<div style="font-size:11px;color:var(--text-m);margin-top:5px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Người duyệt: ${g.nguoiDuyet}</div>` : '';
-      return `<div class="dnp-item" style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:12px;margin-bottom:8px">
-        <div class="dnp-item-top" style="display:flex;align-items:flex-start;gap:10px">
+          `<button type="button" class="nsh-nut nho phu nsd-xoa" onclick="xoaDonNghi('${ids.join(',')}')" title="Xóa đơn (đơn sai hoặc NV không nghỉ nữa) — không hoàn tác">${_nsdIc('rac')}Xóa</button>` : '';
+      const nguoiDuyetInfo = (g.trangThai!=='Chờ duyệt' && g.nguoiDuyet) ? 'Người duyệt: '+g.nguoiDuyet : '';
+      return `<div class="dnp-item nsd-don">
+        <div class="nsd-don-nguoi">
           ${_renderAvatar(g.maNV, g.tenNV, 40)}
-          <div class="dnp-info" style="flex:1;min-width:0">
-            <div class="dnp-name" style="font-size:14px;font-weight:600;color:#0F172A">${g.tenNV} <span style="font-size:11px;font-weight:400;color:var(--text-m)">${g.maNV}</span></div>
-            <div style="font-size:12.5px;color:#334155;margin-top:4px">${timeLabel}</div>
-            <div class="dnp-sub" style="font-size:11.5px;color:var(--text-m);margin-top:3px">${g.cuaHang || g.khuVuc || ''}</div>
+          <div class="nsd-nhom-chu">
+            <div class="nsd-nhom-ten">${g.tenNV} <span>${g.maNV}</span></div>
+            <div class="nsd-don-ngay">${timeLabel}</div>
+            <div class="nsd-nhom-phu">${g.cuaHang || g.khuVuc || ''}</div>
           </div>
-          <span class="dnp-badge ${badgeCls}">${g.trangThai}</span>
         </div>
-        ${lyDoTxt?`<div class="dnp-lydo" style="margin-top:8px"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${ngayTaoInfo}
-        ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Xem ảnh</div>`:''}
-        ${nguoiDuyetInfo}
-        ${qlnsNote}
-        ${actionsHtml}
+        <span class="nsh-nhan-tt ${badgeCls}">${g.trangThai}</span>
+        <div class="nsd-don-ly">
+          ${lyDoTxt?`<div class="nsd-muc-nd"><b>Lý do:</b> ${lyDoTxt}</div>`:''}
+          ${g.ghiChuQLNS?`<div class="nsd-muc-nd"><b>Ghi chú QLNS:</b> ${g.ghiChuQLNS}</div>`:''}
+          <div class="nsd-nhom-phu">${[guiLuc,nguoiDuyetInfo].filter(Boolean).join(' · ')}</div>
+        </div>
+        <div class="nsd-nhom-nut trong">${linkAnh?`<button type="button" class="nsh-nut nho phu" onclick="nsMoAnh('${linkAnh}')">${_nsdIc('anh')}Xem ảnh</button>`:''}${_xoaBtn}${_duyetBtns}</div>
       </div>`;
     }).join('');
-    return `<div class="dnp-day-group">
-      <div class="dnp-day-head" style="display:flex;align-items:center;gap:8px;padding:8px 4px 8px 4px;font-size:13px;font-weight:600;color:#0F172A">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span style="flex:1">${ngayHeader}</span>
-        <span style="font-size:11.5px;font-weight:600;color:#64748B">${soDon} đơn${soCho>0?' · <span style="color:#F59E0B">'+soCho+' chờ</span>':''}</span>
-      </div>
-      ${itemsHtml}
-    </div>`;
+    return `<div class="nsh-muc nsd-ngay"><h3>${ngayHeader}</h3><span class="nsh-muc-phu">${soDon} đơn${soCho>0?' · <b>'+soCho+' chờ</b>':''}</span></div>
+    <div class="nsh-ds">${itemsHtml}</div>`;
   }).join('');
   // [v10.8] Toggle bulk bar theo số đơn Chờ duyệt
   const soCho = (_dnpData.dsDon||[]).filter(d=>d.trangThai==='Chờ duyệt').length;

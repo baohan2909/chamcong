@@ -292,87 +292,50 @@ html.dang-mo #ns-cho{display:flex}
 
 <!-- [v10.85] MODAL ADMIN — THÊM LOG (z-index 10001 > 9999 modal Sửa lịch, không bị ẩn) -->
 <!-- onmousedown track: chỉ đóng nếu mousedown BẮT ĐẦU ở background (tránh bug drag select text từ input ra ngoài) -->
-<div id="admin-themlog-modal" class="ns-hop-phu" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:10001;align-items:center;justify-content:center;padding:14px"
+<div id="admin-themlog-modal" class="nsh-nen" style="display:none;z-index:10001"
      onmousedown="window._atlBgMd=(event.target===this)"
      onclick="if(event.target===this && window._atlBgMd)dongAdminThemLog()">
-  <div style="background:#fff;width:100%;max-width:440px;border-radius:14px;padding:18px 18px 16px;max-height:92vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
-      <div style="font-size:17px;font-weight:800;color:#0F172A">+ Thêm log chấm công</div>
-      <button class="ns-hop-x" aria-label="Đóng" onclick="dongAdminThemLog()" style="background:none;border:none;font-size:22px;color:#94A3B8;cursor:pointer;line-height:1;padding:0">×</button>
-    </div>
-    <div id="atl-context" style="font-size:12px;color:#6B7280;margin-bottom:14px"></div>
-
-    <div style="margin-bottom:10px">
-      <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px">Nhân viên</label>
-      <div style="position:relative">
-        <input type="text" id="atl-nv-inp" placeholder="Gõ mã hoặc tên NV..." autocomplete="off"
-               oninput="atlOnNVInput()" onfocus="atlShowNVSug()" onblur="atlHideNVSug()"
-               style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;background:#fff;box-sizing:border-box">
+  <div class="nsh-hop" role="dialog" aria-modal="true" aria-label="Thêm log chấm công">
+    <div class="nsh-hop-dau"><h3>Thêm log chấm công</h3><button type="button" class="nsh-icon" aria-label="Đóng" onclick="dongAdminThemLog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <div class="nsh-hop-than">
+      <div id="atl-context" class="nsh-bao"></div>
+      <div class="nsh-truong nsd-neo"><label for="atl-nv-inp">Nhân viên</label>
+        <input type="text" id="atl-nv-inp" class="nsh-o" placeholder="Gõ mã hoặc tên NV..." autocomplete="off" oninput="atlOnNVInput()" onfocus="atlShowNVSug()" onblur="atlHideNVSug()">
         <input type="hidden" id="atl-nv">
-        <div id="atl-nv-sug" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.12);margin-top:4px;max-height:240px;overflow-y:auto;z-index:10"></div>
+        <div id="atl-nv-sug" class="nsd-gy" style="display:none"></div>
       </div>
-    </div>
-
-    <div style="display:flex;gap:8px;margin-bottom:10px">
-      <div style="flex:1">
-        <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px">Ngày</label>
-        <input type="date" id="atl-ngay" style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;box-sizing:border-box">
+      <div class="nsd-hai">
+        <div class="nsh-truong"><label for="atl-ngay">Ngày</label><input type="date" id="atl-ngay" class="nsh-o"></div>
+        <div class="nsh-truong"><label for="atl-gio">Giờ</label><input type="time" id="atl-gio" class="nsh-o"></div>
       </div>
-      <div style="flex:1">
-        <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px">Giờ</label>
-        <input type="time" id="atl-gio" style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;box-sizing:border-box">
+      <div class="nsh-truong"><label for="atl-loai">Loại ca</label>
+        <select id="atl-loai" class="nsh-o">
+          <option value="VAO_CA">Vào ca</option>
+          <option value="RA_GIUA_CA">Ra giữa ca</option>
+          <option value="VAO_GIUA_CA">Vào giữa ca</option>
+          <option value="RA_CA">Ra ca</option>
+        </select>
       </div>
-    </div>
-
-    <div style="margin-bottom:10px">
-      <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px">Loại ca</label>
-      <select id="atl-loai" style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;background:#fff;box-sizing:border-box">
-        <option value="VAO_CA">Vào ca</option>
-        <option value="RA_GIUA_CA">Ra giữa ca</option>
-        <option value="VAO_GIUA_CA">Vào giữa ca</option>
-        <option value="RA_CA">Ra ca</option>
-      </select>
-    </div>
-
-    <div style="margin-bottom:10px">
-      <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px">Cửa hàng / Đội SALE</label>
-      <div style="position:relative">
-        <input type="text" id="atl-ch-inp" placeholder="Gõ mã CH, tên CH hoặc Đội SALE..." autocomplete="off"
-               oninput="atlOnCHInput()" onfocus="atlShowCHSug()" onblur="atlHideCHSug()"
-               style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;background:#fff;box-sizing:border-box">
+      <div class="nsh-truong nsd-neo"><label for="atl-ch-inp">Cửa hàng / Đội SALE</label>
+        <input type="text" id="atl-ch-inp" class="nsh-o" placeholder="Gõ mã CH, tên CH hoặc Đội SALE..." autocomplete="off" oninput="atlOnCHInput()" onfocus="atlShowCHSug()" onblur="atlHideCHSug()">
         <input type="hidden" id="atl-ch">
-        <div id="atl-ch-sug" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.12);margin-top:4px;max-height:240px;overflow-y:auto;z-index:10"></div>
+        <div id="atl-ch-sug" class="nsd-gy" style="display:none"></div>
       </div>
-    </div>
-
-    <!-- [v10.85] Khi chọn Đội SALE: hiện thêm field CH thực mà NV đang hỗ trợ -->
-    <div id="atl-chthuc-wrap" style="display:none;margin-bottom:10px;padding:10px 12px;background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:8px">
-      <label style="display:block;font-size:11px;font-weight:600;color:#115E59;margin-bottom:4px">
-        Cửa hàng NV đang hỗ trợ <span style="color:#DC2626">*</span>
-      </label>
-      <div style="position:relative">
-        <input type="text" id="atl-chthuc-inp" placeholder="Gõ mã CH hoặc tên CH thực tế..." autocomplete="off"
-               oninput="atlOnCHThucInput()" onfocus="atlShowCHThucSug()" onblur="atlHideCHThucSug()"
-               style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;background:#fff;box-sizing:border-box">
+      <!-- [v10.85] Chọn Đội SALE → hiện thêm ô CH thực mà NV đang hỗ trợ -->
+      <div id="atl-chthuc-wrap" style="display:none">
+      <div class="nsh-truong nsd-neo"><label for="atl-chthuc-inp">Cửa hàng NV đang hỗ trợ <em>*</em></label>
+        <input type="text" id="atl-chthuc-inp" class="nsh-o" placeholder="Gõ mã CH hoặc tên CH thực tế..." autocomplete="off" oninput="atlOnCHThucInput()" onfocus="atlShowCHThucSug()" onblur="atlHideCHThucSug()">
         <input type="hidden" id="atl-chthuc">
-        <div id="atl-chthuc-sug" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.12);margin-top:4px;max-height:240px;overflow-y:auto;z-index:10"></div>
+        <div id="atl-chthuc-sug" class="nsd-gy" style="display:none"></div>
+        <small>NV thuộc Đội SALE → chấm tại CH thực tế. Tên hiển thị sẽ là "<b>Đội SALE - CH thực tế</b>".</small>
       </div>
-      <div style="font-size:11px;color:#0F766E;margin-top:5px;line-height:1.4">
-        NV thuộc Đội SALE → chấm tại CH thực tế. Tên hiển thị sẽ là "<b>Đội SALE - CH thực tế</b>".
       </div>
+      <div class="nsh-truong"><label for="atl-lydo">Lý do (audit log)</label><input type="text" id="atl-lydo" class="nsh-o" placeholder="VD: Bổ sung log thiếu, NV quên chấm..."></div>
+      <div id="atl-err" class="nsh-bao loi" style="display:none"></div>
     </div>
-
-    <div style="margin-bottom:12px">
-      <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px">Lý do (audit log)</label>
-      <input type="text" id="atl-lydo" placeholder="VD: Bổ sung log thiếu, NV quên chấm..."
-             style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;box-sizing:border-box">
-    </div>
-
-    <div id="atl-err" style="display:none;color:#DC2626;font-size:12px;margin-bottom:8px;padding:8px 10px;background:#FEF2F2;border-radius:6px"></div>
-
-    <div style="display:flex;gap:8px">
-      <button onclick="dongAdminThemLog()" style="flex:1;padding:12px;background:#F3F4F6;color:#374151;border:none;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer">Hủy</button>
-      <button onclick="atlConfirm()" style="flex:2;padding:12px;background:#0F6E56;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer">+ Thêm log</button>
+    <div class="nsh-hop-chan">
+      <button type="button" class="nsh-nut phu" onclick="dongAdminThemLog()">Hủy</button>
+      <button type="button" class="nsh-nut" onclick="atlConfirm()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Thêm log</span></button>
     </div>
   </div>
 </div>
@@ -415,23 +378,17 @@ html.dang-mo #ns-cho{display:flex}
 
 <!-- MODAL CHI TIẾT GIẢI TRÌNH (QLNS) -->
 <div id="ns-detail-modal" onclick="if(event.target===this)closeNsDetail()">
-  <div class="ns-detail-box">
-    <div class="ns-d-handle"></div>
-    <div class="ns-d-head">
-      <div class="ns-d-name" id="nsd-name">--</div>
-      <div class="ns-d-sub"  id="nsd-sub">--</div>
-    </div>
-    <div class="ns-d-body">
-      <div class="ns-d-section">Nội dung cảnh báo</div>
-      <div class="ns-d-text" id="nsd-canhbao">--</div>
+  <div class="nsh-hop" role="dialog" aria-modal="true" aria-labelledby="nsd-name">
+    <div class="nsh-hop-dau"><div><h3 id="nsd-name">--</h3><div class="nsh-muc-phu" id="nsd-sub">--</div></div><button type="button" class="nsh-icon" aria-label="Đóng" onclick="closeNsDetail()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <div class="nsh-hop-than">
+      <div class="nsh-truong"><span class="nsh-nhan">Nội dung cảnh báo</span><div class="nsh-bao cho" id="nsd-canhbao">--</div></div>
       <div id="nsd-gt-sec" style="display:none">
-        <div class="ns-d-section">Giải trình của nhân viên</div>
-        <div class="ns-d-text" id="nsd-giaitrinh">--</div>
+        <div class="nsh-truong"><span class="nsh-nhan">Giải trình của nhân viên</span><div class="nsh-bao" id="nsd-giaitrinh">--</div></div>
       </div>
     </div>
-    <div class="ns-d-actions" id="nsd-actions">
-      <button class="ns-d-ok" onclick="duyetTuModal('Duyệt')">✓ Duyệt công</button>
-      <button class="ns-d-no" onclick="duyetTuModal('Không duyệt')">✗ Từ chối</button>
+    <div class="nsh-hop-chan" id="nsd-actions">
+      <button type="button" class="nsh-nut nguy-phu" onclick="duyetTuModal('Không duyệt')">Từ chối</button>
+      <button type="button" class="nsh-nut" onclick="duyetTuModal('Duyệt')">Duyệt công</button>
     </div>
   </div>
 </div>
@@ -1574,376 +1531,188 @@ html.dang-mo #ns-cho{display:flex}
 
   <!-- PAGE: NHÂN SỰ (QLNS/ADMIN) -->
   <div class="page ns18" id="page-nhansu">
-    <!-- [v11.0] Hero card -->
-    <div class="cc-hero-page">
-      <div class="cc-hero-page-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      </div>
-      <div class="cc-hero-page-label">QUẢN LÝ NHÂN SỰ</div>
-      <div class="cc-hero-page-title">Nhân sự & duyệt yêu cầu</div>
-      <div class="cc-hero-page-sub">Theo dõi nhân viên, đơn nghỉ phép, lịch sử duyệt</div>
+    <div class="nsh-dau">
+      <div class="nsh-dau-ten">Nhân sự & duyệt yêu cầu</div>
+      <div class="nsh-dau-mo">Theo dõi nhân viên, đơn nghỉ phép, lịch sử duyệt</div>
     </div>
-    <!-- [v10 Yc #2] TAB CON ĐƯA LÊN TRÊN CÙNG: Nhân sự / Đơn nghỉ phép -->
-    <div class="ns-subtabs" id="ns-subtabs" style="margin-top:10px">
-      <button class="ns-subtab active" id="nssub-nhansu" onclick="setNSSubTab('nhansu')">Nhân sự</button>
-      <button class="ns-subtab" id="nssub-donnghi" onclick="setNSSubTab('donnghi')">
-        Đơn nghỉ phép
-        <span class="ns-subtab-badge" id="dnp-badge" style="display:none"></span>
-      </button>
-      <!-- [v8.1] Lịch sử duyệt -->
-      <button class="ns-subtab" id="nssub-lichsu" onclick="setNSSubTab('lichsu')">
-        Lịch sử duyệt
-        <span class="ns-subtab-badge" id="lsd-badge" style="display:none"></span>
-      </button>
-      <!-- [v10.85] Lịch sử chấm công (chỉ ADMIN) -->
-      <button class="ns-subtab" id="nssub-lichsucc" onclick="setNSSubTab('lichsucc')" style="display:none">
-        Lịch sử chấm công
-      </button>
-      <!-- [v10.86] Chuyển đổi mã NV (ADMIN + QLNS) -->
-      <button class="ns-subtab" id="nssub-chuyenma" onclick="setNSSubTab('chuyenma')" style="display:none">
-        Chuyển đổi mã
-      </button>
+    <!-- Tab màn con (nút ẩn/hiện theo quyền bằng style.display) -->
+    <div class="nsh-tabs nsd-cuon" id="ns-subtabs">
+      <button type="button" class="nsh-tab active" id="nssub-nhansu" onclick="setNSSubTab('nhansu')">Nhân sự</button>
+      <button type="button" class="nsh-tab" id="nssub-donnghi" onclick="setNSSubTab('donnghi')">Đơn nghỉ phép <i id="dnp-badge" style="display:none"></i></button>
+      <button type="button" class="nsh-tab" id="nssub-lichsu" onclick="setNSSubTab('lichsu')">Lịch sử duyệt <i id="lsd-badge" style="display:none"></i></button>
+      <button type="button" class="nsh-tab" id="nssub-lichsucc" onclick="setNSSubTab('lichsucc')" style="display:none">Lịch sử chấm công</button>
+      <button type="button" class="nsh-tab" id="nssub-chuyenma" onclick="setNSSubTab('chuyenma')" style="display:none">Chuyển đổi mã</button>
     </div>
 
     <!-- SUB PANEL: Lịch sử duyệt [v8.1] -->
-    <div id="ns-sub-lichsu" style="display:none;padding:10px 14px">
-      <!-- [v10.85] Filters — compact PC/tablet/mobile responsive -->
-      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:12px;margin-bottom:10px">
-        <div class="lsd-grid">
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Từ ngày</label>
-            <input type="date" id="lsd-tu" class="lsd-inp" onchange="taiLichSuDuyet()">
-          </div>
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Đến ngày</label>
-            <input type="date" id="lsd-den" class="lsd-inp" onchange="taiLichSuDuyet()">
-          </div>
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Trạng thái</label>
-            <select id="lsd-trangthai" class="lsd-inp" onchange="taiLichSuDuyet()">
-              <option value="">Tất cả</option>
-              <option value="CHO_DUYET">Chờ duyệt</option>
-              <option value="DA_DUYET">Đã duyệt</option>
-              <option value="TU_CHOI">Từ chối</option>
-            </select>
-          </div>
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Loại cảnh báo</label>
-            <select id="lsd-loaicb" class="lsd-inp" onchange="taiLichSuDuyet()">
-              <option value="">Tất cả</option>
-              <option value="SAI VỊ TRÍ">Sai vị trí</option>
-              <option value="SAI CỬA HÀNG">Sai cửa hàng</option>
-              <option value="SAI CA">Sai ca</option>
-              <option value="THIẾU CA">Thiếu ca</option>
-              <option value="BỔ SUNG CA">Bổ sung ca</option>
-            </select>
-          </div>
-          <div class="lsd-fld" style="position:relative">
-            <label class="lsd-lbl">Nhân viên</label>
-            <input type="text" id="lsd-nv-inp" class="lsd-inp" placeholder="Gõ mã/tên NV..." autocomplete="off"
-              oninput="lsdOnNVInput()" onfocus="lsdShowNVSuggest()" onblur="lsdHideNVSuggest()">
-            <input type="hidden" id="lsd-nv-ma" value="">
-            <div id="lsd-nv-sug" class="lsd-sug"></div>
-          </div>
-          <div class="lsd-fld" style="position:relative">
-            <label class="lsd-lbl">Cửa hàng</label>
-            <input type="text" id="lsd-ch-inp" class="lsd-inp" placeholder="Gõ mã/tên CH..." autocomplete="off"
-              oninput="lsdOnCHInput()" onfocus="lsdShowCHSuggest()" onblur="lsdHideCHSuggest()">
-            <input type="hidden" id="lsd-ch-ma" value="">
-            <div id="lsd-ch-sug" class="lsd-sug"></div>
-          </div>
-          <div class="lsd-fld" style="position:relative">
-            <label class="lsd-lbl">Người duyệt</label>
-            <input type="text" id="lsd-nd-inp" class="lsd-inp" placeholder="Gõ mã/tên QLNS..." autocomplete="off"
-              oninput="lsdOnNDInput()" onfocus="lsdShowNDSuggest()" onblur="lsdHideNDSuggest()">
-            <input type="hidden" id="lsd-nd-ma" value="">
-            <div id="lsd-nd-sug" class="lsd-sug"></div>
-          </div>
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Tìm trong giải trình</label>
-            <input type="text" id="lsd-q" class="lsd-inp" placeholder="Từ khóa..." oninput="_debLichSuDuyet()">
-          </div>
+    <div id="ns-sub-lichsu" style="display:none">
+      <div class="nsh-the nsd-loc" id="lsd-loc">
+        <div class="nsd-loc-luoi">
+          <div class="nsh-truong"><label>Từ ngày</label><input type="date" id="lsd-tu" class="nsh-o" onchange="taiLichSuDuyet()"></div>
+          <div class="nsh-truong"><label>Đến ngày</label><input type="date" id="lsd-den" class="nsh-o" onchange="taiLichSuDuyet()"></div>
+          <div class="nsh-truong nsd-them"><label>Trạng thái</label><select id="lsd-trangthai" class="nsh-o" onchange="taiLichSuDuyet()"><option value="">Tất cả</option><option value="CHO_DUYET">Chờ duyệt</option><option value="DA_DUYET">Đã duyệt</option><option value="TU_CHOI">Từ chối</option></select></div>
+          <div class="nsh-truong nsd-them"><label>Loại cảnh báo</label><select id="lsd-loaicb" class="nsh-o" onchange="taiLichSuDuyet()"><option value="">Tất cả</option><option value="SAI VỊ TRÍ">Sai vị trí</option><option value="SAI CỬA HÀNG">Sai cửa hàng</option><option value="SAI CA">Sai ca</option><option value="THIẾU CA">Thiếu ca</option><option value="BỔ SUNG CA">Bổ sung ca</option></select></div>
+          <div class="nsh-truong nsd-them"><label>Chức vụ</label><select id="lsd-chucvu" class="nsh-o" onchange="taiLichSuDuyet()"><option value="">Tất cả</option><option value="NV">Nhân viên (NV)</option><option value="TC">Trưởng ca (TC)</option><option value="CĐ">Cơ động (CĐ)</option><option value="CTV">Cộng tác viên (CTV)</option></select></div>
+          <div class="nsh-truong nsd-them nsd-neo"><label>Nhân viên</label><input type="text" id="lsd-nv-inp" class="nsh-o" placeholder="Gõ mã/tên NV..." autocomplete="off" oninput="lsdOnNVInput()" onfocus="lsdShowNVSuggest()" onblur="lsdHideNVSuggest()"><input type="hidden" id="lsd-nv-ma" value=""><div id="lsd-nv-sug" class="nsd-gy" style="display:none"></div></div>
+          <div class="nsh-truong nsd-them nsd-neo"><label>Cửa hàng</label><input type="text" id="lsd-ch-inp" class="nsh-o" placeholder="Gõ mã/tên CH..." autocomplete="off" oninput="lsdOnCHInput()" onfocus="lsdShowCHSuggest()" onblur="lsdHideCHSuggest()"><input type="hidden" id="lsd-ch-ma" value=""><div id="lsd-ch-sug" class="nsd-gy" style="display:none"></div></div>
+          <div class="nsh-truong nsd-them nsd-neo"><label>Người duyệt</label><input type="text" id="lsd-nd-inp" class="nsh-o" placeholder="Gõ mã/tên QLNS..." autocomplete="off" oninput="lsdOnNDInput()" onfocus="lsdShowNDSuggest()" onblur="lsdHideNDSuggest()"><input type="hidden" id="lsd-nd-ma" value=""><div id="lsd-nd-sug" class="nsd-gy" style="display:none"></div></div>
+          <div class="nsh-truong nsd-them"><label>Tìm trong giải trình</label><input type="text" id="lsd-q" class="nsh-o" placeholder="Từ khóa..." oninput="_debLichSuDuyet()"></div>
+          <div class="nsh-truong nsd-them"><label>Sắp xếp</label><select id="lsd-sort" class="nsh-o" onchange="taiLichSuDuyet()"><option value="ngay">Theo ngày</option><option value="phatsinh">Theo thời điểm phát sinh lỗi cần duyệt</option></select></div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button onclick="lsdResetFilters()" class="lsd-action-btn lsd-action-secondary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
-            <span>Reset</span>
-          </button>
-          <button onclick="lsdExportExcel()" class="lsd-action-btn lsd-action-primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Xuất Excel</span>
-          </button>
-          <!-- [v18.231] Ô sắp xếp — [v18.231] chia đôi: Sắp xếp + Chức vụ -->
-          <select id="lsd-sort" onchange="taiLichSuDuyet()" title="Sắp xếp danh sách"
-            style="flex:1;min-width:0;padding:8px 12px;border-radius:7px;font-size:12.5px;font-weight:600;font-family:inherit;background:#fff;border:1px solid #CBD5E1;color:#475569;cursor:pointer">
-            <option value="ngay">Sắp xếp: Theo ngày</option>
-            <option value="phatsinh">Sắp xếp: Theo thời điểm phát sinh lỗi cần duyệt</option>
-          </select>
-          <select id="lsd-chucvu" onchange="taiLichSuDuyet()" title="Lọc theo chức vụ"
-            style="flex:1;min-width:0;padding:8px 12px;border-radius:7px;font-size:12.5px;font-weight:600;font-family:inherit;background:#fff;border:1px solid #CBD5E1;color:#475569;cursor:pointer">
-            <option value="">Chức vụ: Tất cả</option>
-            <option value="NV">Chức vụ: Nhân viên (NV)</option>
-            <option value="TC">Chức vụ: Trưởng ca (TC)</option>
-            <option value="CĐ">Chức vụ: Cơ động (CĐ)</option>
-            <option value="CTV">Chức vụ: Cộng tác viên (CTV)</option>
-          </select>
+        <div class="nsd-loc-nut">
+          <button type="button" class="nsh-nut phu nho nsd-nut-loc" aria-expanded="false" onclick="nsdMoLoc(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Bộ lọc</span><i hidden></i></button>
+          <button type="button" class="nsh-nut phu nho" onclick="lsdResetFilters()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button>
+          <button type="button" class="nsh-nut nho" onclick="lsdExportExcel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg><span>Xuất Excel</span></button>
         </div>
       </div>
-
-      <!-- [v10.85 YC#4] Stats — click filter; [v10.85] thêm Bổ sung ca -->
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px">
-        <div class="lsd-stat-card" id="lsd-stat-card-tong" onclick="lsdFilterByStatus('')">
-          <div class="lsd-stat-num" style="color:#0F172A" id="lsd-stat-tong">--</div>
-          <div class="lsd-stat-lbl">Tổng</div>
-        </div>
-        <div class="lsd-stat-card" id="lsd-stat-card-chodet" onclick="lsdFilterByStatus('CHO_DUYET')">
-          <div class="lsd-stat-num" style="color:#F59E0B" id="lsd-stat-chodet">--</div>
-          <div class="lsd-stat-lbl">Chờ duyệt</div>
-        </div>
-        <div class="lsd-stat-card" id="lsd-stat-card-bosung" onclick="lsdFilterByLoai('BỔ SUNG CA')">
-          <div class="lsd-stat-num" style="color:#0EA5E9" id="lsd-stat-bosung">--</div>
-          <div class="lsd-stat-lbl">Bổ sung ca</div>
-        </div>
-        <div class="lsd-stat-card" id="lsd-stat-card-duyet" onclick="lsdFilterByStatus('DA_DUYET')">
-          <div class="lsd-stat-num" style="color:#16A34A" id="lsd-stat-duyet">--</div>
-          <div class="lsd-stat-lbl">Đã duyệt</div>
-        </div>
-        <div class="lsd-stat-card" id="lsd-stat-card-tuchoi" onclick="lsdFilterByStatus('TU_CHOI')">
-          <div class="lsd-stat-num" style="color:#DC2626" id="lsd-stat-tuchoi">--</div>
-          <div class="lsd-stat-lbl">Từ chối</div>
-        </div>
+      <!-- Ô số: bấm để lọc -->
+      <div class="nsd-so-luoi nam">
+        <button type="button" class="nsh-so nsd-so " id="lsd-stat-card-tong" onclick="lsdFilterByStatus('')"><b id="lsd-stat-tong">--</b><span>Tổng</span></button>
+        <button type="button" class="nsh-so nsd-so cho" id="lsd-stat-card-chodet" onclick="lsdFilterByStatus('CHO_DUYET')"><b id="lsd-stat-chodet">--</b><span>Chờ duyệt</span></button>
+        <button type="button" class="nsh-so nsd-so " id="lsd-stat-card-bosung" onclick="lsdFilterByLoai('BỔ SUNG CA')"><b id="lsd-stat-bosung">--</b><span>Bổ sung ca</span></button>
+        <button type="button" class="nsh-so nsd-so dat" id="lsd-stat-card-duyet" onclick="lsdFilterByStatus('DA_DUYET')"><b id="lsd-stat-duyet">--</b><span>Đã duyệt</span></button>
+        <button type="button" class="nsh-so nsd-so loi" id="lsd-stat-card-tuchoi" onclick="lsdFilterByStatus('TU_CHOI')"><b id="lsd-stat-tuchoi">--</b><span>Từ chối</span></button>
       </div>
-
-      <!-- List -->
-      <div id="lsd-list"><div class="ns-empty">Đang tải...</div></div>
+      <div id="lsd-list" class="nsh-ds"><div class="nsh-trong">Đang tải...</div></div>
     </div>
 
     <!-- [v10.85] SUB PANEL: Lịch sử chấm công (ADMIN tổng kiểm) -->
-    <div id="ns-sub-lichsucc" style="display:none;padding:10px 14px">
-      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:12px;margin-bottom:10px">
-        <div class="lsd-grid">
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Từ ngày</label>
-            <input type="date" id="lscc-tu" class="lsd-inp" onchange="taiLichSuCC()">
-          </div>
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Đến ngày</label>
-            <input type="date" id="lscc-den" class="lsd-inp" onchange="taiLichSuCC()">
-          </div>
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Loại</label>
-            <select id="lscc-loai" class="lsd-inp" onchange="taiLichSuCC()">
-              <option value="">Tất cả</option>
-              <option value="VAO_CA">Vào ca</option>
-              <option value="RA_CA">Ra ca</option>
-              <option value="VAO_GIUA_CA">Vào giữa ca</option>
-              <option value="RA_GIUA_CA">Ra giữa ca</option>
-            </select>
-          </div>
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Trạng thái</label>
-            <select id="lscc-xn" class="lsd-inp" onchange="taiLichSuCC()">
-              <option value="">Tất cả</option>
-              <option value="HL">Hợp lệ</option>
-              <option value="KHL">Không hợp lệ</option>
-            </select>
-          </div>
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Nhân viên</label>
-            <input type="text" id="lscc-nv" class="lsd-inp" placeholder="Gõ mã/tên NV..." oninput="_debLichSuCC()">
-          </div>
-          <div class="lsd-fld">
-            <label class="lsd-lbl">Cửa hàng</label>
-            <input type="text" id="lscc-ch" class="lsd-inp" placeholder="Gõ mã/tên CH..." oninput="_debLichSuCC()">
-          </div>
+    <div id="ns-sub-lichsucc" style="display:none">
+      <div class="nsh-the nsd-loc" id="lscc-loc">
+        <div class="nsd-loc-luoi sau">
+          <div class="nsh-truong"><label>Từ ngày</label><input type="date" id="lscc-tu" class="nsh-o" onchange="taiLichSuCC()"></div>
+          <div class="nsh-truong"><label>Đến ngày</label><input type="date" id="lscc-den" class="nsh-o" onchange="taiLichSuCC()"></div>
+          <div class="nsh-truong nsd-them"><label>Loại</label><select id="lscc-loai" class="nsh-o" onchange="taiLichSuCC()"><option value="">Tất cả</option><option value="VAO_CA">Vào ca</option><option value="RA_CA">Ra ca</option><option value="VAO_GIUA_CA">Vào giữa ca</option><option value="RA_GIUA_CA">Ra giữa ca</option></select></div>
+          <div class="nsh-truong nsd-them"><label>Trạng thái</label><select id="lscc-xn" class="nsh-o" onchange="taiLichSuCC()"><option value="">Tất cả</option><option value="HL">Hợp lệ</option><option value="KHL">Không hợp lệ</option></select></div>
+          <div class="nsh-truong nsd-them"><label>Nhân viên</label><input type="text" id="lscc-nv" class="nsh-o" placeholder="Gõ mã/tên NV..." oninput="_debLichSuCC()"></div>
+          <div class="nsh-truong nsd-them"><label>Cửa hàng</label><input type="text" id="lscc-ch" class="nsh-o" placeholder="Gõ mã/tên CH..." oninput="_debLichSuCC()"></div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-          <button class="lsd-inp" style="cursor:pointer;background:#F1F5F9" onclick="lscResetFilter()">↻ Reset</button>
-          <button class="lsd-inp" style="cursor:pointer;background:#0F6E56;color:#fff;font-weight:600" onclick="lscThemCa()">+ Thêm ca thủ công</button>
+        <div class="nsd-loc-nut">
+          <button type="button" class="nsh-nut phu nho nsd-nut-loc" aria-expanded="false" onclick="nsdMoLoc(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Bộ lọc</span><i hidden></i></button>
+          <button type="button" class="nsh-nut phu nho" onclick="lscResetFilter()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button>
+          <button type="button" class="nsh-nut nho" onclick="lscThemCa()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Thêm ca thủ công</span></button>
         </div>
       </div>
-
-      <!-- [v10.85] Stats 4 cards — click để filter, không có "Khác / null" -->
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
-        <div class="lsd-stat-card" id="lscc-card-tong" onclick="lscFilterByXN('')">
-          <div class="lsd-stat-num" style="color:#0F172A" id="lscc-stat-tong">--</div>
-          <div class="lsd-stat-lbl">Tổng chấm công</div>
-        </div>
-        <div class="lsd-stat-card" id="lscc-card-hl" onclick="lscFilterByXN('HL')">
-          <div class="lsd-stat-num" style="color:#16A34A" id="lscc-stat-hl">--</div>
-          <div class="lsd-stat-lbl">Hợp lệ</div>
-        </div>
-        <div class="lsd-stat-card" id="lscc-card-khl" onclick="lscFilterByXN('KHL')">
-          <div class="lsd-stat-num" style="color:#DC2626" id="lscc-stat-khl">--</div>
-          <div class="lsd-stat-lbl">Không hợp lệ</div>
-        </div>
-        <div class="lsd-stat-card" id="lscc-card-auto" onclick="lscFilterByNguon('AUTO')">
-          <div class="lsd-stat-num" style="color:#0F766E" id="lscc-stat-auto">--</div>
-          <div class="lsd-stat-lbl">Hệ thống tự đóng</div>
-        </div>
+      <div class="nsd-so-luoi bon">
+        <button type="button" class="nsh-so nsd-so " id="lscc-card-tong" onclick="lscFilterByXN('')"><b id="lscc-stat-tong">--</b><span>Tổng chấm công</span></button>
+        <button type="button" class="nsh-so nsd-so dat" id="lscc-card-hl" onclick="lscFilterByXN('HL')"><b id="lscc-stat-hl">--</b><span>Hợp lệ</span></button>
+        <button type="button" class="nsh-so nsd-so loi" id="lscc-card-khl" onclick="lscFilterByXN('KHL')"><b id="lscc-stat-khl">--</b><span>Không hợp lệ</span></button>
+        <button type="button" class="nsh-so nsd-so " id="lscc-card-auto" onclick="lscFilterByNguon('AUTO')"><b id="lscc-stat-auto">--</b><span>Hệ thống tự đóng</span></button>
       </div>
-
-      <div id="lscc-list"><div class="ns-empty">Đang tải...</div></div>
+      <div id="lscc-list" class="nsh-ds"><div class="nsh-trong">Đang tải...</div></div>
     </div>
 
     <!-- [v10.86] SUB PANEL: Chuyển đổi mã NV (ADMIN + QLNS) -->
-    <div id="ns-sub-chuyenma" style="display:none;padding:10px 14px">
-      <div style="background:#FEF3C7;border:1px solid #FCD34D;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;color:#78350F;line-height:1.5">
-        <div style="font-weight:600;margin-bottom:4px">Lưu ý quan trọng</div>
-        Mã cũ sẽ bị khóa, không thể đăng nhập nữa, không thể hoàn tác.
-      </div>
-
-      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;margin-bottom:12px">
-        <div class="cdm-huong-seg">
-          <button type="button" id="cdm-huong-ctvnv" class="cdm-huong-btn active" onclick="cdmSetHuong('CTV_NV')">CTV → Nhân viên</button>
-          <button type="button" id="cdm-huong-nvctv" class="cdm-huong-btn" onclick="cdmSetHuong('NV_CTV')">Nhân viên → CTV</button>
-        </div>
-        <div class="cdm-flow">
-          <span class="cdm-flow-box cdm-flow-from" id="cdm-flow-from">Cộng tác viên</span>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          <span class="cdm-flow-box cdm-flow-to" id="cdm-flow-to">Nhân viên</span>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr;gap:12px">
-          <!-- Mã cũ -->
-          <div style="position:relative">
-            <label style="display:block;font-size:11.5px;font-weight:600;color:#475569;margin-bottom:5px">
-              <span id="cdm-lbl-cu">MÃ CŨ (CTV)</span> <span style="color:#DC2626">*</span>
-            </label>
-            <input type="text" id="cdm-cu-inp" placeholder="Gõ mã hoặc tên NV cũ..." autocomplete="off"
-                   oninput="cdmOnCuInput()" onfocus="cdmShowCuSug()" onblur="cdmHideCuSug()"
-                   style="width:100%;padding:10px 12px;border:1.5px solid #D1D5DB;border-radius:8px;font-size:13px;box-sizing:border-box">
+    <div id="ns-sub-chuyenma" style="display:none">
+      <div class="nsd-cdm">
+        <div class="nsh-bao cho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.300 3.900L1.800 18a2 2 0 0 0 1.700 3h17a2 2 0 0 0 1.700-3L13.700 3.900a2 2 0 0 0-3.400 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Lưu ý quan trọng</b><br>Mã cũ sẽ bị khóa, không thể đăng nhập nữa, không thể hoàn tác.</div></div>
+        <div class="nsh-the">
+          <div class="nsh-doan nsd-doan">
+            <button type="button" id="cdm-huong-ctvnv" class="active" onclick="cdmSetHuong('CTV_NV')">CTV → Nhân viên</button>
+            <button type="button" id="cdm-huong-nvctv" onclick="cdmSetHuong('NV_CTV')">Nhân viên → CTV</button>
+          </div>
+          <div class="nsd-huong"><span id="cdm-flow-from">Cộng tác viên</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg><span id="cdm-flow-to">Nhân viên</span></div>
+          <div class="nsh-truong nsd-neo">
+            <label for="cdm-cu-inp"><span id="cdm-lbl-cu">Mã cũ (CTV)</span> <em>*</em></label>
+            <input type="text" id="cdm-cu-inp" class="nsh-o" placeholder="Gõ mã hoặc tên NV cũ..." autocomplete="off" oninput="cdmOnCuInput()" onfocus="cdmShowCuSug()" onblur="cdmHideCuSug()">
             <input type="hidden" id="cdm-cu-ma" value="">
-            <div id="cdm-cu-sug" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #E5E7EB;border-radius:8px;max-height:280px;overflow-y:auto;display:none;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-top:2px"></div>
+            <div id="cdm-cu-sug" class="nsd-gy" style="display:none"></div>
           </div>
-
-          <!-- Mã mới -->
-          <div style="position:relative">
-            <label style="display:block;font-size:11.5px;font-weight:600;color:#475569;margin-bottom:5px">
-              <span id="cdm-lbl-moi">MÃ MỚI (Nhân viên)</span> <span style="color:#DC2626">*</span>
-            </label>
-            <input type="text" id="cdm-moi-inp" placeholder="Gõ mã hoặc tên NV mới (đã đồng bộ từ Sheet)..." autocomplete="off"
-                   oninput="cdmOnMoiInput()" onfocus="cdmShowMoiSug()" onblur="cdmHideMoiSug()"
-                   style="width:100%;padding:10px 12px;border:1.5px solid #D1D5DB;border-radius:8px;font-size:13px;box-sizing:border-box">
+          <div class="nsh-truong nsd-neo">
+            <label for="cdm-moi-inp"><span id="cdm-lbl-moi">Mã mới (Nhân viên)</span> <em>*</em></label>
+            <input type="text" id="cdm-moi-inp" class="nsh-o" placeholder="Gõ mã hoặc tên NV mới (đã đồng bộ từ Sheet)..." autocomplete="off" oninput="cdmOnMoiInput()" onfocus="cdmShowMoiSug()" onblur="cdmHideMoiSug()">
             <input type="hidden" id="cdm-moi-ma" value="">
-            <div id="cdm-moi-sug" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #E5E7EB;border-radius:8px;max-height:280px;overflow-y:auto;display:none;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-top:2px"></div>
-            <div style="font-size:11px;color:#64748B;margin-top:4px">Mã mới phải đã tồn tại trong hệ thống (đồng bộ Sheet trước).</div>
+            <div id="cdm-moi-sug" class="nsd-gy" style="display:none"></div>
+            <small>Mã mới phải đã tồn tại trong hệ thống (đồng bộ Sheet trước).</small>
           </div>
-
-          <!-- Lý do -->
-          <div>
-            <label style="display:block;font-size:11.5px;font-weight:600;color:#475569;margin-bottom:5px">LÝ DO (tùy chọn)</label>
-            <textarea id="cdm-lydo" rows="2" placeholder="VD: CTV ký HĐ chính thức tháng 6/2026..."
-                      style="width:100%;padding:10px 12px;border:1.5px solid #D1D5DB;border-radius:8px;font-size:13px;box-sizing:border-box;resize:vertical;font-family:inherit"></textarea>
+          <div class="nsh-truong">
+            <label for="cdm-lydo">Lý do (tùy chọn)</label>
+            <textarea id="cdm-lydo" class="nsh-o" rows="2" placeholder="VD: CTV ký HĐ chính thức tháng 6/2026..."></textarea>
+          </div>
+          <div id="cdm-preview" class="nsd-xem" style="display:none"></div>
+          <div class="nsh-hang-nut">
+            <button type="button" class="nsh-nut phu" onclick="cdmReset()">Xóa form</button>
+            <button type="button" class="nsh-nut" id="cdm-btn-go" onclick="cdmConfirm()">Chuyển đổi</button>
           </div>
         </div>
-
-        <!-- Preview -->
-        <div id="cdm-preview" style="display:none;margin-top:14px;padding:12px;background:#F1F5F9;border-radius:8px;border:1px dashed #94A3B8"></div>
-
-        <!-- Buttons -->
-        <div style="display:flex;gap:8px;margin-top:14px">
-          <button onclick="cdmReset()" style="flex:1;padding:10px;background:#fff;border:1.5px solid #D1D5DB;border-radius:8px;font-size:13px;font-weight:600;color:#475569;cursor:pointer">
-            Xóa form
-          </button>
-          <button onclick="cdmConfirm()" id="cdm-btn-go" style="flex:2;padding:10px;background:var(--green);border:none;border-radius:8px;font-size:13px;font-weight:600;color:#fff;cursor:pointer">
-            Chuyển đổi
-          </button>
-        </div>
+        <div id="cdm-result" style="display:none"></div>
       </div>
-
-      <!-- Kết quả -->
-      <div id="cdm-result" style="display:none"></div>
     </div>
 
     <!-- SUB PANEL: Nhân sự -->
     <div id="ns-sub-nhansu">
-      <div class="ns-filter">
-        <input type="text" class="ns-search" id="ns-search"
-               placeholder="Tìm tên, mã NV, cửa hàng, khu vực..."
-               oninput="onNSSearch()" onblur="hideNSSuggest()" autocomplete="off">
-        <div class="ns-suggest" id="ns-suggest"></div>
-      </div>
-      <!-- [v10 Yc #3] Bộ lọc thời gian cho "Nghỉ phép" -->
-      <div class="ns-time-row" id="ns-time-row">
-        <div class="ns-time-tabs">
-          <button class="ns-time-tab active" data-nsrange="thangnay" onclick="setNSRange('thangnay')">Tháng này</button>
-          <button class="ns-time-tab" data-nsrange="thangtruoc" onclick="setNSRange('thangtruoc')">Tháng trước</button>
-          <button class="ns-time-tab" data-nsrange="tuy" onclick="setNSRange('tuy')">Khoảng ngày</button>
+      <div class="nsd-loc-dau">
+        <div class="nsd-neo nsd-tim">
+          <input type="text" class="nsh-o tim" id="ns-search" aria-label="Tìm nhân sự" placeholder="Tìm tên, mã NV, cửa hàng, khu vực..." oninput="onNSSearch()" onblur="hideNSSuggest()" autocomplete="off">
+          <div class="nsd-gy" id="ns-suggest" style="display:none"></div>
         </div>
-        <div class="ns-daterange" id="ns-daterange" style="display:none">
-          <input type="date" id="ns-tu"  class="gcql-date-inp" onchange="taiNhanSu(true)">
-          <span class="gcql-date-sep">→</span>
-          <input type="date" id="ns-den" class="gcql-date-inp" onchange="taiNhanSu(true)">
+        <!-- Khoảng thời gian tính "Nghỉ phép" -->
+        <div class="nsh-chips nsd-cuon" id="ns-time-row">
+          <button type="button" class="nsh-chip ns-time-tab active" data-nsrange="thangnay" onclick="setNSRange('thangnay')">Tháng này</button>
+          <button type="button" class="nsh-chip ns-time-tab" data-nsrange="thangtruoc" onclick="setNSRange('thangtruoc')">Tháng trước</button>
+          <button type="button" class="nsh-chip ns-time-tab" data-nsrange="tuy" onclick="setNSRange('tuy')">Khoảng ngày</button>
         </div>
       </div>
-      <!-- Tab khu vực — tự động từ dữ liệu, xây dựng sau khi tải CH_LIST -->
-      <div class="ns-tabs" id="ns-kv-tabs">
-        <button class="ns-tab active" id="nst-all" title="Tất cả khu vực" onclick="setNSKhuVuc('')">Tất cả</button>
+      <div class="nsd-khoang" id="ns-daterange" style="display:none">
+        <input type="date" id="ns-tu" class="nsh-o" aria-label="Từ ngày" onchange="taiNhanSu(true)">
+        <span>→</span>
+        <input type="date" id="ns-den" class="nsh-o" aria-label="Đến ngày" onchange="taiNhanSu(true)">
       </div>
-      <!-- [v10.85 Yc #6] Bỏ 2 banner (ns-loi-banner, ns-donnghi-banner) — số liệu đã có ở ô KPI "Chờ duyệt" phía dưới và badge ở bottom nav -->
-      <div class="ns-stats-grid">
-        <div class="ns-stat" style="cursor:pointer;-webkit-tap-highlight-color:transparent" onclick="setNSFilter('ĐANG LÀM VIỆC')"><div class="ns-stat-val ns-v-green" id="ns-s-dang">--</div><div class="ns-stat-lbl">Đang làm ›</div></div>
-        <div class="ns-stat" style="cursor:pointer;-webkit-tap-highlight-color:transparent" onclick="setNSFilter('RA NGOÀI')"><div class="ns-stat-val ns-v-amber" id="ns-s-ra">--</div><div class="ns-stat-lbl">Ra ngoài ›</div></div>
-        <div class="ns-stat" style="cursor:pointer;-webkit-tap-highlight-color:transparent" onclick="setNSFilter('KẾT THÚC')"><div class="ns-stat-val ns-v-blue"  id="ns-s-ket">--</div><div class="ns-stat-lbl">Hết ca ›</div></div>
+      <!-- Khu vực — buildKVTabs() thêm nút .ns-tab từ danh sách cửa hàng -->
+      <div class="nsh-chips nsd-cuon" id="ns-kv-tabs">
+        <button type="button" class="ns-tab active" id="nst-all" title="Tất cả khu vực" onclick="setNSKhuVuc('')">Tất cả</button>
       </div>
-      <!-- [v18.147] Hàng 2: Chưa làm (chưa chấm & không nghỉ phép) + Thiếu ra ca (ca treo ngày cũ từ 01/10) + Nghỉ phép -->
-      <div class="ns-stats-grid" style="margin-top:8px">
-        <div class="ns-stat" style="cursor:pointer;-webkit-tap-highlight-color:transparent" onclick="setNSFilter('CHƯA CHẤM')"><div class="ns-stat-val" style="color:#64748B" id="ns-s-chua">--</div><div class="ns-stat-lbl">Chưa làm ›</div></div>
-        <div class="ns-stat" style="cursor:pointer;-webkit-tap-highlight-color:transparent" onclick="setNSFilter('THIẾU RA CA')"><div class="ns-stat-val" style="color:#EA580C" id="ns-s-thieu">--</div><div class="ns-stat-lbl">Thiếu ra ca ›</div></div>
-        <div class="ns-stat" style="cursor:pointer;-webkit-tap-highlight-color:transparent" onclick="setNSFilter('NGHỈ PHÉP')"><div class="ns-stat-val" style="color:#C2185B" id="ns-s-nghi">--</div><div class="ns-stat-lbl">Nghỉ phép ›</div></div>
+      <!-- Ô số: bấm để lọc danh sách -->
+      <div class="nsd-so-luoi tam" id="nsd-o-loc">
+        <button type="button" class="nsh-so nsd-so dat" data-loc="ĐANG LÀM VIỆC" onclick="setNSFilter('ĐANG LÀM VIỆC');nsdDanhDauO(this)"><b id="ns-s-dang">--</b><span>Đang làm</span></button>
+        <button type="button" class="nsh-so nsd-so " data-loc="RA NGOÀI" onclick="setNSFilter('RA NGOÀI');nsdDanhDauO(this)"><b id="ns-s-ra">--</b><span>Ra ngoài</span></button>
+        <button type="button" class="nsh-so nsd-so " data-loc="KẾT THÚC" onclick="setNSFilter('KẾT THÚC');nsdDanhDauO(this)"><b id="ns-s-ket">--</b><span>Hết ca</span></button>
+        <button type="button" class="nsh-so nsd-so " data-loc="CHƯA CHẤM" onclick="setNSFilter('CHƯA CHẤM');nsdDanhDauO(this)"><b id="ns-s-chua">--</b><span>Chưa làm</span></button>
+        <button type="button" class="nsh-so nsd-so loi" data-loc="THIẾU RA CA" onclick="setNSFilter('THIẾU RA CA');nsdDanhDauO(this)"><b id="ns-s-thieu">--</b><span>Thiếu ra ca</span></button>
+        <button type="button" class="nsh-so nsd-so " data-loc="NGHỈ PHÉP" onclick="setNSFilter('NGHỈ PHÉP');nsdDanhDauO(this)"><b id="ns-s-nghi">--</b><span>Nghỉ phép</span></button>
+        <button type="button" class="nsh-so nsd-so cho" data-loc="__loi__" onclick="setNSFilter('__loi__');nsdDanhDauO(this)"><b id="ns-s-loi">--</b><span>Chờ duyệt</span></button>
+        <button type="button" class="nsh-so nsd-so active" data-loc="all" onclick="setNSFilter('all');nsdDanhDauO(this)"><b id="ns-s-tong">--</b><span>Tất cả</span></button>
       </div>
-      <div class="ns-stats-grid" style="margin-top:8px">
-        <div class="ns-stat" style="cursor:pointer;-webkit-tap-highlight-color:transparent" onclick="setNSFilter('__loi__')"><div class="ns-stat-val ns-v-red"  id="ns-s-loi">--</div><div class="ns-stat-lbl">Chờ duyệt ›</div></div>
-        <div class="ns-stat" style="cursor:pointer;-webkit-tap-highlight-color:transparent" onclick="setNSFilter('all')"><div class="ns-stat-val" id="ns-s-tong">--</div><div class="ns-stat-lbl">Tất cả ›</div></div>
+      <div class="nsd-cap-nhat">
+        <span id="ns-updated"></span>
+        <button type="button" class="nsh-icon" id="ns-refresh-btn" aria-label="Tải lại" title="Tải lại" onclick="taiNhanSu(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.700L21 8"/><path d="M21 3v5h-5"/></svg></button>
       </div>
-
-      <div class="ns-list" id="ns-list"><div class="ns-empty">Đang tải nhân sự...</div></div>
-      <div class="ns-updated" id="ns-updated"></div>
-      <button class="ns-refresh" id="ns-refresh-btn" onclick="taiNhanSu(true)">↻</button>
+      <div class="nsd-nv" id="ns-list"><div class="ns-empty">Đang tải nhân sự...</div></div>
     </div>
 
-    <!-- SUB PANEL: Đơn nghỉ phép [MỚI v8, v10 Yc #2 thêm bộ lọc thời gian] -->
+    <!-- SUB PANEL: Đơn nghỉ phép -->
     <div id="ns-sub-donnghi" style="display:none">
-      <!-- Bộ lọc thời gian cho đơn nghỉ -->
-      <div class="ns-time-row">
-        <div class="ns-time-tabs">
-          <button class="ns-time-tab"        data-dnprange="thangnay" onclick="setDNPRange('thangnay')">Tháng này</button>
-          <button class="ns-time-tab"        data-dnprange="thangtruoc" onclick="setDNPRange('thangtruoc')">Tháng trước</button>
-          <button class="ns-time-tab"        data-dnprange="30ngay" onclick="setDNPRange('30ngay')">30 ngày</button>
-          <button class="ns-time-tab active" data-dnprange="tatca"  onclick="setDNPRange('tatca')">Tất cả</button>
-          <button class="ns-time-tab"        data-dnprange="tuy" onclick="setDNPRange('tuy')">Khoảng ngày</button>
-        </div>
-        <div class="ns-daterange" id="dnp-daterange" style="display:none">
-          <input type="date" id="dnp-tu"  class="gcql-date-inp" onchange="taiDonNghiPhep()">
-          <span class="gcql-date-sep">→</span>
-          <input type="date" id="dnp-den" class="gcql-date-inp" onchange="taiDonNghiPhep()">
-        </div>
-      </div>
-      <!-- Filter đơn — thay dropdown khu vực bằng search thông minh [FIX v9] -->
-      <div class="dnp-filter-row">
-        <select class="dnp-filter-sel" id="dnp-f-tt" onchange="taiDonNghiPhep()">
+      <div class="nsd-loc-don">
+        <input type="search" id="dnp-f-search" class="nsh-o tim" aria-label="Tìm đơn nghỉ" placeholder="Tìm khu vực, cửa hàng, nhân viên..." oninput="taiDonNghiPhep()" autocomplete="off">
+        <select class="nsh-o" id="dnp-f-tt" aria-label="Trạng thái đơn" onchange="taiDonNghiPhep()">
           <option value="">Tất cả trạng thái</option>
           <option value="Chờ duyệt">Chờ duyệt</option>
           <option value="Đã duyệt">Đã duyệt</option>
           <option value="Từ chối">Từ chối</option>
         </select>
-        <select class="dnp-filter-sel" id="dnp-f-sort" onchange="dnpSetSort(this.value)" title="Sắp xếp theo ngày">
+        <select class="nsh-o" id="dnp-f-sort" onchange="dnpSetSort(this.value)" title="Sắp xếp theo ngày">
           <option value="moi">Mới nhất trước</option>
           <option value="cu">Cũ nhất trước</option>
         </select>
       </div>
-      <div style="margin:6px 14px 0;position:relative">
-        <input type="search" id="dnp-f-search" class="ns-search"
-               placeholder="Tìm khu vực, cửa hàng, nhân viên..."
-               oninput="taiDonNghiPhep()" autocomplete="off"
-               style="width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid var(--border);font-size:13px;outline:none;background:white;box-shadow:var(--shadow)">
+      <div class="nsh-chips nsd-cuon">
+        <button type="button" class="nsh-chip ns-time-tab" data-dnprange="thangnay" onclick="setDNPRange('thangnay')">Tháng này</button>
+        <button type="button" class="nsh-chip ns-time-tab" data-dnprange="thangtruoc" onclick="setDNPRange('thangtruoc')">Tháng trước</button>
+        <button type="button" class="nsh-chip ns-time-tab" data-dnprange="30ngay" onclick="setDNPRange('30ngay')">30 ngày</button>
+        <button type="button" class="nsh-chip ns-time-tab active" data-dnprange="tatca" onclick="setDNPRange('tatca')">Tất cả</button>
+        <button type="button" class="nsh-chip ns-time-tab" data-dnprange="tuy" onclick="setDNPRange('tuy')">Khoảng ngày</button>
       </div>
-      <!-- [v10.8] Nút Duyệt tất cả — chỉ hiện khi có đơn "Chờ duyệt" trong list -->
-      <div class="yc-bulk-bar" id="dnp-bulk-bar" style="display:none;margin-top:10px">
-        <button class="yc-bulk-btn yc-bulk-ok" onclick="duyetTatCaDonNghiNS('ok')">✓ Duyệt tất cả (<span id="dnp-bulk-count">0</span>)</button>
-        <button class="yc-bulk-btn yc-bulk-no" onclick="duyetTatCaDonNghiNS('no')">✗ Từ chối tất cả</button>
+      <div class="nsd-khoang" id="dnp-daterange" style="display:none">
+        <input type="date" id="dnp-tu" class="nsh-o" aria-label="Từ ngày" onchange="taiDonNghiPhep()">
+        <span>→</span>
+        <input type="date" id="dnp-den" class="nsh-o" aria-label="Đến ngày" onchange="taiDonNghiPhep()">
       </div>
-      <div id="dnp-list" class="dnp-list"><div class="dnp-empty">Đang tải đơn...</div></div>
+      <!-- Duyệt hàng loạt — chỉ hiện khi có đơn "Chờ duyệt" trong danh sách -->
+      <div class="nsh-hang-nut nsd-hang-loat" id="dnp-bulk-bar" style="display:none">
+        <button type="button" class="nsh-nut nguy-phu" onclick="duyetTatCaDonNghiNS('no')">Từ chối tất cả</button>
+        <button type="button" class="nsh-nut" onclick="duyetTatCaDonNghiNS('ok')"><span>Duyệt tất cả (<span id="dnp-bulk-count">0</span>)</span></button>
+      </div>
+      <div id="dnp-list"><div class="nsh-ds"><div class="nsh-trong">Đang tải đơn...</div></div></div>
     </div>
   </div>
 
@@ -2188,57 +1957,40 @@ html.dang-mo #ns-cho{display:flex}
 
   <!-- PAGE: DASHBOARD QLNS [MỚI v9 #12] -->
   <div class="page ns18" id="page-dashboard">
-    <!-- [v11.0] Hero card -->
-    <div class="cc-hero-page">
-      <div class="cc-hero-page-label">TỔNG QUAN</div>
-      <div class="cc-hero-page-title">Tổng quan nhân sự</div>
-      <div class="cc-hero-page-sub">Thống kê chấm công · giờ công · nhân sự</div>
+    <div class="nsh-dau">
+      <div class="nsh-dau-ten">Tổng quan nhân sự</div>
+      <div class="nsh-dau-mo">Thống kê chấm công · giờ công · nhân sự</div>
     </div>
-    <!-- Hàng 1: Bộ lọc -->
-    <div class="dash-filter-card">
-      <div class="dash-filter-label">Thời gian</div>
-      <div class="dash-time-tabs">
-        <button class="dash-time-tab active" data-range="homnay" onclick="setDashRange('homnay')">Hôm nay</button>
-        <button class="dash-time-tab" data-range="homqua" onclick="setDashRange('homqua')">Hôm qua</button>
-        <button class="dash-time-tab" data-range="7ngay" onclick="setDashRange('7ngay')">7 ngày</button>
-        <button class="dash-time-tab" data-range="tuannay" onclick="setDashRange('tuannay')">Tuần này</button>
-        <button class="dash-time-tab" data-range="thangnay" onclick="setDashRange('thangnay')">Tháng này</button>
-        <button class="dash-time-tab" data-range="tuy" onclick="setDashRange('tuy')">Tuỳ chọn</button>
-      </div>
-      <div class="dash-date-range" id="dash-date-range" style="display:none">
-        <input type="date" id="dash-tu" class="gcql-date-inp" onchange="taiDashboard()">
-        <span class="gcql-date-sep">→</span>
-        <input type="date" id="dash-den" class="gcql-date-inp" onchange="taiDashboard()">
-      </div>
-      <div class="dash-search-row">
-        <input type="search" id="dash-search" class="ns-search"
-               placeholder="Tìm khu vực, cửa hàng, nhân viên..."
-               oninput="taiDashboardDebounce()" autocomplete="off">
+    <div class="nsd-loc-dau">
+      <div class="nsd-tim"><input type="search" id="dash-search" class="nsh-o tim" aria-label="Tìm" placeholder="Tìm khu vực, cửa hàng, nhân viên..." oninput="taiDashboardDebounce()" autocomplete="off"></div>
+      <div class="nsh-chips nsd-cuon">
+        <button type="button" class="nsh-chip dash-time-tab active" data-range="homnay" onclick="setDashRange('homnay')">Hôm nay</button>
+        <button type="button" class="nsh-chip dash-time-tab" data-range="homqua" onclick="setDashRange('homqua')">Hôm qua</button>
+        <button type="button" class="nsh-chip dash-time-tab" data-range="7ngay" onclick="setDashRange('7ngay')">7 ngày</button>
+        <button type="button" class="nsh-chip dash-time-tab" data-range="tuannay" onclick="setDashRange('tuannay')">Tuần này</button>
+        <button type="button" class="nsh-chip dash-time-tab" data-range="thangnay" onclick="setDashRange('thangnay')">Tháng này</button>
+        <button type="button" class="nsh-chip dash-time-tab" data-range="tuy" onclick="setDashRange('tuy')">Tuỳ chọn</button>
       </div>
     </div>
-
-    <!-- Hàng 2: KPI -->
-    <div class="dash-kpi-grid">
-      <div class="dash-kpi"><div class="dash-kpi-val" id="dash-k-tong">--</div><div class="dash-kpi-lbl">Tổng NS</div></div>
-      <div class="dash-kpi"><div class="dash-kpi-val" style="color:var(--green-m)" id="dash-k-dilam">--</div><div class="dash-kpi-lbl">Đi làm</div></div>
-      <div class="dash-kpi"><div class="dash-kpi-val" style="color:#C2185B" id="dash-k-nghi">--</div><div class="dash-kpi-lbl">Nghỉ phép</div></div>
-      <div class="dash-kpi"><div class="dash-kpi-val" style="color:var(--red)" id="dash-k-khong">--</div><div class="dash-kpi-lbl">Không HĐ</div></div>
+    <div class="nsd-khoang" id="dash-date-range" style="display:none">
+      <input type="date" id="dash-tu" class="nsh-o" aria-label="Từ ngày" onchange="taiDashboard()">
+      <span>→</span>
+      <input type="date" id="dash-den" class="nsh-o" aria-label="Đến ngày" onchange="taiDashboard()">
     </div>
-    <div class="dash-kpi-grid">
-      <div class="dash-kpi"><div class="dash-kpi-val" style="color:#D97706" id="dash-k-cb">--</div><div class="dash-kpi-lbl">Cảnh báo</div></div>
-      <div class="dash-kpi"><div class="dash-kpi-val" style="color:var(--red)" id="dash-k-cbcho">--</div><div class="dash-kpi-lbl">Chưa xử lý</div></div>
-      <div class="dash-kpi"><div class="dash-kpi-val" style="color:#C2185B" id="dash-k-dncho">--</div><div class="dash-kpi-lbl">Đơn chờ duyệt</div></div>
+    <div class="nsd-so-luoi bay">
+      <div class="nsh-so nsd-so "><b id="dash-k-tong">--</b><span>Tổng NS</span></div>
+      <div class="nsh-so nsd-so "><b id="dash-k-dilam">--</b><span>Đi làm</span></div>
+      <div class="nsh-so nsd-so "><b id="dash-k-nghi">--</b><span>Nghỉ phép</span></div>
+      <div class="nsh-so nsd-so "><b id="dash-k-khong">--</b><span>Không HĐ</span></div>
+      <div class="nsh-so nsd-so "><b id="dash-k-cb">--</b><span>Cảnh báo</span></div>
+      <div class="nsh-so nsd-so cho"><b id="dash-k-cbcho">--</b><span>Chưa xử lý</span></div>
+      <div class="nsh-so nsd-so cho"><b id="dash-k-dncho">--</b><span>Đơn chờ duyệt</span></div>
     </div>
-
-    <!-- [v18.39] Dashboard nhân sự "pro" (Aroma): Cảnh báo phân loại + Điểm phong độ + Trưởng ca -->
-    <div class="dash-section-title">Cảnh báo theo loại</div>
-    <div class="dash-alert-card" id="dash-alerts"></div>
-
-    <div class="dash-section-title">Điểm phong độ nhân viên</div>
-    <div class="dash-alert-card" id="dash-diem"></div>
-
-    <div class="dash-section-title">Độ phủ trưởng ca hôm nay</div>
-    <div class="dash-alert-card" id="dash-tc"></div>
+    <div class="nsd-ba">
+      <section class="nsh-the"><h3 class="nsh-muc-ten">Cảnh báo theo loại</h3><div id="dash-alerts"></div></section>
+      <section class="nsh-the"><h3 class="nsh-muc-ten">Điểm phong độ nhân viên</h3><div id="dash-diem"></div></section>
+      <section class="nsh-the"><h3 class="nsh-muc-ten">Độ phủ trưởng ca hôm nay</h3><div id="dash-tc"></div></section>
+    </div>
   </div>
 
   <!-- PAGE: TN (nhân viên) [v18.39] -->
