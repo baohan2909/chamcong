@@ -1240,17 +1240,16 @@ html.dang-mo #ns-cho{display:flex}
   <div class="page ns18 active" id="page-chamcong">
     <!-- [v19] BỐ CỤC: khối ca hôm nay → cột chính (biểu mẫu chấm công) + cột phụ (phong độ, tóm tắt, lịch sử).
          Điện thoại: 1 cột, thứ tự do css/ns/chamcong.css đặt. -->
-    <div class="cc-hero">
+    <div class="cc-hero nsh-dau">
       <div class="cc-hero-body">
         <div class="cc-hero-head">
-          <div class="ccx-nguoi"><b id="disp-ten-nv">--</b><span id="disp-ma-nv">--</span></div>
+          <div class="ccx-nguoi"><div class="cc-hero-label">Ca hôm nay</div><div class="ccx-ten"><b id="disp-ten-nv">--</b><span>Mã nhân viên <span id="disp-ma-nv">--</span></span></div></div>
           <div class="cc-hero-status" id="cc-hero-status">
             <div class="cc-hero-status-dot"></div>
             <div class="cc-hero-status-txt" id="cc-hero-status-txt">Chưa rõ</div>
           </div>
         </div>
         <div class="ccx-gio">
-          <div class="cc-hero-label">Ca hôm nay</div>
           <div class="cc-hero-time" id="cc-hero-time">
             <span id="cc-hero-time-start">--:--</span><span class="cc-hero-time-sep">–</span><span id="cc-hero-time-end">--:--</span>
           </div>
@@ -2311,6 +2310,7 @@ html.dang-mo #ns-cho{display:flex}
 
   <!-- PAGE: HƯỚNG DẪN & XỬ LÝ SỰ CỐ CHẤM CÔNG [v18.231] — nội dung ĐỘNG (admin tự soạn), render bởi js/pages/14-huongdan.js -->
   <div class="page ns18" id="page-huongdan">
+    <div class="nsh-dau" id="hd-dau"></div>
     <div class="hd-wrap"><div id="hd-root"></div></div>
   </div>
 
