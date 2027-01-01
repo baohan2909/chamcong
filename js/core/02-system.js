@@ -2045,6 +2045,8 @@ function stopCamera(){}
 function updateSubmitBtn(){
   if(state.submitted)return;
   const maCH=document.getElementById('sel-cuahang').value;
+  // [v19] nhắc theo đúng thứ tự trên màn: thao tác → cửa hàng → chức vụ → vị trí → ảnh (điều kiện giữ nguyên)
+  if(!state.loai) {setBtn('s-disabled','Chọn thời điểm chấm công');return;}
   if(!maCH)       {setBtn('s-disabled','Chọn cửa hàng trước');return;}
   // [v10.85 YC#8] Nếu CH chọn là vị trí di động (Đội SALE / Cơ Động) → phải chọn thêm CH thực tế
   const tenCHHien = document.getElementById('input-ch-display').value || '';
@@ -2053,7 +2055,6 @@ function updateSubmitBtn(){
     if (!targetMa){ setBtn('s-disabled','Chọn CH thực tế đang đến'); return; }
   }
   if(!(document.getElementById('sel-chucvu-ca')||{}).value){setBtn('s-disabled','Chọn chức vụ trong ca');return;}
-  if(!state.loai) {setBtn('s-disabled','Chọn thời điểm chấm công');return;}
   if(!state.gpsOk){setBtn('s-disabled','Cần xác nhận vị trí GPS');return;}
   if(!state.selfieOk){setBtn('s-disabled','Cần chụp ảnh xác minh');return;}
   setBtn('s-ready','Xác nhận — '+state.loai, state.loai);
@@ -2137,9 +2138,17 @@ function _ccInvalidateStale(){
 setInterval(_ccInvalidateStale, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) _ccInvalidateStale(); });
 
+// [v19] Bấm nút khi còn thiếu → cuộn tới đúng ô cần làm (cùng thứ tự với updateSubmitBtn), không đổi điều kiện
+function _ccCuonToiOThieu(){
+  const o=id=>document.getElementById(id)||{}, diDong=_laViTriDiDong(o('input-ch-display').value||'');
+  const lop=!state.loai?'loai':!o('sel-cuahang').value?'ch':(diDong&&!o('sel-sale-target').value)?'sale':!o('sel-chucvu-ca').value?'cv':!state.gpsOk?'gps':!state.selfieOk?'anh':'';
+  const el=lop&&document.querySelector('#page-chamcong .ccx-o-'+lop); if(!el) return;
+  el.scrollIntoView({block:'center',behavior:'smooth'});
+  el.classList.remove('ccx-nhac'); void el.offsetWidth; el.classList.add('ccx-nhac');
+}
 function doSubmit(){
   if(state.submitting||state.submitted)return;
-  if(document.getElementById('submit-btn').classList.contains('s-disabled'))return;
+  if(document.getElementById('submit-btn').classList.contains('s-disabled')){ _ccCuonToiOThieu(); return; }
   if(!SESSION)return;
 
   // [v10.85] Chặn nếu hệ thống đang bảo trì
@@ -4164,6 +4173,7 @@ function buildKVTabs(){
   const kvSet=new Set(CH_LIST.map(ch=>ch.khuVuc).filter(Boolean));
   const tabsEl=document.getElementById('ns-kv-tabs');
   if(!tabsEl)return;
+  tabsEl.hidden=_laCuaHang();   // [v19] tài khoản cửa hàng chỉ có một khu vực: hàng lọc khu vực không có tác dụng
   // Xóa tab cũ trừ "Tất cả"
   Array.from(tabsEl.children).slice(1).forEach(el=>el.remove());
   [...kvSet].sort().forEach(kv=>{

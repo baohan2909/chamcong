@@ -215,6 +215,13 @@ button.nsh-dong,.nsh-dong.bam{cursor:pointer}button.nsh-dong:hover,.nsh-dong.bam
 #ns18-sidebar{background:radial-gradient(120% 50% at 0% 0%,rgba(59,125,196,.30),transparent 70%),linear-gradient(180deg,#071330 0%,#0C2148 60%,#12305A 100%)!important;border-right:0!important}
 @media (max-width:899px){body.ns18-shell #ns18-bnav{background:rgba(255,255,255,.97)!important;border-top:1px solid var(--vien)!important;box-shadow:0 -4px 20px rgba(10,27,58,.06)!important}}
 :is(.cc-header-avatar,.hub-avatar,.acc-avatar,#ns18-sidebar .brand .lg){background:var(--g-nut)!important;color:#fff!important;border-color:#fff!important}
+/* Điện thoại: nút thấp vẫn có vùng chạm ≥44px — lớp trong suốt nới ra quanh nút, không đổi hình */
+@media (max-width:899px){
+  :is(.nsh-nut.nho,.nsh-chip,.nsh-tab,.nsh-hop-dau .nsh-icon,.ns-loi-tat,.ch-chip,.nsh-doan button,.chk-tg,.chk-mucdo,.ns-loi-tc-nut,.dyc-xem-anh,.ns-tab){position:relative}
+  :is(.nsh-nut.nho,.nsh-chip,.ns-loi-tat,.ch-chip,.nsh-doan button,.chk-tg,.chk-mucdo,.ns-loi-tc-nut,.dyc-xem-anh,.ns-tab)::after{content:"";position:absolute;inset:-5px 0;background:none}
+  :is(.nsh-tab,.nsh-hop-dau .nsh-icon)::after{content:"";position:absolute;inset:-4px;background:none}
+  .nsh-chips{padding-top:5px!important;padding-bottom:5px!important;margin-top:-4px!important;margin-bottom:calc(var(--cach) - 4px)!important}
+}
 /* JS ẩn bằng style.display='none' hoặc hidden phải luôn thắng khuôn chung */
 :is([class*="nsh-"],.ns18 *):is([style*="display:none"],[style*="display: none"],[hidden]):not(#_){display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

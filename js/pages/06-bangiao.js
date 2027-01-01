@@ -1810,8 +1810,7 @@ window.bgOpenBanGiaoDetail = async function(id){
     const xn = (xnRes.data && xnRes.data[0]) || null;
     document.getElementById('bgdetail-body').innerHTML = bgXacNhanHtml(id, xn) + bgDetailRenderHtml(data) + bgXoaBtnHtml(id, (data.su_vu||[]).length);
   } catch(e){
-    document.getElementById('bgdetail-body').innerHTML = 
-      '<div class="nsh-bao loi">Lỗi: ' + escHtml(e.message||'') + '</div>';
+    document.getElementById('bgdetail-body').innerHTML = nsLoiHtml(e.message||'');
   }
 };
 

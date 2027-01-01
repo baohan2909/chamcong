@@ -147,7 +147,7 @@
 #page-lichca .lc-day-editor{margin:0!important;padding:14px var(--dem) 16px!important;background:var(--mat-2)!important;border:0!important;border-top:1px solid var(--vien)!important;border-radius:0!important;animation:none!important}
 #page-lichca .lc-day-card:last-child .lc-day-editor{border-radius:0 0 var(--bo-the) var(--bo-the)!important}
 #page-lichca .lc-type-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important;margin:0 0 14px!important;padding:3px!important;border-radius:10px!important;background:#E6EDF6!important;border:0!important}
-#page-lichca .lc-type-btn{display:flex!important;align-items:center!important;justify-content:center!important;height:38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--chu-2)!important;font-size:13.5px!important;font-weight:600!important;box-shadow:none!important;cursor:pointer!important}
+#page-lichca .lc-type-btn{display:flex!important;align-items:center!important;justify-content:center!important;height:44px!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--chu-2)!important;font-size:13.5px!important;font-weight:600!important;box-shadow:none!important;cursor:pointer!important}
 #page-lichca .lc-type-btn:is(.sel-work,.sel-nghi){background:var(--n-800)!important;color:#fff!important}
 #page-lichca .lc-footer{position:static!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 @media (min-width:900px){#page-lichca .lc-day-editor > *{max-width:720px!important}#page-lichca .lc-footer{display:flex!important;justify-content:flex-end!important}#page-lichca .lc-btn-send.full{width:auto!important;min-width:260px!important}}
@@ -179,14 +179,14 @@ input[type=time].nsh-o::-webkit-date-and-time-value,input[type=date].nsh-o::-web
 .gcx-dai{margin:8px 0 12px!important}.gcx-dai-o{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}.gcx-dai-o .nsh-o{padding:0 10px!important}
 /* đơn nghỉ đã gửi */
 #page-lichca .ns-time-row{margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-#page-lichca .ns-time-tabs.nsh-chips{margin:0 calc(-1*var(--le)) var(--cach)!important;padding:1px var(--le)!important;flex-wrap:nowrap!important}
+#page-lichca .ns-time-tabs.nsh-chips{width:auto!important;max-width:none!important;margin:0 calc(-1*var(--le)) var(--cach)!important;padding:5px var(--le)!important;flex-wrap:nowrap!important}
 #page-lichca .dnp-list{display:block!important;margin:0!important}
 #page-lichca .dnp-day-group{margin:0 0 var(--cach)!important;padding:0!important;overflow:hidden!important;background:var(--mat)!important;border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important;box-shadow:var(--bong)!important}
 #page-lichca .dnp-day-head{letter-spacing:0!important;display:flex!important;justify-content:space-between!important;align-items:center!important;margin:0!important;padding:10px var(--dem)!important;background:var(--n-50)!important;border:0!important;border-bottom:1px solid var(--vien)!important;border-radius:0!important;font-size:13.5px!important;line-height:19px!important;font-weight:700!important;color:var(--chu)!important;text-transform:none!important}
 #page-lichca .dnp-day-cnt{font-size:12.5px!important;font-weight:600!important;color:var(--chu-3)!important;background:transparent!important;padding:0!important}
 #page-lichca .dnp-card{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-#page-lichca .dnp-item{margin:0!important;padding:13px var(--dem)!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-#page-lichca .dnp-item + .dnp-item{border-top:1px solid var(--vien)!important}
+#page-lichca .dnp-item:not(.dyc-the){margin:0!important;padding:13px var(--dem)!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#page-lichca .dnp-item:not(.dyc-the) + .dnp-item{border-top:1px solid var(--vien)!important}
 #page-lichca .dnp-item-top{display:flex!important;align-items:flex-start!important;gap:12px!important;margin:0!important}
 #page-lichca .dnp-info{flex:1 1 0!important;min-width:0!important}#page-lichca .dnp-name{font-size:14.5px!important;line-height:20px!important;font-weight:600!important;color:var(--chu)!important;white-space:normal!important}
 #page-lichca .dnp-sub{display:none!important}

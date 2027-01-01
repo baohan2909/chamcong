@@ -1050,6 +1050,33 @@ html.dang-mo #ns-cho{display:flex}
 
     <div class="ccx-chinh">
       <div class="nsh-the ccx-bieu">
+        <!-- Biểu tượng 4 thao tác: cùng nguồn với ccIcThaoTac() trong js/core/02-system.js -->
+        <section class="ccx-o ccx-o-loai">
+          <div class="ccx-nhan">Thời điểm chấm công</div>
+          <div class="type-grid">
+            <div class="type-btn tb-vao" id="btn-vao" role="button" onclick="selType('Vào ca','vao')">
+              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M10 7l5 5-5 5"/><path d="M15 12H3"/></svg></div>
+              <div class="t-name">Vào ca</div>
+              <div class="t-sub">Bắt đầu ca làm</div>
+            </div>
+            <div class="type-btn tb-ra" id="btn-ra" role="button" onclick="selType('Ra ca','ra')">
+              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 7l5 5-5 5"/><path d="M21 12H9"/></svg></div>
+              <div class="t-name">Ra ca</div>
+              <div class="t-sub">Kết thúc ca làm</div>
+            </div>
+            <div class="type-btn tb-ra-g" id="btn-ra-g" role="button" onclick="selType('Ra giữa ca','ra-g')">
+              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2.5M13 3v2.5"/></svg></div>
+              <div class="t-name">Ra giữa ca</div>
+              <div class="t-sub">Tạm rời cửa hàng</div>
+            </div>
+            <div class="type-btn tb-vao-g" id="btn-vao-g" role="button" onclick="selType('Vào giữa ca','vao-g')">
+              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H8"/></svg></div>
+              <div class="t-name">Vào giữa ca</div>
+              <div class="t-sub">Quay lại làm việc</div>
+            </div>
+          </div>
+        </section>
+
         <section class="ccx-o ccx-o-ch">
           <label class="ccx-nhan" for="input-ch-display">Cửa hàng chấm công</label>
           <div class="ch-field">
@@ -1092,33 +1119,6 @@ html.dang-mo #ns-cho{display:flex}
             <option value="Cơ động">Cơ động</option>
           </select>
           <div class="ccx-phu-chu">Chức vụ trong ca làm việc hiện tại</div>
-        </section>
-
-        <!-- Biểu tượng 4 thao tác: cùng nguồn với ccIcThaoTac() trong js/core/02-system.js -->
-        <section class="ccx-o ccx-o-loai">
-          <div class="ccx-nhan">Thời điểm chấm công</div>
-          <div class="type-grid">
-            <div class="type-btn tb-vao" id="btn-vao" role="button" onclick="selType('Vào ca','vao')">
-              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M10 7l5 5-5 5"/><path d="M15 12H3"/></svg></div>
-              <div class="t-name">Vào ca</div>
-              <div class="t-sub">Bắt đầu ca làm</div>
-            </div>
-            <div class="type-btn tb-ra" id="btn-ra" role="button" onclick="selType('Ra ca','ra')">
-              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 7l5 5-5 5"/><path d="M21 12H9"/></svg></div>
-              <div class="t-name">Ra ca</div>
-              <div class="t-sub">Kết thúc ca làm</div>
-            </div>
-            <div class="type-btn tb-ra-g" id="btn-ra-g" role="button" onclick="selType('Ra giữa ca','ra-g')">
-              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2.5M13 3v2.5"/></svg></div>
-              <div class="t-name">Ra giữa ca</div>
-              <div class="t-sub">Tạm rời cửa hàng</div>
-            </div>
-            <div class="type-btn tb-vao-g" id="btn-vao-g" role="button" onclick="selType('Vào giữa ca','vao-g')">
-              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H8"/></svg></div>
-              <div class="t-name">Vào giữa ca</div>
-              <div class="t-sub">Quay lại làm việc</div>
-            </div>
-          </div>
         </section>
 
         <section class="ccx-o ccx-o-gps">
@@ -1720,8 +1720,8 @@ html.dang-mo #ns-cho{display:flex}
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">ĐƠN NGHỈ PHÉP</div>
-      <div class="cc-hero-page-title">Tạo & xem đơn nghỉ</div>
-      <div class="cc-hero-page-sub">Quản lý nghỉ phép cá nhân</div>
+      <div class="cc-hero-page-title" id="accdnp-ten">Tạo & xem đơn nghỉ</div>
+      <div class="cc-hero-page-sub" id="accdnp-mo">Quản lý nghỉ phép cá nhân</div>
     </div>
     <div class="dyc-khoang">
       <button type="button" class="ns-time-tab nsh-chip" data-accdnprange="thangnay" onclick="setACCDNPRange('thangnay')">Tháng này</button>
@@ -2108,8 +2108,6 @@ html.dang-mo #ns-cho{display:flex}
       <div class="cc-hero-page-sub">Live · Lịch sử · Dashboard · Thống kê</div>
     </div>
 
-    <div id="tc-banner-ch" style="display:none"></div>
-
     <!-- ═══ VIEW CH: THAO TÁC ĐA PHIÊN ═══ -->
     <div id="bh-view-ch" style="display:none">
       <header class="nsh-dau nsb-dau">
@@ -2130,6 +2128,7 @@ html.dang-mo #ns-cho{display:flex}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         <span>Bắt đầu phiên mới</span>
       </button>
+      <div id="tc-banner-ch" style="display:none"></div>
       <div class="bh-footer-link" style="display:none" onclick="bhXemLichSu()">Xem lịch sử hôm nay →</div>
 
       <div class="nsb-dai">
