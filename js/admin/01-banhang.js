@@ -1418,7 +1418,7 @@ async function bhXoaPhienCH(idPhien) {
       bhShowToast('Phiên đang đồng bộ, vui lòng đợi...', null);
       return;
     }
-    const ok = await appConfirm('Xóa phiên này? Thao tác KHÔNG khôi phục được.', {
+    const ok = await appConfirm('Xóa phiên này? Thao tác không khôi phục được.', {
       title: 'Xóa phiên #' + (s.num || ''),
       okLabel: 'Xóa phiên',
       danger: true
@@ -1643,7 +1643,7 @@ function bhMoModalDienKetQua(phienId) {
 async function bhDienKetQuaPhien(phienId, ketQua) {
   let lyDo = null;
   if (ketQua === 'CHUA_MUA') {
-    lyDo = prompt('Lý do khách chưa mua (tuỳ chọn):') || null;
+    lyDo = await nsHoiChu({ tieuDe:'Lý do khách chưa mua', moTa:'Không bắt buộc, có thể để trống.', nut:'Ghi nhận', nutHuy:'Bỏ qua', nhieuDong:true }) || null;
   }
   try {
     const { data: res, error } = await supa.rpc('fn_bh_capnhat_ket_qua_sau_tu_dong', {
@@ -2393,7 +2393,7 @@ async function bhSendKtPhienWithRetry(payload, s, kind, retries) {
     const msg = (e && e.message) || '';
     // [V3] Trigger chặn kết phiên khi đang YC xóa → không retry, toast rõ ràng
     if (msg.includes('yêu cầu xóa') || msg.includes('yeu cau xoa') || msg.includes('P0001')) {
-      bhShowToast('⛔ ' + msg.replace(/^.*?:\s*/,''), null);
+      bhShowToast(msg.replace(/^.*?:\s*/,''), null);
       // Mở khóa phiên trên UI để CH có thể hủy YC xóa hoặc chờ QLBH
       if (s) { s.syncing = false; bhRenderSessions(); }
       return;

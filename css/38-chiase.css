@@ -34,8 +34,6 @@
 .cs-chip-xanh{color:#9CC7E8;background:rgba(120,170,215,.12);border:1px solid rgba(120,170,215,.32)}
 
 /* ── Thẻ "Chia sẻ bán hàng" trên Trang chủ: số đợt chưa gửi ───────────── */
-#hub-card-chiase{position:relative}
-#hub-card-chiase .cs-dem{position:absolute;top:8px;right:8px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--cs-hong);color:#fff;font:700 11px/20px var(--cs-mono);text-align:center;box-shadow:0 0 10px rgba(214,0,108,.45)}
 
 /* ════════════════════════════════════════════════════════════════════════
    TRANG DANH SÁCH

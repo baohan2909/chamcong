@@ -18,11 +18,11 @@
     'page-lichca', 'page-lichca-ql', 'page-lichhd-ch', 'page-lichhd-ql',
     'page-nhansu', 'page-donnghi-acc', 'page-duyetyc',
     'page-bangiao', 'page-bangiao-ql',
-    'page-banhang', 'page-dashboard', 'page-chuongtrinh', 'page-checklist', 'page-checklist-ql',
+    'page-banhang', 'page-dashboard', 'page-chuongtrinh',
     'page-donhang', 'page-donhang-nhan', 'page-donhang-ql',
     'page-muanon', 'page-muanon-admin',
     'page-home', 'page-admin', 'page-giaodien', 'page-nvai',
-    'page-tn', 'page-tn-admin', 'page-tu', 'page-tu-admin', 'page-hh', 'page-hh-admin', 'page-livestream', 'page-ls-control', 'page-ls-feedback', 'page-bs-kiemsoat', 'page-theodoi', 'page-huongdan', 'page-hinhanh', 'page-hinhanh-ql', 'page-chiase', 'page-chiase-ql'];
+    'page-tn', 'page-tn-admin', 'page-tu', 'page-tu-admin', 'page-hh', 'page-hh-admin', 'page-bs-kiemsoat', 'page-theodoi', 'page-huongdan', 'page-hinhanh', 'page-hinhanh-ql', 'page-chiase', 'page-chiase-ql'];
   function ns18Enabled() {
     if (typeof SESSION === 'undefined' || !SESSION) return false;
     // [v18.25] MỞ v18 CHO TẤT CẢ (~540 người) — Aroma chốt 08/08 "đổi giao diện toàn hệ thống".
@@ -75,7 +75,7 @@
       { k: 'donnghi', ten: 'Đơn nghỉ phép', mo: 'Xem đơn nghỉ', ic: _s('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15.5h6"/>'), man: [{ nhan: 'Đơn nghỉ phép', page: 'donnghi-acc' }] },
       { k: 'kiemsoat', ten: 'Kiểm soát bổ sung', mo: 'Tường trình, biên bản, kỷ luật', ic: _s('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 13l2 2 4-4"/>'), man: [{ nhan: 'Kiểm soát bổ sung', page: 'bs-kiemsoat' }] },
       { k: 'truongca', ten: 'Trưởng ca', mo: 'Trưởng ca toàn chuỗi', ic: _s('<path d="M5 22V3M5 4s1.5-1 4-1 4 2 6.5 2S19 4 19 4v10s-1 1-3.5 1S11.5 13 9 13s-4 1-4 1"/>'), man: [{ nhan: 'Giám sát Trưởng ca', page: 'giamsat' }] },
-      { k: 'phongdo', ten: 'Phong độ', mo: 'Điểm phong độ', ic: _s('<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>'), man: [{ nhan: 'Điểm hệ thống', tab: 'Toàn hệ thống', page: 'theodoi', pv: 0 }, { nhan: 'Theo dõi phong độ', tab: 'Của tôi', page: 'theodoi', pv: 1 }] }
+      { k: 'phongdo', ten: 'Phong độ', mo: 'Điểm phong độ', ic: _s('<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>'), man: [{ nhan: 'Điểm hệ thống', page: 'theodoi' }, { nhan: 'Theo dõi phong độ', page: 'theodoi' }] }
     ] },
     { k: 'banhang', ten: 'Bán hàng', ic: _s('<path d="M6 8V7a6 6 0 0 1 12 0v1M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/>'), muc: [
       { k: 'banhang', ten: 'Phiên bán hàng', mo: 'Mở, đóng phiên bán', ngan: 'Bán hàng', ic: _s('<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M1.5 2.5H5l2.6 12.2a2 2 0 0 0 2 1.6h8a2 2 0 0 0 2-1.6L21.5 7H6"/>'), man: [{ nhan: 'Phiên bán hàng', page: 'banhang' }] },
@@ -84,7 +84,7 @@
       { k: 'chuongtrinh', ten: 'Chương trình KM', mo: 'Khuyến mãi, thưởng nóng', ic: _s('<path d="M20 12v9H4v-9M2.5 7.5h19V12h-19zM12 21V7.5M12 7.5H8a2.5 2.5 0 1 1 2.3-3.5zM12 7.5h4a2.5 2.5 0 1 0-2.3-3.5z"/>'), man: [{ page: 'chuongtrinh', hien: function () { return _q('chuongtrinh.xem'); } }] }
     ] },
     { k: 'cuahang', ten: 'Cửa hàng', ic: _s('<path d="M4 10.5V20h16v-9.5M3 9l1.5-5h15L21 9a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/>'), muc: [
-      { k: 'bangiao', ten: 'Bàn giao', mo: 'Bàn giao ca, sự vụ, đối soát', ic: _s('<path d="M21 8.2v7.6a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4a2 2 0 0 1-1-1.7V8.2a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.7zM3.3 7.3L12 12.3l8.7-5M12 22V12.3"/>'), man: [{ nhan: 'Bàn giao (Quản lý)', tab: 'Quản lý', page: 'bangiao-ql' }, { nhan: 'Bàn giao ca', tab: 'Bàn giao ca', page: 'bangiao' }, { nhan: 'Mục kiểm tra bàn giao', tab: 'Mục kiểm tra' }] },
+      { k: 'bangiao', ten: 'Bàn giao', mo: 'Bàn giao ca, sự vụ, đối soát', ic: _s('<path d="M21 8.2v7.6a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4a2 2 0 0 1-1-1.7V8.2a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.7zM3.3 7.3L12 12.3l8.7-5M12 22V12.3"/>'), man: [{ nhan: 'Bàn giao (Quản lý)', tab: 'Quản lý', page: 'bangiao-ql' }, { nhan: 'Bàn giao ca', tab: 'Bàn giao ca', page: 'bangiao' }, { nhan: 'Mục kiểm tra bàn giao', tab: 'Mục kiểm tra', trong: 'bangiao-ql' }] },
       { k: 'muanon', ten: 'Mẫu nón', mo: 'Ảnh nón sưu tầm hàng tuần', ic: _s('<path d="M4 16v-2.5a8 8 0 0 1 16 0V16M2 16h20v3H2zM12 5.5V3.5M9 6.2V12M15 6.2V12"/>'), man: [{ nhan: 'Mẫu nón sưu tầm', tab: 'Quản lý', page: 'muanon-admin' }, { nhan: 'Gửi ảnh nón', tab: 'Gửi ảnh nón', page: 'muanon' }] },
       { k: 'hinhanh', ten: 'Hình ảnh cửa hàng', mo: 'Chụp, lưu và in ảnh', ngan: 'Gửi ảnh', ic: _s('<path d="M22 18.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5l2-3h5l2 3H20a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3.8"/>'), man: [{ nhan: 'Hình ảnh cửa hàng', tab: 'Quản lý', page: 'hinhanh-ql' }, { nhan: 'Gửi ảnh cửa hàng', tab: 'Gửi ảnh', page: 'hinhanh' }] },
       { k: 'lichhd', ten: 'Lịch hoạt động', mo: 'Mở, đóng cửa hàng', ic: _s('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15.5l2 2 4-4"/>'), man: [{ nhan: 'Lịch hoạt động CH', page: 'lichhd-ql' }] },
@@ -116,7 +116,6 @@
     });
   }
   function _moMan(m, x, nhieu) {
-    if (x.pv != null) _pvPhongDo = x.pv;
     if (x.act) return x.act();
     if (x.rieng && nhieu) return x.rieng();   // thấy cả 2 màn → vào đúng màn "của tôi", không bị hàm cũ đẩy sang màn quản lý
     var h = _hubMuc(x.nhan); return h ? h.act() : goToPage(x.page);
@@ -147,14 +146,16 @@
   }
   window.nsMenuNhom = function (k) { return _nhomThay().filter(function (g) { return g.k === k; })[0] || null; };
 
-  // ── Dải tab theo vai: nsTabsVai(page) gọi cuối goToPage. Chỉ hiện khi người này thấy ≥2 màn của cùng chủ đề.
-  var _pvPhongDo = 1, _dangMoDiem = false, _ngheTab = null;
-  function _daiTab(m, t, dang) {
+  // ── CÔNG TẮC VAI (Quản lý / Của tôi): nsTabsVai(page) gọi cuối goToPage. Chỉ hiện khi người này thấy ≥2 màn của cùng chủ đề.
+  //    Nằm TRONG băng đầu trang (.ns-vai, css/50) → dưới băng chỉ còn một dải tab màn con.
+  //    Phong độ (theodoi) có dải tab riêng đủ các màn → không gắn công tắc.
+  var _ngheTab = null;
+  function _daiTab(m, t, dang, kinh) {
     var d = document.createElement('div');
-    d.className = 'nsh-tabs ns-tabs-vai'; d.setAttribute('role', 'tablist');
+    d.className = kinh ? 'ns-vai ns-tabs-vai' : 'nsh-tabs ns-tabs-vai'; d.setAttribute('role', 'tablist'); d.setAttribute('aria-label', m.ten);
     t.forEach(function (x, i) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'nsh-tab' + (i === dang ? ' on' : ''); b.textContent = x.tab;
+      b.type = 'button'; b.className = (kinh ? '' : 'nsh-tab') + (i === dang ? ' on' : ''); b.textContent = x.tab;
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === dang ? 'true' : 'false');
       b.addEventListener('click', function () { if (i !== dang) _moMan(m, x, true); });
       d.appendChild(b);
@@ -165,35 +166,25 @@
     var trang = document.getElementById('page-' + page); if (!trang) return;
     if (_ngheTab) { _ngheTab.disconnect(); _ngheTab = null; }
     var cu = trang.querySelector('.ns-tabs-vai'); if (cu) cu.remove();
-    if (!document.body.classList.contains('ns18-shell')) return;
+    if (page === 'theodoi' || !document.body.classList.contains('ns18-shell')) return;
     var m = null;
     NS_MENU.some(function (g) { return g.muc.some(function (x) { if (x.man.length > 1 && x.man.some(function (y) { return y.page === page; })) { m = x; return true; } return false; }); });
     if (!m) return;
-    var t = _manThay(m); if (t.length < 2) return;
+    var t = _manThay(m);
+    t = t.filter(function (x) { return !x.trong || !t.some(function (y) { return y.page === x.trong; }); });   // màn đã có tab riêng bên trong màn kia
+    if (t.length < 2) return;
     var dang = -1;
-    t.forEach(function (x, i) { if (x.page === page && (x.pv == null || x.pv === (_dangMoDiem ? 0 : _pvPhongDo))) dang = i; });
+    t.forEach(function (x, i) { if (x.page === page) dang = i; });
     if (dang === -1) return;
-    // vị trí: NGAY SAU băng tên trang. Trang dựng băng bằng JS (có khi dựng lại sau khi tải xong) → theo dõi để đặt lại,
-    //   chạy trước khi trình duyệt vẽ nên không nháy. Trang không có băng thì nằm đầu trang.
-    var dai = _daiTab(m, t, dang);
-    function dat() {
-      var b = trang.querySelector('.nsh-dau,.cc-hero-page,.cmdbar');
-      if (b) { if (b.nextElementSibling !== dai) b.parentNode.insertBefore(dai, b.nextSibling); }
-      else if (dai.parentNode !== trang) trang.insertBefore(dai, trang.firstChild);
-    }
+    // Trang dựng băng bằng JS (có khi dựng lại sau khi tải xong) → theo dõi để gắn lại, chạy trước khi trình duyệt vẽ nên không nháy.
+    var dai = _daiTab(m, t, dang, true);
+    function dat() { var b = trang.querySelector('.nsh-dau,.cc-hero-page'); if (b && dai.parentNode !== b) b.appendChild(dai); }
     dat();
     if (typeof MutationObserver !== 'undefined') { _ngheTab = new MutationObserver(dat); _ngheTab.observe(trang, { childList: true, subtree: true }); }
   };
-  // Phong độ: hai màn chung trang 'theodoi' → biết đang ở màn nào nhờ bọc diemHubOpen. Rời trang thì trở về "của tôi".
   // Khuôn mặt: màn quản lý là hộp nổi → gắn dải tab ngay dưới tiêu đề hộp.
   function _bocHamMo() {
     if (window._nsDaBoc) return; window._nsDaBoc = true;
-    var d0 = window.diemHubOpen;
-    if (typeof d0 === 'function') window.diemHubOpen = function () {
-      _dangMoDiem = true; _pvPhongDo = 0;
-      try { return d0.apply(this, arguments); }
-      finally { _dangMoDiem = false; if (typeof currentPage !== 'undefined' && currentPage === 'theodoi' && !document.getElementById('diem-hub-ov')) window.nsTabsVai('theodoi'); _pvPhongDo = 1; }
-    };
     var f0 = window.nsFaceOpenAdmin;
     if (typeof f0 === 'function') window.nsFaceOpenAdmin = function () {
       return Promise.resolve(f0.apply(this, arguments)).then(function (r) {
@@ -246,6 +237,46 @@
       if (j !== null) g.muc[+j].act(); else if (g.muc.length === 1) g.muc[0].act(); else if (window.innerWidth < 900) hubOpenGroup(g.k);
     };
     window.ns18SyncChiaSe();
+    window.nsVeNhanh(); setTimeout(window.nsVeNhanh, 1500);   // nhật ký/điểm về sau khi trang đã hiện
+    if (SESSION.vaiTro === 'ADMIN') _napTongAdmin();
+  };
+
+  // ── [v19] DẢI SỐ HÔM NAY trong băng Trang chủ (máy tính). Chỉ dùng số app ĐÃ có: nhật ký chấm công, điểm phong độ, thông báo,
+  //    phiên bán, và số tổng lần gần nhất TRONG NGÀY của trang Tổng quan / Quản trị (nsNhoTong). Không có số thì không vẽ ô.
+  function _khoaTong() { return 'ns_tong_' + SESSION.ma; }
+  function _ngayNay() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function _docTong() { try { var o = JSON.parse(localStorage.getItem(_khoaTong()) || 'null'); return o && o.ngay === _ngayNay() ? o : null; } catch (e) { return null; } }
+  window.nsNhoTong = function (ds) { try { localStorage.setItem(_khoaTong(), JSON.stringify({ ngay: _ngayNay(), luc: Date.now(), ds: ds })); } catch (e) {} window.nsVeNhanh(); };
+  // Quản trị: bộ đếm gọn có sẵn của trang Quản trị, tối đa 10 phút một lần
+  var _dangNapTong = false;
+  function _napTongAdmin() {
+    var c = _docTong(); if (_dangNapTong || window.innerWidth < 900 || (c && Date.now() - c.luc < 600000) || typeof supa === 'undefined' || !_q('admin.truycap')) return;
+    _dangNapTong = true;
+    supa.rpc('fn_admin_dashboard', { p_admin: SESSION.ma }).then(function (r) { _dangNapTong = false; var d = r && r.data; if (d && d.success && d.data) window.nsNhoTongAdmin(d.data); }, function () { _dangNapTong = false; });
+  }
+  window.nsNhoTongAdmin = function (d) { window.nsNhoTong([['Chấm công hôm nay', d.cc_hom_nay, 'tongquan'], ['Phiên bán hôm nay', d.phien_hom_nay, 'banhang'], ['Đơn nghỉ chờ duyệt', d.don_nghi_cho_duyet, 'duyetyc', 1]]); };
+  window.nsVeNhanh = function () {
+    var o = document.getElementById('hub-nhanh'); if (!o || typeof SESSION === 'undefined' || !SESSION) return;
+    var ds = [], muc = {}, so = function (v) { return Number(v || 0).toLocaleString('vi-VN'); };
+    _nhomThay().forEach(function (g) { g.muc.forEach(function (m) { muc[m.k] = m; }); });
+    var v = SESSION.vaiTro, c = _docTong();
+    if (c && Array.isArray(c.ds)) c.ds.forEach(function (x) { if (muc[x[2]] && x[1] != null) ds.push({ t: x[0], v: so(x[1]), k: x[2], cho: x[3] && +x[1] > 0 }); });
+    try {
+      if ((v === 'NV' || v === 'CTV') && muc.chamcong && typeof logs !== 'undefined') {
+        var l = logs[0]; ds.push({ t: l ? l.loai : 'Ca hôm nay', v: l ? l.time : '--:--', s: l ? '' : 'Chưa vào ca', k: 'chamcong' });
+        var d = document.getElementById('diem-so'), the = document.getElementById('diem-card');
+        if (muc.phongdo && d && the && the.style.display !== 'none' && /^[\d.,]+$/.test(d.textContent.trim())) ds.push({ t: 'Phong độ tháng này', v: d.textContent.trim(), s: '/ 10 điểm', k: 'phongdo' });
+      }
+      if (v === 'CUA_HANG' && muc.banhang && typeof BH !== 'undefined' && BH) ds.push({ t: 'Phiên đang bán', v: so((BH.sessions || []).length), k: 'banhang' });
+      if (typeof _notifList !== 'undefined') ds.push({ t: 'Thông báo chưa đọc', v: so(_notifList.filter(function (n) { return !n.daXem; }).length), k: '*' });
+    } catch (e) {}
+    if (ds.length === 1 && ds[0].k === '*' && ds[0].v === '0') ds = [];   // một ô lẻ số 0 thì không vẽ
+    var h = ds.slice(0, 4).map(function (x) { return '<button type="button" data-k="' + x.k + '"' + (x.cho ? ' class="cho"' : '') + '><span>' + _esc(x.t) + '</span><b>' + _esc(x.v) + (x.s ? '<small>' + _esc(x.s) + '</small>' : '') + '</b></button>'; }).join('');
+    if (o._html === h) return; o._html = h; o.innerHTML = h;
+    o.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return; var k = b.getAttribute('data-k');
+      if (k === '*') { e.stopPropagation(); if (typeof toggleNotifPanel === 'function') toggleNotifPanel(); } else if (muc[k]) muc[k].act();
+    };
   };
 
   function _menuHTML(items) {
@@ -326,7 +357,7 @@
     var side = document.getElementById(SIDEBAR_ID);
     if (!side) { side = document.createElement('aside'); side.id = SIDEBAR_ID; side.className = 'ns18'; document.body.appendChild(side); }
     var _cuon = side.querySelector('.side-scroll'), _vt = _cuon ? _cuon.scrollTop : 0;   // dựng lại khi có quyền → giữ chỗ đang cuộn
-    side.innerHTML = '<div class="brand"><div class="lg">NS</div><div style="flex:1;min-width:0"><b>CHẤM CÔNG</b><small>Nón Sơn</small></div>' +
+    side.innerHTML = '<div class="brand"><div class="lg">NS</div><div style="flex:1;min-width:0"><b>Chấm công</b><small>Nón Sơn</small></div>' +
       '<button type="button" class="ns18-bell" id="ns18-bell" title="Thông báo" aria-label="Thông báo"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="ns18-bell-badge" id="ns18-bell-badge" style="display:none">0</span></button></div>' +
       '<div class="side-scroll ns18-nav">' + _menuHTML(items) + '</div>' +
       '<div class="spacer"></div>' + _whoHTML();
@@ -448,6 +479,8 @@
         b.classList.toggle('on', !!page && (' ' + (b.getAttribute('data-page') || '') + ' ').indexOf(' ' + page + ' ') !== -1);
       });
     });
+    var bn = document.getElementById(BNAV_ID), them = bn && bn.querySelector('[data-menu]');   // trang không có mục riêng ở thanh dưới → sáng "Thêm"
+    if (them) them.classList.toggle('on', !!page && !bn.querySelector('.bi.on:not([data-menu])'));
     var ht = document.querySelector('#' + SIDEBAR_ID + ' .side-item.on'), cu = ht && ht.closest('.side-scroll');   // mục đang mở luôn nằm trong vùng thấy
     if (cu && cu.clientHeight) {
       var t = ht.offsetTop - cu.offsetTop;

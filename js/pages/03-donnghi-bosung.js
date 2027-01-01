@@ -394,6 +394,7 @@ function taiDashboard(){
     _set('dash-k-cb', tq.tongCanhBao||0);
     _set('dash-k-cbcho', tq.cbChuaXuLy||0);
     _set('dash-k-dncho', tq.dnChoDuyet||0);
+    if(tu===today && den===today && !q && SESSION.vaiTro!=='ADMIN' && typeof nsNhoTong==='function') nsNhoTong([['Đi làm hôm nay',tq.tongChamCong||0,'tongquan'],['Cảnh báo chưa xử lý',tq.cbChuaXuLy||0,'tongquan',1],['Đơn nghỉ chờ duyệt',tq.dnChoDuyet||0,'duyetyc',1]]);   // dải số ở Trang chủ
     // [v18.250] TB/ngày cho số TỔNG theo kỳ (Đi làm, Nghỉ phép, Cảnh báo). Tổng NS, Không HĐ, Chưa xử lý, Đơn chờ duyệt là số tức thời → không chia.
     if (typeof nsDatTb === 'function') {
       const _sn = nsSoNgayKy(tu, den);
@@ -444,8 +445,7 @@ function _renderDiemDash(list){
   const duoi=arr.filter(x=>(x.diem||0)<10);
   let html=_dashCap([[avg,'Điểm trung bình','dat'],[duoi.length,'NV bị trừ điểm',duoi.length?'loi':'']]);
   if(duoi.length){
-    // Tài khoản cửa hàng (nhân viên cùng dùng) không hiện chữ "thấp"
-    html+='<div class="nsd-tieu">'+((typeof _laCuaHang==='function'&&_laCuaHang())?'Nhân viên bị trừ điểm nhiều nhất':'Điểm thấp nhất')+'</div>';
+    html+='<div class="nsd-tieu">Nhân viên bị trừ điểm nhiều nhất</div>';
     html+=duoi.slice(0,5).map(x=>_dashDong(_dashEsc(x.ho_ten||x.ma_nv),'',(x.diem||0)+'/10',(x.diem||0)>=7?'cho':'loi')).join('');
   } else html+=_dashTrong('Tất cả NV đạt điểm tối đa');
   box.innerHTML=html;
@@ -463,109 +463,6 @@ function _renderTCDash(list){
     html+=thieu.slice(0,10).map(c=>_dashDong(_dashEsc(c.ten_ch||c.ma_ch),'',(c.so_dang_ca||0)+' đang trong ca','nhat')).join('');
   } else html+=_dashTrong('Cửa hàng nào cũng có trưởng ca');
   box.innerHTML=html;
-}
-
-function _renderDonut(k){
-  const total=k.tongNS||1;
-  const parts=[
-    {label:'Đi làm',   val:k.diLam,         color:'#1D9E75'},
-    {label:'Nghỉ phép',val:k.nghiPhep,      color:'#C2185B'},
-    {label:'Không HĐ', val:k.khongHoatDong, color:'#A32D2D'},
-  ];
-  const cx=80,cy=80,r=55,sw=22;
-  let offset=0;
-  const segs=parts.map(p=>{
-    const frac=p.val/total;
-    const len=2*Math.PI*r*frac;
-    const gap=2*Math.PI*r-len;
-    const s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.color}" stroke-width="${sw}" stroke-dasharray="${len} ${gap}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
-    offset+=len;
-    return s;
-  }).join('');
-  document.getElementById('dash-donut').innerHTML=
-    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1efe8" stroke-width="${sw}"/>${segs}
-     <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a1a18">${k.tongNS}</text>
-     <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10" fill="#6b6b67">Tổng</text>`;
-  document.getElementById('dash-donut-legend').innerHTML=parts.map(p=>{
-    const pct=total>0?((p.val/total)*100).toFixed(0):0;
-    return `<div class="dash-legend-item"><span class="dash-legend-dot" style="background:${p.color}"></span><span class="dash-legend-text">${p.label}</span><span class="dash-legend-val">${p.val} (${pct}%)</span></div>`;
-  }).join('');
-}
-
-function _renderBarChart(theoKV){
-  if(!theoKV||!theoKV.length){
-    document.getElementById('dash-bar').innerHTML='<text x="170" y="70" text-anchor="middle" fill="#9b9a96" font-size="12">Không có dữ liệu</text>';
-    return;
-  }
-  // Chuyển giờ về phút
-  const _p=s=>{const m=String(s||'').match(/(\d+)g\s*(\d+)p/);return m?parseInt(m[1])*60+parseInt(m[2]):0;};
-  const data=theoKV.slice(0,5).map(k=>({
-    name:k.khuVuc.length>10?k.khuVuc.substring(0,9)+'…':k.khuVuc,
-    dk:_p(k.gioDK), tt:_p(k.gioTT),
-  }));
-  const maxV=Math.max(...data.flatMap(d=>[d.dk,d.tt]),60);
-  const w=340,h=140,pl=8,pr=8,pt=10,pb=28;
-  const barW=(w-pl-pr)/data.length;
-  const bars=data.map((d,i)=>{
-    const x=pl+i*barW;
-    const hDK=Math.round((d.dk/maxV)*(h-pt-pb));
-    const hTT=Math.round((d.tt/maxV)*(h-pt-pb));
-    const bw=(barW-8)/2;
-    return `
-      <rect x="${x+2}" y="${h-pb-hDK}" width="${bw}" height="${hDK}" fill="#185FA5" rx="2"/>
-      <rect x="${x+4+bw}" y="${h-pb-hTT}" width="${bw}" height="${hTT}" fill="#1D9E75" rx="2"/>
-      <text x="${x+barW/2}" y="${h-10}" text-anchor="middle" font-size="9" fill="#6b6b67">${d.name}</text>`;
-  }).join('');
-  document.getElementById('dash-bar').innerHTML=`
-    <g>${bars}</g>
-    <g font-size="9" fill="#6b6b67">
-      <rect x="8" y="2" width="8" height="8" fill="#185FA5" rx="1"/><text x="19" y="10">Đăng ký</text>
-      <rect x="70" y="2" width="8" height="8" fill="#1D9E75" rx="1"/><text x="81" y="10">Thực tế</text>
-    </g>`;
-}
-
-function _renderTrendChart(trend){
-  if(!trend||!trend.length){
-    document.getElementById('dash-trend').innerHTML='<text x="170" y="80" text-anchor="middle" fill="#9b9a96" font-size="12">Không có dữ liệu</text>';
-    return;
-  }
-  const w=340,h=160,pl=28,pr=8,pt=12,pb=26;
-  const maxDK=Math.max(...trend.map(t=>t.phutDK),60);
-  const maxTT=Math.max(...trend.map(t=>t.phutTT),60);
-  const maxV=Math.max(maxDK,maxTT);
-  const sx=i=>pl+(i/(trend.length-1))*(w-pl-pr);
-  const sy=v=>h-pb-(v/maxV)*(h-pt-pb);
-  const lineDK=trend.map((t,i)=>`${i===0?'M':'L'}${sx(i)},${sy(t.phutDK)}`).join(' ');
-  const lineTT=trend.map((t,i)=>`${i===0?'M':'L'}${sx(i)},${sy(t.phutTT)}`).join(' ');
-  const dots=trend.map((t,i)=>`<circle cx="${sx(i)}" cy="${sy(t.phutTT)}" r="3" fill="#1D9E75"/><circle cx="${sx(i)}" cy="${sy(t.phutDK)}" r="2.5" fill="#185FA5"/>`).join('');
-  const labels=trend.map((t,i)=>{
-    const d=new Date(t.ngay+'T00:00:00');
-    return `<text x="${sx(i)}" y="${h-10}" text-anchor="middle" font-size="8" fill="#6b6b67">${pad(d.getDate())}/${pad(d.getMonth()+1)}</text>`;
-  }).join('');
-  document.getElementById('dash-trend').innerHTML=`
-    <line x1="${pl}" y1="${h-pb}" x2="${w-pr}" y2="${h-pb}" stroke="#e5e3dc"/>
-    <path d="${lineDK}" stroke="#185FA5" stroke-width="2" fill="none" opacity=".6" stroke-dasharray="4 3"/>
-    <path d="${lineTT}" stroke="#1D9E75" stroke-width="2.5" fill="none"/>
-    ${dots}
-    ${labels}
-    <g font-size="9" fill="#6b6b67">
-      <line x1="8" y1="5" x2="20" y2="5" stroke="#185FA5" stroke-width="2" stroke-dasharray="3 2"/><text x="24" y="8">Đăng ký</text>
-      <line x1="70" y1="5" x2="82" y2="5" stroke="#1D9E75" stroke-width="2.5"/><text x="86" y="8">Thực tế</text>
-    </g>`;
-}
-
-function _renderRankKV(kv){
-  const el=document.getElementById('dash-rank-kv');
-  if(!kv||!kv.length){el.innerHTML='<div class="dash-alert-empty">Không có dữ liệu</div>';return;}
-  el.innerHTML=kv.slice(0,5).map((k,i)=>`
-    <div class="dash-rank-item">
-      <div class="dash-rank-idx">${i+1}</div>
-      <div class="dash-rank-info">
-        <div class="dash-rank-name">${k.khuVuc}</div>
-        <div class="dash-rank-sub">${k.diLam}/${k.tongNV} NV đi làm · ${k.tyLeDiLam} · ${k.gioTT}</div>
-      </div>
-      <div class="dash-rank-val">${k.chenhGio}</div>
-    </div>`).join('');
 }
 
 function _renderRankCH(ch){
@@ -586,13 +483,13 @@ function _renderDashAlerts(alerts){
   const el=document.getElementById('dash-alerts');
   if(!alerts||!alerts.length){el.innerHTML='<div class="dash-alert-empty">Không có cảnh báo nào</div>';return;}
   const iconMap={
-    CO_LICH_KHONG_TT:{cls:'warn',ico:'⏰'},
-    KHONG_HOAT_DONG: {cls:'err', ico:'⚠'},
-    DON_CHO_DUYET:   {cls:'info',ico:'📋'},
-    CH_THIEU_NHAN_SU:{cls:'err', ico:'🏪'},
+    CO_LICH_KHONG_TT:{cls:'warn',ico:nsIc('gio')},
+    KHONG_HOAT_DONG: {cls:'err', ico:nsIc('canh')},
+    DON_CHO_DUYET:   {cls:'info',ico:nsIc('bang')},
+    CH_THIEU_NHAN_SU:{cls:'err', ico:nsIc('cuaHang')},
   };
   el.innerHTML=alerts.slice(0,15).map(a=>{
-    const info=iconMap[a.loai]||{cls:'info',ico:'ℹ'};
+    const info=iconMap[a.loai]||{cls:'info',ico:nsIc('tin')};
     return `<div class="dash-alert-item">
       <div class="dash-alert-ico ${info.cls}">${info.ico}</div>
       <div class="dash-alert-txt">${a.noiDung}</div>
@@ -765,7 +662,7 @@ function _bscRenderTrangThai(d){
   if(_bscCanBienBan(d)){
     if(bbWrap)bbWrap.style.display='';
     const bw=document.getElementById('bsc-bb-why'); if(bw)bw.textContent='· bổ sung lần '+lan;
-    h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span><b>Phải nộp BIÊN BẢN GIẤY (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</span></div>';
+    h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span><b>Phải nộp biên bản giấy (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</span></div>';
   } else if(bbWrap){ bbWrap.style.display='none'; }
   if(d.ky_luat) h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span>Điểm ≤'+(ng.diem_kl||5)+' — thuộc diện xử lý kỷ luật.</span></div>';
   st.innerHTML=h;
@@ -917,7 +814,7 @@ async function guiBoSungCa(){
   if (_laBB) {
     _ttNoiDung = ((document.getElementById('bsc-tt')||{}).value || '').trim();
     if (_ttNoiDung.length < 15) { errEl.textContent = 'Bắt buộc viết tường trình (tối thiểu 15 ký tự).'; errEl.style.display='block'; const _t=document.getElementById('bsc-tt'); if(_t)_t.focus(); return; }
-    if (!_bscBBAnhs.length) { errEl.textContent = 'Điểm ≤6 hoặc bổ sung lần ≥3 — BẮT BUỘC đính kèm ảnh biên bản giấy.'; errEl.style.display='block'; return; }
+    if (!_bscBBAnhs.length) { errEl.textContent = 'Điểm ≤6 hoặc bổ sung lần ≥3 — bắt buộc đính kèm ảnh biên bản giấy.'; errEl.style.display='block'; return; }
   }
 
   // [v16.2] Nếu chọn vị trí di động (Đội SALE/Cơ Động) → bắt buộc nhập CH thực, lưu CH thực vào ma_ch
@@ -1593,7 +1490,7 @@ function _renderYC(filterQ){
         avatar:_renderAvatar(d.maNV, d.tenNV, 40), ten:_dycEsc(d.tenNV), phu:phu(d.maNV, d.cuaHang, d.khuVuc),
         nhan:xong?_dycNhanTT(d.trangThai):`<span class="dnp-badge nsh-nhan-tt ${d.giaiTrinh?'cho':'loi'}">${d.giaiTrinh?'Đã giải trình':'Chưa giải trình'}</span>`,
         hang:[
-          ['Cảnh báo','<b>'+_dycEsc(d.loaiCB)+'</b>'],
+          ['Cảnh báo','<b>'+_dycEsc(_nsHoa(d.loaiCB))+'</b>'],
           ['Nội dung',_dycEsc(d.noiDung).replace(/\n/g,'<br>')],
           d.giaiTrinh?['Giải trình',_dycEsc(d.giaiTrinh)]:['Giải trình','NV chưa giải trình. Khuyến nghị: chờ NV giải trình trước khi duyệt','loi'],
           ['Thời gian',[_dycEsc(d.gio||''),_dycNgay(d.ngay)].filter(Boolean).join(' · ')],

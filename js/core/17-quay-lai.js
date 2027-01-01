@@ -71,7 +71,7 @@
       ds.filter(function (b) { return /^(đóng|quay lại|hủy|huỷ|để sau|×|✕)$/i.test(chu(b)); })[0] || null;
   }
   function dongHop(el) {
-    if (el.id === '_busy' || el.closest('[data-bat-buoc]')) return;
+    if (el.closest('[data-bat-buoc]')) return;
     var xn = document.getElementById('app-confirm');
     if (xn && xn.classList.contains('show')) { appConfirmDo(false); return; }
     var n = nutDong(el);

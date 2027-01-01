@@ -225,12 +225,10 @@ async function hhAdminDoSync(ky,ten,loai,rows,fname){
   if(!rows||!rows.length){ if(typeof showToast==='function')showToast('Không nhận được dòng nào.','err'); return; }
   const replace=!!(document.getElementById('hh-sync-replace')||{}).checked;
   if(replace){
-    let msg='Sẽ XÓA toàn bộ hoa hồng '+(loai==='ONLINE'?'online':'cửa hàng')+' kỳ '+ky+' rồi ghi '+rows.length+' phiếu mới.';
+    let msg='Sẽ xóa toàn bộ hoa hồng '+(loai==='ONLINE'?'online':'cửa hàng')+' kỳ '+ky+' rồi ghi '+rows.length+' phiếu mới.';
     const s0=rows[0]||{}; if(s0.ho_ten) msg+='\n\nVD dòng đầu'+(fname?(' ('+fname+')'):'')+': '+s0.ho_ten+(s0.tong_hh?(' · HH '+_hhMoney(s0.tong_hh)+'₫'):'');
-    msg+='\n\nThao tác KHÔNG hoàn tác. Tiếp tục?';
-    let ok=false;
-    if(typeof appConfirm==='function') ok=await appConfirm(msg,{title:'Thay dữ liệu cũ',okLabel:'Xóa & ghi mới',danger:true});
-    else ok=confirm(msg);
+    msg+='\n\nThao tác không hoàn tác được. Tiếp tục?';
+    const ok=await appConfirm(msg,{title:'Thay dữ liệu cũ',okLabel:'Xóa & ghi mới',danger:true});
     if(!ok){ if(typeof showToast==='function')showToast('Đã hủy','ok'); return; }
   }
   const _write=()=>{
@@ -344,7 +342,7 @@ function hhAdSaveConfig(){
   });
 }
 
-async function _hhHoi(msg,ten){ return typeof appConfirm==='function' ? await appConfirm(msg,{title:ten,okLabel:'Xóa',danger:true}) : confirm(msg); }
+async function _hhHoi(msg,ten){ return await appConfirm(msg,{title:ten,okLabel:'Xóa',danger:true}); }
 async function hhAdClearResponses(){
   if(!await _hhHoi('Xóa phản hồi NV kỳ '+HH.adKy+'?\nReset "đã xem/xác nhận" + xóa ý kiến.\nKhông hoàn tác được.','Xóa phản hồi')) return;
   supa.rpc('fn_hh_admin_clear_responses',{p_ma:HH.ma,p_password:HH.pw,p_ky:HH.adKy}).then(({data})=>{
@@ -353,7 +351,7 @@ async function hhAdClearResponses(){
   });
 }
 async function hhAdClearData(){
-  if(!await _hhHoi('XÓA TOÀN BỘ dữ liệu kỳ '+HH.adKy+'?\nXóa sạch phiếu để nạp lại.\nKhông hoàn tác được.','Xóa dữ liệu kỳ')) return;
+  if(!await _hhHoi('Xóa toàn bộ dữ liệu kỳ '+HH.adKy+'?\nXóa sạch phiếu để nạp lại.\nKhông hoàn tác được.','Xóa dữ liệu kỳ')) return;
   supa.rpc('fn_hh_admin_clear',{p_ma:HH.ma,p_password:HH.pw,p_ky:HH.adKy}).then(({data})=>{
     if(data&&data.success){ if(typeof showToast==='function')showToast('Đã xóa '+((data.so_phieu)||0)+' phiếu','ok'); hhAdminLoad(HH.adKy); }
     else if(typeof showToast==='function')showToast((data&&data.error)||'Lỗi','warn');

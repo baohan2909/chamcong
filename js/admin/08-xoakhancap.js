@@ -50,7 +50,7 @@ function xkcRender(){
   root.innerHTML = `
     <div class="xkc-warn">
       <div class="xkc-warn-t">Vùng nguy hiểm — Xóa dữ liệu khẩn cấp</div>
-      <div class="xkc-warn-d">Thao tác này XÓA TOÀN BỘ dữ liệu trong các bảng đã chọn và KHÔNG THỂ hoàn tác. Cấu trúc bảng được giữ lại (chỉ xóa dữ liệu). Chỉ dùng khi thật sự khẩn cấp.</div>
+      <div class="xkc-warn-d">Thao tác này xóa toàn bộ dữ liệu trong các bảng đã chọn và không thể hoàn tác. Cấu trúc bảng được giữ lại (chỉ xóa dữ liệu). Chỉ dùng khi thật sự khẩn cấp.</div>
     </div>
     <div class="xkc-sec-t">Nhóm dữ liệu vận hành</div>
     ${XKC_GROUPS.map(g=>grp(g,false)).join('')}
@@ -106,8 +106,8 @@ async function xkcExecute(){
   if (tables.length === 0 || confirm1 !== 'XOA DU LIEU' || !secret) return;
 
   const coTaiKhoan = tables.some(t => XKC_DANGER.tables.includes(t));
-  let msg = 'XÁC NHẬN CUỐI: Xóa sạch dữ liệu của ' + tables.length + ' bảng. KHÔNG THỂ hoàn tác.';
-  if (coTaiKhoan) msg += '\n\nCó bảng TÀI KHOẢN/CẤU HÌNH GỐC — xóa sẽ khiến KHÔNG ĐĂNG NHẬP ĐƯỢC. Chắc chắn?';
+  let msg = 'Xác nhận cuối: Xóa sạch dữ liệu của ' + tables.length + ' bảng. Không thể hoàn tác.';
+  if (coTaiKhoan) msg += '\n\nCó bảng tài khoản/cấu hình gốc — xóa sẽ khiến không đăng nhập được. Chắc chắn?';
   if (!(await appConfirm(msg, { title:'Xóa dữ liệu đã chọn', okLabel:'Xóa vĩnh viễn', danger:true }))) return;
 
   const btn = document.getElementById('xkc-del-btn');

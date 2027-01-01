@@ -183,6 +183,7 @@ async function adm2LoadDashboard() {
   try {
     const data = await adm2Rpc('fn_admin_dashboard', { p_admin: SESSION.ma });
     const d = data.data; ADM2.dashboardData = d;
+    if (typeof nsNhoTongAdmin === 'function') nsNhoTongAdmin(d);   // [v19] dải số ở Trang chủ
     // [v10.85] Đếm ca bị auto-close CHƯA được bổ sung RA_CA
     try {
       const vnNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
@@ -308,7 +309,7 @@ async function adm2DetailChuaRaCa(bodyEl) {
     ]);
     if (acRes.error) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: ' + adm2Esc(acRes.error.message) + '</div>'; return; }
     const data = acRes.data || [];
-    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">✓ Không có ca nào bị tự động đóng trong 30 ngày</div>'; return; }
+    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">Không có ca nào bị tự động đóng trong 30 ngày</div>'; return; }
     const boSungMap = {};
     (bsRes.data||[]).forEach(r => { boSungMap[r.ma_nv + '_' + r.ngay] = r.thoi_gian; });
     // [v10.85] Build doiMap để detect đội sale
@@ -421,13 +422,6 @@ const SETTINGS_SCHEMA = [
     { key:'sys.maintenance_mode',     label:'Chế độ bảo trì (chặn chấm công)', type:'bool', warn:true },
     { key:'sys.maintenance_message',  label:'Thông điệp bảo trì', type:'text' },
   ]},
-  { group: 'checklist', title: 'Kiểm tra cửa hàng', items: [
-    { key:'chk.bat',                  label:'Bật tính năng Kiểm tra cửa hàng', type:'bool' },
-    { key:'chk.nhac_bat',             label:'Bật nhắc cửa hàng chưa gửi checklist', type:'bool' },
-    { key:'chk.gio_nhac',             label:'Giờ nhắc hoàn thành checklist (HH:MM)', type:'text' },
-    { key:'chk.bat_buoc_anh_khan_cap',label:'Bắt buộc ảnh cho sự cố Khẩn cấp', type:'bool' },
-    { key:'chk.tb_quanly',            label:'Gửi thông báo QLNS/Admin khi có vấn đề', type:'bool' },
-  ]},
 ];
 
 let _settingsLoading = false;
@@ -456,7 +450,6 @@ const SETTINGS_GROUP_META = {
   giao_dien:  { icon:'<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>' },
   he_thong:   { icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>' },
   hanh_dong:  { icon:'<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>' },
-  checklist:  { icon:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
   lich_ca:    { icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15" r="2" fill="currentColor"/>' },
 };
 
@@ -467,7 +460,6 @@ const SETTINGS_GROUP_LABELS = {
   duyet: 'Thông báo & Duyệt',
   giao_dien: 'Giao diện',
   he_thong: 'Hệ thống',
-  checklist: 'Kiểm tra CH',
   hanh_dong: 'Hành động',
 };
 
@@ -812,7 +804,7 @@ function _setActionBusy(btn, busy, busyText){
 }
 
 async function settingsForceLogoutAll(btn){
-  const ok = await appConfirm('Force logout TẤT CẢ user (kể cả bạn)?\nMọi user sẽ phải đăng nhập lại.', { title:'Force logout', okLabel:'Xác nhận', danger:true });
+  const ok = await appConfirm('Force logout tất cả user (kể cả bạn)?\nMọi user sẽ phải đăng nhập lại.', { title:'Force logout', okLabel:'Xác nhận', danger:true });
   if (!ok) return;
   _setActionBusy(btn, true, 'Đang force logout...');
   try {
@@ -1467,7 +1459,7 @@ async function adm2LoadSuaLogBody() {
           const tt = cb.trang_thai;
           const c  = tt==='DA_DUYET' ? 'dat' : tt==='TU_CHOI' ? 'loi' : 'cho';
           const _lan = (cb.loai_canh_bao === 'BỔ SUNG CA' && bsLanById[cb.id]) ? (' · Lần ' + bsLanById[cb.id]) : '';
-          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
+          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(_nsHoa(cb.loai_canh_bao || ''))}${_lan}</span>`;
         }).join('');
         return `
         <div class="gcx-log">
@@ -1512,7 +1504,7 @@ async function adm2LoadSuaLogBody() {
 
     const cbsHtml = cbs.length === 0 ? '' : `
       <div class="gcx-cb-ngay"><div class="nsh-muc-ten">Cảnh báo trong ngày:</div>
-        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(cb.loaiCB)}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
+        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(_nsHoa(cb.loaiCB))}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
       </div>`;
 
     body.classList.remove('gcx-dang-tai'); body.dataset.khoa = _khoa;
@@ -1955,7 +1947,7 @@ async function adm2SaveEditPhien(id){
 }
 
 async function adm2XoaPhien(id){
-  if (!(await appConfirm('Xóa VĨNH VIỄN phiên này? Không thể hoàn tác.', { title:'Xóa phiên', okLabel:'Xóa', danger:true }))) return;
+  if (!(await appConfirm('Xóa vĩnh viễn phiên này? Không thể hoàn tác.', { title:'Xóa phiên', okLabel:'Xóa', danger:true }))) return;
   if (!(await appConfirm('Xác nhận lần 2: thực sự xóa phiên này?', { title:'Xác nhận lần 2', okLabel:'Xóa vĩnh viễn', danger:true }))) return;
   try {
     // [v18.248] Qua hàm máy chủ (bảng phien_ban_hang đã khóa ghi trực tiếp)
@@ -2188,7 +2180,7 @@ function adm2OpenLichSuDuyet() {
 }
 
 async function adm2DongAllPhien() {
-  const ok = await adm2Confirm('Force đóng TẤT CẢ phiên đang mở?', 'Hành động này không hoàn tác được. Tất cả phiên sẽ tính là Không mua.', true);
+  const ok = await adm2Confirm('Force đóng tất cả phiên đang mở?', 'Hành động này không hoàn tác được. Tất cả phiên sẽ tính là Không mua.', true);
   if (!ok) return;
   try {
     const data = await adm2Rpc('fn_admin_dong_all_phien', { p_admin: SESSION.ma });
@@ -2201,7 +2193,7 @@ async function adm2XoaPhienTheoNgay() {
   const tu = document.getElementById('adm2-xoa-tu').value;
   const den = document.getElementById('adm2-xoa-den').value;
   if (!tu || !den) { adm2Toast('Chọn đủ 2 ngày', 'error'); return; }
-  const ok1 = await adm2Confirm('Xóa phiên từ ' + tu + ' đến ' + den + '?', 'XÓA VĨNH VIỄN. Không thể khôi phục.', true);
+  const ok1 = await adm2Confirm('Xóa phiên từ ' + tu + ' đến ' + den + '?', 'Xóa vĩnh viễn. Không thể khôi phục.', true);
   if (!ok1) return;
   const ok2 = await adm2Confirm('Thực sự chắc chắn?', 'Xác nhận xóa lần cuối.', true);
   if (!ok2) return;
@@ -2397,7 +2389,7 @@ async function cdmConfirm(){
   }
 
   const ok1 = await appConfirm(
-    `Chuyển toàn bộ data từ ${maCu} sang ${maMoi}?\nMã cũ sẽ bị khóa (DA_CHUYEN_MA), không đăng nhập được nữa.\nKHÔNG THỂ HOÀN TÁC.`,
+    `Chuyển toàn bộ data từ ${maCu} sang ${maMoi}?\nMã cũ sẽ bị khóa (DA_CHUYEN_MA), không đăng nhập được nữa.\nKhông thể hoàn tác.`,
     { title:'Xác nhận chuyển đổi mã NV', okLabel:'Chuyển đổi', danger:true }
   );
   if (!ok1) return;

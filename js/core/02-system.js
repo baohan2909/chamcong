@@ -27,11 +27,6 @@ window.APP_SETTINGS_DEFAULTS = {
   'sys.maintenance_message': 'Hệ thống đang bảo trì, vui lòng quay lại sau.',
   'sys.force_logout_ts': 0,
   'sys.cache_version': 'v18.288',
-  'chk.bat': true,
-  'chk.nhac_bat': true,
-  'chk.gio_nhac': '09:00',
-  'chk.bat_buoc_anh_khan_cap': false,
-  'chk.tb_quanly': true,
   // [v10.85] Lịch ca
   'lc.cho_phep_tuan_hien_tai': false
 };
@@ -78,11 +73,11 @@ async function _loadAllSettings(){
   _settingsDone(ok);
 }
 
-// [v18.61 — FIX "hub Livestream lúc hiển thị lúc không"] Settings đã về (hoặc fail):
-//   1) mở khóa mọi chỗ đang chờ (_settingsReady) — trang Livestream đang "Đang tải" sẽ tự init lại;
+// [v18.61] Settings đã về (hoặc fail):
+//   1) mở khóa mọi chỗ đang chờ (_settingsReady);
 //   2) nếu OK → VẼ LẠI các UI phụ thuộc gate động: thẻ hub Trang chủ + sidebar/drawer/bottom-nav v18.
 //   GỐC BUG: khoiDongApp render hub+sidebar NGAY khi khởi động, còn _loadAllSettings chạy async về
-//   sau vài trăm ms mà KHÔNG ai vẽ lại → gate ls.bat bị chốt theo giá trị lúc chưa load.
+//   sau vài trăm ms mà KHÔNG ai vẽ lại → gate theo cài đặt bị chốt theo giá trị lúc chưa load.
 function _settingsDone(ok){
   window._settingsLoaded = true;
   try { if (_settingsReadyResolve) { _settingsReadyResolve(ok); _settingsReadyResolve = null; } } catch(e){}
@@ -124,10 +119,10 @@ function _showMaintenanceBanner(msg){
   if (!el) {
     el = document.createElement('div');
     el.id = 'maintenance-banner';
-    el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(90deg,#F59E0B,#DC2626);color:#fff;text-align:center;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.2)';
+    el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:var(--n-800);border-bottom:3px solid #F2C069;color:#fff;text-align:center;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.2)';
     document.body.appendChild(el);
   }
-  el.innerHTML = '🔧 ' + msg;
+  el.innerHTML = nsIc('caiDat') + ' ' + msg;
   document.body.style.paddingTop = '40px';
 }
 function _hideMaintenanceBanner(){
@@ -164,41 +159,6 @@ window.fetch = function(url, opts){
   }
   return _fetchGoc(url, opts);
 };
-
-// ═══════════════════════════════════════════════════════════
-// [v10.8] AUTO-RETRY — Tự động gửi lại khi server bận (tránh hiện "lỗi kết nối" không cần thiết)
-// - Tối đa 3 lần, delay: 1s → 2s → 4s (exponential backoff)
-// - RETRY khi: fetch reject (network error) / HTTP 5xx / HTTP 429 / HTTP 503
-// - KHÔNG retry khi: response 2xx nhưng logic trả {success:false} (đó là lỗi nghiệp vụ)
-// - Sau lần retry thứ 2 sẽ gọi onProgress(attempt) để UI cập nhật "Đang gửi lại..."
-// ═══════════════════════════════════════════════════════════
-function _fetchRetry(url, opts, onProgress){
-  const MAX_TRIES = 3;
-  const DELAYS = [1000, 2000, 4000]; // ms
-  let attempt = 0;
-  function _once(){
-    return fetch(url, opts).then(r=>{
-      // Server trả response nhưng status lỗi tạm thời → retry
-      if(!r.ok && (r.status===429 || r.status===503 || (r.status>=500 && r.status<=599))){
-        throw new Error('HTTP_'+r.status+'_RETRY');
-      }
-      return r;
-    });
-  }
-  function _tryNext(){
-    return _once().catch(err=>{
-      attempt++;
-      if(attempt >= MAX_TRIES) throw err;
-      // Báo UI từ lần thứ 2 trở đi (lần 1 silent, tránh nháy không cần thiết)
-      if(attempt >= 1 && typeof onProgress==='function') {
-        try { onProgress(attempt+1, MAX_TRIES); } catch(e){}
-      }
-      return new Promise(res=>setTimeout(res, DELAYS[attempt-1]||4000))
-        .then(()=>_tryNext());
-    });
-  }
-  return _tryNext();
-}
 
 let SESSION=null, CH_LIST=[], currentPage='chamcong';
 let state={loai:null,btnId:null,lat:null,lng:null,gpsAcc:null,gpsOk:false,selfieB64:null,selfieOk:false,submitting:false,submitted:false};
@@ -280,21 +240,6 @@ function _kiemTraVersion(){
   // Disabled - Supabase deploy không cần check version
   return;
 }
-function _hienBannerReload(newVer){
-  if(document.getElementById('_ver-banner'))return;
-  const el=document.createElement('div');
-  el.id='_ver-banner';
-  el.style.cssText='position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,#0F766E,#06b6d4);color:white;padding:12px 16px;z-index:10000;text-align:center;font-weight:600;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:slideDown .3s';
-  el.innerHTML=`Có phiên bản mới (${newVer}) — tự động tải lại sau <span id="_ver-sec">5</span>s. <button onclick="location.reload()" style="margin-left:8px;background:white;color:#0F766E;border:none;padding:4px 12px;border-radius:6px;font-weight:600;cursor:pointer">Tải ngay</button>`;
-  document.body.appendChild(el);
-  let s=5;
-  const iv=setInterval(()=>{
-    s--;
-    const se=document.getElementById('_ver-sec');
-    if(se)se.textContent=s;
-    if(s<=0){clearInterval(iv);location.reload();}
-  },1000);
-}
 // Poll version mỗi 90 giây
 setInterval(_kiemTraVersion, 90000);
 setTimeout(_kiemTraVersion, 2000); // gọi lần đầu sau 2s để set baseline
@@ -365,9 +310,6 @@ setInterval(()=>{
 // ─── NAVIGATION ─────────────────────────────────────────────
 const PAGE_TITLES={
   'home':      '',
-  'livestream':'LIVESTREAM',   // [v18.57]
-  'ls-control':'KIỂM SOÁT LIVESTREAM',   // [v18.62]
-  'ls-feedback':'CHI TIẾT PHẢN HỒI',   // [v18.63]
   'bs-kiemsoat':'KIỂM SOÁT BỔ SUNG',   // [v18.71]
   'theodoi':'THEO DÕI PHONG ĐỘ',       // [v18.86]
   'huongdan':'HƯỚNG DẪN CHẤM CÔNG',    // [v18.170]
@@ -396,8 +338,6 @@ const PAGE_TITLES={
   // [v12]
   'admin':     'ADMIN',
   // [v10.85]
-  'checklist': 'KIỂM TRA CỬA HÀNG',
-  'checklist-ql': 'SỰ CỐ CỬA HÀNG',
   // [v10.85]
   'chuongtrinh': 'CHƯƠNG TRÌNH KHUYẾN MÃI',
   // [v11 muanon]
@@ -422,16 +362,6 @@ function _canQuanLyNS(){
            _quyenCauHinh('giocong.xem_all') || _quyenCauHinh('giocong.duyet_cb');
   }
   return false;
-}
-// Trả về true nếu ĐÃ chặn (không có quyền) → hàm gọi nên return ngay
-function _chanQuanLyNS(){
-  if(_canQuanLyNS()) return false;
-  if(typeof showToast==='function') showToast('Bạn không có quyền truy cập mục quản lý nhân sự', 'warn');
-  const r = (SESSION&&SESSION.vaiTro==='CUA_HANG') ? 'banhang'
-          : (SESSION&&SESSION.vaiTro==='ADMIN')    ? 'home'
-          : 'chamcong';
-  setTimeout(()=>{ try{ goToPage(r); }catch(e){} }, 50);
-  return true;
 }
 // [v18.28] Quyền XEM nhân sự (CHỈ XEM, không hành động) — dùng cho tài khoản CỬA HÀNG.
 // Tách khỏi _canQuanLyNS (quản lý/duyệt): trang XEM dùng _chanXemNS() để cho CH vào,
@@ -462,6 +392,8 @@ function _laCuaHang(){ return (typeof SESSION!=='undefined' && SESSION && SESSIO
 try{ window._canXemNS=_canXemNS; window._chanXemNS=_chanXemNS; window._laCuaHang=_laCuaHang; }catch(e){}
 
 function goToPage(page){
+  // [v19] Liên kết cũ tới trang đã gỡ (Livestream, Kiểm tra cửa hàng…) → về Trang chủ, không lỗi
+  if(!document.getElementById('page-'+page)) page='home';
   // [TN-2A] Buộc xác nhận/gửi ý kiến trước khi rời phiếu lương CHƯA xác nhận (chỉ NV).
   // tnLeaveGuard trả true = đang chặn (đã bật modal) → hoãn điều hướng.
   if(currentPage==='tn' && page!=='tn' && typeof tnLeaveGuard==='function' && tnLeaveGuard(page)) return;
@@ -479,11 +411,11 @@ function goToPage(page){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   // [v13.43] HOME HUB: ẩn main-header + bottom-nav (hub có header riêng).
-  // [v13.44] page donhang cũng dark full-screen → ẩn như home.
+  // [v19] Đơn hàng Online dùng đầu trang chung như mọi trang.
   // Các page khác: hiện lại (nvai sẽ tự ẩn bottom-nav qua nvaiPageInit).
   const _mh = document.getElementById('main-header');
   const _bn = document.getElementById('bottom-nav');
-  if (page === 'home' || page === 'donhang' || page === 'donhang-nhan' || page === 'donhang-ql') {
+  if (page === 'home') {
     if (_mh) _mh.style.display = 'none';
     if (_bn) _bn.style.display = 'none';
     if (page === 'home' && typeof hubRenderHeader === 'function') hubRenderHeader();
@@ -536,15 +468,10 @@ function goToPage(page){
   if(page==='duyetyc')     taiDuyetYC();    // [v10 Yc #5]
   if(page==='banhang')     bhInitPage();    // [v11] Init module bán hàng
   if(page==='admin')       adm2InitPage(); // [v12 v2]
-  if(page==='checklist')   chkInitPage();   // [v10.85] Checklist cửa hàng (retire — fallback)
-  if(page==='checklist-ql') chkqlInitPage(); // [v10.85] Quản lý sự cố (retire — fallback)
   if(page==='bangiao')      bgInitPage();    // [v13.19] Bàn giao ca
   if(page==='bangiao-ql')   bgqlInitPage();  // [v13.19] QL bàn giao
   if(page==='nvai')         { if(typeof nvaiPageInit==='function') nvaiPageInit(); }  // [v13.41] Nhân viên AI
   else { if(typeof nvaiPageLeave==='function') nvaiPageLeave(); }
-  if(page==='livestream')   { if(typeof lsInitPage==='function') lsInitPage(); }      // [v18.57] Livestream
-  if(page==='ls-control')   { if(typeof lscInitPage==='function') lscInitPage(); }    // [v18.62] Trung tâm kiểm soát LS
-  if(page==='ls-feedback')  { if(typeof lsfInitPage==='function') lsfInitPage(); }    // [v18.63] Chi tiết phản hồi
   if(page==='bs-kiemsoat')  { if(typeof bskInitPage==='function') bskInitPage(); }    // [v18.71] Kiểm soát bổ sung
   if(page==='theodoi')      { if(typeof tddInitPage==='function') tddInitPage(); }    // [v18.86] Theo dõi phong độ (NV)
   if(page==='donhang')      { if(typeof dhDieuPhoiInit==='function') dhDieuPhoiInit(); }  // [v13.44] Đơn hàng Online
@@ -560,8 +487,8 @@ function goToPage(page){
   if(page==='hh' && typeof hhInitPage==='function')          hhInitPage();        // [v18.281] Hoa hồng nhân viên
   if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.281] Hoa hồng quản trị
   if(page!=='nhansu') stopNSPolling();
-  if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(page); // [v18] tô sáng mục sidebar đang mở
-  if(typeof nsTabsVai==='function') nsTabsVai(page); // [v19] dải tab Quản lý / Của tôi (chỉ khi thấy ≥2 màn cùng chủ đề)
+  if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(currentPage); // [v18] tô sáng mục sidebar đang mở
+  if(typeof nsTabsVai==='function') nsTabsVai(currentPage); // [v19] công tắc Quản lý / Của tôi trong băng đầu (chỉ khi thấy ≥2 màn cùng chủ đề)
   if(typeof nsGhiTrang==='function') nsGhiTrang(); // [v19] ghi lịch sử trang cho nút lùi (js/core/17-quay-lai.js)
 }
 // Tab Giờ công: NV → giocong (cá nhân); QLNS/ADMIN → giocong-ql (toàn hệ thống);
@@ -603,53 +530,6 @@ function hubRenderHeader(){
     const _dx = (!_laCH && typeof dxLay === 'function') ? dxLay() : '';
     greetEl.textContent = ten ? (g + ', ' + (_dx ? _dx + ' ' : '') + ten) : g;
     if (typeof dxVeChon === 'function') dxVeChon(!_laCH && _dx === null);
-  }
-  // [v13.51] Thẻ Đơn hàng Online: demo chỉ NS00490 thấy, admin khác ẩn
-  const dhCard=document.getElementById('hub-card-donhang');
-  if(dhCard){
-    const cheDo=(typeof _getSetting==='function')?_getSetting('donhang.che_do','demo'):'demo';
-    const show=(cheDo==='live')||(SESSION.ma==='NS00490');
-    dhCard.style.display = show ? '' : 'none';
-  }
-  // [v18.59] Thẻ Livestream: hiện theo gate ls.bat (off→ẩn; ns00490→chỉ Aroma; all→tất cả)
-  // [v18.232] Thẻ Hình ảnh cửa hàng: chỉ hiện khi có ít nhất 1 mục dùng được
-  const haCard=document.getElementById('hub-card-hinhanh');
-  if(haCard){
-    let ok=false; try{ ok=HUB_GROUPS.hinhanh.items.some(_hubItemVisible); }catch(e){}
-    haCard.style.display = ok ? '' : 'none';
-  }
-  // [v18.252] Thẻ Chia sẻ bán hàng: hiện khi có ít nhất 1 mục dùng được (công tắc chiase.bat)
-  const csCard=document.getElementById('hub-card-chiase');
-  if(csCard){
-    let ok=false; try{ ok=HUB_GROUPS.chiase.items.some(_hubItemVisible); }catch(e){}
-    csCard.style.display = ok ? '' : 'none';
-  }
-  const lsCard=document.getElementById('hub-card-livestream');
-  if(lsCard){
-    lsCard.style.display = (typeof _lsOn==='function' && _lsOn()) ? '' : 'none';
-  }
-  // [v18.155] Phân quyền RIÊNG (nguon_quyen='ca_nhan'): ẩn thẻ Trang chủ không nằm trong tập quyền cá nhân.
-  // [v18.251] Áp cho MỌI tài khoản (bản rà soát 21/12: "Ẩn các mục còn sót lại của admin mà nhân viên không có quyền"):
-  //   trước đây NV vẫn thấy Quản trị / Nhân viên AI / Chương trình KM / Bán hàng hệ thống / Bàn giao hệ thống / Mẫu nón
-  //   sưu tầm — bấm vào thì "Không có quyền" hoặc nhóm rỗng. Thẻ nhóm ẩn khi không còn mục nào dùng được; thẻ gắn quyền
-  //   ẩn khi không có quyền đó. Thẻ Livestream (ngoài chế độ Riêng) và Đơn hàng Online giữ luật riêng ở trên.
-  {
-    try{
-      document.querySelectorAll('.hub-card[data-hcard-group]').forEach(function(c){
-        var gk=c.getAttribute('data-hcard-group'); var g=(typeof HUB_GROUPS==='object')?HUB_GROUPS[gk]:null;
-        var ok = g && Array.isArray(g.items) && g.items.some(function(it){ try{return _hubItemVisible(it);}catch(e){return false;} });
-        c.style.display = ok ? '' : 'none';
-      });
-      document.querySelectorAll('.hub-card[data-hcard-quyen]').forEach(function(c){
-        var q=c.getAttribute('data-hcard-quyen');
-        var ok = (typeof coQuyen==='function') ? coQuyen(q) : true;
-        if(c.id==='hub-card-livestream'){
-          if(window.SESSION_CORIENG !== true) return;   // ngoài chế độ Riêng: giữ luật _lsOn ở trên
-          ok = ok && (typeof _lsOn==='function' && _lsOn()); // livestream còn phụ thuộc _lsOn
-        }
-        c.style.display = ok ? '' : 'none';
-      });
-    }catch(e){}
   }
   if(typeof nsVeTrangChu==='function') nsVeTrangChu();   // [v19] thẻ phân hệ
   _veLoiTat();
@@ -737,16 +617,6 @@ const HUB_GROUPS = {
       // [v18.32] "Dashboard bán hàng" cũ = thực chất báo cáo NHÂN SỰ → đã chuyển sang nhóm Chấm công & Nhân sự (đổi nhãn "Tổng quan nhân sự")
     ]
   },
-  // [v18.59] LIVESTREAM = HUB RIÊNG cho MỌI vai trò. Gate động it.hien → _lsOn()
-  //   (ls.bat: off→ẩn cả ADMIN; ns00490→chỉ Aroma; all→toàn hệ thống). Quản lý kênh nằm TRONG trang (nút ⚙, chỉ ADMIN).
-  livestream: {
-    title: 'Livestream',
-    items: [
-      { label:'Livestream',         desc:'Xem live · điểm danh lượt', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15" fill="currentColor" stroke="none"/></svg>', roles:['NV','CTV','QLNS','QLBH','ADMIN','CUA_HANG'], quyen:'livestream.xem', hien:()=>(typeof _lsOn==='function'&&_lsOn()), act:()=>goToPage('livestream') },
-      { label:'Kiểm soát Livestream', desc:'Tần suất · phản hồi · toàn cảnh', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 5-6"/></svg>', roles:['QLNS','ADMIN'], quyen:'livestream.kiemsoat', hien:()=>(typeof _lsOn==='function'&&_lsOn()), act:()=>goToPage('ls-control') },   // [v18.62] Admin+QLNS
-      { label:'Chi tiết phản hồi', desc:'Soi phản hồi + ảnh · ai đã xem', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>', roles:['QLNS','ADMIN'], quyen:'livestream.phanhoi', hien:()=>(typeof _lsOn==='function'&&_lsOn()), act:()=>goToPage('ls-feedback') },   // [v18.63] Admin+QLNS
-    ]
-  },
   bangiao: {
     title: 'Bàn giao hệ thống',
     items: [
@@ -782,11 +652,11 @@ const HUB_GROUPS = {
   },
 };
 // [v18.154] Quyền THIẾT YẾU/CÁ NHÂN (gd:true trong PQ_GROUPS) — ai cũng cần: chấm công của mình,
-//   xem giờ/lịch/phiếu TN-TU của mình, bổ sung ca, xem KM, giao diện, phong độ, khuôn mặt, livestream.
+//   xem giờ/lịch/phiếu TN-TU của mình, bổ sung ca, xem KM, giao diện, phong độ, khuôn mặt.
 //   Dưới restrictive VẪN theo vai trò (không đòi phân riêng) → không khóa nhầm chức năng thiết yếu
 //   (vd NV cấu hình thiếu → mất nút chấm công). GIỮ ĐỒNG BỘ với gd:true trong js/admin/07-phanquyen.js.
 var PQ_GD_QUYEN = ['chamcong.tu_cham','giocong.xem_minh','lichca.xem_minh','donnghi.tao','chuongtrinh.xem',
-                   'phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
+                   'phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh',
                    'huongdan.xem',    // [v18.170]
                    'hinhanh.gui',     // [v18.232]
                    'chiase.gui',      // [v18.252]
@@ -838,10 +708,11 @@ function moSuVuCoDong(){
   if(!ov){ ov = document.createElement('div'); ov.id='svcd-overlay'; document.body.appendChild(ov); }
   ov.className = 'bgn-phu';
   ov.innerHTML = `
-    <div class="nsh-dau"><div class="nsh-dau-hang">
+    <div class="nsh-dau">
       <div class="nsh-dau-ten">Sự vụ khu vực</div>
-      <button class="nsh-icon bgn-dong" aria-label="Đóng" onclick="document.getElementById('svcd-overlay').remove()">${BG_IC.x}</button>
-    </div></div>
+      <div class="nsh-dau-mo">Theo dõi, phản hồi theo khu vực</div>
+      <button class="nsh-icon" aria-label="Đóng" onclick="document.getElementById('svcd-overlay').remove()">${BG_IC.x}</button>
+    </div>
     <div id="svcd-body"><div class="ns-empty">Đang tải...</div></div>`;
   svcdReload();
 }
@@ -898,7 +769,7 @@ function svcdCard(s){
   if(s.deadline_xu_ly){
     const d = new Date(s.deadline_xu_ly);
     const past = d.getTime() < Date.now() && !['DA_XU_LY_XONG','HOAN_TAT'].includes(s.trang_thai);
-    dl = `<div class="bgn-han${past?' past':''}">${BG_IC.gio}<span>Hạn: <b>${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}</b>${past?' · QUÁ HẠN':''}</span></div>`;
+    dl = `<div class="bgn-han${past?' past':''}">${BG_IC.gio}<span>Hạn: <b>${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}</b>${past?' · quá hạn':''}</span></div>`;
   }
   const tt = s.trang_thai === 'HOAN_TAT' ? 'Hoàn tất' : s.trang_thai === 'DA_XU_LY_XONG' ? 'Chờ CH xác nhận' : '';
   return `<div class="nsh-the bgn-sv">
@@ -1275,6 +1146,7 @@ async function taiDiemPhongDo(){
       if(diem == null){ mota.textContent = 'Chưa có dữ liệu điểm tháng này.'; }
       else { const tru = 10 - diem; mota.textContent = tru > 0 ? ('Đã bị trừ ' + tru + ' điểm trong tháng này.') : 'Tuyệt vời — chưa bị trừ điểm nào!'; }
     }
+    if(typeof nsVeNhanh==='function') nsVeNhanh();   // [v19] dải số ở Trang chủ
   }catch(e){}
 }
 window.taiDiemPhongDo = taiDiemPhongDo;
@@ -1422,8 +1294,6 @@ function khoiDongApp(){
   const nBD = document.getElementById('nav-bandochidung');
   if (isNV || isCH) {
     // [v13.19] Menu Bàn giao ca thay thế hoàn toàn "Kiểm tra cửa hàng" cũ
-    const mChk = document.getElementById('menu-checklist');
-    if (mChk) mChk.style.display = 'none';
     const mBG = document.getElementById('menu-bangiao');
     if (mBG) mBG.style.display = '';
   }
@@ -1468,7 +1338,7 @@ function khoiDongApp(){
         if (!data) return;
         const lbl = document.getElementById('menu-face-admin-status');
         if (lbl) {
-          lbl.textContent = data.enabled ? 'BẬT' : 'TẮT';
+          lbl.textContent = data.enabled ? 'Bật' : 'Tắt';
           lbl.className = 'menu-badge-pill ' + (data.enabled ? 'on' : 'off');
         }
       });
@@ -1519,7 +1389,7 @@ function khoiDongApp(){
 
   if(isQL){
     // [v13.28 FIX] Dùng null-safe show — tránh TypeError khi menu cũ đã bị xóa khỏi HTML
-    // (menu-lichca-ql, menu-checklist-ql đã retire nhưng JS vẫn gọi → null.style → throw
+    // (menu-lichca-ql đã retire nhưng JS vẫn gọi → null.style → throw
     //  → block dừng giữa chừng → menu-bangiao-ql không được show)
     const _showQL = (id) => { const el = document.getElementById(id); if (el) el.style.display = ''; };
     _showQL('nav-nhansu');
@@ -1527,7 +1397,6 @@ function khoiDongApp(){
     _showQL('menu-lichca-ql');
     _showQL('menu-dashboard');   // [FIX v9 #12]
     _showQL('menu-duyetyc');     // [v10 Yc #5]
-    _showQL('menu-checklist-ql'); // [v10.85] Sự cố CH (retire)
     _showQL('menu-bangiao-ql');   // [v13.19] QL bàn giao
     _showQL('acc-sec-quanly');    // [v13.42] section label Quản lý vận hành
   }
@@ -1947,16 +1816,16 @@ function _captureFrameAsSelfie(verifyResult) {
 // [v13.14] Background synthetic (fallback khi không có ảnh face thật)
 function _drawSelfieSynthetic(ctx) {
   const grad = ctx.createLinearGradient(0, 0, 0, 800);
-  grad.addColorStop(0, '#0F6E56');
-  grad.addColorStop(1, '#1f2d28');
+  grad.addColorStop(0, '#2A629F');
+  grad.addColorStop(1, '#0A1B3A');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 600, 800);
   // Vòng tròn lớn ở giữa cho fallback synthetic
   ctx.fillStyle = 'rgba(255,255,255,.12)';
   ctx.beginPath(); ctx.arc(300, 320, 110, 0, 2 * Math.PI); ctx.fill();
-  ctx.strokeStyle = '#2BC084'; ctx.lineWidth = 6;
+  ctx.strokeStyle = '#9DBFE3'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.arc(300, 320, 110, 0, 2 * Math.PI); ctx.stroke();
-  ctx.strokeStyle = '#2BC084'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(250, 325); ctx.lineTo(290, 365); ctx.lineTo(355, 280);
   ctx.stroke();
@@ -1973,7 +1842,7 @@ function _drawSelfieOverlay(ctx, verifyResult) {
   ctx.fillRect(0, 580, 600, 220);
 
   // Check icon nhỏ (vòng tròn xanh + dấu V trắng)
-  ctx.fillStyle = '#2BC084';
+  ctx.fillStyle = '#17784B';
   ctx.beginPath(); ctx.arc(58, 705, 22, 0, 2 * Math.PI); ctx.fill();
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -1991,7 +1860,7 @@ function _drawSelfieOverlay(ctx, verifyResult) {
     ? verifyResult.match_pct
     : Math.round((1 - ((verifyResult && verifyResult.distance) || 0)) * 100);
   ctx.font = '17px -apple-system, sans-serif';
-  ctx.fillStyle = '#2BC084';
+  ctx.fillStyle = '#C7DAEF';
   ctx.fillText('Độ khớp ' + simPct + '%', 95, 725);
 
   // ma_nv + timestamp
@@ -2081,7 +1950,7 @@ function chupAnhCamera(){
   if(!_cameraVideo || !_cameraStream)return;
   const v = _cameraVideo;
   const w = v.videoWidth, h = v.videoHeight;
-  if(!w || !h){ alert('Camera chưa sẵn sàng, đợi 1s rồi thử lại'); return; }
+  if(!w || !h){ nsToast('Camera chưa sẵn sàng, đợi 1 giây rồi thử lại','warn'); return; }
   // Resize về 800px
   const MAX = 800;
   let nw = w, nh = h;
@@ -2099,7 +1968,7 @@ function chupAnhCamera(){
   ctx.font = '13px monospace'; ctx.fillStyle = 'rgba(0,0,0,.45)';
   ctx.fillRect(0, nh-26, nw, 26);
   ctx.fillStyle = 'white';
-  ctx.fillText('📍 '+ts+'  '+(SESSION ? SESSION.ma : ''), 8, nh-9);
+  ctx.fillText(ts+'  '+(SESSION ? SESSION.ma : ''), 8, nh-9);
   const b64 = canvas.toDataURL('image/jpeg', 0.75);
   dongCamera();
 
@@ -2125,18 +1994,6 @@ function chupAnhCamera(){
     const prev = document.getElementById('lcnghi-preview-' + _cameraNgay);
     if(prev){ prev.src = b64; prev.style.display = 'block'; }
   }
-}
-
-// Wrapper cho đơn nghỉ phép - mở camera sau (environment)
-async function moCameraDonNghi(){
-  _cameraTarget = 'don_nghi';
-  await _moCameraDialog('environment');
-}
-// Wrapper cho lịch nghỉ
-async function moCameraLichNghi(ngay){
-  _cameraTarget = 'lich_nghi';
-  _cameraNgay = ngay;
-  await _moCameraDialog('environment');
 }
 
 // [v10.85] Bản gốc: không can thiệp EXIF, không lật gương — để iOS/Android tự xử lý theo cài đặt máy
@@ -2170,7 +2027,7 @@ function xuLyAnhChup(input){
       const now=new Date();
       const ts=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+'  '+pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear();
       ctx.font='13px monospace';ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,h-26,w,26);
-      ctx.fillStyle='white';ctx.fillText('📍 '+ts+'  '+SESSION.ma,8,h-9);
+      ctx.fillStyle='white';ctx.fillText(ts+'  '+SESSION.ma,8,h-9);
       state.selfieB64=canvas.toDataURL('image/jpeg',0.75);state.selfieOk=true;
       state.selfieCaptureTs = Date.now(); // [v10.85]
       const preview=document.getElementById('selfie-preview');
@@ -2291,7 +2148,7 @@ function doSubmit(){
   // [v10.85] Chặn nếu hệ thống đang bảo trì
   const maint = _getSetting('sys.maintenance_mode', false);
   if ((maint === true || maint === 'true') && String(SESSION.vaiTro||'').toUpperCase() !== 'ADMIN') {
-    if (typeof showToast === 'function') showToast('🔧 ' + _getSetting('sys.maintenance_message', 'Hệ thống đang bảo trì'), 'warn');
+    if (typeof showToast === 'function') showToast(_getSetting('sys.maintenance_message', 'Hệ thống đang bảo trì'), 'warn');
     return;
   }
 
@@ -2574,7 +2431,7 @@ function _ccChamThatBai(msg){
   if (rb){
     rb.style.display = 'block';
     rb.className = 'result-box r-warn';
-    rb.innerHTML = ccIcThaoTac('sai') + '<span><strong>Chấm công CHƯA thành công</strong> · ' + (msg || 'Vui lòng chấm lại') + '</span>';
+    rb.innerHTML = ccIcThaoTac('sai') + '<span><strong>Chấm công chưa thành công</strong> · ' + (msg || 'Vui lòng chấm lại') + '</span>';
   }
   // [v18.249] Lỗi chặn thao tác → cửa sổ nổi (mức 3), thay thông báo nhỏ dễ bị bỏ qua
   if (typeof nsHopLoi === 'function') nsHopLoi('Chấm công chưa thành công', (msg || 'Vui lòng chấm lại') + '\nDữ liệu chưa được ghi. Bấm Xác nhận để chấm lại.');
@@ -2753,11 +2610,6 @@ function renderLog(){
   }).join('');
 }
 
-function moGiaiTrinhTuLog(ngay){
-  openGiaiTrinh('Giải trình chấm công', 'Vui lòng chọn lý do để QLNS xem xét.', ngay);
-  _gtBatBuoc(false);
-}
-
 // [v7.0] State cho phần NV sửa CH/loại ca
 let _gtCbId = '';
 let _gtLoiType = '';   // 'gps' | 'ca' | 'thieu' | ''
@@ -2854,7 +2706,7 @@ function _gcBadgeTrangThai(p) {
   // Cặp hợp lệ + không có lyDo → không cần badge (trừ CB đã duyệt)
   if (p.hopLe && !p.lyDo) {
     if (p.cbLoai)
-      return `<div style="display:inline-block;padding:2px 7px;border-radius:8px;font-size:9px;font-weight:600;margin-top:3px;line-height:1.3;background:#DEF7EC;color:#03543F">✓ Đã duyệt</div>`;
+      return `<div style="display:inline-block;padding:2px 7px;border-radius:8px;font-size:9px;font-weight:600;margin-top:3px;line-height:1.3;background:var(--dat-nen);color:var(--dat)">${nsIc('chon')} Đã duyệt</div>`;
     return '';
   }
 
@@ -2878,16 +2730,16 @@ function _gcBadgeTrangThai(p) {
   if (cb) {
     if (cb === 'DA_DUYET') {
       // Đã duyệt — nhưng nếu vẫn 0g (khác CH, thiếu ra...) thì ghi rõ
-      if (!p.hopLe) return renderBadge('✓ Đã duyệt (không cộng giờ)', 'ok');
-      return renderBadge('✓ Đã duyệt', 'ok');
+      if (!p.hopLe) return renderBadge(nsIc('chon') + ' Đã duyệt (không cộng giờ)', 'ok');
+      return renderBadge(nsIc('chon') + ' Đã duyệt', 'ok');
     }
     if (cb === 'TU_CHOI') {
       // [v18.103] Hiện ĐẦY ĐỦ lý do từ chối (bỏ cắt 30 ký tự) + cho xuống dòng
       const ly = p.cb_ly_do_tu_choi ? ` – ${escHtml(p.cb_ly_do_tu_choi)}` : '';
-      return renderBadge(`✕ Bị từ chối${ly}`, 'fail', true);
+      return renderBadge(`${nsIc('x')} Bị từ chối${ly}`, 'fail', true);
     }
     if (cb === 'DA_GIAI_TRINH') return renderBadge('Chờ duyệt', 'wait');
-    if (cb === 'CHUA_GIAI_TRINH') return renderBadge('• Chưa giải trình', 'none');
+    if (cb === 'CHUA_GIAI_TRINH') return renderBadge('Chưa giải trình', 'none');
   }
 
   // ─── Ưu tiên 2: Thiếu Vào/Ra → kiểm tra đơn xin bổ sung ───
@@ -2898,14 +2750,14 @@ function _gcBadgeTrangThai(p) {
       const yToday = vnNow.getFullYear() + '-' + pad(vnNow.getMonth()+1) + '-' + pad(vnNow.getDate());
       if (p.ngay === yToday) return ''; // không hiện badge
     }
-    if (bs === 'DA_DUYET')      return renderBadge('✓ Đã duyệt bổ sung', 'ok');
+    if (bs === 'DA_DUYET')      return renderBadge(nsIc('chon') + ' Đã duyệt bổ sung', 'ok');
     if (bs === 'TU_CHOI') {
       // [v18.103] Hiện ĐẦY ĐỦ lý do từ chối (bỏ cắt 30 ký tự) + cho xuống dòng
       const ly = p.bs_ly_do_tu_choi ? ` – ${escHtml(p.bs_ly_do_tu_choi)}` : '';
-      return renderBadge(`✕ Bị từ chối${ly}`, 'fail', true);
+      return renderBadge(`${nsIc('x')} Bị từ chối${ly}`, 'fail', true);
     }
     if (bs === 'CHO_DUYET' || bs === 'DA_GIAI_TRINH') return renderBadge('Chờ duyệt bổ sung', 'wait');
-    return renderBadge('• Chưa xin bổ sung', 'none');
+    return renderBadge('Chưa xin bổ sung', 'none');
   }
 
   return '';
@@ -2981,28 +2833,28 @@ function _renderGioCongTable(){
         if (!skipToday) {
           // [v18.247] CO_CANH_BAO: hiện tên lỗi cụ thể (Sai ca, Sai vị trí...) + màu theo trạng thái duyệt
           let warnLabel = LY_DO_MAP[p.lyDo] || p.lyDo;
-          let warnColor = '#DC2626';
+          let warnColor = 'var(--loi)';
           if (p.lyDo === 'CO_CANH_BAO') {
-            if (p.cbLoai) warnLabel = p.cbLoai;
-            if (p.hopLe || p.cb_trang_thai === 'DA_DUYET') warnColor = '#16A34A';
+            if (p.cbLoai) warnLabel = _nsHoa(p.cbLoai);
+            if (p.hopLe || p.cb_trang_thai === 'DA_DUYET') warnColor = 'var(--dat)';
           }
           warnTxt = `<div style="font-size:9px;color:${warnColor};line-height:1.2;margin-top:2px">${escHtml(warnLabel)}</div>`;
         }
       } else if (p.cbLoai) {
         // [v18.247] Ngày đã duyệt (ly_do đã clear): vẫn hiện tên lỗi màu xanh
-        warnTxt = `<div style="font-size:9px;color:#16A34A;line-height:1.2;margin-top:2px">${escHtml(p.cbLoai)}</div>`;
+        warnTxt = `<div style="font-size:9px;color:var(--dat);line-height:1.2;margin-top:2px">${escHtml(_nsHoa(p.cbLoai))}</div>`;
       }
       // [v8.2] Badge trạng thái xử lý (CB / bổ sung ca)
       const ttBadge = _gcBadgeTrangThai(p);
       const ngayCell = (idx === 0)
         ? `<div class="gc-ngay">${ngFmt}</div><div class="gc-thu">${thu}</div>${caps.length>1?'<div style="font-size:9px;color:#6B7280">'+caps.length+' cặp</div>':''}`
-        : '<div style="font-size:10px;color:#9CA3AF">↳</div>';
+        : '<div style="font-size:10px;color:var(--chu-3)">' + nsIc('noiTiep') + '</div>';
 
       // [v10.85] Cell không tô đỏ nếu chỉ là Thiếu Ra hôm nay (NV đang trong ca)
       const vnNowCell = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
       const yTodayCell = vnNowCell.getFullYear() + '-' + pad(vnNowCell.getMonth()+1) + '-' + pad(vnNowCell.getDate());
       const skipTodayCell = (p.lyDo === 'THIEU_RA' && p.ngay === yTodayCell);
-      const cellStyle = (p.hopLe || skipTodayCell) ? '' : 'background:#FEF2F2';
+      const cellStyle = (p.hopLe || skipTodayCell) ? '' : 'background:var(--loi-nen)';
 
       // [v10.85] Class trạng thái cho hover/active style + border accent màu
       let rowCls = 'gc-r-ok';
@@ -3027,38 +2879,6 @@ function _renderGioCongTable(){
   const tongGio=document.getElementById('gc-tong-gio').textContent;
   rows+=`<tr class="gc-total"><td colspan="3" style="font-size:11px">Tổng (${soNgay} ngày)</td><td class="gc-tong">${tongGio}</td><td></td></tr>`;
   document.getElementById('gc-content').innerHTML=`<table class="gc-table"><thead><tr><th>Ngày</th><th>Vào</th><th>Ra</th><th>Giờ công</th><th>Cửa hàng</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-function renderGioCong(){
-  if(!gcData.length){
-    document.getElementById('gc-so-ngay').textContent='0';
-    document.getElementById('gc-tong-gio').textContent='0g';
-    document.getElementById('gc-content').innerHTML='<div class="gc-empty">Chưa có dữ liệu tháng này</div>';
-    return;
-  }
-  // FIX v9: đếm ngày DUY NHẤT có trạng thái ĐỦ CA
-  const ngayDone=new Set();
-  let tongPhutAll=0;
-  gcData.forEach(r=>{
-    const tt=(r.trangThai||'').trim();
-    if(tt==='ĐỦ CA'||tt==='HOÀN THÀNH'){
-      ngayDone.add(r.ngay);
-      tongPhutAll+=parseGioCong(r.tongGioCong);
-    }
-  });
-  document.getElementById('gc-so-ngay').textContent=ngayDone.size;
-  document.getElementById('gc-tong-gio').textContent=fmtPhut(tongPhutAll);
-
-  let rows='';
-  gcData.forEach(r=>{
-    const dt=new Date(r.ngay+'T00:00:00');
-    const thu=THU_VI[dt.getDay()];
-    const ngFmt=pad(dt.getDate())+'/'+pad(dt.getMonth()+1);
-    const chName=r.cuaHang||'--';
-    const chShort=chName.length>14?chName.substring(0,13)+'…':chName;
-    rows+=`<tr><td><div class="gc-ngay">${ngFmt}</div><div class="gc-thu">${thu}</div></td><td class="gc-gio">${r.gioCaVao||'--'}</td><td class="gc-gio">${r.gioCaRa||'--'}</td><td class="gc-tong">${r.tongGioCong||'--'}</td><td style="font-size:11px;color:var(--text-m);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${chShort}</td></tr>`;
-  });
-  rows+=`<tr class="gc-total"><td colspan="3" style="font-size:11px">Tổng (${ngayDone.size} ngày)</td><td class="gc-tong">${fmtPhut(tongPhutAll)}</td><td></td></tr>`;
-  document.getElementById('gc-content').innerHTML=`<table class="gc-table"><thead><tr><th>Ngày</th><th>Vào ca</th><th>Ra ca</th><th>Tổng</th><th>Cửa hàng</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function parseGioCong(str){if(!str)return 0;const g=str.match(/(\d+)g/),p=str.match(/(\d+)p/);return(g?parseInt(g[1]):0)*60+(p?parseInt(p[1]):0);}
 
@@ -3145,7 +2965,7 @@ function taiGioCongQL(){
       const _sub = _pg && _pg.querySelector('.cc-hero-page-sub');
       if (_sub) _sub.textContent = 'Giờ công NV chấm công tại cửa hàng của bạn';
       const _lbl = _pg && _pg.querySelector('.cc-hero-page-label');
-      if (_lbl) _lbl.textContent = 'GIỜ CÔNG CỬA HÀNG';
+      if (_lbl) _lbl.textContent = 'Giờ công cửa hàng';
     } catch(e){}
   }
   const [y,m]=gcThangQL.split('-').map(Number);
@@ -3240,7 +3060,7 @@ function renderGioCongQL(){
   if(!filtered.length){
     ['gcql-nv','gcql-ngay','gcql-gio','gcql-tb'].forEach(id=>{const e=document.getElementById(id); if(e) e.textContent='0';});
     if (typeof nsDatTb === 'function') ['gcql-ngay','gcql-gio'].forEach(id => nsDatTb(document.getElementById(id), null));
-    document.getElementById('gcql-content').innerHTML='<div class="gc-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Không có nhân viên nào đã hoàn tất chấm công</div>';
+    document.getElementById('gcql-content').innerHTML='<div class="gc-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9DBFE3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 8px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Không có nhân viên nào đã hoàn tất chấm công</div>';
     return;
   }
   const nvSet = new Set(filtered.map(r => r.maNV));
@@ -3341,21 +3161,10 @@ function renderGioCongQL(){
     const chevronKV = isKVExpanded
       ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>'
       : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
-    // [v10.85] Mỗi KV 1 màu — style action card: nền tint nhạt + chữ đậm + viền mỏng accent
-    const KV_COLORS = {
-      'Hà Nội':         { accent:'#0284C7', tint:'#F0F9FF', bd:'#BAE6FD' },
-      'Bắc Trung Bộ':   { accent:'#0F6E56', tint:'#ECFDF5', bd:'#A7F3D0' },
-      'Trung Tây Nguyên':{ accent:'#0D9488', tint:'#F0FDFA', bd:'#99F6E4' },
-      'Hồ Chí Minh':    { accent:'#DC2626', tint:'#FEF2F2', bd:'#FECACA' },
-      'Đông Nam Bộ':    { accent:'#D97706', tint:'#FFFBEB', bd:'#FDE68A' },
-      'Tây Nam Bộ':     { accent:'#BE185D', tint:'#FDF2F8', bd:'#FBCFE8' },
-      'Khác':           { accent:'#475569', tint:'#F8FAFC', bd:'#E2E8F0' },
-    };
-    const kvc = KV_COLORS[kv] || KV_COLORS['Khác'];
     html += `<div class="gcql-kv-group">
-      <div class="gcql-kv-header" onclick="_gcqlToggleKV('${kv.replace(/'/g,"\\'")}')" style="cursor:pointer;background:${kvc.tint};color:${kvc.accent};border:1px solid color-mix(in srgb,${kvc.accent} 32%,transparent);background-image:linear-gradient(color-mix(in srgb,${kvc.accent} 7%,transparent),color-mix(in srgb,${kvc.accent} 7%,transparent))">
+      <div class="gcql-kv-header" onclick="_gcqlToggleKV('${kv.replace(/'/g,"\\'")}')" style="cursor:pointer">
         <span class="gcql-kv-name">${escHtml(kv)}</span>
-        <span class="gcql-kv-meta" style="color:${kvc.accent};opacity:.75">${_fmtVN(kvSoCH)} CH · ${_fmtVN(kvSoNV)} NV · ${_fmtPhutVN(kvTongPhut)}</span>
+        <span class="gcql-kv-meta">${_fmtVN(kvSoCH)} CH · ${_fmtVN(kvSoNV)} NV · ${_fmtPhutVN(kvTongPhut)}</span>
         ${chevronKV}
       </div>`;
     if (isKVExpanded){
@@ -3576,7 +3385,7 @@ function tkRefreshInstallCard() {
   if (standalone) inner = dong('<polyline points="20 6 9 17 4 12"/>', 'Đã cài đặt ứng dụng', 'Bạn đang dùng bản đã cài trên thiết bị này');
   else if (window._pwaCanInstall) inner = dong(P_TAI, 'Tải ứng dụng về máy', 'Cài Chấm công thành ứng dụng riêng trên máy', '<button type="button" onclick="tkInstallApp()" class="nsh-nut nho tk-inst-btn">Cài đặt</button>');
   else if (isIOS) inner = dong('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>', 'Thêm vào màn hình chính', 'Mở bằng Safari, bấm nút Chia sẻ ở thanh dưới, rồi chọn "Thêm vào MH chính".');
-  else inner = dong(P_TAI, 'Tải ứng dụng về máy', 'Trên Chrome/Edge ở máy tính: mở menu <b>⋮</b> góc phải trên → chọn <b>"Cài đặt Chấm công…"</b> (hoặc bấm biểu tượng cài đặt ở thanh địa chỉ).');
+  else inner = dong(P_TAI, 'Tải ứng dụng về máy', 'Trên Chrome/Edge ở máy tính: mở menu ' + nsIc('baCham') + ' góc phải trên → chọn <b>"Cài đặt Chấm công…"</b> (hoặc bấm biểu tượng cài đặt ở thanh địa chỉ).');
   card.innerHTML = inner;
   if (wrap) wrap.style.display = '';
 }
@@ -3962,39 +3771,6 @@ async function _uploadAvatarBlob(blob) {
   }
 }
 
-// [v9.45] Resize ảnh phía client (KHÔNG dùng nữa — giữ làm fallback nếu cần)
-function _resizeImageForAvatar(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        try {
-          const TARGET_SIZE = 600;
-          const canvas = document.createElement('canvas');
-          canvas.width = TARGET_SIZE;
-          canvas.height = TARGET_SIZE;
-          const ctx = canvas.getContext('2d');
-          const minDim = Math.min(img.width, img.height);
-          const sx = (img.width - minDim) / 2;
-          const sy = (img.height - minDim) / 2;
-          ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, TARGET_SIZE, TARGET_SIZE);
-          canvas.toBlob(blob => {
-            if (blob) resolve(blob);
-            else reject(new Error('Không tạo được blob'));
-          }, 'image/jpeg', 0.92);
-        } catch (err) {
-          reject(err);
-        }
-      };
-      img.onerror = () => reject(new Error('Không đọc được ảnh'));
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Không đọc được file'));
-    reader.readAsDataURL(file);
-  });
-}
-
 // [v9.45] Xóa avatar cũ trong storage (cleanup)
 async function _deleteOldAvatar(oldUrl) {
   if (!oldUrl) return;
@@ -4227,41 +4003,6 @@ async function _gtLoadCHOptions() {
   } catch (e) { console.error('Load CH error', e); }
 }
 
-// [v8.1] Filter CH theo input - hiển thị dropdown gợi ý
-function _gtFilterCH(q) {
-  const list = document.getElementById('gt-sua-ch-list');
-  if (!list) return;
-  q = (q || '').trim().toLowerCase();
-  if (!_gtAllCH.length) { list.style.display = 'none'; return; }
-  const filtered = q
-    ? _gtAllCH.filter(ch => 
-        (ch.ma_ch || '').nsCo(q) ||
-        (ch.ten_ch || '').nsCo(q) ||
-        (ch.khu_vuc || '').nsCo(q)
-      ).slice(0, 30)
-    : _gtAllCH.slice(0, 30);
-  if (!filtered.length) {
-    list.innerHTML = '<div style="padding:10px;color:#9CA3AF;font-size:12px;text-align:center">Không tìm thấy CH phù hợp</div>';
-    list.style.display = 'block';
-    return;
-  }
-  list.innerHTML = filtered.map(ch => `
-    <div onclick="_gtPickCH('${ch.ma_ch}','${(ch.ten_ch||'').replace(/'/g,"\\'")}','${(ch.khu_vuc||'').replace(/'/g,"\\'")}')" 
-         style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #F3F4F6;font-size:13px" 
-         onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='#fff'">
-      <div style="font-weight:400;color:#111827">${ch.ma_ch} · ${ch.ten_ch || ''}</div>
-      <div style="font-size:11px;color:#6B7280">${ch.khu_vuc || ''}</div>
-    </div>`).join('');
-  list.style.display = 'block';
-}
-
-function _gtPickCH(maCh, tenCh, khuVuc) {
-  document.getElementById('gt-sua-ch-input').value = maCh + ' · ' + tenCh;
-  document.getElementById('gt-sua-ch').value = maCh;
-  document.getElementById('gt-sua-ch-list').style.display = 'none';
-  document.getElementById('gt-sua-ch-info').textContent = '✓ Đã chọn: ' + tenCh + ' (' + (khuVuc||'') + ')';
-}
-
 function guiGiaiTrinh(){
   const inp=document.getElementById('gt-input');
   const noteVal = (inp.value || '').trim();
@@ -4387,6 +4128,14 @@ function _capNhatBadgeNSDonNghi(soDN){
 let nsData=[], nsCBList=[], nsFilter='all', nsSearchQ='', nsSuggestType='';
 let nsNghiMaSet=new Set();  // [v10 Yc #3] Mã NV có đơn nghỉ đã duyệt trong phạm vi
 let nsSuggestAll=[]; // dữ liệu gợi ý tìm kiếm
+const _nsSvg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const NS_IC={
+  kv:_nsSvg('<path d="M12 21s7-6.100 7-11.500A7 7 0 0 0 5 9.500C5 14.900 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'),
+  ch:_nsSvg('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"/>'),
+  nv:_nsSvg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+  nhom:_nsSvg('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.870M16 3.130a4 4 0 0 1 0 7.750"/>'),
+  dat:_nsSvg('<circle cx="12" cy="12" r="9"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/>')
+};
 
 // ─── MAP KHU VỰC VIẾT TẮT [SỬA v8] ─────────────────────────
 const KV_VIET_TAT = {
@@ -4438,17 +4187,17 @@ function setNSKhuVuc(kv){
 // Xây dựng danh sách gợi ý: Cửa hàng + Khu vực từ CH_LIST, NV từ nsData
 function buildNSSuggestData(){
   nsSuggestAll=[];
-  // Khu vực trước (icon 📍)
+  // Khu vực trước
   const kvSet=new Set();
   CH_LIST.forEach(ch=>{
     if(ch.khuVuc&&!kvSet.has(ch.khuVuc)){
       kvSet.add(ch.khuVuc);
-      nsSuggestAll.push({type:'kv',icon:'📍',main:ch.khuVuc,sub:'Khu vực'});
+      nsSuggestAll.push({type:'kv',icon:NS_IC.kv,main:ch.khuVuc,sub:'Khu vực'});
     }
   });
-  // Cửa hàng (icon 🏪)
+  // Cửa hàng
   CH_LIST.forEach(ch=>{
-    nsSuggestAll.push({type:'ch',icon:'🏪',main:ch.ten,sub:ch.ma+(ch.khuVuc?' · '+ch.khuVuc:'')});
+    nsSuggestAll.push({type:'ch',icon:NS_IC.ch,main:ch.ten,sub:ch.ma+(ch.khuVuc?' · '+ch.khuVuc:'')});
   });
   // NV thêm sau khi taiNhanSu xong (gọi lại từ taiNhanSu)
 }
@@ -4456,7 +4205,7 @@ function buildNSSuggestData(){
 function _addNVToSuggest(){
   nsData.forEach(nv=>{
     if(!nsSuggestAll.find(x=>x.type==='nv'&&x.sub===nv.ma))
-      nsSuggestAll.push({type:'nv',icon:'👤',main:nv.ten,sub:nv.ma});
+      nsSuggestAll.push({type:'nv',icon:NS_IC.nv,main:nv.ten,sub:nv.ma});
   });
 }
 
@@ -4607,13 +4356,13 @@ function _renderAvatar(maNV, tenNV, sizePx, urlOverride){
   const baseStyle = `width:${size}px;height:${size}px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;`;
   // [v10.85] data-anv = mã NV để bù ảnh khi cache load sau; data-asz = size
   if (url){
-    return `<span class="ns-avatar" data-anv="${escHtml(maNV||'')}" data-asz="${size}" style="${baseStyle}background:#E0F2F1;position:relative">
+    return `<span class="ns-avatar" data-anv="${escHtml(maNV||'')}" data-asz="${size}" style="${baseStyle}background:var(--n-100);position:relative">
       <img src="${url}" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block" onerror="_avHong(this)">
-      <span style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:${fontSize}px;font-weight:600;color:#0F6E56;background:#E0F2F1">${initial}</span>
+      <span style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:${fontSize}px;font-weight:600;color:var(--n-800);background:var(--n-100)">${initial}</span>
     </span>`;
   }
   // Chưa có URL → render initial NHƯNG vẫn gắn data-anv để bù ảnh sau khi cache về
-  return `<span class="ns-avatar" data-anv="${escHtml(maNV||'')}" data-asz="${size}" data-aini="${initial}" style="${baseStyle}background:#E0F2F1;font-size:${fontSize}px;font-weight:600;color:#0F6E56">${initial}</span>`;
+  return `<span class="ns-avatar" data-anv="${escHtml(maNV||'')}" data-asz="${size}" data-aini="${initial}" style="${baseStyle}background:var(--n-100);font-size:${fontSize}px;font-weight:600;color:var(--n-800)">${initial}</span>`;
 }
 
 // [v10.85] Bù ảnh cho mọi avatar đang hiện chữ (sau khi cache load xong)
@@ -4630,7 +4379,7 @@ function _patchAvatars(){
       const fs = Math.round(Number(sz) * 0.44);
       span.style.position = 'relative';
       span.innerHTML = `<img src="${url}" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block" onerror="_avHong(this)">
-        <span style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:${fs}px;font-weight:600;color:#0F6E56;background:#E0F2F1">${ini}</span>`;
+        <span style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:${fs}px;font-weight:600;color:var(--n-800);background:var(--n-100)">${ini}</span>`;
     }
   });
 }
@@ -4722,24 +4471,21 @@ function setDNPRange(r){
 
 // [v11.4 NS-05] Dedupe các fetch giống nhau trong vòng 2s
 const _fetchDedupe = {};
-function _dedupedFetch(url){
-  const now = Date.now();
-  const cached = _fetchDedupe[url];
-  if(cached && (now - cached.t) < 2000){
-    return cached.promise;
-  }
-  const promise = fetch(url);
-  _fetchDedupe[url] = { promise, t: now };
-  // Cleanup sau 5s
-  setTimeout(() => { delete _fetchDedupe[url]; }, 5000);
-  return promise;
-}
-
+let _nsLanTai=0;   // [v19] chỉ lượt tải mới nhất được ghi kết quả
 function taiNhanSu(forceRefresh){
   if(_chanXemNS()) return;   // [v18.28] ADMIN/QLNS + CỬA HÀNG (xem, lọc theo cuaHangMa); nút hành động vẫn gate _canQuanLyNS/isQL
   const list=document.getElementById('ns-list');
-  if(!nsData.length||forceRefresh)
-    list.innerHTML='<div class="ns-empty">Đang tải nhân sự...</div>';
+  const lan=++_nsLanTai;
+  // [v19] Tải lại: GIỮ danh sách đang hiện (mờ nhẹ), chỉ lần đầu mới hiện "Đang tải"
+  const coCu=list.dataset.co==='1';
+  if(coCu) list.classList.add('nsn-tai');
+  else if(!nsData.length||forceRefresh) _nsVeDS(list,'<div class="nsh-trong">'+NS_IC.nhom+'Đang tải nhân sự...</div>');
+  const loiTai=()=>{
+    if(lan!==_nsLanTai) return;
+    list.classList.remove('nsn-tai');
+    if(coCu) showToast('Chưa tải được danh sách mới — đang hiện danh sách cũ.','err');
+    else _nsVeDS(list,nsLoiHtml('Lỗi tải.','taiNhanSu(true)'));
+  };
   const q=nsSearchQ?'&q='+encodeURIComponent(nsSearchQ):'';
   // [v10 Yc #3] Phạm vi thời gian cho "Nghỉ phép"
   const [nsTu,nsDen]=_getNSRange();
@@ -4756,7 +4502,10 @@ function taiNhanSu(forceRefresh){
     _loadMaChuyenSet(),   // [v18.105] nạp tập mã đã chuyển để lọc
     _loadMaPhanQuyenSet()   // [v18.140] nạp tập mã phân quyền để ẩn khỏi cửa hàng
   ]).then(([{ data: d, error }]) => {
-    if(error || !d){list.innerHTML=nsLoiHtml('Lỗi tải.');return;}
+    if(lan!==_nsLanTai) return;
+    if(error || !d){loiTai();return;}
+    list.classList.remove('nsn-tai'); list.dataset.co='1';
+    if(list.querySelector('.duyet-processing')) list._nsHtml=null;   // vừa duyệt hàng loạt → bắt buộc vẽ lại
     nsData=_locPhanQuyenCH(_locMaChuyen(d.danhSach), x=>x.ma);   // [v18.105] ẩn mã đã chuyển + [v18.140] ẩn mã phân quyền khỏi cửa hàng
     nsCBList=d.canhBaoChuaXuLy||[];
     nsNghiMaSet=new Set((d.stats && d.stats.dsNghiMa) || []);
@@ -4777,7 +4526,7 @@ function taiNhanSu(forceRefresh){
     document.getElementById('ns-refresh-btn').style.display='flex';
     _silentCheckDonNghi();
   })
-  .catch(()=>{list.innerHTML=nsLoiHtml('Lỗi tải.');});
+  .catch(loiTai);
 }
 
 // [v10.85 Yc #6] Chỉ cập nhật badge (banner ns-donnghi-banner đã bị xóa)
@@ -4794,6 +4543,19 @@ function _silentCheckDonNghi(){
     _capNhatBadgeNSDonNghi(cho);
   }).catch(()=>{});
 }
+
+// [v19] PHẦN NHÌN danh sách nhân sự (không đụng dữ liệu)
+// Nội dung y như cũ thì không vẽ lại → ảnh đại diện không chớp khi màn tự làm mới 30 giây/lần
+function _nsVeDS(el,html){ if(el._nsHtml===html) return; el._nsHtml=html; el.innerHTML=html; }
+// "THIẾU CA" → "Thiếu ca" (giữ chữ viết tắt)
+function _nsHoa(s){
+  s=String(s==null?'':s).trim();
+  if(!s||s!==s.toUpperCase()) return s;
+  return s.toLowerCase().replace(/(^|\s)(ch|nv|gps|ctv|sale|qlns)(?=\s|$)/g,(m,a,b)=>a+b.toUpperCase()).replace(/^./,c=>c.toUpperCase());
+}
+// "2026-12-13" → "13/12/2026"
+function _nsNgayVN(s){ const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[3]+'/'+m[2]+'/'+m[1]:String(s||''); }
+const _nsTrong=(ic,chu)=>'<div class="nsh-trong">'+ic+chu+'</div>';
 
 function renderNhanSu(){
   const q=nsSearchQ.toLowerCase();
@@ -4858,49 +4620,38 @@ function renderNhanSu(){
   // Tab "Cần duyệt": hiển thị từng CẢNH BÁO riêng lẻ
   if(nsFilter==='__loi__'){
     const cbShow=cbFiltered;
-    if(!cbShow.length){el.innerHTML='<div class="ns-empty">Không có trường hợp cần duyệt.</div>';return;}
+    if(!cbShow.length){_nsVeDS(el,_nsTrong(NS_IC.dat,'Không có trường hợp cần duyệt.'));return;}
     // [v10.8] Bulk bar "Duyệt tất cả" — chỉ đếm các CB đã giải trình (eligible)
     const daGT = cbShow.filter(cb=>!!cb.giaiTrinh);
     const bulkHtml = (isQL && daGT.length > 0) ? `
-      <div class="yc-bulk-bar" style="margin:0 14px 10px">
-        <button class="yc-bulk-btn yc-bulk-ok" onclick="duyetTatCaCBNS('ok')">✓ Duyệt tất cả (${daGT.length})</button>
-        <button class="yc-bulk-btn yc-bulk-no" onclick="duyetTatCaCBNS('no')">✗ Từ chối tất cả</button>
+      <div class="nsh-hang-nut nsn-loat">
+        <button type="button" class="nsh-nut nguy-phu" onclick="duyetTatCaCBNS('no')">Từ chối tất cả</button>
+        <button type="button" class="nsh-nut" onclick="duyetTatCaCBNS('ok')">Duyệt tất cả (${daGT.length})</button>
       </div>` : '';
-    el.innerHTML = bulkHtml + cbShow.map(cb=>{
-      const initials=cb.tenNV.split(' ').slice(-2).map(w=>w[0]||'').join('').toUpperCase();
+    _nsVeDS(el, bulkHtml + cbShow.map(cb=>{
       const daDaGT=!!cb.giaiTrinh;
       // [v9.45] Hiển thị đầy đủ thông tin giống Admin cảnh báo chưa duyệt
       const isRequireFix = (cb.loaiCB === 'SAI CA' || cb.loaiCB === 'THIẾU CA');
-      const badgeFix = isRequireFix
-        ? '<span style="display:inline-block;padding:2px 6px;background:#FEF3C7;color:#92400E;border-radius:4px;font-size:10px;font-weight:600;margin-left:4px">CẦN SỬA GIỜ</span>'
-        : '';
-      const noiDung = cb.noiDung ? `<div style="font-size:11px;color:var(--text-m);margin-top:3px;line-height:1.4">${escHtml(cb.noiDung)}</div>` : '';
-      const giaiTrinh = daDaGT
-        ? `<div style="background:#FFFBEB;border:1px solid color-mix(in srgb,#F59E0B 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#F59E0B 7%,transparent),color-mix(in srgb,#F59E0B 7%,transparent));padding:6px 8px;margin-top:5px;border-radius:4px;font-size:11px;line-height:1.4">
-             <span style="color:#92400E;font-weight:600">Giải trình:</span> ${escHtml(cb.giaiTrinh)}
-           </div>`
-        : `<div style="background:#FEF2F2;border:1px solid color-mix(in srgb,#EF4444 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#EF4444 7%,transparent),color-mix(in srgb,#EF4444 7%,transparent));padding:6px 8px;margin-top:5px;border-radius:4px;font-size:11px;color:#991B1B">
-             Chưa giải trình
-           </div>`;
-      const btnDuyet=isQL?`<div class="ns-duyet-wrap" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
-        ${isRequireFix ? `<button class="ns-btn-ok" style="background:#F59E0B" onclick="adm2OpenSuaLog('${cb.maNV}','${cb.ngay||''}','${cb.id||cb.cbRowIdx}')">✎ Sửa lịch</button>` : ''}
-        <button class="ns-btn-ok" onclick="duyetCB(event,'${cb.cbRowIdx}','${cb.maNV}','Duyệt','${cb.ngay||''}')">✓ Duyệt</button>
-        <button class="ns-btn-no" onclick="duyetCB(event,'${cb.cbRowIdx}','${cb.maNV}','Không duyệt','${cb.ngay||''}')">✗ Từ chối</button>
+      const noiDung = String(cb.noiDung||'').replace(/^[\s·]+/,'');
+      const btnDuyet=isQL?`<div class="nsn-cb-nut ns-duyet-wrap">
+        ${isRequireFix ? `<button type="button" class="nsh-nut nho phu" onclick="adm2OpenSuaLog('${cb.maNV}','${cb.ngay||''}','${cb.id||cb.cbRowIdx}')">Sửa lịch</button>` : ''}
+        <button type="button" class="nsh-nut nho nguy-phu ns-btn-no" onclick="duyetCB(event,'${cb.cbRowIdx}','${cb.maNV}','Không duyệt','${cb.ngay||''}')">Từ chối</button>
+        <button type="button" class="nsh-nut nho ns-btn-ok" onclick="duyetCB(event,'${cb.cbRowIdx}','${cb.maNV}','Duyệt','${cb.ngay||''}')">Duyệt</button>
       </div>`:'';
-      return `<div class="ns-item" id="cb-row-${cb.cbRowIdx}" style="flex-direction:column;align-items:stretch">
-        <div style="display:flex;align-items:flex-start;gap:10px">
+      return `<div class="nsn-cb" id="cb-row-${cb.cbRowIdx}">
+        <div class="nsn-cb-dau">
           ${_renderAvatar(cb.maNV, cb.tenNV, 40)}
-          <div class="ns-info" style="flex:1">
-            <div class="ns-ten">${cb.tenNV} <span style="font-size:11px;font-weight:400;color:var(--text-m)">${cb.maNV}</span></div>
-            <div class="ns-sub"><strong>${cb.loaiCB}</strong>${badgeFix} · ${cb.ngay || ''} ${cb.gio ? '· '+cb.gio : ''}</div>
-            ${noiDung}
-          </div>
-          <span class="ns-badge nsb-loi">${daDaGT?'Đã GT':'Chưa GT'}</span>
+          <div class="nsh-dong-chu"><b>${escHtml(cb.tenNV)}</b><span>${escHtml(cb.maNV)}</span></div>
+          <span class="nsh-nhan-tt ${daDaGT?'':'cho'}">${daDaGT?'Đã giải trình':'Chưa giải trình'}</span>
         </div>
-        ${giaiTrinh}
+        <div class="nsn-cb-than">
+          <div class="nsn-cb-loai"><b>${escHtml(_nsHoa(cb.loaiCB))}</b><span>${[_nsNgayVN(cb.ngay),escHtml(cb.gio)].filter(Boolean).join(' · ')}</span>${isRequireFix?'<i>Cần sửa giờ</i>':''}</div>
+          ${noiDung?`<p>${escHtml(noiDung)}</p>`:''}
+          ${daDaGT?`<p><b>Giải trình:</b> ${escHtml(cb.giaiTrinh)}</p>`:''}
+        </div>
         ${btnDuyet}
       </div>`;
-    }).join('');
+    }).join(''));
     return;
   }
 
@@ -4921,36 +4672,30 @@ function renderNhanSu(){
     if(ch!==0)return ch;
     return (a.ten||'').localeCompare(b.ten||'');
   });
-  if(!list.length){el.innerHTML='<div class="ns-empty">Không có nhân sự phù hợp.</div>';return;}
+  if(!list.length){_nsVeDS(el,_nsTrong(NS_IC.nhom,'Không có nhân sự phù hợp.'));return;}
 
-  const ttCls={'ĐANG LÀM VIỆC':'nsb-dang','RA NGOÀI':'nsb-ra','KẾT THÚC':'nsb-ket','CHƯA CHẤM':'nsb-chua'};
-  const avCls={'ĐANG LÀM VIỆC':'ns-av-dang','RA NGOÀI':'ns-av-ra','KẾT THÚC':'ns-av-ket','CHƯA CHẤM':'ns-av-chua'};
+  const ttCls={'ĐANG LÀM VIỆC':'dat','RA NGOÀI':'','KẾT THÚC':'mo','CHƯA CHẤM':'mo'};
   const ttLbl={'ĐANG LÀM VIỆC':'Đang làm','RA NGOÀI':'Ra ngoài','KẾT THÚC':'Hết ca','CHƯA CHẤM':'Chưa chấm'};
   const nghiMode=nsFilter==='NGHỈ PHÉP'; // [v10 Yc #3]
+  const soCB={}; nsCBList.forEach(cb=>{soCB[cb.maNV]=(soCB[cb.maNV]||0)+1;});
+  const soKV={}; list.forEach(nv=>{const k=nv.khuVuc||'Chưa phân khu'; soKV[k]=(soKV[k]||0)+1;});
 
   let lastKV='';
-  el.innerHTML=list.map(nv=>{
-    const initials=nv.ten.split(' ').slice(-2).map(w=>w[0]||'').join('').toUpperCase();
+  _nsVeDS(el,list.map(nv=>{
     const isLoi=nv.xacNhan==='KHÔNG HỢP LỆ';
-    const avClass=isLoi?'ns-av-loi':(nghiMode?'ns-av-chua':(avCls[nv.trangThai]||'ns-av-chua'));
-    const badgeCls=isLoi?'nsb-loi':(nghiMode?'nsb-chua':(ttCls[nv.trangThai]||'nsb-chua'));
-    const badgeLbl=isLoi?'Cần duyệt':(nghiMode?'Nghỉ phép':(ttLbl[nv.trangThai]||nv.trangThai));
-    const gio=nv.gio?' · '+nv.gio:'';
-    const nvCB=nsCBList.filter(cb=>cb.maNV===nv.ma);
-    const nvCBTxt=nvCB.length>0?`<span style="font-size:10px;color:var(--red);margin-left:4px">(${nvCB.length} CB)</span>`:'';
+    const badgeCls=isLoi?'cho':(nghiMode?'mo':(ttCls[nv.trangThai]!=null?ttCls[nv.trangThai]:'mo'));
+    const badgeLbl=isLoi?'Cần duyệt':(nghiMode?'Nghỉ phép':(ttLbl[nv.trangThai]||_nsHoa(nv.trangThai)));
+    const ch=typeof _fmtChVoiDoiSale === 'function' ? _fmtChVoiDoiSale(nv.ma, nv.cuaHang) : escHtml(nv.cuaHang);
     // Group separator khi khu vực thay đổi
     let sep='';
     const kv=nv.khuVuc||'Chưa phân khu';
-    if(kv!==lastKV){sep=`<div class="ns-group-sep"><span class="ns-group-dot"></span>${kv}</div>`;lastKV=kv;}
-    return sep+`<div class="ns-item">
+    if(kv!==lastKV){sep=`<div class="ns-group-sep nsn-kv"><span>${escHtml(kv)}</span><i>${soKV[kv]} người</i></div>`;lastKV=kv;}
+    return sep+`<div class="nsh-dong nsn-nv">
       ${_renderAvatar(nv.ma, nv.ten, 40)}
-      <div class="ns-info">
-        <div class="ns-ten">${nv.ten} <span style="font-size:11px;font-weight:400;color:var(--text-m)">${nv.ma}</span>${nvCBTxt}</div>
-        <div class="ns-sub">${typeof _fmtChVoiDoiSale === 'function' ? _fmtChVoiDoiSale(nv.ma, nv.cuaHang) : nv.cuaHang}${gio}</div>
-      </div>
-      <span class="ns-badge ${badgeCls}">${badgeLbl}</span>
+      <div class="nsh-dong-chu"><b>${escHtml(nv.ten)}${soCB[nv.ma]?` <em>(${soCB[nv.ma]} CB)</em>`:''}</b><span>${[escHtml(nv.ma),ch,escHtml(String(nv.gio||nv.gioLog||'').slice(0,5))].filter(Boolean).join(' · ')}</span></div>
+      <span class="nsh-nhan-tt ${badgeCls}">${escHtml(badgeLbl)}</span>
     </div>`;
-  }).join('');
+  }).join(''));
 }
 
 // Duyệt từng cảnh báo riêng lẻ theo cbRowIdx
@@ -4962,6 +4707,7 @@ function duyetCB(event,cbRowIdx,maNV,quyetDinh,ngayParam){
   // Phản hồi UI ngay lập tức
   btns.forEach(b=>{b.disabled=true;});
   const okBtn=event.target.closest('.ns-btn-ok')||event.target.closest('.ns-btn-no');
+  const chuCu=okBtn?okBtn.textContent:'';
   if(okBtn){okBtn.textContent='Đang xử lý...';}
   // Xóa row khỏi UI ngay (optimistic update)
   const row=document.getElementById('cb-row-'+cbRowIdx);
@@ -4992,49 +4738,18 @@ function duyetCB(event,cbRowIdx,maNV,quyetDinh,ngayParam){
     } else {
       showToast((res&&res.error)||(error&&error.message)||'Lỗi duyệt.','err');
       if(row){row.style.opacity='1';row.style.pointerEvents='';}
-      btns.forEach(b=>{b.disabled=false;});
+      btns.forEach(b=>{b.disabled=false;}); if(okBtn)okBtn.textContent=chuCu;
     }
   }).catch(()=>{
     showToast('Lỗi kết nối.','err');
     if(row){row.style.opacity='1';row.style.pointerEvents='';}
-    btns.forEach(b=>{b.disabled=false;});
+    btns.forEach(b=>{b.disabled=false;}); if(okBtn)okBtn.textContent=chuCu;
   });
 }
 
-// Xem chi tiết 1 cảnh báo cụ thể
+// Hộp chi tiết giải trình
 let _nsdCBIdx=0, _nsdCBMaNV='';
-function xemCBChiTiet(cbRowIdx,maNV,tenNV,noiDung,giaiTrinh){
-  _nsdCBIdx=cbRowIdx;_nsdCBMaNV=maNV;
-  document.getElementById('nsd-name').textContent=tenNV+' ('+maNV+')';
-  document.getElementById('nsd-sub').textContent='Cảnh báo hôm nay';
-  document.getElementById('nsd-canhbao').textContent=noiDung||'Chấm công không hợp lệ';
-  const gtSec=document.getElementById('nsd-gt-sec');
-  if(giaiTrinh){document.getElementById('nsd-giaitrinh').textContent=giaiTrinh;gtSec.style.display='block';}
-  else{gtSec.style.display='none';}
-  document.getElementById('ns-detail-modal').classList.add('show');
-}
-
-// Xem chi tiết giải trình trong modal
 let _nsdMaNV='', _nsdNgay='';
-function xemGiaiTrinhChiTiet(maNV,tenNV,giaiTrinh,xacNhan){
-  _nsdMaNV=maNV;
-  _nsdNgay=nsHomNayVN();
-  document.getElementById('nsd-name').textContent=tenNV+' ('+maNV+')';
-  document.getElementById('nsd-sub').textContent='Cần xem xét cảnh báo hôm nay';
-  document.getElementById('nsd-canhbao').textContent='Chấm công không hợp lệ (GPS ngoài vùng hoặc sai thứ tự)';
-  const gtSec=document.getElementById('nsd-gt-sec');
-  const gtTxt=document.getElementById('nsd-giaitrinh');
-  if(giaiTrinh){
-    gtTxt.textContent=giaiTrinh;
-    gtSec.style.display='block';
-  } else {
-    gtSec.style.display='none';
-  }
-  // Ẩn nút duyệt nếu đã có quyết định
-  const actions=document.getElementById('nsd-actions');
-  actions.style.display=(xacNhan==='DUYỆT'||xacNhan==='KHÔNG HỢP LỆ'&&!giaiTrinh)?'flex':'flex';
-  document.getElementById('ns-detail-modal').classList.add('show');
-}
 function closeNsDetail(){document.getElementById('ns-detail-modal').classList.remove('show');}
 function duyetTuModal(quyetDinh){
   closeNsDetail();
@@ -5062,16 +4777,6 @@ function duyetTuModal(quyetDinh){
   } else {
     _duyetNVThuc(_nsdMaNV,_nsdNgay,quyetDinh);
   }
-}
-// [v10.8 DEPRECATED] Hàm legacy, không còn dùng. Với backend mới, gọi duyetCanhBao
-// không truyền cbRowIdx và có nhiều CB cùng NV+ngày sẽ bị từ chối để tránh duyệt nhầm.
-// Giữ lại để không phá nếu có nơi khác gọi.
-function duyetNhanSu(event,maNV,quyetDinh){
-  event.stopPropagation();
-  const ngay=nsHomNayVN();
-  const btns=event.target.closest('.ns-duyet-wrap').querySelectorAll('button');
-  btns.forEach(b=>{b.disabled=true;});
-  _duyetNVThuc(maNV,ngay,quyetDinh,btns);
 }
 function _duyetNVThuc(maNV,ngay,quyetDinh,btns){
   // [v12-P2] Supabase RPC
@@ -5172,7 +4877,7 @@ function tinhKhoangCachOSRM(ch){
 function chiDuong(){
   if(!mapSelectedCH)return;
   const {lat,lng}=mapSelectedCH;
-  if(!lat||!lng||isNaN(lat)||isNaN(lng)){alert('Cửa hàng này chưa có tọa độ GPS.');return;}
+  if(!lat||!lng||isNaN(lat)||isNaN(lng)){nsToast('Cửa hàng này chưa có tọa độ GPS.','warn');return;}
   window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,'_blank');
 }
 function haversineMap(lat1,lon1,lat2,lon2){
@@ -5244,22 +4949,6 @@ function nsToast(msg,type){
   clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('mo'),3500);
 }
 window.nsToast=nsToast;
-
-// [v10 FIX #7] Busy overlay: chặn UI trong lúc xử lý, hiện spinner + text
-function _showBusy(txt){
-  let ov=document.getElementById('_busy');
-  if(!ov){
-    ov=document.createElement('div');ov.id='_busy';ov.className='busy-overlay';
-    ov.innerHTML='<div class="busy-box"><span class="spinner"></span><span id="_busy-txt">Đang xử lý...</span></div>';
-    document.body.appendChild(ov);
-  }
-  document.getElementById('_busy-txt').textContent=txt||'Đang xử lý...';
-  ov.classList.add('on');
-}
-function _hideBusy(){
-  const ov=document.getElementById('_busy');
-  if(ov)ov.classList.remove('on');
-}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // [v13.16] GLOBAL IMAGE FALLBACK: Supabase 404 → Drive URL

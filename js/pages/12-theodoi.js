@@ -98,8 +98,8 @@ function pdMoTab(tab){ _pd.cho=tab; goToPage('theodoi'); }
 
 function _pdVe(ds){
   const T=PD_TAB[_pd.tab];
-  document.getElementById('pd-dau').innerHTML='<div class="nsh-dau"><div class="pd-dau-hang"><div><h2 class="nsh-dau-ten">'+T.tieu+'</h2><p class="nsh-dau-mo" id="pd-dau-mo">'+T.mo+'</p></div>'+
-    '<button type="button" class="nsh-nut kinh nho pd-tai" aria-label="Tải lại" onclick="pdTaiLai()">'+PD_IC.tai+'<span>Tải lại</span></button></div></div>';
+  document.getElementById('pd-dau').innerHTML='<div class="nsh-dau"><h2 class="nsh-dau-ten">'+T.tieu+'</h2><p class="nsh-dau-mo" id="pd-dau-mo">'+T.mo+'</p>'+
+    '<button type="button" class="nsh-nut kinh" aria-label="Tải lại" onclick="pdTaiLai()">'+PD_IC.tai+'<span>Tải lại</span></button></div>';
   document.getElementById('pd-tabs').innerHTML = ds.length>1 ? '<div class="nsh-tabs" role="tablist">'+ds.map(function(k){
     return '<button type="button" role="tab" aria-selected="'+(k===_pd.tab)+'" class="nsh-tab'+(k===_pd.tab?' on':'')+'" onclick="pdChonTab(\''+k+'\')">'+PD_TAB[k].ten+'</button>'; }).join('')+'</div>' : '';
   Object.keys(PD_TAB).forEach(function(k){ document.getElementById(PD_TAB[k].khoi).hidden = (k!==_pd.tab); });

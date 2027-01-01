@@ -36,8 +36,8 @@ var _NS_MO_LUC = Date.now();   // [v18.258] thời điểm trang vừa tải
       var t = document.createElement('div');
       t.id = '_ns-cap-nhat';
       t.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:99999;' +
-        'background:linear-gradient(135deg,#0F172A,#134E4A);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:600;' +
-        'box-shadow:0 10px 30px rgba(15,23,42,.35),0 0 0 1px rgba(45,212,191,.35);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;white-space:nowrap';
+        'background:linear-gradient(135deg,#0A1B3A,#1D4A80);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:600;' +
+        'box-shadow:0 10px 30px rgba(10,27,58,.35),0 0 0 1px rgba(157,191,227,.35);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;white-space:nowrap';
       t.textContent = 'Đang cập nhật bản mới…';
       document.body.appendChild(t);
     } catch (e) {}

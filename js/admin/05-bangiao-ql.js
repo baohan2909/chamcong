@@ -470,7 +470,7 @@ function bgqlTickSvCountdowns(){
     const diff = new Date(dl).getTime() - now;
     const box = el.closest('.bgql-deadline');
     if (diff <= 0){
-      el.textContent = ' · QUÁ HẠN ' + _bgqlFmtConLai(diff);
+      el.textContent = ' · quá hạn ' + _bgqlFmtConLai(diff);
       if (box){ box.classList.add('past'); }
     } else {
       el.textContent = ' · còn ' + _bgqlFmtConLai(diff);
@@ -564,7 +564,7 @@ function bgqlSuVuCardHtml(s){
     const now = new Date();
     const past = dt < now && isOpen;
     const showCount = isOpen && !['DA_XU_LY_XONG'].includes(s.trang_thai);
-    deadline = `<div class="bgql-deadline bgn-han${past?' past':''}">${BG_IC.gio}<span>Hạn: <b>${pad(dt.getDate())}/${pad(dt.getMonth()+1)} ${pad(dt.getHours())}:${pad(dt.getMinutes())}</b>${showCount ? `<span class="bgql-dl-count" data-deadline="${escHtml(s.deadline_xu_ly)}">—</span>` : (past?' · QUÁ HẠN':'')}</span></div>`;
+    deadline = `<div class="bgql-deadline bgn-han${past?' past':''}">${BG_IC.gio}<span>Hạn: <b>${pad(dt.getDate())}/${pad(dt.getMonth()+1)} ${pad(dt.getHours())}:${pad(dt.getMinutes())}</b>${showCount ? `<span class="bgql-dl-count" data-deadline="${escHtml(s.deadline_xu_ly)}">—</span>` : (past?' · quá hạn':'')}</span></div>`;
   }
 
   // [v13.36] Ô đánh dấu khi đang chọn nhiều (chỉ quản lý bật được chế độ này)
@@ -1683,23 +1683,23 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
   overflow: hidden;
 }
 .print-page:last-child { page-break-after: auto !important; break-after: auto !important; }
-.print-header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 6mm; margin-bottom: 6mm; border-bottom: 1.5pt solid #0F2E45; flex-shrink: 0; }
+.print-header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 6mm; margin-bottom: 6mm; border-bottom: 1.5pt solid #12305A; flex-shrink: 0; }
 .print-header-l { flex: 1; }
-.print-ch-name { font-size: 16pt; font-weight: 800; color: #0F2E45; line-height: 1.15; margin-bottom: 2mm; }
-.print-ch-sub { font-size: 10pt; font-weight: 600; color: #475569; letter-spacing: .05em; text-transform: uppercase; }
-.print-header-r { text-align: right; font-size: 9.5pt; color: #475569; font-weight: 600; line-height: 1.5; }
-.print-header-r b { color: #0F2E45; font-weight: 800; }
+.print-ch-name { font-size: 16pt; font-weight: 800; color: #12305A; line-height: 1.15; margin-bottom: 2mm; }
+.print-ch-sub { font-size: 10pt; font-weight: 600; color: #465872; }
+.print-header-r { text-align: right; font-size: 9.5pt; color: #465872; font-weight: 600; line-height: 1.5; }
+.print-header-r b { color: #12305A; font-weight: 800; }
 .print-grid { flex: 1 1 auto; display: grid; gap: 6mm; min-height: 0; overflow: hidden; }
 .print-layout-1 .print-grid { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 .print-layout-2 .print-grid { grid-template-columns: 1fr; grid-template-rows: repeat(2, 1fr); }
 .print-layout-4 .print-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
-.print-cell { display: flex; flex-direction: column; background: #fff; border: 0.5pt solid #94A3B8; border-radius: 2pt; overflow: hidden; min-height: 0; page-break-inside: avoid; break-inside: avoid; }
+.print-cell { display: flex; flex-direction: column; background: #fff; border: 0.5pt solid #C5D3E5; border-radius: 2pt; overflow: hidden; min-height: 0; page-break-inside: avoid; break-inside: avoid; }
 .print-cell-img { flex: 1 1 auto; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 3mm; min-height: 0; }
 .print-cell-img img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
-.print-cell-meta { padding: 2.5mm 4mm; font-size: 8.5pt; color: #1E293B; background: #F1F5F9; border-top: 0.5pt solid #CBD5E1; flex-shrink: 0; font-weight: 400; }
-.print-cell-meta b { color: #0F2E45; font-weight: 600; }
-.print-footer { margin-top: 5mm; padding-top: 3mm; border-top: 0.5pt solid #CBD5E1; display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748B; flex-shrink: 0; }
-.print-footer b { color: #0F2E45; }
+.print-cell-meta { padding: 2.5mm 4mm; font-size: 8.5pt; color: #0F1E38; background: #F1F6FC; border-top: 0.5pt solid #C5D3E5; flex-shrink: 0; font-weight: 400; }
+.print-cell-meta b { color: #12305A; font-weight: 600; }
+.print-footer { margin-top: 5mm; padding-top: 3mm; border-top: 0.5pt solid #C5D3E5; display: flex; justify-content: space-between; font-size: 8.5pt; color: #62748F; flex-shrink: 0; }
+.print-footer b { color: #12305A; }
 `;
   
   const bodyHtml = pages.map(p => `
@@ -1719,7 +1719,7 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
       <div class="print-cell">
         <div class="print-cell-img"><img src="${esc(url)}" crossorigin="anonymous"></div>
         <div class="print-cell-meta">
-          <b>${esc(bg.by||'-')}</b> · Lúc ${(bg.time||'').slice(0,5)} ngày ${bg.ngay}${bg.so_su_vu>0?` · <b style="color:#9A3412">${bg.so_su_vu} sự vụ</b>`:''}
+          <b>${esc(bg.by||'-')}</b> · Lúc ${(bg.time||'').slice(0,5)} ngày ${bg.ngay}${bg.so_su_vu>0?` · <b style="color:#BE2D37">${bg.so_su_vu} sự vụ</b>`:''}
         </div>
       </div>
     `).join('')}
@@ -1880,7 +1880,7 @@ function bgqlTienChiCardHtml(t){
   return `
     <div class="bgql-tienchi-card" onclick="bgOpenBanGiaoDetail('${t.id}')">
       <div class="bgql-tc-head">
-        <span class="bgql-tienchi-tag">CHI PHÍ</span>
+        <span class="bgql-tienchi-tag">Chi phí</span>
         <div class="bgql-tc-ch">${escHtml(t.ten_ch_snapshot || t.ma_ch)}</div>
         <div class="bgql-tc-time">${time}</div>
       </div>

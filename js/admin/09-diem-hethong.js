@@ -397,7 +397,7 @@ function diemBulkCheck() {
 async function diemBulkExecute() {
   if (!_diemBulk.previewed) { showToast('Bấm "Xem trước" đã', 'warn'); return; }
   const p = _diemBulk.previewed;
-  if (!(await appConfirm('Xóa ' + p.n + ' điểm trừ của ' + p.nnv + ' nhân viên?\n\nĐiểm bị xóa vẫn ghi audit + khôi phục cá nhân được.', { title: 'XÁC NHẬN', okLabel: 'Xóa', danger: true }))) return;
+  if (!(await appConfirm('Xóa ' + p.n + ' điểm trừ của ' + p.nnv + ' nhân viên?\n\nĐiểm bị xóa vẫn ghi audit + khôi phục cá nhân được.', { title: 'Xóa điểm trừ', okLabel: 'Xóa', danger: true }))) return;
   if (_diemBulk.loading || _diemBulk.previewed !== p) return;
   _diemBulk.loading = true; diemBulkCheck();
   const btn = document.getElementById('bulk-btn-run');

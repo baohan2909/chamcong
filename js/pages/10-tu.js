@@ -13,11 +13,11 @@ const TU_KEYS=['stt','ma_bh','ho_ten','chuc_vu','cua_hang','ma_ch','khu_vuc','lu
 // [Cấu hình phiếu] Lộ mặc định cho engine SLIPCFG (13-slipcfg.js) — cho phép admin ánh xạ cột + sửa giao diện.
 try{ window.TU_KEYS_DEFAULT = TU_KEYS.slice(); }catch(e){}
 const TU_GROUPS_DEFAULT=[
-  {header:true,name:'Thông tin nhân viên',accent:'#1E5F63',rows:[   // [v18.144] khối header cấu hình được (Mức A)
+  {header:true,name:'Thông tin nhân viên',accent:'#12305A',rows:[   // [v18.144] khối header cấu hình được (Mức A)
     ['ho_ten','Họ và tên','txt'],['ma_bh','Mã nhân viên','txt'],
     ['ngay_vao_lam','Ngày vào làm','txt'],['cua_hang','Cửa hàng','txt'],
     ['chuc_vu','Chức vụ','txt'],['tk_gmail','Email','txt'] ]},
-  {name:'Tài khoản nhận',accent:'#CBA45A',rows:[
+  {name:'Tài khoản nhận',accent:'#2A629F',rows:[
     ['tk_ten','Chủ tài khoản','txt'],['tk_stk','Số tài khoản','txt'],
     ['tk_nganhang','Ngân hàng','txt'],['tk_chinhanh','Chi nhánh','txt'] ]}];
 try{ window.TU_GROUPS_DEFAULT = TU_GROUPS_DEFAULT; }catch(e){}
@@ -255,24 +255,22 @@ function _tuRowsFromMatrix(rows2d){
 function tuParseCsv(text){ const lines=String(text).replace(/\r/g,'').split('\n').filter(l=>l.length); return _tuRowsFromMatrix(lines.slice(1).map(tuCsvLine)); }
 function tuCsvLine(line){ const r=[]; let cur='',q=false; for(let i=0;i<line.length;i++){const ch=line[i]; if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; } else { if(ch==='"')q=true; else if(ch===','){r.push(cur);cur='';} else cur+=ch; } } r.push(cur); return r; }
 async function tuAdminDoSync(ky,ten,rows,fname){
-  if(!rows||!rows.length){ if(typeof showToast==='function')showToast('Không nhận được dòng nào — ĐÃ HỦY để tránh mất dữ liệu.','err'); return; }
+  if(!rows||!rows.length){ if(typeof showToast==='function')showToast('Không nhận được dòng nào — đã hủy để tránh mất dữ liệu.','err'); return; }
   // [v18.66] Chặn nạp bậy: rows phải có shape TU (muc_ung / ma_bh). GAS chưa hỗ trợ ?sheet=TU
   //   sẽ trả về data sheet TN (thiếu 2 key này) → báo rõ thay vì lưu sai.
   if(rows[0] && rows[0].muc_ung===undefined && rows[0].ma_bh===undefined){
-    if(typeof showToast==='function')showToast('Nguồn trả SAI sheet (không phải TU). GAS chưa nhận ?sheet=TU — hãy dùng "Tải CSV", hoặc deploy lại GAS (đảm bảo CHỈ 1 hàm doGet).','err');
+    if(typeof showToast==='function')showToast('Nguồn trả sai sheet (không phải TU). GAS chưa nhận ?sheet=TU — hãy dùng "Tải CSV", hoặc deploy lại GAS (đảm bảo chỉ 1 hàm doGet).','err');
     return;
   }
   const replace=!!(document.getElementById('tu-sync-replace')||{}).checked;
   // [AN TOÀN] "Thay dữ liệu cũ" = XÓA sạch kỳ rồi ghi (không hoàn tác). Bắt xác nhận + cảnh báo sụt + dòng mẫu.
   if(replace){
     const cur=(TU.adData && TU.adKy===ky && Array.isArray(TU.adData.danhSach))?TU.adData.danhSach.length:null;
-    let msg='Sẽ XÓA toàn bộ phiếu tạm ứng kỳ '+ky+(cur!=null?(' ('+cur+' phiếu hiện có)'):'')+' rồi ghi '+rows.length+' phiếu mới.';
-    if(cur!=null && rows.length<cur*0.6) msg+='\n\nSố phiếu mới ('+rows.length+') GIẢM MẠNH so với hiện có ('+cur+'). Có thể do cấu hình cột sai — hãy kiểm tra lại "Cấu hình".';
+    let msg='Sẽ xóa toàn bộ phiếu tạm ứng kỳ '+ky+(cur!=null?(' ('+cur+' phiếu hiện có)'):'')+' rồi ghi '+rows.length+' phiếu mới.';
+    if(cur!=null && rows.length<cur*0.6) msg+='\n\nSố phiếu mới ('+rows.length+') giảm mạnh so với hiện có ('+cur+'). Có thể do cấu hình cột sai — hãy kiểm tra lại "Cấu hình".';
     const s0=rows[0]||{}; if(s0.ho_ten||s0.muc_ung) msg+='\n\nVD dòng đầu'+(fname?(' ('+fname+')'):'')+': '+(s0.ho_ten||'(trống)')+(s0.ma_bh?(' · '+s0.ma_bh):'')+(s0.muc_ung?(' · Ứng '+_tuMoney(s0.muc_ung)+'₫'):'');
-    msg+='\n\nThao tác KHÔNG hoàn tác. Tiếp tục?';
-    let ok=false;
-    if(typeof appConfirm==='function') ok=await appConfirm(msg,{title:'Thay dữ liệu cũ — xác nhận',okLabel:'Xóa & ghi mới',danger:true});
-    else ok=confirm(msg);
+    msg+='\n\nThao tác không hoàn tác được. Tiếp tục?';
+    const ok=await appConfirm(msg,{title:'Thay dữ liệu cũ — xác nhận',okLabel:'Xóa & ghi mới',danger:true});
     if(!ok){ if(typeof showToast==='function')showToast('Đã hủy — không thay đổi gì','ok'); return; }
   }
   const _write=()=>{
@@ -289,11 +287,11 @@ async function tuAdminDoSync(ky,ten,rows,fname){
     supa.rpc('fn_tu_admin_clear',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky,p_mode:'all'}).then(({data,error})=>{
       if(error || !data || !data.success){
         const nf = error && /find the function|does not exist|schema cache/i.test(error.message||'');
-        if(typeof showToast==='function')showToast(nf ? 'Chưa có hàm xóa (chạy SQL v18.65_tam_ung) — ĐÃ HỦY ghi để tránh trộn dữ liệu' : ('Xóa dữ liệu cũ THẤT BẠI — ĐÃ HỦY ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
+        if(typeof showToast==='function')showToast(nf ? 'Chưa có hàm xóa (chạy SQL v18.65_tam_ung) — đã hủy ghi để tránh trộn dữ liệu' : ('Xóa dữ liệu cũ thất bại — đã hủy ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
         return;
       }
       _write();
-    }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối khi xóa dữ liệu cũ — ĐÃ HỦY ghi mới (tránh trộn dữ liệu).','err'); });
+    }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối khi xóa dữ liệu cũ — đã hủy ghi mới (tránh trộn dữ liệu).','err'); });
   } else _write();
 }
 function tuAdminLoad(ky){
@@ -400,10 +398,8 @@ function tuAdClearData(){ tuAdClear('all'); }
 function tuAdClearResponses(){ tuAdClear('responses'); }
 async function tuAdClear(mode){
   const ky=TU.adKy; if(!ky) return;
-  const msg=mode==='all'?('XÓA TOÀN BỘ phiếu tạm ứng kỳ '+ky+'?\nMọi phiếu và phản hồi sẽ bị xóa vĩnh viễn.'):('Xóa phản hồi NV kỳ '+ky+'?\nReset "đã xem/xác nhận" + xóa ý kiến.');
-  let ok=false;
-  if(typeof appConfirm==='function') ok=await appConfirm(msg,{title:mode==='all'?'Xóa dữ liệu kỳ':'Xóa phản hồi',okLabel:'Xóa',danger:true});
-  else ok=confirm(msg);
+  const msg=mode==='all'?('Xóa toàn bộ phiếu tạm ứng kỳ '+ky+'?\nMọi phiếu và phản hồi sẽ bị xóa vĩnh viễn.'):('Xóa phản hồi NV kỳ '+ky+'?\nReset "đã xem/xác nhận" + xóa ý kiến.');
+  const ok=await appConfirm(msg,{title:mode==='all'?'Xóa dữ liệu kỳ':'Xóa phản hồi',okLabel:'Xóa',danger:true});
   if(!ok) return;
   supa.rpc('fn_tu_admin_clear',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky,p_mode:mode}).then(({data,error})=>{
     if(error && /find the function|does not exist|schema cache/i.test(error.message||'')){ if(typeof showToast==='function')showToast('Hãy chạy SQL v18.65_tam_ung.sql trước','warn'); return; }
