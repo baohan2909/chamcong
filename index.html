@@ -39,7 +39,7 @@ html.dang-mo #ns-cho{display:flex}
 <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
 
 <title>Chấm công · Nón Sơn</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><!-- [fix-cam] mở sẵn kết nối tới CDN model khuôn mặt → tải lần đầu nhanh hơn, đỡ treo -->
@@ -2521,8 +2521,9 @@ html.dang-mo #ns-cho{display:flex}
   </div>
 </div>
 
-<script src="js/core/01-config.js?v=18.288"></script>
-<script src="js/core/02-system.js?v=18.288"></script>
+<!-- [v20] MỌI thẻ nạp script đều có defer: chạy đúng thứ tự dưới đây sau khi dựng xong trang. Thêm tệp mới PHẢI ghi defer. -->
+<script defer src="js/core/01-config.js?v=18.288"></script>
+<script defer src="js/core/02-system.js?v=18.288"></script>
 
 <!-- ════════════════════════════════════════════════════════════════════════ -->
 <!--  PWA SERVICE WORKER + UPDATE BANNER                                       -->
@@ -2594,46 +2595,46 @@ html.dang-mo #ns-cho{display:flex}
   <button type="button" class="pwa-close" aria-label="Đóng" onclick="pwaDismissInstall()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
 </div>
 
-<script src="js/core/16-khoi-dong.js?v=18.288"></script>
-<script src="js/core/03-router.js?v=18.288"></script>
-<script src="js/pages/01-lichca.js?v=18.288"></script>
-<script src="js/pages/02-nhansu.js?v=18.288"></script>
-<script src="js/pages/03-donnghi-bosung.js?v=18.288"></script>
-<script src="js/pages/11-bs-kiemsoat.js?v=18.288"></script>
-<script src="js/pages/12-theodoi.js?v=18.288"></script>
-<script src="js/pages/04-misc.js?v=18.288"></script>
-<script src="js/pages/05-muanon.js?v=18.288"></script>
-<script src="js/lib/camscanner.js?v=18.288"></script>
-<script src="js/pages/06-bangiao.js?v=18.288"></script>
-<script src="js/pages/07-lichhd.js?v=18.288"></script>
-<script src="js/pages/08-truongca.js?v=18.288"></script>
-<script src="js/pages/09-tn.js?v=18.288"></script>
-<script src="js/pages/10-tu.js?v=18.288"></script>
-<script src="js/pages/13-slipcfg.js?v=18.288"></script>
-<script src="js/pages/14-huongdan.js?v=18.288"></script>
-<script src="js/pages/15-hinhanh.js?v=18.288"></script>
-<script src="js/admin/13-hinhanh-ql.js?v=18.288"></script>
-<script src="js/pages/16-chiase.js?v=18.288"></script>
-<script src="js/admin/14-chiase-ql.js?v=18.288"></script>
-<script src="js/pages/17-hh.js?v=18.288"></script>
-<script src="js/admin/05-bangiao-ql.js?v=18.288"></script>
-<script src="js/admin/06-nvai.js?v=18.288"></script>
-<script src="js/admin/07-phanquyen.js?v=18.288"></script>
-<script src="js/admin/08-xoakhancap.js?v=18.288"></script>
-<script src="js/ai/face-recognition.js?v=18.288"></script>
-<script src="js/ai/face-recognition-v2.js?v=18.288"></script>
-<script src="js/admin/01-banhang.js?v=18.288"></script>
-<script src="js/admin/02-khuyenmai-checklist-suco.js?v=18.288"></script>
-<script src="js/admin/03-dashboard-settings-canhbao.js?v=18.288"></script>
-<script src="js/admin/04-muanon-admin.js?v=18.288"></script>
-<script src="js/admin/09-diem-hethong.js?v=18.288"></script>
-<script src="js/admin/10-mucbangiao.js?v=18.288"></script>
-<script src="js/donhang/01-dieuphoi.js?v=18.288"></script>
-<script src="js/donhang/02-nhandon.js?v=18.288"></script>
-<script src="js/donhang/03-quanly.js?v=18.288"></script>
-<script src="js/core/12-shell-v18.js?v=18.288"></script>
-<script src="js/core/13-chu-de.js?v=18.288"></script>
-<script src="js/core/14-thanh-phan.js?v=18.288"></script>
-<script src="js/core/15-thong-bao-day.js?v=18.288"></script>
+<script defer src="js/core/16-khoi-dong.js?v=18.288"></script>
+<script defer src="js/core/03-router.js?v=18.288"></script>
+<script defer src="js/pages/01-lichca.js?v=18.288"></script>
+<script defer src="js/pages/02-nhansu.js?v=18.288"></script>
+<script defer src="js/pages/03-donnghi-bosung.js?v=18.288"></script>
+<script defer src="js/pages/11-bs-kiemsoat.js?v=18.288"></script>
+<script defer src="js/pages/12-theodoi.js?v=18.288"></script>
+<script defer src="js/pages/04-misc.js?v=18.288"></script>
+<script defer src="js/pages/05-muanon.js?v=18.288"></script>
+<script defer src="js/lib/camscanner.js?v=18.288"></script>
+<script defer src="js/pages/06-bangiao.js?v=18.288"></script>
+<script defer src="js/pages/07-lichhd.js?v=18.288"></script>
+<script defer src="js/pages/08-truongca.js?v=18.288"></script>
+<script defer src="js/pages/09-tn.js?v=18.288"></script>
+<script defer src="js/pages/10-tu.js?v=18.288"></script>
+<script defer src="js/pages/13-slipcfg.js?v=18.288"></script>
+<script defer src="js/pages/14-huongdan.js?v=18.288"></script>
+<script defer src="js/pages/15-hinhanh.js?v=18.288"></script>
+<script defer src="js/admin/13-hinhanh-ql.js?v=18.288"></script>
+<script defer src="js/pages/16-chiase.js?v=18.288"></script>
+<script defer src="js/admin/14-chiase-ql.js?v=18.288"></script>
+<script defer src="js/pages/17-hh.js?v=18.288"></script>
+<script defer src="js/admin/05-bangiao-ql.js?v=18.288"></script>
+<script defer src="js/admin/06-nvai.js?v=18.288"></script>
+<script defer src="js/admin/07-phanquyen.js?v=18.288"></script>
+<script defer src="js/admin/08-xoakhancap.js?v=18.288"></script>
+<script defer src="js/ai/face-recognition.js?v=18.288"></script>
+<script defer src="js/ai/face-recognition-v2.js?v=18.288"></script>
+<script defer src="js/admin/01-banhang.js?v=18.288"></script>
+<script defer src="js/admin/02-khuyenmai-checklist-suco.js?v=18.288"></script>
+<script defer src="js/admin/03-dashboard-settings-canhbao.js?v=18.288"></script>
+<script defer src="js/admin/04-muanon-admin.js?v=18.288"></script>
+<script defer src="js/admin/09-diem-hethong.js?v=18.288"></script>
+<script defer src="js/admin/10-mucbangiao.js?v=18.288"></script>
+<script defer src="js/donhang/01-dieuphoi.js?v=18.288"></script>
+<script defer src="js/donhang/02-nhandon.js?v=18.288"></script>
+<script defer src="js/donhang/03-quanly.js?v=18.288"></script>
+<script defer src="js/core/12-shell-v18.js?v=18.288"></script>
+<script defer src="js/core/13-chu-de.js?v=18.288"></script>
+<script defer src="js/core/14-thanh-phan.js?v=18.288"></script>
+<script defer src="js/core/15-thong-bao-day.js?v=18.288"></script>
 </body>
 </html>
