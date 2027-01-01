@@ -1892,14 +1892,14 @@ function lsdExportExcel(){
   const headers = ['Ngày','Mã NV','Tên NV','CH chấm','Tên CH','Loại CB','Trạng thái','Giải trình','Người duyệt','Thời gian duyệt'];
   const rows = list.map(r => [
     r.ngay || '',
-    r.maNv || '',
-    r.tenNv || '',
-    r.maCh || r.maCH || '',
-    r.tenCh || r.tenCH || '',
-    r.loaiCb || r.loai || '',
+    r.maNV || r.ma_nv || r.maNv || '',            // [v19] đúng tên trường máy chủ trả (trước: 4 cột bị trống)
+    r.tenNV || r.ten_nv || r.tenNv || '',
+    r.maCH || r.ma_ch || r.maCh || '',
+    r.tenCH || r.ten_ch || r.tenCh || '',
+    r.loaiCB || r.loaiCb || r.loai || (r.ma_nv ? 'THIẾU CA' : ''),   // danh sách quên ra ca không kèm loại
     r.trangThai || '',
     (r.giaiTrinh || '').replace(/\n/g,' ').replace(/"/g,'""'),
-    r.maNguoiDuyet || r.tenNguoiDuyet || '',
+    r.nguoiDuyet || r.maNguoiDuyet || r.tenNguoiDuyet || '',
     r.thoiGianDuyet || ''
   ]);
   const csv = [headers, ...rows].map(row =>

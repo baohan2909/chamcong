@@ -735,18 +735,6 @@ html.dang-mo #ns-cho{display:flex}
 
       <!-- [v19] Thẻ phân hệ dựng từ NS_MENU (js/core/12-shell-v18.js · nsVeTrangChu) — cùng một danh mục với thanh bên -->
       <div class="hub-luoi" id="hub-luoi"></div>
-      <div class="hub-grid">
-
-        <div class="hub-card" id="hub-card-livestream" data-hcard-quyen="livestream.xem" onclick="goToPage('livestream')" style="display:none">
-          <span class="hub-bdg">MỚI</span>
-          <div class="hub-ic" style="background:linear-gradient(135deg,#0F1214,#E1173F)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15" fill="white" stroke="none"/></svg>
-          </div>
-          <div class="hub-nm">Livestream</div>
-          <div class="hub-ds">Xem live · điểm danh lượt xem</div>
-        </div>
-
-      </div>
 
       <div class="hub-foot">Nón Sơn · Hệ thống nội bộ · v18.288</div>
     </div>
@@ -1611,15 +1599,6 @@ html.dang-mo #ns-cho{display:flex}
   </div>
 
   <!-- PAGE: TN (nhân viên) [v18.39] -->
-  <!-- [v18.75] PHÂN HỆ LIVESTREAM (gate ls.bat — JS render toàn bộ vào #ls-root) -->
-  <div class="page ns18" id="page-livestream"><div id="ls-root"></div></div>
-
-  <!-- [v18.75] TRUNG TÂM KIỂM SOÁT LIVESTREAM (Admin + QLNS — JS render vào #lsc-root) -->
-  <div class="page ns18" id="page-ls-control"><div id="lsc-root"></div></div>
-
-  <!-- [v18.75] CHI TIẾT PHẢN HỒI LIVESTREAM (Admin + QLNS — JS render vào #lsf-root) -->
-  <div class="page ns18" id="page-ls-feedback"><div id="lsf-root"></div></div>
-
   <div class="page ns18" id="page-tn">
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">TN</div>
@@ -1835,98 +1814,6 @@ html.dang-mo #ns-cho{display:flex}
         </div>
       </section>
       <section id="ct-result"></section>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════════ -->
-  <!-- [v10.85] CHECKLIST CỬA HÀNG -->
-  <div class="page ns18" id="page-checklist">
-    <!-- [v11.0] Hero card -->
-    <div class="cc-hero-page">
-      <div class="cc-hero-page-label">KIỂM TRA CỬA HÀNG</div>
-      <div class="cc-hero-page-title">Checklist cửa hàng</div>
-      <div class="cc-hero-page-sub">Quy trình kiểm tra & báo cáo</div>
-    </div>
-    <div class="chk-wrap">
-      <div class="chk-topbar">
-        <div class="chk-ch-info" id="chk-ch-info">
-          <div class="chk-ch-name" id="chk-ch-name">Đang xác định cửa hàng...</div>
-          <div class="chk-ch-sub" id="chk-ch-sub"></div>
-        </div>
-        <div class="chk-subtabs">
-          <button class="chk-subtab active" id="chk-subtab-new" onclick="chkSwitchSub('new')">Kiểm tra</button>
-          <button class="chk-subtab" id="chk-subtab-today" onclick="chkSwitchSub('today')">
-            Hôm nay <span class="chk-subtab-count" id="chk-today-count" style="display:none">0</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="chk-sub-new">
-        <div id="chk-banderove"></div>
-        <div class="chk-progress-wrap" id="chk-progress-wrap" style="display:none">
-          <div class="chk-progress-info">
-            <span id="chk-progress-text">Đã kiểm 0/8 nhóm</span>
-            <span id="chk-progress-issues" class="chk-progress-issues"></span>
-          </div>
-          <div class="chk-progress-bar"><div class="chk-progress-fill" id="chk-progress-fill"></div></div>
-        </div>
-        <div id="chk-groups"><div class="ns-empty">Đang tải danh mục...</div></div>
-        <div id="chk-submit-zone" style="display:none">
-          <div class="chk-note-box">
-            <label class="chk-note-label">Ghi chú bàn giao (tùy chọn)</label>
-            <textarea id="chk-ghichu" class="chk-note-input" rows="2" placeholder="Lưu ý cho ca sau, nội dung bàn giao..."></textarea>
-          </div>
-          <button class="chk-submit-btn" id="chk-submit-btn" onclick="chkSubmit()" disabled>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-            Hoàn tất &amp; gửi
-          </button>
-        </div>
-      </div>
-
-      <div id="chk-sub-today" style="display:none">
-        <div id="chk-today-list"><div class="ns-empty">Đang tải...</div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- [v10.85] QUẢN LÝ SỰ CỐ CỬA HÀNG (QLNS/Admin) -->
-  <div class="page ns18" id="page-checklist-ql">
-    <!-- [v11.0] Hero card -->
-    <div class="cc-hero-page">
-      <div class="cc-hero-page-label">SỰ CỐ CỬA HÀNG</div>
-      <div class="cc-hero-page-title">Quản lý bàn giao</div>
-      <div class="cc-hero-page-sub">Theo dõi & xử lý sự cố cửa hàng</div>
-    </div>
-    <div class="chkql-wrap">
-      <div class="chkql-subtabs">
-        <button class="chkql-subtab active" id="chkql-tab-vande" onclick="chkqlSwitch('vande')">Sự cố</button>
-        <button class="chkql-subtab" id="chkql-tab-thongke" onclick="chkqlSwitch('thongke')">Thống kê</button>
-      </div>
-
-      <!-- Sự cố -->
-      <div id="chkql-pane-vande">
-        <div class="chkql-stats" id="chkql-quickstats"></div>
-        <div class="chkql-filters">
-          <div class="chkql-filter-row">
-            <input type="date" id="chkql-tu" class="chkql-inp" onchange="chkqlLoadVanDe()">
-            <span style="color:#94A3B8">→</span>
-            <input type="date" id="chkql-den" class="chkql-inp" onchange="chkqlLoadVanDe()">
-          </div>
-          <div class="chkql-chips" id="chkql-mucdo-chips">
-            <button class="chkql-chip active" data-md="" onclick="chkqlSetMucDo('',this)">Tất cả</button>
-            <button class="chkql-chip" data-md="KHAN_CAP" onclick="chkqlSetMucDo('KHAN_CAP',this)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#DC2626;margin-right:6px;vertical-align:middle"></span>Khẩn cấp</button>
-            <button class="chkql-chip" data-md="VUA" onclick="chkqlSetMucDo('VUA',this)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F97316;margin-right:6px;vertical-align:middle"></span>Vừa</button>
-            <button class="chkql-chip" data-md="NHE" onclick="chkqlSetMucDo('NHE',this)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F59E0B;margin-right:6px;vertical-align:middle"></span>Nhẹ</button>
-            <button class="chkql-chip" data-md="CHUA" onclick="chkqlSetMucDo('CHUA',this)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#94A3B8;margin-right:6px;vertical-align:middle"></span>Chưa xử lý</button>
-          </div>
-        </div>
-        <div id="chkql-list"><div class="ns-empty">Đang tải...</div></div>
-      </div>
-
-      <!-- Thống kê -->
-      <div id="chkql-pane-thongke" style="display:none">
-        <div id="chkql-thongke"><div class="ns-empty">Đang tải...</div></div>
-      </div>
     </div>
   </div>
 
@@ -2785,8 +2672,6 @@ html.dang-mo #ns-cho{display:flex}
 <!-- ════════════════════════════════════════════════════════════════════════ -->
 <link rel="stylesheet" href="css/07-extras.css?v=18.288">
 <link rel="stylesheet" href="css/24-overlays-v18.css?v=18.288">
-<link rel="stylesheet" href="css/25-livestream-v18.css?v=18.288">
-<link rel="stylesheet" href="css/26-ls-control-v18.css?v=18.288">
 <link rel="stylesheet" href="css/25-tn-v18.css?v=18.288">
 <link rel="stylesheet" href="css/27-tu-v18.css?v=18.288">
 <link rel="stylesheet" href="css/28-bs-kiemsoat-v18.css?v=18.288">
@@ -2807,6 +2692,7 @@ html.dang-mo #ns-cho{display:flex}
 <link rel="stylesheet" href="css/ns/chamcong.css?v=18.288">
 <link rel="stylesheet" href="css/ns/giocong.css?v=18.288">
 <link rel="stylesheet" href="css/ns/nhansu.css?v=18.288">
+<link rel="stylesheet" href="css/ns/hop-sua.css?v=18.288">
 <link rel="stylesheet" href="css/ns/duyet.css?v=18.288">
 <link rel="stylesheet" href="css/ns/phongdo.css?v=18.288">
 <link rel="stylesheet" href="css/ns/banhang.css?v=18.288">
@@ -2864,9 +2750,6 @@ html.dang-mo #ns-cho{display:flex}
 <script src="js/pages/06-bangiao.js?v=18.288"></script>
 <script src="js/pages/07-lichhd.js?v=18.288"></script>
 <script src="js/pages/08-truongca.js?v=18.288"></script>
-<script src="js/pages/09-livestream.js?v=18.288"></script>
-<script src="js/admin/11-ls-control.js?v=18.288"></script>
-<script src="js/admin/12-ls-feedback.js?v=18.288"></script>
 <script src="js/pages/09-tn.js?v=18.288"></script>
 <script src="js/pages/10-tu.js?v=18.288"></script>
 <script src="js/pages/13-slipcfg.js?v=18.288"></script>
