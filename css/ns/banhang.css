@@ -4,7 +4,7 @@
 :is(#page-banhang,#page-chuongtrinh,.nsb-hop) [style*="display: none"],:is(#page-banhang,#page-chuongtrinh,.nsb-hop) [style*="display:none"]{display:none!important}
 #page-banhang em,#page-banhang i,#page-banhang u,.nsb-hop em,.nsb-hop i,#bxh-modal i,#bxh-modal em,#page-chuongtrinh i{font-style:normal!important;text-decoration:none!important}
 #page-banhang.nsb-la-ch .nsb-dau-ql{display:none!important}
-#tc-banner-ch{margin:0 0 var(--cach)!important}
+#page-banhang #tc-banner-ch{margin:0 0 var(--cach)!important;padding:0!important;border:0!important;background:transparent!important}
 
 /* ── 1. CỬA HÀNG ── */
 .nsb-gio{align-self:center!important;margin:0 8px 0 0!important;font-size:26px!important;line-height:28px!important;font-weight:800!important;color:#fff!important;font-variant-numeric:tabular-nums!important}
