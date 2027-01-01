@@ -86,7 +86,7 @@ const DEFS = {
   }
 };
 const HIST_CAP = 25;
-const ACCENTS = ['#1E5F63','#2E8B57','#C6373C','#4A5670','#CBA45A','#D6006C','#185FA5','#BA7517'];
+const ACCENTS = ['#12305A','#17784B','#BE2D37','#465872','#2A629F','#1D4A80','#3B7DC4','#8F5A0A'];
 const FMTS = [{v:'money',t:'Tiền (₫)'},{v:'gio',t:'Giờ'},{v:'txt',t:'Văn bản'},{v:'num0',t:'Số nguyên'},{v:'stk',t:'Số TK (che)'}];
 
 // ── State bản nháp đang mở ──
@@ -155,7 +155,7 @@ function isCustomized(subsys){ const def=DEFS[subsys]; if(!def) return false; co
 function _normGroups(raw){
   return (raw||[]).map(g=>({
     name: g.name!=null?String(g.name):'Nhóm',
-    accent: g.accent||'#1E5F63',
+    accent: g.accent||'#12305A',
     total: g.total||null,
     neg: !!g.neg,
     hidden: !!g.hidden,
@@ -234,8 +234,7 @@ function open(subsys){
 }
 function close(force){
   if(!force && ST && (ST.colsDirty||ST.groupsDirty)){
-    if(typeof appConfirm==='function'){ appConfirm('Bạn có thay đổi chưa Áp dụng. Đóng và bỏ các thay đổi?',{title:'Bỏ thay đổi?',okLabel:'Bỏ & đóng',danger:true}).then(ok=>{ if(ok)_closeNow(); }); return; }
-    else if(!confirm('Bỏ các thay đổi chưa áp dụng?')) return;
+    appConfirm('Bạn có thay đổi chưa Áp dụng. Đóng và bỏ các thay đổi?',{title:'Bỏ thay đổi?',okLabel:'Bỏ & đóng',danger:true}).then(ok=>{ if(ok)_closeNow(); }); return;
   }
   _closeNow();
 }
@@ -330,9 +329,8 @@ function _add(){
   const box=document.getElementById('scf-cols'); if(box){ const last=box.lastElementChild; if(last){ last.classList.add('is-new'); const inp=last.querySelector('.scf-lbl-inp'); if(inp){inp.focus();inp.select();} last.scrollIntoView({block:'nearest'}); } }
 }
 async function _reset(){
-  if(!ST)return; let ok=true;
-  if(typeof appConfirm==='function') ok=await appConfirm('Đưa danh sách cột về MẶC ĐỊNH (theo code hiện tại)? Bản nháp, cần Áp dụng để lưu.',{title:'Về mặc định',okLabel:'Về mặc định'});
-  else ok=confirm('Về mặc định?');
+  if(!ST)return;
+  const ok=await appConfirm('Đưa danh sách cột về mặc định (theo code hiện tại)? Bản nháp, cần Áp dụng để lưu.',{title:'Về mặc định',okLabel:'Về mặc định'});
   if(!ok)return; ST.cols=_normCols(ST.def, ST.def.defaultKeys().map(k=>({key:k}))); _markColsDirty(); _rerenderCols();
   _toast('Đã nạp bản mặc định (chưa lưu — bấm Áp dụng)','ok');
 }
@@ -434,7 +432,7 @@ function _grpCard(g,gi,n){
 function _accentPick(gi,cur){
   const cl=String(cur||'').toLowerCase();
   return '<span class="scf-acc">'+ACCENTS.map(c=>'<button class="scf-acc-sw'+(c.toLowerCase()===cl?' on':'')+'" style="background:'+c+'" title="'+c+'" onclick="SLIPCFG._gAccent('+gi+',\''+c+'\')"></button>').join('')+
-    '<input type="color" class="scf-acc-inp" value="'+_esc(cur||'#1E5F63')+'" oninput="SLIPCFG._gAccentLive('+gi+',this.value)" title="Màu tuỳ chọn"></span>';
+    '<input type="color" class="scf-acc-inp" value="'+_esc(cur||'#12305A')+'" oninput="SLIPCFG._gAccentLive('+gi+',this.value)" title="Màu tuỳ chọn"></span>';
 }
 function _drowHtml(gi,ri,r,n,avail,noDel){
   // Mỗi lựa chọn hiện CỘT NGUỒN: "[A] Nhãn · khóa" → thấy rõ dòng này lấy dữ liệu từ cột nào.
@@ -486,7 +484,7 @@ function _gRowZero(gi,ri){ const g=ST&&ST.groups[gi]; if(g&&g.rows[ri]){ g.rows[
 function _gRowMove(gi,ri,d){ const g=ST&&ST.groups[gi]; if(!g)return; const j=ri+d; if(j<0||j>=g.rows.length)return; const t=g.rows[ri];g.rows[ri]=g.rows[j];g.rows[j]=t; _markGroupsDirty(); _rerenderDisp(); }
 function _gRowDel(gi,ri){ const g=ST&&ST.groups[gi]; if(!g||!g.rows[ri])return; if(g.header&&SCF_HDR_LOCK[_slug(g.rows[ri].key)])return; g.rows.splice(ri,1); _markGroupsDirty(); _rerenderDisp(); }   // [v18.144] khóa Họ tên/Mã NV trong header
 function _gAddRow(gi){ const g=ST&&ST.groups[gi]; if(!g)return; const avail=_availKeys(ST.def); const first=avail[0]||{key:'ho_ten',label:'Họ và tên'}; g.rows.push({key:first.key,label:first.label,fmt:'txt',showZero:false}); _markGroupsDirty(); _rerenderDisp(); }
-async function _gReset(){ if(!ST)return; let ok=true; if(typeof appConfirm==='function') ok=await appConfirm('Đưa giao diện phiếu về MẶC ĐỊNH? (bản nháp, cần Áp dụng để lưu)',{title:'Về mặc định',okLabel:'Về mặc định'}); if(!ok)return; ST.groups=_normGroups(ST.def.defaultGroups()); _markGroupsDirty(); _rerenderDisp(); _toast('Đã nạp giao diện mặc định (chưa lưu — bấm Áp dụng)','ok'); }
+async function _gReset(){ if(!ST)return; let ok=true; if(typeof appConfirm==='function') ok=await appConfirm('Đưa giao diện phiếu về mặc định? (bản nháp, cần Áp dụng để lưu)',{title:'Về mặc định',okLabel:'Về mặc định'}); if(!ok)return; ST.groups=_normGroups(ST.def.defaultGroups()); _markGroupsDirty(); _rerenderDisp(); _toast('Đã nạp giao diện mặc định (chưa lưu — bấm Áp dụng)','ok'); }
 
 // ═══ PANE: LỊCH SỬ (gộp cột + giao diện) ═══════════════════════════════════
 function _mergedHist(def){
@@ -520,7 +518,7 @@ function _paneHist(){
 async function _restore(mi){
   if(!ST)return; const merged=_mergedHist(ST.def); const it=merged[mi]; if(!it){ _toast('Không đọc được bản này','warn'); return; }
   let ok=true;
-  if(typeof appConfirm==='function') ok=await appConfirm('Khôi phục bản '+(it.kind==='cols'?'CỘT DỮ LIỆU':'GIAO DIỆN')+' từ '+_fmtTs(it.ts)+'? (bản nháp, cần Áp dụng để lưu)',{title:'Khôi phục',okLabel:'Nạp bản này'});
+  if(typeof appConfirm==='function') ok=await appConfirm('Khôi phục bản '+(it.kind==='cols'?'cột dữ liệu':'giao diện')+' từ '+_fmtTs(it.ts)+'? (bản nháp, cần Áp dụng để lưu)',{title:'Khôi phục',okLabel:'Nạp bản này'});
   if(!ok)return;
   if(it.kind==='cols'){ ST.cols=_normCols(ST.def,it.cols||[]); ST.colsDirty=true; ST.tab='cols'; }
   else { ST.groups=_normGroups(it.groups||[]); ST.groupsDirty=true; ST.tab='disp'; }
@@ -577,7 +575,7 @@ async function _save(){
     if(typeof ST.def.onReload==='function') ST.def.onReload();
   }catch(e){
     _render();   // vẽ lại footer theo trạng thái THẬT: phần đã lưu hết dirty, phần lỗi vẫn dirty để Áp dụng lại
-    const partial = done.length ? (' — ĐÃ áp dụng: '+done.join(', ')+'; phần còn lại CHƯA lưu, bấm Áp dụng lại.') : '';
+    const partial = done.length ? (' — đã áp dụng: '+done.join(', ')+'; phần còn lại chưa lưu, bấm Áp dụng lại.') : '';
     _toast('⚠ '+(e.message||'Lỗi lưu cấu hình')+partial,'err');
   }
 }

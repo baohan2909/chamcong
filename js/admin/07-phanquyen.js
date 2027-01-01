@@ -442,7 +442,7 @@ function pqRenderPanel(){
         <div class="pq-banner-ten">Áp quyền cho ${n} mục</div>
         <div class="pq-targets">${chips}</div>
         ${adminTrong ? '<div class="pq-banner-warn">ADMIN luôn toàn quyền — bỏ qua khi áp.</div>' : ''}
-        ${n>1 ? '<div class="pq-banner-note">Quyền bên dưới sẽ GHI ĐÈ cho tất cả mục trên.</div>' : ''}
+        ${n>1 ? '<div class="pq-banner-note">Quyền bên dưới sẽ ghi đè cho tất cả mục trên.</div>' : ''}
       </div>
     </div>`;
 
@@ -622,7 +622,7 @@ async function pqLuuDoiTen(tenCu, tenMoi){
 }
 
 async function pqXoaNhom(ten){
-  if (!(await appConfirm('Các chức danh/nhân sự trong nhóm chỉ bị gỡ khỏi nhóm, KHÔNG mất quyền.', { title:'Xóa nhóm "'+ten+'"?', okLabel:'Xóa nhóm', danger:true }))) return;
+  if (!(await appConfirm('Các chức danh/nhân sự trong nhóm chỉ bị gỡ khỏi nhóm, không mất quyền.', { title:'Xóa nhóm "'+ten+'"?', okLabel:'Xóa nhóm', danger:true }))) return;
   try {
     const { data, error } = await supa.rpc('fn_nhom_xoa', { p_admin: pqAdminMa(), p_ten: ten });
     if (error || (data && data.success === false)) throw new Error((data&&data.error)||(error||{}).message);

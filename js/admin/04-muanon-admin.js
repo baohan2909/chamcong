@@ -56,13 +56,13 @@ if (!MUANON_ADMIN.tqSortStack || MUANON_ADMIN.tqSortStack.length === 0) {
 }
 
 const MUANON_TAGS_ADMIN = [
-  { code: 'MUBAOHIEM',    label: 'Mũ bảo hiểm',   color: '#185FA5' },
-  { code: 'NONKETTHUONG', label: 'Nón kết',       color: '#0F6E56' },
-  { code: 'NONSNAPBACK',  label: 'Snapback',      color: '#0F766E' },
-  { code: 'NONVANH',      label: 'Nón vành',      color: '#BA7517' },
-  { code: 'NONDACBIET',   label: 'Đặc biệt',      color: '#DB2777' },
-  { code: 'NONTREEM',     label: 'Trẻ em',        color: '#0891B2' },
-  { code: 'KHAC',         label: 'Khác',          color: '#6b7280' }
+  { code: 'MUBAOHIEM',    label: 'Mũ bảo hiểm',   color: '#12305A' },
+  { code: 'NONKETTHUONG', label: 'Nón kết',       color: '#2A629F' },
+  { code: 'NONSNAPBACK',  label: 'Snapback',      color: '#3B7DC4' },
+  { code: 'NONVANH',      label: 'Nón vành',      color: '#1D4A80' },
+  { code: 'NONDACBIET',   label: 'Đặc biệt',      color: '#62748F' },
+  { code: 'NONTREEM',     label: 'Trẻ em',        color: '#5A93CF' },
+  { code: 'KHAC',         label: 'Khác',          color: '#8397B2' }
 ];
 
 function mnaTagLabel(code) {
@@ -71,7 +71,7 @@ function mnaTagLabel(code) {
 }
 function mnaTagColor(code) {
   const t = MUANON_TAGS_ADMIN.find(x => x.code === code);
-  return t ? t.color : '#6b7280';
+  return t ? t.color : '#8397B2';
 }
 
 function _mnaEscAttr(s) { return String(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -1357,7 +1357,7 @@ function mnaUpdateSelectUI() {
 async function mnaNhacBulk() {
   const list = [...MUANON_ADMIN.selectedNV];
   if (list.length === 0) return;
-  if (!confirm('Gửi cảnh báo cho ' + list.length + ' nhân viên chưa gửi mẫu nón tuần này?\n\nMỗi nhân viên sẽ nhận thông báo trong app + tăng số lần BQL cảnh báo.')) return;
+  if (!await appConfirm('Gửi cảnh báo cho ' + list.length + ' nhân viên chưa gửi mẫu nón tuần này?\n\nMỗi nhân viên sẽ nhận thông báo trong app + tăng số lần BQL cảnh báo.', { title:'Gửi cảnh báo', okLabel:'Gửi' })) return;
 
   const fab = document.getElementById('mna-cg-gui');
   const chuCu = fab ? fab.innerHTML : '';
@@ -1879,7 +1879,7 @@ function mnaClearSelectAnh() {
 async function mnaBulkFav() {
   const ids = [...MUANON_ADMIN.selectedAnh];
   if (ids.length === 0) return;
-  if (!confirm('Đánh dấu yêu thích ' + ids.length + ' ảnh đã chọn?')) return;
+  if (!await appConfirm('Đánh dấu yêu thích ' + ids.length + ' ảnh đã chọn?', { title:'Yêu thích', okLabel:'Đánh dấu' })) return;
   let ok = 0;
   for (const id of ids) {
     try {
@@ -2057,7 +2057,7 @@ async function _mnaDownloadZip(items, zipName) {
 // Tải TẤT CẢ ảnh đang xem (gallery theo tuần/lọc, yêu thích, hoặc bộ sưu tập)
 async function mnaDownloadAll() {
   if (MUANON_ADMIN.galleryData.length < MUANON_ADMIN.galleryTotal) {
-    if (!confirm('Sẽ tải toàn bộ ' + MUANON_ADMIN.galleryTotal + ' ảnh đang lọc.\nNạp hết ảnh rồi nén thành 1 file ZIP. Tiếp tục?')) return;
+    if (!await appConfirm('Sẽ tải toàn bộ ' + MUANON_ADMIN.galleryTotal + ' ảnh đang lọc.\nNạp hết ảnh rồi nén thành 1 file ZIP. Tiếp tục?', { title:'Tải tất cả ảnh', okLabel:'Tải về' })) return;
     showToast('Đang nạp toàn bộ ' + MUANON_ADMIN.galleryTotal + ' ảnh…', 'ok');
     MUANON_ADMIN.galleryLimit = 100000;
     await mnaLoadGallery();
@@ -2072,7 +2072,7 @@ async function mnaDownloadAll() {
 async function mnaBulkDelete() {
   const ids = [...MUANON_ADMIN.selectedAnh];
   if (ids.length === 0) return;
-  if (!confirm('Xóa ' + ids.length + ' ảnh đã chọn?\n\nẢnh sẽ bị xóa VĨNH VIỄN khỏi hệ thống (cả tài khoản NV gửi cũng không còn).\nKhông thể hoàn tác.')) return;
+  if (!await appConfirm('Xóa ' + ids.length + ' ảnh đã chọn?\n\nẢnh sẽ bị xóa vĩnh viễn khỏi hệ thống (cả tài khoản NV gửi cũng không còn).\nKhông thể hoàn tác.', { title:'Xóa ảnh', okLabel:'Xóa', danger:true })) return;
   try {
     const { data, error } = await supa.rpc('fn_muanon_admin_xoa_anh', {
       p_ma_admin: SESSION.ma, p_anh_ids: ids
@@ -2094,7 +2094,7 @@ async function mnaLightboxDelete() {
   if (idx < 0) return;
   const a = MUANON_ADMIN.galleryData[idx];
   if (!a || !a.anh_id) return;
-  if (!confirm('Xóa ảnh này?\n\nẢnh sẽ bị xóa VĨNH VIỄN khỏi hệ thống.')) return;
+  if (!await appConfirm('Xóa ảnh này?\n\nẢnh sẽ bị xóa vĩnh viễn khỏi hệ thống.', { title:'Xóa ảnh', okLabel:'Xóa', danger:true })) return;
   try {
     const { data, error } = await supa.rpc('fn_muanon_admin_xoa_anh', {
       p_ma_admin: SESSION.ma, p_anh_ids: [a.anh_id]
@@ -2193,7 +2193,7 @@ function mnaCloseAlbumSheet() {
 }
 
 async function mnaPromptCreateAlbum(addAfter) {
-  const ten = prompt('Tên bộ sưu tập:');
+  const ten = await nsHoiChu({ tieuDe:'Tên bộ sưu tập', nut:'Tạo', batBuoc:true });
   if (!ten || !ten.trim()) return;
   try {
     const { data, error } = await supa.rpc('fn_muanon_admin_album_create', {
@@ -2254,7 +2254,7 @@ function mnaExitAlbum() {
 async function mnaRenameCurrentAlbum() {
   const id = MUANON_ADMIN.currentAlbumId;
   if (!id) return;
-  const ten = prompt('Đổi tên bộ sưu tập:', MUANON_ADMIN.currentAlbumName || '');
+  const ten = await nsHoiChu({ tieuDe:'Đổi tên bộ sưu tập', macDinh: MUANON_ADMIN.currentAlbumName || '', nut:'Lưu', batBuoc:true });
   if (!ten || !ten.trim()) return;
   try {
     const { data } = await supa.rpc('fn_muanon_admin_album_rename', {
@@ -2270,7 +2270,7 @@ async function mnaRenameCurrentAlbum() {
 async function mnaDeleteCurrentAlbum() {
   const id = MUANON_ADMIN.currentAlbumId;
   if (!id) return;
-  if (!confirm('Xóa bộ sưu tập "' + MUANON_ADMIN.currentAlbumName + '"?\n\nẢnh gốc vẫn còn, chỉ xóa liên kết album.')) return;
+  if (!await appConfirm('Xóa bộ sưu tập "' + MUANON_ADMIN.currentAlbumName + '"?\n\nẢnh gốc vẫn còn, chỉ xóa liên kết album.', { title:'Xóa bộ sưu tập', okLabel:'Xóa', danger:true })) return;
   try {
     const { data } = await supa.rpc('fn_muanon_admin_album_delete', {
       p_ma_admin: SESSION.ma, p_album_id: id
@@ -2287,7 +2287,7 @@ async function mnaBulkRemoveFromAlbum() {
   if (!id) return;
   const ids = [...MUANON_ADMIN.selectedAnh];
   if (ids.length === 0) return;
-  if (!confirm('Xóa ' + ids.length + ' ảnh khỏi bộ sưu tập?\n(Ảnh gốc vẫn còn)')) return;
+  if (!await appConfirm('Xóa ' + ids.length + ' ảnh khỏi bộ sưu tập?\n(Ảnh gốc vẫn còn)', { title:'Bỏ khỏi bộ sưu tập', okLabel:'Xóa', danger:true })) return;
   try {
     const { data } = await supa.rpc('fn_muanon_admin_album_remove', {
       p_ma_admin: SESSION.ma, p_album_id: id, p_anh_ids: ids
@@ -2309,7 +2309,7 @@ async function mnaBulkRemoveFromAlbum() {
 
 // Nhãn/màu cho tag (tag rỗng = chưa gắn thẻ)
 function _mnaTagLabelSafe(tag) { return tag ? mnaTagLabel(tag) : 'Chưa gắn thẻ'; }
-function _mnaTagColorSafe(tag) { return tag ? (mnaTagColor(tag) || '#64748b') : '#94a3b8'; }
+function _mnaTagColorSafe(tag) { return tag ? (mnaTagColor(tag) || '#62748F') : '#8397B2'; }
 
 // ─── Tải tab Nhóm AI (stats + ảnh đã sắp xếp theo cụm) ───────────────────────
 async function mnaLoadCluster() {

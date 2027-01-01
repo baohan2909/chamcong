@@ -15,7 +15,7 @@ var HD_IC = { mui:HD_SVG+'<path d="M9 6l6 6-6 6"/></svg>', but:HD_SVG+'<path d="
 
 // ─── Nội dung MẶC ĐỊNH (dùng khi admin chưa soạn) ───
 var HD_DEFAULT = {
-  luuY: "**Lưu ý quan trọng:** Chấm công xong, hãy qua tab **GIỜ CÔNG** kiểm tra giờ vừa chấm đã được ghi nhận chưa rồi mới tắt app — tránh thoát app khi hệ thống chưa ghi nhận.",
+  luuY: "**Lưu ý quan trọng:** Chấm công xong, hãy qua tab **Giờ công** kiểm tra giờ vừa chấm đã được ghi nhận chưa rồi mới tắt app — tránh thoát app khi hệ thống chưa ghi nhận.",
   muc: [
     { tieuDe:"Chấm nhầm loại ca / cửa hàng",
       noiDung:"**Không** dùng Xin bổ sung ca. Nhắn thông tin vào **nhóm** để được hỗ trợ, theo mẫu:\n\n```\n1. Cửa hàng: Quảng Ngãi 2\n2. Hạng mục hỗ trợ: Chấm công\n3. Nội dung chi tiết:\n   - Ngày: 11/10/2026\n   - Thời gian: 7:30 – 17:30\n   - Nhân viên: NS01253 – Nguyễn Văn Linh\n   - Mô tả vấn đề: Chấm nhầm cửa hàng\n```",
@@ -205,7 +205,7 @@ function hdRenderEditor(){
   b.innerHTML = h;
 }
 function hdMove(i,d){ var a=hdEditData.muc, j=i+d; if(j<0||j>=a.length) return; var t=a[i]; a[i]=a[j]; a[j]=t; hdRenderEditor(); }
-function hdDelMuc(i){ if(typeof confirm==='function' && !confirm('Xóa tình huống này?')) return; hdEditData.muc.splice(i,1); hdRenderEditor(); }
+async function hdDelMuc(i){ if(!await appConfirm('Xóa tình huống này?',{title:'Xóa tình huống',okLabel:'Xóa',danger:true})) return; hdEditData.muc.splice(i,1); hdRenderEditor(); }
 function hdAddMuc(){ hdEditData.muc.push({tieuDe:'Tình huống mới', noiDung:'', anh:[]}); hdRenderEditor(); }
 function hdDelAnh(i,j){ hdEditData.muc[i].anh.splice(j,1); hdRenderEditor(); }
 function hdMoveAnh(i,j,d){ var a=hdEditData.muc[i].anh; if(!a) return; var k=j+d; if(k<0||k>=a.length) return; var t=a[j]; a[j]=a[k]; a[k]=t; hdRenderEditor(); }

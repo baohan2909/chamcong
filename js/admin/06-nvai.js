@@ -144,7 +144,7 @@ window.nvaiNewChat = function(){
       <div class="nvai-suggest-grid">
         <button class="nvai-suggest" onclick="nvaiSendSuggest('Cho anh xem tổng quan hệ thống hôm nay')">Tổng quan hệ thống hôm nay</button>
         <button class="nvai-suggest" onclick="nvaiSendSuggest('Hôm nay có ai đi trễ hoặc chưa chấm công không?')">Ai đi trễ hôm nay?</button>
-        <button class="nvai-suggest" onclick="nvaiSendSuggest('Liệt kê các sự vụ KHẨN CẤP đang còn mở')">Sự vụ khẩn cấp đang mở</button>
+        <button class="nvai-suggest" onclick="nvaiSendSuggest('Liệt kê các sự vụ khẩn cấp đang còn mở')">Sự vụ khẩn cấp đang mở</button>
         <button class="nvai-suggest" onclick="nvaiSendSuggest('Top 5 cửa hàng có nhiều sự vụ nhất 7 ngày qua')">Top CH nhiều vấn đề</button>
       </div>
     </div>`;
@@ -163,7 +163,7 @@ window.nvaiOpenSession = async function(sid){
 };
 
 window.nvaiDeleteSession = async function(sid){
-  if (!confirm('Xóa cuộc hội thoại này? Không thể hoàn tác.')) return;
+  if (!await appConfirm('Xóa cuộc hội thoại này? Không thể hoàn tác.', { title:'Xóa hội thoại', okLabel:'Xóa', danger:true })) return;
   try {
     const { data, error } = await supa.rpc('fn_chat_session_delete', { p_id: sid, p_ma_nv: SESSION.ma });
     if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);

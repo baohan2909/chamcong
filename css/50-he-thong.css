@@ -89,6 +89,14 @@ body.ns18-shell::before{content:"";position:fixed;inset:0 0 auto 0;height:340px;
 .nsh-cho::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:nsLuot 1.2s linear infinite}
 @keyframes nsLuot{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 
+/* biểu tượng nsIc(): cỡ + màu theo chữ; thành phần nào đã định cỡ svg thì luật của nó thắng */
+:where(.ns-ic){display:inline-block!important;width:1.15em!important;height:1.15em!important;vertical-align:-.22em!important;flex:none!important;fill:none!important;stroke:currentColor!important}
+/* không VIẾT HOA CẢ DÒNG: tắt text-transform của 40 tệp cũ (độ ưu tiên 0 trong lớp → phân hệ vẫn tự đặt được) */
+:where(body.ns18-shell) :where(*:not(input)){text-transform:none!important}
+.nsh-nen:is(.ns-hoi-chu,.dyc-hoi){z-index:100000!important}
+.nsh-nen[style*="none"]{display:none!important}
+.ns-hoi-mo{margin:0 0 12px!important;font-size:14px!important;line-height:21px!important;color:var(--chu-2)!important;white-space:pre-line!important}
+
 /* ───── 4. THẺ, MỤC, LƯỚI ───── */
 .nsh-the{display:block;background:var(--mat)!important;border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important;box-shadow:var(--bong)!important;padding:var(--dem)!important;margin:0 0 var(--cach)!important}
 .nsh-the.bam{cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
