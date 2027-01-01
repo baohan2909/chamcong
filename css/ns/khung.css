@@ -58,6 +58,9 @@
 #pw-modal .pw-err{background-color:var(--loi-nen)!important;border:1px solid var(--loi-vien)!important;color:var(--loi)!important}
 @media (min-width:900px){#pw-modal .pw-box{border-radius:20px!important}}
 
+/* Lịch ca, lịch hoạt động nằm NGOÀI #main-app → khung rỗng cao 100vh làm trang dư một màn trống bên dưới */
+#main-app:not(:has(.page.active)){min-height:0!important;padding-bottom:0!important}
+
 /* ───── TRANG CHỦ ───── */
 #page-home.ns18 .hub-shell{min-height:0!important;padding:0!important}
 #page-home.ns18 .hub-avatar{width:42px!important;height:42px!important;border:0!important;border-radius:var(--bo-o)!important;box-shadow:none!important}

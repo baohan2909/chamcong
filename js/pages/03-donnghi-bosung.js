@@ -394,6 +394,7 @@ function taiDashboard(){
     _set('dash-k-cb', tq.tongCanhBao||0);
     _set('dash-k-cbcho', tq.cbChuaXuLy||0);
     _set('dash-k-dncho', tq.dnChoDuyet||0);
+    if(tu===today && den===today && !q && SESSION.vaiTro!=='ADMIN' && typeof nsNhoTong==='function') nsNhoTong([['Đi làm hôm nay',tq.tongChamCong||0,'tongquan'],['Cảnh báo chưa xử lý',tq.cbChuaXuLy||0,'tongquan',1],['Đơn nghỉ chờ duyệt',tq.dnChoDuyet||0,'duyetyc',1]]);   // dải số ở Trang chủ
     // [v18.250] TB/ngày cho số TỔNG theo kỳ (Đi làm, Nghỉ phép, Cảnh báo). Tổng NS, Không HĐ, Chưa xử lý, Đơn chờ duyệt là số tức thời → không chia.
     if (typeof nsDatTb === 'function') {
       const _sn = nsSoNgayKy(tu, den);

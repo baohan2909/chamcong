@@ -1145,6 +1145,7 @@ async function taiDiemPhongDo(){
       if(diem == null){ mota.textContent = 'Chưa có dữ liệu điểm tháng này.'; }
       else { const tru = 10 - diem; mota.textContent = tru > 0 ? ('Đã bị trừ ' + tru + ' điểm trong tháng này.') : 'Tuyệt vời — chưa bị trừ điểm nào!'; }
     }
+    if(typeof nsVeNhanh==='function') nsVeNhanh();   // [v19] dải số ở Trang chủ
   }catch(e){}
 }
 window.taiDiemPhongDo = taiDiemPhongDo;
