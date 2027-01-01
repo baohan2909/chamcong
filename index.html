@@ -148,11 +148,11 @@ html.dang-mo #ns-cho{display:flex}
         </div>
       </div>
       <!-- [v11.6 Item 5] Ghi chú giờ đây BẮT BUỘC luôn hiển thị, bất kể chọn lý do gì -->
-      <div style="margin-top:8px;font-size:11px;color:var(--red);font-weight:400">Vui lòng mô tả chi tiết (bắt buộc, tối thiểu 10 ký tự)</div>
+      <div class="gt-nhac">Vui lòng mô tả chi tiết (bắt buộc, tối thiểu 10 ký tự)</div>
       <textarea class="gt-input" id="gt-input" rows="3" placeholder="VD: Tôi đi nộp tiền ngân hàng theo yêu cầu QL nên không đến CH chấm công..." oninput="checkGtFormState()"></textarea>
 
       <div class="gt-err" id="gt-err"></div>
-      <button class="gt-btn" id="gt-btn" onclick="guiGiaiTrinh()" disabled>GỬI GIẢI TRÌNH</button>
+      <button class="gt-btn" id="gt-btn" onclick="guiGiaiTrinh()" disabled>Gửi giải trình</button>
       <!-- [v11.6 Item 5] Bỏ "Bỏ qua" để bắt buộc giải trình -->
     </div>
   </div>
@@ -1238,200 +1238,184 @@ html.dang-mo #ns-cho{display:flex}
 
   <!-- PAGE: CHẤM CÔNG -->
   <div class="page ns18 active" id="page-chamcong">
-    <!-- [v17.5x] THẺ ĐIỂM PHONG ĐỘ -->
-    <div id="diem-card" class="cc-diem">
-      <div class="cc-diem-ring">
-        <div class="cc-diem-so" id="diem-so">--</div>
-        <div class="cc-diem-max">/ 10 điểm</div>
-      </div>
-      <div class="cc-diem-info">
-        <div class="cc-diem-badge"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.8.6-5.1 4.5 1.5 6.7L12 17.3 5.9 20.6l1.5-6.7L2.3 8.9l6.8-.6z"/></svg>ĐIỂM PHONG ĐỘ</div>
-        <div class="cc-diem-title">Phong độ tháng này</div>
-        <div class="cc-diem-mota" id="diem-mota">Khởi điểm 10 — mỗi vi phạm trừ 1 điểm.</div>
-      </div>
-    </div>
-    <!-- [v18.251] Bản rà soát: "Đăng ký khuôn mặt (Tạo nút ở chỗ chấm công)" — lối tắt, vẫn giữ mục trong menu -->
-    <div class="ns-loi-tat-hang" id="lt-chamcong" style="display:none">
-      <button type="button" class="ns-loi-tat" data-lt="Đăng ký khuôn mặt" onclick="nsFaceOpenEnrollment()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg><span>Đăng ký khuôn mặt</span></button>
-    </div>
-
-    <!-- [v11.0] HERO CARD "Ca hôm nay" -->
+    <!-- [v19] BỐ CỤC: khối ca hôm nay → cột chính (biểu mẫu chấm công) + cột phụ (phong độ, tóm tắt, lịch sử).
+         Điện thoại: 1 cột, thứ tự do css/ns/chamcong.css đặt. -->
     <div class="cc-hero">
-      <div class="cc-hero-bubble-1"></div>
-      <div class="cc-hero-bubble-2"></div>
       <div class="cc-hero-body">
         <div class="cc-hero-head">
-          <div>
-            <div class="cc-hero-label">CA HÔM NAY</div>
-            <div class="cc-hero-time" id="cc-hero-time">
-              <span id="cc-hero-time-start">--:--</span><span class="cc-hero-time-sep">–</span><span id="cc-hero-time-end">--:--</span>
-            </div>
-            <div class="cc-hero-loc">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span id="cc-hero-loc-text">--</span>
-            </div>
-          </div>
+          <div class="ccx-nguoi"><b id="disp-ten-nv">--</b><span id="disp-ma-nv">--</span></div>
           <div class="cc-hero-status" id="cc-hero-status">
             <div class="cc-hero-status-dot"></div>
             <div class="cc-hero-status-txt" id="cc-hero-status-txt">Chưa rõ</div>
           </div>
         </div>
-        <div class="cc-hero-progress-row">
-          <span>Đã làm <b id="cc-hero-done">--</b></span>
-          <span>Còn <b class="cc-hero-progress-hl" id="cc-hero-left">--</b></span>
+        <div class="ccx-gio">
+          <div class="cc-hero-label">Ca hôm nay</div>
+          <div class="cc-hero-time" id="cc-hero-time">
+            <span id="cc-hero-time-start">--:--</span><span class="cc-hero-time-sep">–</span><span id="cc-hero-time-end">--:--</span>
+          </div>
+          <div class="cc-hero-loc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="cc-hero-loc-text">--</span>
+          </div>
         </div>
-        <div class="cc-hero-progress-bar">
-          <div class="cc-hero-progress-fill" id="cc-hero-progress-fill" style="width:0%"></div>
-        </div>
+        <div class="cc-hero-progress-row" style="display:none"></div>
       </div>
     </div>
 
-    <div id="tc-banner" style="display:none;margin:4px 14px 0"></div>
+    <div id="tc-banner" style="display:none"></div>
 
     <div class="banner-pw" id="banner-pw">
       <strong>Bạn đang dùng mật khẩu mặc định</strong>
       Vui lòng đổi mật khẩu để bảo mật tài khoản.
-      <br><button class="banner-pw-btn" onclick="openPwModal()">Đổi mật khẩu ngay</button>
+      <br><button class="nsh-nut nho" onclick="openPwModal()">Đổi mật khẩu ngay</button>
     </div>
 
-    <div class="card" style="margin-top:16px">
-      <div class="card-section">Thông tin nhân viên</div>
-      <div class="field"><label>Họ và tên</label><div class="field-val-name" id="disp-ten-nv">--</div></div>
-      <div class="field"><label>Mã nhân viên</label><div class="field-val-readonly" id="disp-ma-nv">--</div></div>
-    </div>
-
-    <div class="card card-ch-overflow" style="margin-top:12px">
-      <div class="card-section">Cửa hàng chấm công</div>
-      <div class="ch-goi-y" id="ch-goi-y"></div>
-      <div class="ch-field">
-        <input type="text" class="ch-input" id="input-ch-display"
-               placeholder="Nhập mã hoặc tên cửa hàng..." autocomplete="off"
-               oninput="onCHInput()" onblur="hideCHSuggest()" onfocus="onCHInput()">
-        <input type="hidden" id="sel-cuahang">
-        <div class="suggest-list" id="ch-suggest-list"></div>
-      </div>
-    </div>
-
-    <!-- [v10.85 YC#8] Đội SALE: chọn thêm CH thực tế đang đến -->
-    <div class="card card-ch-overflow" id="card-sale-target" style="margin-top:12px;display:none;border:1.5px solid #F59E0B;background:#FFFBEB">
-      <div class="card-section" style="color:#92400E">CỬA HÀNG THỰC TẾ ĐANG LÀM</div>
-      <div class="ch-field">
-        <input type="text" class="ch-input" id="input-sale-target-display"
-               placeholder="Nhập tên cửa hàng đang làm..." autocomplete="off"
-               oninput="onSaleTargetInput()" onblur="hideSaleTargetSuggest()" onfocus="onSaleTargetInput()">
-        <input type="hidden" id="sel-sale-target">
-        <div class="suggest-list" id="sale-target-suggest-list"></div>
-      </div>
-      <div style="font-size:11px;color:#92400E;padding:6px 12px 10px;line-height:1.4">Vui lòng chọn cửa hàng đang làm.</div>
-    </div>
-
-    <div class="card" style="margin-top:12px">
-      <div class="card-section">Chức vụ</div>
-      <div style="padding:0 12px 4px">
-        <select id="sel-chucvu-ca" onchange="updateSubmitBtn()" style="width:100%;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;background:#fff;color:#111827;appearance:auto">
-          <option value="">— Chọn chức vụ —</option>
-          <option value="Trưởng ca">Trưởng ca</option>
-          <option value="Nhân viên bán hàng">Nhân viên bán hàng</option>
-          <option value="Cộng tác viên">Cộng tác viên</option>
-          <option value="Trưởng nhóm sale">Trưởng nhóm sale</option>
-          <option value="Cung ứng">Cung ứng</option>
-          <option value="Thu ngân">Thu ngân</option>
-          <option value="Quản lý bán hàng sale">Quản lý bán hàng sale</option>
-          <option value="Hoạt náo">Hoạt náo</option>
-          <option value="Tổ trưởng giữ xe">Tổ trưởng giữ xe</option>
-          <option value="Nhân viên giữ xe">Nhân viên giữ xe</option>
-          <option value="Cơ động">Cơ động</option>
-        </select>
-        <div style="font-size:11px;color:#6B7280;margin-top:4px;padding-left:2px">Chức vụ trong ca làm việc hiện tại</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-section">Thời điểm chấm công</div>
-      <div class="type-grid">
-        <div class="type-btn tb-vao"   id="btn-vao"   onclick="selType('Vào ca','vao')">
-          <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div>
-          <div class="t-name">Vào ca</div>
-          <div class="t-sub">Bắt đầu ca làm</div>
-        </div>
-        <div class="type-btn tb-ra"    id="btn-ra"    onclick="selType('Ra ca','ra')">
-          <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M19 6l-6 6 6 6" transform="rotate(180 12 12)"/><path d="M13 6l6 6-6 6"/></svg></div>
-          <div class="t-name">Ra ca</div>
-          <div class="t-sub">Kết thúc ca làm</div>
-        </div>
-        <div class="type-btn tb-ra-g"  id="btn-ra-g"  onclick="selType('Ra giữa ca','ra-g')">
-          <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
-          <div class="t-name">Ra giữa ca</div>
-          <div class="t-sub">Tạm rời cửa hàng</div>
-        </div>
-        <div class="type-btn tb-vao-g" id="btn-vao-g" onclick="selType('Vào giữa ca','vao-g')">
-          <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></div>
-          <div class="t-name">Vào giữa ca</div>
-          <div class="t-sub">Quay lại làm việc</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-section">Vị trí hiện tại</div>
-      <div class="gps-wrap">
-        <div class="gps-btn" id="gps-btn" onclick="layViTri()">
-          <div class="gps-left">
-            <div class="gps-icon" id="gps-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
-            <div><div class="gps-label" id="gps-label">Chưa xác nhận vị trí</div><div class="gps-sub" id="gps-sub">Bấm để lấy vị trí</div></div>
+    <div class="ccx-chinh">
+      <div class="nsh-the ccx-bieu">
+        <section class="ccx-o ccx-o-ch">
+          <label class="ccx-nhan" for="input-ch-display">Cửa hàng chấm công</label>
+          <div class="ch-field">
+            <input type="text" class="ch-input nsh-o tim" id="input-ch-display"
+                   placeholder="Nhập mã hoặc tên cửa hàng..." autocomplete="off"
+                   oninput="onCHInput()" onblur="hideCHSuggest()" onfocus="onCHInput()">
+            <input type="hidden" id="sel-cuahang">
+            <div class="suggest-list" id="ch-suggest-list"></div>
           </div>
-          <div class="gps-badge" id="gps-badge">Lấy vị trí</div>
-        </div>
-      </div>
-    </div>
+          <div class="ch-goi-y" id="ch-goi-y"></div>
+        </section>
 
-    <div class="card">
-      <div class="card-section">Ảnh xác minh <span style="color:var(--amber);font-weight:600">— Bắt buộc</span></div>
-      <div class="selfie-wrap">
-        <input type="file" id="camera-file-input" accept="image/*" capture="user"
-               style="display:none" onchange="xuLyAnhChup(this)">
-        <div class="selfie-btn" id="selfie-btn" onclick="moCamera()">
-          <div class="selfie-icon" id="selfie-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
-          <img id="selfie-preview" class="selfie-preview" alt="selfie">
-          <div style="flex:1;min-width:0">
-            <div class="selfie-text" id="selfie-text">Chụp ảnh xác minh</div>
-            <div class="selfie-sub"  id="selfie-sub">Bắt buộc — chụp bằng camera</div>
+        <!-- [v10.85 YC#8] Đội SALE: chọn thêm CH thực tế đang đến -->
+        <section class="ccx-o ccx-o-sale" id="card-sale-target" style="display:none">
+          <label class="ccx-nhan" for="input-sale-target-display">Cửa hàng thực tế đang làm</label>
+          <div class="ch-field">
+            <input type="text" class="ch-input nsh-o tim" id="input-sale-target-display"
+                   placeholder="Nhập tên cửa hàng đang làm..." autocomplete="off"
+                   oninput="onSaleTargetInput()" onblur="hideSaleTargetSuggest()" onfocus="onSaleTargetInput()">
+            <input type="hidden" id="sel-sale-target">
+            <div class="suggest-list" id="sale-target-suggest-list"></div>
           </div>
-          <div class="selfie-badge" id="selfie-badge">Quét khuôn mặt</div>
+          <div class="ccx-phu-chu">Vui lòng chọn cửa hàng đang làm.</div>
+        </section>
+
+        <section class="ccx-o ccx-o-cv">
+          <label class="ccx-nhan" for="sel-chucvu-ca">Chức vụ</label>
+          <select id="sel-chucvu-ca" class="nsh-o" onchange="updateSubmitBtn()">
+            <option value="">— Chọn chức vụ —</option>
+            <option value="Trưởng ca">Trưởng ca</option>
+            <option value="Nhân viên bán hàng">Nhân viên bán hàng</option>
+            <option value="Cộng tác viên">Cộng tác viên</option>
+            <option value="Trưởng nhóm sale">Trưởng nhóm sale</option>
+            <option value="Cung ứng">Cung ứng</option>
+            <option value="Thu ngân">Thu ngân</option>
+            <option value="Quản lý bán hàng sale">Quản lý bán hàng sale</option>
+            <option value="Hoạt náo">Hoạt náo</option>
+            <option value="Tổ trưởng giữ xe">Tổ trưởng giữ xe</option>
+            <option value="Nhân viên giữ xe">Nhân viên giữ xe</option>
+            <option value="Cơ động">Cơ động</option>
+          </select>
+          <div class="ccx-phu-chu">Chức vụ trong ca làm việc hiện tại</div>
+        </section>
+
+        <!-- Biểu tượng 4 thao tác: cùng nguồn với ccIcThaoTac() trong js/core/02-system.js -->
+        <section class="ccx-o ccx-o-loai">
+          <div class="ccx-nhan">Thời điểm chấm công</div>
+          <div class="type-grid">
+            <div class="type-btn tb-vao" id="btn-vao" role="button" onclick="selType('Vào ca','vao')">
+              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M10 7l5 5-5 5"/><path d="M15 12H3"/></svg></div>
+              <div class="t-name">Vào ca</div>
+              <div class="t-sub">Bắt đầu ca làm</div>
+            </div>
+            <div class="type-btn tb-ra" id="btn-ra" role="button" onclick="selType('Ra ca','ra')">
+              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 7l5 5-5 5"/><path d="M21 12H9"/></svg></div>
+              <div class="t-name">Ra ca</div>
+              <div class="t-sub">Kết thúc ca làm</div>
+            </div>
+            <div class="type-btn tb-ra-g" id="btn-ra-g" role="button" onclick="selType('Ra giữa ca','ra-g')">
+              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2.5M13 3v2.5"/></svg></div>
+              <div class="t-name">Ra giữa ca</div>
+              <div class="t-sub">Tạm rời cửa hàng</div>
+            </div>
+            <div class="type-btn tb-vao-g" id="btn-vao-g" role="button" onclick="selType('Vào giữa ca','vao-g')">
+              <div class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H8"/></svg></div>
+              <div class="t-name">Vào giữa ca</div>
+              <div class="t-sub">Quay lại làm việc</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ccx-o ccx-o-gps">
+          <div class="ccx-nhan">Vị trí hiện tại</div>
+          <div class="gps-btn" id="gps-btn" role="button" onclick="layViTri()">
+            <div class="gps-icon" id="gps-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div class="ccx-chu"><div class="gps-label" id="gps-label">Chưa xác nhận vị trí</div><div class="gps-sub" id="gps-sub">Bấm để lấy vị trí</div></div>
+            <div class="gps-badge" id="gps-badge">Lấy vị trí</div>
+          </div>
+        </section>
+
+        <section class="ccx-o ccx-o-anh">
+          <div class="ccx-nhan">Ảnh xác minh <i>Bắt buộc</i>
+            <!-- [v18.251] lối tắt Đăng ký khuôn mặt (ẩn/hiện theo quyền do JS) -->
+            <span class="ns-loi-tat-hang" id="lt-chamcong" style="display:none"><button type="button" class="ns-loi-tat ccx-lt" data-lt="Đăng ký khuôn mặt" onclick="nsFaceOpenEnrollment()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg><span>Đăng ký khuôn mặt</span></button></span>
+          </div>
+          <input type="file" id="camera-file-input" accept="image/*" capture="user"
+                 style="display:none" onchange="xuLyAnhChup(this)">
+          <div class="selfie-btn" id="selfie-btn" role="button" onclick="moCamera()">
+            <div class="selfie-icon" id="selfie-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+            <img id="selfie-preview" class="selfie-preview" alt="selfie">
+            <div class="ccx-chu">
+              <div class="selfie-text" id="selfie-text">Chụp ảnh xác minh</div>
+              <div class="selfie-sub" id="selfie-sub">Chụp bằng camera</div>
+            </div>
+            <div class="selfie-badge" id="selfie-badge">Quét khuôn mặt</div>
+          </div>
+          <div class="camera-err" id="camera-err"></div>
+        </section>
+
+        <section class="ccx-o ccx-o-tc">
+          <!-- [v11.3 CC-05] Checkbox Trưởng ca -->
+          <label class="tc-toggle" id="tc-toggle">
+            <input type="checkbox" id="tc-checkbox" onchange="onTruongCaChange()">
+            <div class="tc-toggle-info">
+              <div class="tc-toggle-title">Tôi là <strong>trưởng ca</strong> hôm nay</div>
+              <div class="tc-toggle-sub">Tick nếu bạn chịu trách nhiệm chính trong ca này</div>
+            </div>
+            <span class="tc-toggle-slider"></span>
+          </label>
+          <div id="tc-info" style="display:none"></div>
+        </section>
+
+        <div class="submit-wrap">
+          <div class="submit-btn s-disabled" id="submit-btn" role="button" onclick="doSubmit()">Chọn thời điểm chấm công</div>
         </div>
-        <div class="camera-err" id="camera-err"></div>
+      </div>
+
+      <div class="result-box" id="result-box"></div>
+      <div class="countdown-bar" id="countdown-bar"></div>
+    </div>
+
+    <div class="ccx-phu">
+      <!-- [v17.5x] THẺ ĐIỂM PHONG ĐỘ -->
+      <div id="diem-card" class="cc-diem">
+        <div class="cc-diem-ring">
+          <div class="cc-diem-so" id="diem-so">--</div>
+          <div class="cc-diem-max">/ 10 điểm</div>
+        </div>
+        <div class="cc-diem-info">
+          <div class="cc-diem-title">Phong độ tháng này</div>
+          <div class="cc-diem-mota" id="diem-mota">Khởi điểm 10 — mỗi vi phạm trừ 1 điểm.</div>
+        </div>
+      </div>
+      <div class="summary-card nsh-the" id="summary-card">
+        <div class="ccx-tieu">Tóm tắt ca làm việc hôm nay</div>
+        <div id="summary-rows"></div>
+        <div class="summary-total"><span class="summary-label">Tổng giờ làm việc</span><span class="summary-value" id="summary-total-val">--</span></div>
+      </div>
+      <div class="nsh-the ccx-ls">
+        <div class="ccx-tieu">Lịch sử hôm nay</div>
+        <div class="log-list" id="log-list"><div class="log-empty">Chưa có dữ liệu hôm nay.</div></div>
       </div>
     </div>
-
-    <div class="result-box" id="result-box"></div>
-    <div class="summary-card" id="summary-card">
-      <div class="summary-title">Tóm tắt ca làm việc hôm nay</div>
-      <div id="summary-rows"></div>
-      <div class="summary-total"><span class="summary-label">Tổng giờ làm việc</span><span class="summary-value" id="summary-total-val">--</span></div>
-    </div>
-
-    <div class="card" style="margin-bottom:4px">
-      <!-- [v11.3 CC-05] Checkbox Trưởng ca -->
-      <label class="tc-toggle" id="tc-toggle">
-        <input type="checkbox" id="tc-checkbox" onchange="onTruongCaChange()">
-        <span class="tc-toggle-slider"></span>
-        <div class="tc-toggle-info">
-          <div class="tc-toggle-title">Tôi là <strong>trưởng ca</strong> hôm nay</div>
-          <div class="tc-toggle-sub">Tick nếu bạn chịu trách nhiệm chính trong ca này</div>
-        </div>
-      </label>
-      <div id="tc-info" style="display:none;align-items:center;gap:8px;font-size:13px;color:#0F6E56;font-weight:600;padding:4px 2px 10px"></div>
-      <div class="submit-wrap">
-        <div class="submit-btn s-disabled" id="submit-btn" onclick="doSubmit()">Chọn thời điểm chấm công</div>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:4px">
-      <div class="card-section">Lịch sử hôm nay</div>
-      <div class="log-list" id="log-list"><div class="log-empty">Chưa có dữ liệu hôm nay.</div></div>
-    </div>
-    <!-- Countdown bar ở cuối trang -->
-    <div class="countdown-bar" id="countdown-bar"></div>
   </div>
 
   <!-- [v11.4 NS-03b] App-style confirm modal -->
@@ -1439,7 +1423,7 @@ html.dang-mo #ns-cho{display:flex}
   <div class="app-confirm" id="app-confirm">
     <div class="app-confirm-head">
       <div class="app-confirm-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h17.67a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h17.67a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       </div>
       <div class="app-confirm-title" id="app-confirm-title">Xác nhận</div>
     </div>
@@ -1458,7 +1442,7 @@ html.dang-mo #ns-cho{display:flex}
       <div class="gps-modal-sub" id="gps-md-sub">Hệ thống phát hiện một cửa hàng khác gần vị trí của bạn hơn</div>
     </div>
     <div class="gps-modal-body">
-      <div style="font-size:12px;color:var(--text-m);margin-bottom:8px">Vui lòng xác nhận:</div>
+      <div class="ccx-nhan">Vui lòng xác nhận:</div>
       <div class="gps-option option-near" id="gps-opt-near" onclick="gpsChonChGan()">
         <div class="gps-option-title" id="gps-opt-near-name">--<span class="gps-option-pill green">Đề xuất</span></div>
         <div class="gps-option-meta" id="gps-opt-near-meta">Cách bạn -- m · Đổi sang cửa hàng này</div>
@@ -3231,13 +3215,13 @@ html.dang-mo #ns-cho{display:flex}
     <div class="cc-hero-page ns18-hero-only"><div class="cc-hero-page-label">CHẤM CÔNG</div><div class="cc-hero-page-title">Bản đồ cửa hàng</div><div class="cc-hero-page-sub">Tìm cửa hàng và chỉ đường đến nơi làm việc</div></div>
     <div class="map-search-wrap">
       <div class="map-search-inner">
-        <div class="map-search-label">Tìm cửa hàng cần chỉ đường</div>
+        <label class="map-search-label" for="map-search-input">Tìm cửa hàng cần chỉ đường</label>
         <div style="position:relative">
-          <input type="text" class="map-search-input" id="map-search-input"
+          <input type="text" class="map-search-input nsh-o tim" id="map-search-input"
                  placeholder="Nhập mã hoặc tên cửa hàng..."
                  autocomplete="off"
                  oninput="onMapSearch()" onblur="hideMapSuggest()" onfocus="onMapSearch()">
-          <span class="map-search-ico">🔍</span>
+          
         </div>
         <div class="map-suggest-list" id="map-suggest-list"></div>
       </div>
@@ -3251,11 +3235,11 @@ html.dang-mo #ns-cho{display:flex}
       <div class="map-distance-bar" id="map-distance-bar">
         <span id="map-dist-label">Khoảng cách đường đi:</span>
         <span class="map-distance-val" id="map-distance-val"> --</span>
-        <span id="map-dist-loading" style="display:none;font-size:11px;color:var(--text-m)"> Đang tính...</span>
+        <span id="map-dist-loading" style="display:none"> Đang tính...</span>
       </div>
       <div class="map-actions">
-        <div class="map-btn-primary" onclick="chiDuong()" style="grid-column:1/-1">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <div class="map-btn-primary nsh-nut full" role="button" onclick="chiDuong()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>
           <span>Chỉ đường trên Google Maps</span>
         </div>
       </div>
@@ -3263,7 +3247,7 @@ html.dang-mo #ns-cho{display:flex}
     <div class="map-nearby" id="map-nearby-wrap">
       <div class="map-nearby-title">Cửa hàng gần đây</div>
       <div class="map-nearby-list" id="map-nearby-list">
-        <div style="padding:16px;font-size:13px;color:var(--text-m);text-align:center">Đang tải cửa hàng...</div>
+        <div class="nsh-trong">Đang tải cửa hàng...</div>
       </div>
     </div>
   </div>
