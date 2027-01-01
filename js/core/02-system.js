@@ -487,8 +487,8 @@ function goToPage(page){
   if(page==='hh' && typeof hhInitPage==='function')          hhInitPage();        // [v18.281] Hoa hồng nhân viên
   if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.281] Hoa hồng quản trị
   if(page!=='nhansu') stopNSPolling();
-  if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(page); // [v18] tô sáng mục sidebar đang mở
-  if(typeof nsTabsVai==='function') nsTabsVai(page); // [v19] công tắc Quản lý / Của tôi trong băng đầu (chỉ khi thấy ≥2 màn cùng chủ đề)
+  if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(currentPage); // [v18] tô sáng mục sidebar đang mở
+  if(typeof nsTabsVai==='function') nsTabsVai(currentPage); // [v19] công tắc Quản lý / Của tôi trong băng đầu (chỉ khi thấy ≥2 màn cùng chủ đề)
 }
 // Tab Giờ công: NV → giocong (cá nhân); QLNS/ADMIN → giocong-ql (toàn hệ thống);
 //   CUA_HANG → giocong-ql (lọc riêng NV chấm công tại CH mình — xem taiGioCongQL)

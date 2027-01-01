@@ -10,7 +10,7 @@ const _chq = { ds: [], tai: false, loi: '', q: '', kv: '', loc: 'all', sx: 'kv',
 function chqInitPage(){
   const root = document.getElementById('chq-root'); if (!root) return;
   if (!coQuyen('hinhanh.quanly')) {
-    root.innerHTML = '<div class="cha-trong-tb nsh-ds nsh-trong">Bạn không có quyền xem mục này.</div>';
+    root.innerHTML = '<div class="cc-hero-page"><div class="cc-hero-page-title">Hình ảnh cửa hàng</div><div class="cc-hero-page-sub">Xem · in ảnh toàn hệ thống</div></div><div class="cha-trong-tb nsh-ds nsh-trong">Bạn không có quyền xem mục này.</div>';
     return;
   }
   _chqKhung();

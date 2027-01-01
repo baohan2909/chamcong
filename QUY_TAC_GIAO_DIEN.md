@@ -15,8 +15,12 @@ Một nguồn duy nhất: `css/50-he-thong.css` (biến + thành phần `.nsh-*`
 
 ## 3. Khung trang
 - Lề ngang do `.page` lo: 16px điện thoại, 28px máy tính, rộng tối đa 1440. Lớp bọc con KHÔNG thêm lề ngang → mọi khối thẳng mép trái–phải với nhau và với băng đầu.
-- Điện thoại: thanh đầu app và băng tên trang là MỘT khối navy tràn viền, bo đáy 26 — nên băng đầu PHẢI là phần tử con ĐẦU TIÊN của `.page`, tab/lọc nằm SAU nó. Máy tính: thanh bên navy đậm, băng đầu là thẻ bo 16.
-- Thứ tự: băng đầu (`.nsh-dau`/`.cc-hero-page`: tên trang + 1 dòng mô tả) → tab màn con (`.nsh-tabs`) → bộ lọc (`.nsh-loc`, `.nsh-chips`) → số liệu (`.nsh-so-luoi`) → nội dung.
+- Điện thoại: thanh đầu app và băng tên trang là MỘT khối navy tràn viền, bo đáy 26 — băng đầu PHẢI là con ĐẦU TIÊN của `.page`, hoặc con đầu tiên của khối bọc đầu tiên (trang dựng bằng JS). Cả trạng thái trống / không có quyền cũng phải có băng. Máy tính: thanh bên navy đậm, băng đầu là thẻ bo 16.
+- Băng đầu (`.nsh-dau`/`.cc-hero-page`) chỉ chứa con TRỰC TIẾP, không khối bọc: `.nsh-dau-ten` + 1 dòng `.nsh-dau-mo` bên trái · MỘT `.nsh-nut.kinh`/`.nsh-icon` bên phải (nhiều nút → bọc `.nsh-dau-nut`), cao 40, chữ nút nằm trong `<span>` (điện thoại tự ẩn chữ, phải có aria-label) · nhãn nhỏ `.nsh-dau-the`. Không tự đặt vị trí, cỡ, nền cho nút trong băng.
+- Vòng cung trang trí chỉ ở mép phải 64px, chữ tự chừa; không thêm hình trang trí khác vào băng.
+- Chuyển VAI (Quản lý / Của tôi) = công tắc kính `.ns-vai` trong băng đầu (shell tự gắn theo NS_MENU). Dưới băng chỉ có MỘT dải `.nsh-tabs`, không xếp hai dải chồng nhau.
+- Thanh dưới: trang không có mục riêng thì sáng "Thêm" (shell tự lo).
+- Thứ tự: băng đầu → tab màn con (`.nsh-tabs`) → bộ lọc (`.nsh-loc`, `.nsh-chips`) → số liệu (`.nsh-so-luoi`) → nội dung.
 - Khoảng cách: trong nhóm 12 (PC 16), giữa các mục 20 (PC 24). Đệm thẻ 16 (PC 20).
 
 ## 4. Chữ (giữ phông và câu chữ đang có)
