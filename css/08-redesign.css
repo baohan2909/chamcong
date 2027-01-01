@@ -1342,24 +1342,11 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 }
 /* Header gọn dạng thẻ hero (dùng cc-hero-page) — bỏ topbar dark cũ */
 /* Header gọn dạng thẻ hero — full-width, bo góc dưới, có nút back + tag */
-#page-donhang .cc-hero-page.dh-hero,
-#page-donhang-nhan .cc-hero-page.dh-hero,
-#page-donhang-ql .cc-hero-page.dh-hero {
-  margin: 0 !important; border-radius: 0 0 22px 22px !important;
-  padding: calc(env(safe-area-inset-top,0px) + 13px) 16px 14px !important;
-}
 
-.dh-hero-txt .cc-hero-page-title { font-size: 19px !important; margin-top: 1px !important; }
-.dh-hero-tag { letter-spacing: .06em;
+.dh-hero-tag {
+  flex-shrink: 0; font-size: 9.5px; font-weight: 800; letter-spacing: .06em;
+  background: rgba(255,255,255,.24); color: #fff; padding: 4px 10px; border-radius: 20px;
 }
-
-.dh-subnav { display: flex; gap: 7px; margin: 12px 14px 4px; }
-.dh-subnav-btn {
-  flex: 1; padding: 9px 6px; border-radius: 11px; border: 1px solid #E2E5E2;
-  background: #fff; color: var(--text-m); font-size: 12.5px; font-weight: 600; cursor: pointer;
-  font-family: inherit;
-}
-.dh-subnav-btn.active { background: var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56)); color: #fff; border-color: transparent; box-shadow: 0 4px 12px -3px rgba(15,110,86,.4); }
 
 /* Form sáng */
 .dh-form { margin: 4px 14px 18px !important; }

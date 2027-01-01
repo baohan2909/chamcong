@@ -27,7 +27,7 @@ window.dhNhanInit = function(){
   const tag = document.getElementById('dh-nhan-demo-tag');
   if (tag) {
     if (cheDo === 'live') { tag.textContent = 'LIVE'; tag.classList.add('dh-tag-live'); }
-    else { tag.textContent = 'DEMO'; tag.classList.remove('dh-tag-live'); }
+    else { tag.textContent = 'Demo'; tag.classList.remove('dh-tag-live'); }
   }
 
   dhNhanSeen = {};
@@ -148,7 +148,7 @@ function dhNhanRenderList(list){
     <div class="dh-don nsh-the bam" onclick='dhNhanShowPopupById(${d.dp_id})'>
       <div class="dh-don-dau">
         <span class="dh-don-ma">${escHtml(d.ma_don||'')}</span>
-        <span class="dh-don-km">${d.km!=null? Number(d.km).toFixed(1)+' km':''}</span>
+        <span class="dh-don-km">${d.km!=null? Number(d.km).toFixed(1).replace('.',',')+' km':''}</span>
       </div>
       <div class="dh-don-sp">${escHtml(d.sp_ten||'')}${d.sp_size?(' · '+escHtml(d.sp_size)):''} · SL ${d.so_luong||1}</div>
       <div class="dh-don-chan">
@@ -176,7 +176,7 @@ function dhNhanShowPopup(d){
   document.getElementById('dh-pop-madon').textContent = d.ma_don || '';
   document.getElementById('dh-pop-sp').textContent = (d.sp_ten||'') + (d.sp_size? (' · Size '+d.sp_size):'');
   document.getElementById('dh-pop-sl').textContent = 'SL ' + (d.so_luong||1);
-  document.getElementById('dh-pop-km').textContent = (d.km!=null? Number(d.km).toFixed(1)+' km' : '--');
+  document.getElementById('dh-pop-km').textContent = (d.km!=null? Number(d.km).toFixed(1).replace('.',',')+' km' : '--');
   document.getElementById('dh-pop-gt').textContent = _dhTien(d.gia_tri) + 'đ';
   document.getElementById('dh-pop-pt').textContent = _dhIsCK(d) ? ('Chuyển khoản' + (d.tt_trang_thai==='DA_TT' ? ' · Đã thanh toán' : ' · Chờ thanh toán')) : 'COD - thu khi giao';
   document.getElementById('dh-pop-diachi').textContent = d.dia_chi_full || '';

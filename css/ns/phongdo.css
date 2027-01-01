@@ -3,9 +3,7 @@
 #page-theodoi [hidden]{display:none!important}
 #page-theodoi :is(#diem-hub-controls,#tcgs-controls,#diem-hub-body,#tcgs-body){padding:0!important;margin:0!important;overflow:visible!important}
 .pd-cho{opacity:.5!important;pointer-events:none!important;transition:opacity .15s ease .15s!important}
-.pd-dau-hang{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
-.pd-dau-hang > div{min-width:0!important}
-@media (max-width:899px){.pd-tai{width:44px!important;min-height:44px!important;padding:0!important;flex:none!important}.pd-tai span{display:none!important}#pd-tabs .nsh-tab{padding:0 8px!important}}
+@media (max-width:899px){#pd-tabs .nsh-tab{padding:0 8px!important}}
 .pd-hai-dau{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
 .pd-hai-dau > b{font-size:15px!important;line-height:22px!important;font-weight:700!important;color:var(--chu)!important;min-width:0}
 .pd-hai-dau > small{font-size:12px!important;line-height:26px!important;color:var(--chu-3)!important}
@@ -70,7 +68,7 @@
 
 /* Của tôi */
 .pd-toi aside,.pd-toi section{min-width:0!important}
-.pd-toi aside .pd-thang{margin:0 0 var(--cach)!important}
+.pd-toi aside .pd-thang,#tdd-root > .pd-thang{margin:0 0 var(--cach)!important}
 .pd-tom{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;gap:16px!important}
 .pd-tom-so{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;padding-top:14px!important;border-top:1px solid var(--vien)!important}
 .pd-tom-so > div{display:flex!important;flex-direction:column!important;gap:2px!important;text-align:center!important}

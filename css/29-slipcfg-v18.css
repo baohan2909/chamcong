@@ -148,7 +148,7 @@
 .scf-disp-edit{min-width:0;display:flex;flex-direction:column;}
 .scf-disp-prev{position:sticky;top:0}
 .scf-prev-hd{color:var(--scf-ink2);margin-bottom:7px;letter-spacing:.01em}
-.scf-preview{border-radius:16px;max-height:calc(100vh - 260px);overflow:auto}
+.scf-preview{max-height:calc(100vh - 260px);overflow:auto}
 
 /* Nhóm */
 .scf-grp{background:#fff;}

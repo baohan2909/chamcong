@@ -27,7 +27,7 @@ window.dhDieuPhoiInit = function(){
   const tag = document.getElementById('dh-demo-tag');
   if (tag) {
     if (cheDo === 'live') { tag.textContent = 'LIVE'; tag.classList.add('dh-tag-live'); }
-    else { tag.textContent = 'DEMO'; tag.classList.remove('dh-tag-live'); }
+    else { tag.textContent = 'Demo'; tag.classList.remove('dh-tag-live'); }
   }
   dhResetForm();
   dhEnsureSanPham();   // nạp danh sách SP cho autocomplete (tái dùng engine bán hàng)
@@ -190,7 +190,7 @@ function dhPaintCHList(list){
   list.forEach((ch) => {
     const gan    = ch.km_sort <= nguong + 0.001;
     const checked= dhCHChecked.has(ch.ma);
-    const kmTxt  = ch.di_chuyen != null ? ch.di_chuyen.toFixed(1) + ' km' : '~' + ch.chim_bay.toFixed(1) + ' km';
+    const kmTxt  = ch.di_chuyen != null ? ch.di_chuyen.toFixed(1).replace('.', ',') + ' km' : '~' + ch.chim_bay.toFixed(1).replace('.', ',') + ' km';
     const loai   = ch.di_chuyen != null ? 'di chuyển' : 'đường thẳng';
     html += `
       <div class="dh-ch-card nsh-dong bam ${checked ? 'dh-ch-on' : ''}" role="checkbox" aria-checked="${checked}" onclick="dhToggleCH('${escHtml(ch.ma)}')">

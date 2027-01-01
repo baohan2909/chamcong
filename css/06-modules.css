@@ -974,24 +974,8 @@
 /* ═══════════════════════════════════════════════════════════════════════
  *  [v13.41.2] Nhân viên AI - mobile bar + session drawer
  * ═══════════════════════════════════════════════════════════════════════ */
-.nvai-mobile-bar { display: none; }
+
 @media (max-width: 767px) {
-  .nvai-mobile-bar {
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 12px;
-    background: #fff;
-    border-bottom: 1px solid #E2E8F0;
-  }
-  .nvai-mb-btn {
-    display: flex; align-items: center; gap: 5px;
-    padding: 7px 10px;
-    background: #F1F5F9; color: #0F2E45;
-    border: none; border-radius: 8px;
-    font-size: 12px; font-weight: 600;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .nvai-mb-btn:active { background: #E2E8F0; }
   .nvai-mb-ttl {
     flex: 1; min-width: 0;
     font-size: 13px; font-weight: 600; color: #0F172A;
@@ -1037,7 +1021,6 @@ body.nvai-active #bottom-nav { display: none !important; }
    Bỏ header tên/ngày giờ, dùng THẺ HERO XANH làm header trên cùng (cố định) →
    khung chat dài hơn, ô nhập sát bàn phím (chiều cao trang = đúng vùng nhìn thấy do JS set). */
 @media (max-width: 767px) {
-  body.nvai-active #main-header { display: none !important; }
   body.nvai-active #page-nvai {
     position: fixed !important; top: 0; left: 0; right: 0;
     display: flex !important; flex-direction: column;
@@ -1050,34 +1033,16 @@ body.nvai-active #bottom-nav { display: none !important; }
   body.nvai-active #page-nvai .cc-hero-page {
     flex-shrink: 0;
     display: flex !important; align-items: center; gap: 10px;
-    padding: calc(env(safe-area-inset-top, 0px) + 1px) 16px 9px !important;
+    border-radius: 0 !important;
   }
   body.nvai-active #page-nvai .cc-hero-page-label { display: none !important; }
-  body.nvai-active #page-nvai .cc-hero-page-title { margin: 0 !important; flex: 1; }
-  body.nvai-active #page-nvai .nvai-home-btn { position: static !important; top: auto; right: auto; flex-shrink: 0; }
-  body.nvai-active #page-nvai .nvai-mobile-bar { flex-shrink: 0; }
+  body.nvai-active #page-nvai .cc-hero-page-title { font-size: 18px !important; margin: 0 !important; flex: 1; }
+
   body.nvai-active #page-nvai .nvai-wrap { flex: 1; }
   body.nvai-active #page-nvai .nvai-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   body.nvai-active #page-nvai .nvai-msg-list { flex: 1; min-height: 0; overflow-y: auto; }
   body.nvai-active #page-nvai .nvai-input-bar { position: static; flex-shrink: 0; }
 }
-
-/* [v13.59] Nút về Hub trong header AI (vì đã ẩn header tên + bottom-nav ở trang AI) */
-.nvai-home-btn {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 12px);
-  right: 14px;
-  width: 36px; height: 36px;
-  border-radius: 11px;
-  background: rgba(255,255,255,.18);
-  border: 1px solid rgba(255,255,255,.25);
-  color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; z-index: 3; padding: 0;
-}
-.nvai-home-btn:active { background: rgba(255,255,255,.3); }
-.nvai-home-btn svg { width: 18px; height: 18px; }
-@media (min-width: 768px) { .nvai-home-btn { display: none; } }
 
 /* [v13.67] Bộ lọc hạng mục (5 nhóm lớn bàn giao) — gọn, xổ ra/thu lại */
 .bgql-nhom-toggle {

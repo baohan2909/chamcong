@@ -136,7 +136,7 @@ window.dhQLDetail = async function(donId){
       ${dp.map(x => `
         <div class="dh-det-dp">
           <div class="nsh-dong-chu"><b>${escHtml(x.ten_ch||x.ma_ch)}</b>
-          <span>${[x.khoang_cach_km!=null?Number(x.khoang_cach_km).toFixed(1)+' km':'', x.trang_thai==='TU_CHOI'?escHtml(x.ly_do_tu_choi||''):''].filter(Boolean).join(' · ')}</span></div>
+          <span>${[x.khoang_cach_km!=null?Number(x.khoang_cach_km).toFixed(1).replace('.',',')+' km':'', x.trang_thai==='TU_CHOI'?escHtml(x.ly_do_tu_choi||''):''].filter(Boolean).join(' · ')}</span></div>
           <span class="nsh-nhan-tt ${({NHAN:'dat',TU_CHOI:'loi',HET_GIO:'mo'})[x.trang_thai]||'cho'}">${
             x.trang_thai==='NHAN'?'đã nhận':x.trang_thai==='TU_CHOI'?'từ chối':x.trang_thai==='HET_GIO'?'hết giờ':'đang chờ'
           }</span>
@@ -222,15 +222,15 @@ async function dhQLLoadSettings(){
     <div class="dh-cd-toggle">
       <div class="nsh-dong-chu"><b>Chế độ phân hệ</b><span>demo = chỉ ADMIN · live = mọi người</span></div>
       <div class="dh-seg nsh-doan">
-        <button class="dh-seg-btn ${cheDo==='demo'?'active':''}" onclick="dhQLSetSeg('che_do','demo',this)">DEMO</button>
+        <button class="dh-seg-btn ${cheDo==='demo'?'active':''}" onclick="dhQLSetSeg('che_do','demo',this)">Demo</button>
         <button class="dh-seg-btn dh-seg-live ${cheDo==='live'?'active':''}" onclick="dhQLSetSeg('che_do','live',this)">LIVE</button>
       </div>
     </div>
     <div class="dh-cd-toggle">
       <div class="nsh-dong-chu"><b>Môi trường Ahamove</b><span>sandbox = test · production = giao thật</span></div>
       <div class="dh-seg nsh-doan">
-        <button class="dh-seg-btn ${ahaEnv==='sandbox'?'active':''}" onclick="dhQLSetSeg('ahamove_env','sandbox',this)">SANDBOX</button>
-        <button class="dh-seg-btn dh-seg-live ${ahaEnv==='production'?'active':''}" onclick="dhQLSetSeg('ahamove_env','production',this)">THẬT</button>
+        <button class="dh-seg-btn ${ahaEnv==='sandbox'?'active':''}" onclick="dhQLSetSeg('ahamove_env','sandbox',this)">Sandbox</button>
+        <button class="dh-seg-btn dh-seg-live ${ahaEnv==='production'?'active':''}" onclick="dhQLSetSeg('ahamove_env','production',this)">Thật</button>
       </div>
     </div>
     </div></section>

@@ -181,6 +181,7 @@ async function adm2LoadDashboard() {
   try {
     const data = await adm2Rpc('fn_admin_dashboard', { p_admin: SESSION.ma });
     const d = data.data; ADM2.dashboardData = d;
+    if (typeof nsNhoTongAdmin === 'function') nsNhoTongAdmin(d);   // [v19] dải số ở Trang chủ
     // [v10.85] Đếm ca bị auto-close CHƯA được bổ sung RA_CA
     try {
       const vnNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
@@ -204,7 +205,7 @@ async function adm2LoadDashboard() {
       return `
         <button type="button" class="adm2-stat${s.detail === ADM2.activeDetail ? ' on' : ''}" data-key="${s.detail}" onclick="adm2OpenDetail('${s.detail}')">
           <span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg></span>
-          <span class="adm2-stat-chu"><span class="adm2-stat-label">${s.label}</span><b class="adm2-stat-value ${cls}">${val}<small>${sfx}</small></b></span>
+          <span class="adm2-stat-chu"><span class="adm2-stat-label">${s.label}</span><b class="adm2-stat-value ${cls}">${typeof val === 'number' ? val.toLocaleString('vi-VN') : val}<small>${sfx}</small></b></span>
           <svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
         </button>
       `;
@@ -306,7 +307,7 @@ async function adm2DetailChuaRaCa(bodyEl) {
     ]);
     if (acRes.error) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: ' + adm2Esc(acRes.error.message) + '</div>'; return; }
     const data = acRes.data || [];
-    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">✓ Không có ca nào bị tự động đóng trong 30 ngày</div>'; return; }
+    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">Không có ca nào bị tự động đóng trong 30 ngày</div>'; return; }
     const boSungMap = {};
     (bsRes.data||[]).forEach(r => { boSungMap[r.ma_nv + '_' + r.ngay] = r.thoi_gian; });
     // [v10.85] Build doiMap để detect đội sale
@@ -780,7 +781,7 @@ function _setActionBusy(btn, busy, busyText){
 }
 
 async function settingsForceLogoutAll(btn){
-  const ok = await appConfirm('Force logout TẤT CẢ user (kể cả bạn)?\nMọi user sẽ phải đăng nhập lại.', { title:'Force logout', okLabel:'Xác nhận', danger:true });
+  const ok = await appConfirm('Force logout tất cả user (kể cả bạn)?\nMọi user sẽ phải đăng nhập lại.', { title:'Force logout', okLabel:'Xác nhận', danger:true });
   if (!ok) return;
   _setActionBusy(btn, true, 'Đang force logout...');
   try {
@@ -1157,7 +1158,7 @@ async function adm2LoadCBList(){
       return `
       <div class="adm2-muc" id="adm2-cb-${r.id}">
         <div class="adm2-muc-dau">
-          <span class="nsh-dong-chu"><b>${adm2Esc(r.ten_nv_snapshot || r.ma_nv)} · ${adm2Esc(r.loai_canh_bao || '')}</b><span>${adm2Esc(r.ngay)}${r.gio_chamcong ? ' · '+String(r.gio_chamcong).substring(0,5) : ''}${r.ten_ch_snapshot ? ' · ' + (typeof _fmtChVoiDoiSale === 'function' ? _fmtChVoiDoiSale(r.ma_nv, r.ten_ch_snapshot, r.ngay, r.ma_ch) : adm2Esc(r.ten_ch_snapshot)) : ''}</span></span>
+          <span class="nsh-dong-chu"><b>${adm2Esc(r.ten_nv_snapshot || r.ma_nv)} · ${adm2Esc(r.loai_canh_bao || '')}</b><span>${adm2Esc(fmtNgay(r.ngay))}${r.gio_chamcong ? ' · '+String(r.gio_chamcong).substring(0,5) : ''}${r.ten_ch_snapshot ? ' · ' + (typeof _fmtChVoiDoiSale === 'function' ? _fmtChVoiDoiSale(r.ma_nv, r.ten_ch_snapshot, r.ngay, r.ma_ch) : adm2Esc(r.ten_ch_snapshot)) : ''}</span></span>
           <span class="adm2-muc-nhan">${ttBadge}${badge}</span>
         </div>
         ${noiDung}${giaiTrinh}${ghiChu}${nguoiDuyet}
@@ -1414,7 +1415,7 @@ async function adm2LoadSuaLogBody() {
           const tt = cb.trang_thai;
           const c  = tt==='DA_DUYET' ? 'dat' : tt==='TU_CHOI' ? 'loi' : 'cho';
           const _lan = (cb.loai_canh_bao === 'BỔ SUNG CA' && bsLanById[cb.id]) ? (' · Lần ' + bsLanById[cb.id]) : '';
-          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
+          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(_nsHoa(cb.loai_canh_bao || ''))}${_lan}</span>`;
         }).join('');
         return `
         <div class="gcx-log">
@@ -1459,7 +1460,7 @@ async function adm2LoadSuaLogBody() {
 
     const cbsHtml = cbs.length === 0 ? '' : `
       <div class="gcx-cb-ngay"><div class="nsh-muc-ten">Cảnh báo trong ngày:</div>
-        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(cb.loaiCB)}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
+        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(_nsHoa(cb.loaiCB))}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
       </div>`;
 
     body.classList.remove('gcx-dang-tai'); body.dataset.khoa = _khoa;
@@ -1881,7 +1882,7 @@ async function adm2SaveEditPhien(id){
 }
 
 async function adm2XoaPhien(id){
-  if (!(await appConfirm('Xóa VĨNH VIỄN phiên này? Không thể hoàn tác.', { title:'Xóa phiên', okLabel:'Xóa', danger:true }))) return;
+  if (!(await appConfirm('Xóa vĩnh viễn phiên này? Không thể hoàn tác.', { title:'Xóa phiên', okLabel:'Xóa', danger:true }))) return;
   if (!(await appConfirm('Xác nhận lần 2: thực sự xóa phiên này?', { title:'Xác nhận lần 2', okLabel:'Xóa vĩnh viễn', danger:true }))) return;
   try {
     // [v18.248] Qua hàm máy chủ (bảng phien_ban_hang đã khóa ghi trực tiếp)
@@ -1939,7 +1940,7 @@ async function adm2LoadDNList(){
       return `
       <div class="adm2-muc" id="adm2-dn-${r.id}">
         <div class="adm2-muc-dau">
-          <span class="nsh-dong-chu"><b>${adm2Esc(r.ma_nv)} · ${adm2Esc(r.loai_nghi || '')}</b><span>Nghỉ ngày: ${adm2Esc(r.ngay_nghi)}</span></span>
+          <span class="nsh-dong-chu"><b>${adm2Esc(r.ma_nv)} · ${adm2Esc(r.loai_nghi || '')}</b><span>Nghỉ ngày: ${adm2Esc(fmtNgay(r.ngay_nghi))}</span></span>
           ${ttBadge}
         </div>
         <div class="adm2-trich">${adm2Esc(r.ly_do || 'Không có lý do')}</div>
@@ -2077,7 +2078,7 @@ async function adm2XoaPhienTheoNgay() {
   const tu = document.getElementById('adm2-xoa-tu').value;
   const den = document.getElementById('adm2-xoa-den').value;
   if (!tu || !den) { adm2Toast('Chọn đủ 2 ngày', 'error'); return; }
-  const ok1 = await adm2Confirm('Xóa phiên từ ' + tu + ' đến ' + den + '?', 'XÓA VĨNH VIỄN. Không thể khôi phục.', true);
+  const ok1 = await adm2Confirm('Xóa phiên từ ' + tu + ' đến ' + den + '?', 'Xóa vĩnh viễn. Không thể khôi phục.', true);
   if (!ok1) return;
   const ok2 = await adm2Confirm('Thực sự chắc chắn?', 'Xác nhận xóa lần cuối.', true);
   if (!ok2) return;
@@ -2273,7 +2274,7 @@ async function cdmConfirm(){
   }
 
   const ok1 = await appConfirm(
-    `Chuyển toàn bộ data từ ${maCu} sang ${maMoi}?\nMã cũ sẽ bị khóa (DA_CHUYEN_MA), không đăng nhập được nữa.\nKHÔNG THỂ HOÀN TÁC.`,
+    `Chuyển toàn bộ data từ ${maCu} sang ${maMoi}?\nMã cũ sẽ bị khóa (DA_CHUYEN_MA), không đăng nhập được nữa.\nKhông thể hoàn tác.`,
     { title:'Xác nhận chuyển đổi mã NV', okLabel:'Chuyển đổi', danger:true }
   );
   if (!ok1) return;

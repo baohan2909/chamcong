@@ -237,7 +237,7 @@ function pqRenderTree(){
   html += `<div class="pq-tree-bar">
       <div class="pq-tree-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="pq-tree-search-inp" type="text" placeholder="Tìm chức danh / nhân sự…" value="${pqEsc(pqTreeSearch)}" oninput="pqOnTreeSearch(this.value)">
+        <input id="pq-tree-search-inp" type="text" placeholder="Tìm chức danh, nhân sự" value="${pqEsc(pqTreeSearch)}" oninput="pqOnTreeSearch(this.value)">
       </div>
       ${pqAddingNhom ? '' : '<button class="pq-tree-add" onclick="pqBatDauTaoNhom()">+ Tạo nhóm</button>'}
     </div>`;
@@ -347,7 +347,7 @@ function pqRenderAddBox(nhom){
   return `<div class="pq-addbox">
       <div class="pq-addbox-inp">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="pq-ac-inp" type="text" placeholder="Gõ tên chức danh hoặc nhân viên…" oninput="pqTimTV(this.value)" onkeydown="if(event.key==='Escape')pqDongThemTV()">
+        <input id="pq-ac-inp" type="text" placeholder="Chức danh hoặc nhân viên" oninput="pqTimTV(this.value)" onkeydown="if(event.key==='Escape')pqDongThemTV()">
         <button class="pq-addbox-close" onclick="pqDongThemTV()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
       ${goiY}
@@ -438,7 +438,7 @@ function pqRenderPanel(){
         <div class="pq-banner-ten">Áp quyền cho ${n} mục</div>
         <div class="pq-targets">${chips}</div>
         ${adminTrong ? '<div class="pq-banner-warn">ADMIN luôn toàn quyền — bỏ qua khi áp.</div>' : ''}
-        ${n>1 ? '<div class="pq-banner-note">Quyền bên dưới sẽ GHI ĐÈ cho tất cả mục trên.</div>' : ''}
+        ${n>1 ? '<div class="pq-banner-note">Quyền bên dưới sẽ ghi đè cho tất cả mục trên.</div>' : ''}
       </div>
     </div>`;
 
@@ -618,7 +618,7 @@ async function pqLuuDoiTen(tenCu, tenMoi){
 }
 
 async function pqXoaNhom(ten){
-  if (!(await appConfirm('Các chức danh/nhân sự trong nhóm chỉ bị gỡ khỏi nhóm, KHÔNG mất quyền.', { title:'Xóa nhóm "'+ten+'"?', okLabel:'Xóa nhóm', danger:true }))) return;
+  if (!(await appConfirm('Các chức danh/nhân sự trong nhóm chỉ bị gỡ khỏi nhóm, không mất quyền.', { title:'Xóa nhóm "'+ten+'"?', okLabel:'Xóa nhóm', danger:true }))) return;
   try {
     const { data, error } = await supa.rpc('fn_nhom_xoa', { p_admin: pqAdminMa(), p_ten: ten });
     if (error || (data && data.success === false)) throw new Error((data&&data.error)||(error||{}).message);

@@ -51,42 +51,10 @@
 /* ════════════════════════════════════════════════════════════
    1) HERO (.cc-hero-page.dh-hero) — teal v18, bỏ gold cũ
    ════════════════════════════════════════════════════════════ */
-#page-donhang.ns18 .cc-hero-page.dh-hero,
-#page-donhang-nhan.ns18 .cc-hero-page.dh-hero,
-#page-donhang-ql.ns18 .cc-hero-page.dh-hero{
-  background:var(--grad)!important;
-}
-#page-donhang.ns18 .cc-hero-page.dh-hero::before,
-#page-donhang-nhan.ns18 .cc-hero-page.dh-hero::before,
-#page-donhang-ql.ns18 .cc-hero-page.dh-hero::before{
-  content:'';position:absolute;right:-30px;top:-40px;width:170px;height:170px;
-  border-radius:50%;background:rgba(255,255,255,.10)!important;pointer-events:none;
-}
-#page-donhang.ns18 .cc-hero-page.dh-hero::after,
-#page-donhang-nhan.ns18 .cc-hero-page.dh-hero::after,
-#page-donhang-ql.ns18 .cc-hero-page.dh-hero::after{
-  content:'';position:absolute;right:96px;top:24px;width:88px;height:88px;
-  border-radius:50%;background:rgba(203,164,90,.18)!important;pointer-events:none;
-}
 
-.ns18 .dh-hero-txt .cc-hero-page-label{color:rgba(255,255,255,.85)!important;position:relative}
-.ns18 .dh-hero-txt .cc-hero-page-title{position:relative}
-.ns18 .dh-hero-tag{position:relative;
-}
-
-/* ════════════════════════════════════════════════════════════
-   2) ĐIỀU PHỐI (page-donhang) — form, nút, danh sách CH, tiền, QR
-   ════════════════════════════════════════════════════════════ */
-/* Sub-nav 3 tab */
-.ns18 .dh-subnav{margin:0 0 12px!important}
-.ns18 .dh-subnav-btn{
-  background:var(--surface)!important;border:1.5px solid var(--line)!important;
-  color:var(--ink-2)!important;border-radius:10px!important;font-family:inherit!important;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.ns18 .dh-subnav-btn.active{
-  background:var(--grad)!important;color:#fff!important;border-color:transparent!important;
-  box-shadow:0 0 14px rgba(var(--td-rgb,63,182,168),.4)!important;
+.ns18 .dh-hero-tag{
+  background:rgba(255,255,255,.20)!important;color:#fff!important;
+  border-radius:20px!important;font-weight:800;position:relative;
 }
 
 /* Nhãn nhóm + field */

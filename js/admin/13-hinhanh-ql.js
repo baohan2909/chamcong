@@ -10,7 +10,7 @@ const _chq = { ds: [], tai: false, loi: '', q: '', kv: '', loc: 'all', sx: 'kv',
 function chqInitPage(){
   const root = document.getElementById('chq-root'); if (!root) return;
   if (!coQuyen('hinhanh.quanly')) {
-    root.innerHTML = '<div class="cha-trong-tb nsh-ds nsh-trong">Bạn không có quyền xem mục này.</div>';
+    root.innerHTML = '<div class="cc-hero-page"><div class="cc-hero-page-title">Hình ảnh cửa hàng</div><div class="cc-hero-page-sub">Xem · in ảnh toàn hệ thống</div></div><div class="cha-trong-tb nsh-ds nsh-trong">Bạn không có quyền xem mục này.</div>';
     return;
   }
   _chqKhung();
@@ -49,7 +49,7 @@ window.chqTai = chqTai;
 function _chqKhung(){
   const root = document.getElementById('chq-root');
   root.innerHTML =
-    '<div class="cc-hero-page"><div class="cc-hero-page-title">Hình ảnh cửa hàng</div></div>' +
+    '<div class="cc-hero-page"><div class="cc-hero-page-title">Hình ảnh cửa hàng</div><div class="cc-hero-page-sub">Xem · in ảnh toàn hệ thống</div></div>' +
     '<div class="chq-the-g nsh-so-luoi" id="chq-tiles"></div>' +
     '<div class="chq-bar">' +
       '<input type="search" class="nsh-o tim" id="chq-q" aria-label="Tìm cửa hàng" placeholder="Tìm cửa hàng" value="' + CHA.esc(_chq.q) + '" oninput="chqTim(this.value)">' +

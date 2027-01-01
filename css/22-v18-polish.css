@@ -96,9 +96,7 @@
 }
 
 /* ===== [v18.20] PAGE TRANSITION — vào trang fade+trượt nhẹ 0.18s ===== */
-@media (prefers-reduced-motion:no-preference){
-  body.ns18-shell .page.ns18.active{animation:ns18PageIn .18s ease both}
-}
+
 @keyframes ns18PageIn{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* ===== Ô NHẬP đồng bộ (cao 42px, bo 10px, focus teal) ===== */

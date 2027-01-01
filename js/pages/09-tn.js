@@ -140,36 +140,36 @@ window.TC=TC;
 //     Dòng giờ/ngày (gio/num0) KHÔNG phải money → tự động không cộng.
 //   - Nhóm có total:'<key>' → lấy tổng từ cột (IV* dùng cột, VII/VIII/IX dùng cột).
 const TN_GROUPS = [
-  { header:true, name:'Thông tin nhân viên', accent:'#1E5F63', rows:[
+  { header:true, name:'Thông tin nhân viên', accent:'#12305A', rows:[
     ['ho_ten','Họ và tên','txt'], ['ngay_vao_lam','Ngày vào làm','txt'],
     ['ma_bh','Mã NV','txt'], ['ma_nv','MSNV2','txt'],
     ['tham_nien','Số năm thâm niên','txt'], ['so_nguoi_phu_thuoc','Số NPT','num0'] ] },
-  { name:'Thu nhập thỏa thuận', accent:'#2E8B57', sum:true, rows:[
+  { name:'Thu nhập thỏa thuận', accent:'#17784B', sum:true, rows:[
     ['luong_cb','Mức lương chính','money'], ['hieu_qua_cv','HQCV','money'],
     ['bhxh_tham_gia','Mức đóng BHXH','money',false,true] ] },   // BHXH: hiển thị nhưng KHÔNG cộng vào tổng
-  { name:'Thu nhập thực tế', accent:'#2E8B57', sum:true, rows:[
+  { name:'Thu nhập thực tế', accent:'#17784B', sum:true, rows:[
     ['tong_gio_cong','Giờ công thực tế','gio'], ['gio_chuan','Công chính','gio'], ['thanh_tien','Thành tiền 1','money'],
     ['gio_15','Tăng ca ngày thường','gio'], ['tangca_15','Thành tiền 1.5','money'],
     ['gio_x2','Tăng ca ngày nghỉ hàng tuần','gio'], ['tangca_20','Thành tiền 2','money'],
     ['gio_x3','Tăng ca lễ','gio'], ['tangca_30','Thành tiền 3','money'],
     ['cong_nang_suat','Công năng suất','gio'], ['luong_nang_suat','Lương năng suất','money'],
     ['luong_hqcv','Lương HQCV','money'], ['pc_trach_nhiem','PC-TN (CĐ thực tế)','money'] ] },
-  { name:'Ngày phép, chế độ', accent:'#4A5670', sum:true, rows:[
+  { name:'Ngày phép, chế độ', accent:'#465872', sum:true, rows:[
     ['tong_ngay_nghi','Tổng cộng (Số ngày không làm việc)','num0'], ['phep_su_dung','Phép năm, CĐ, Lễ, Tết','num0'],
     ['tien_luong_ngay_nghi','Tiền lương ngày nghỉ','money'], ['phep_con_lai','Phép tồn (cuối kỳ)','num0'],
     ['thanhtoan_phep_nam','Trả phép (nghỉ việc)','money'] ] },
-  { name:'Hoa hồng', accent:'#CBA45A', sum:true, rows:[
+  { name:'Hoa hồng', accent:'#2A629F', sum:true, rows:[
     ['hh_xuat_sac','HH xuất sắc','money'], ['hh_dungca_ch','HH Đứng ca CH','money'], ['hh_dungca_db','HH đứng ca ĐB','money'],
     ['online_tiktok','HH Tiktok','money'], ['sale_hoahong','HH sale đội','money'], ['sale_tai_ch','HH sale','money'],
     ['hh_khac','HH khác','money'] ] },
-  { name:'Các khoản khác', accent:'#CBA45A', sum:true, rows:[
+  { name:'Các khoản khác', accent:'#2A629F', sum:true, rows:[
     ['cong_tac_phi','Công tác phí','money'], ['ho_tro_khac','Thu nhập khác','money'], ['tong_com','Tổng cơm','money'],
     ['truy_linh','Truy lĩnh','money'], ['truy_thu','Truy thu','money'], ['tien_tham_nien','Thâm niên','money'] ] },
-  { name:'Các khoản trừ', accent:'#C6373C', total:'tong_phai_tru', neg:true, rows:[
+  { name:'Các khoản trừ', accent:'#BE2D37', total:'tong_phai_tru', neg:true, rows:[
     ['tong_tam_ung','Tạm ứng','money'], ['bhxh_105','Tổng BHXH','money'], ['thue_tncn','Thuế TNCN','money'] ] },
-  { name:'Tổng thu nhập', accent:'#1E5F63', total:'tong_thu_nhap', rows:[] },
-  { name:'Thực lãnh', accent:'#2E8B57', total:'tong_thuc_lanh', rows:[] },
-  { name:'Thông tin tài khoản', accent:'#CBA45A', rows:[
+  { name:'Tổng thu nhập', accent:'#12305A', total:'tong_thu_nhap', rows:[] },
+  { name:'Thực lãnh', accent:'#17784B', total:'tong_thuc_lanh', rows:[] },
+  { name:'Thông tin tài khoản', accent:'#2A629F', rows:[
     ['tk_ten','Tên','txt'], ['tk_stk','Số tài khoản','stk'],
     ['tk_nganhang','Ngân hàng','txt'], ['tk_chinhanh','Chi nhánh','txt'], ['tk_gmail','Email','txt'] ] },
 ];
@@ -396,7 +396,7 @@ function tnAdminSyncCardHtml(moSan){
   // [v18.36] mặc định = THÁNG TRƯỚC (lương tháng N chốt đầu tháng N+1)
   const now=new Date(); const pm=new Date(now.getFullYear(), now.getMonth()-1, 1); const defM=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0');
   return TC.dongBo({p:'tn',moSan:moSan,ten:'Đồng bộ dữ liệu',thang:defM,nhanThang:'Tháng đồng bộ / hiển thị',giua:TC.secret('tn-secret'),dongBo:'tnAdminSyncNow',nhap:'tnAdminImportData',
-    mo:'Chọn <b>tháng</b> cần đồng bộ → kéo TẤT CẢ dòng sheet TN vào kỳ đó (đây cũng là tháng hiển thị cho NV). Secret chỉ giữ trong phiên.',
+    mo:'Chọn <b>tháng</b> cần đồng bộ → kéo tất cả dòng sheet TN vào kỳ đó (đây cũng là tháng hiển thị cho NV). Secret chỉ giữ trong phiên.',
     thay:'xóa sạch phiếu của tháng này trước khi nạp (nạp mới bỏ cũ)'});
 }
 function _tnSyncKy(){ const m=(document.getElementById('tn-sync-month')||{}).value||new Date().toISOString().slice(0,7); return {ky:m, ten:'Tháng '+parseInt(m.slice(5))+', '+m.slice(0,4)}; }
@@ -502,7 +502,7 @@ async function tnAdminDoSync(ky,ten,rows,fname){
   // [AN TOÀN — chống mất dữ liệu] Nếu Sheet/CSV trả 0 dòng → HỦY, KHÔNG xóa gì.
   // (Trước đây: "Thay dữ liệu cũ" xóa trước rồi ghi — gặp 0 dòng là mất sạch. Nay chặn.)
   if(!rows || !rows.length){
-    if(typeof showToast==='function')showToast('Không nhận được dòng nào từ Sheet/CSV — ĐÃ HỦY để tránh mất dữ liệu. Kiểm tra secret / tab "TN" / CSV rồi thử lại.','err');
+    if(typeof showToast==='function')showToast('Không nhận được dòng nào từ Sheet/CSV — đã hủy để tránh mất dữ liệu. Kiểm tra secret / tab "TN" / CSV rồi thử lại.','err');
     return;
   }
   // [Request 2] "Thay dữ liệu cũ": xóa sạch phiếu kỳ này TRƯỚC khi nạp (chỉ khi CÓ dữ liệu mới)
@@ -512,14 +512,12 @@ async function tnAdminDoSync(ky,ten,rows,fname){
   // → Bắt xác nhận trước khi xóa + cảnh báo khi số phiếu mới GIẢM MẠNH so với hiện có (dấu hiệu map sai cột Mã NV).
   if(replace){
     const cur=(TN.adData && TN.adKy===ky && Array.isArray(TN.adData.danhSach)) ? TN.adData.danhSach.length : null;
-    let msg='Sẽ XÓA toàn bộ dữ liệu lương kỳ '+ky+(cur!=null?(' ('+cur+' phiếu hiện có)'):'')+' rồi ghi '+rows.length+' phiếu mới.';
-    if(cur!=null && rows.length < cur*0.6) msg+='\n\nSố phiếu mới ('+rows.length+') GIẢM MẠNH so với hiện có ('+cur+'). Có thể do cấu hình cột sai (Mã NV rơi vào cột trống) — hãy kiểm tra lại "Cấu hình" trước khi tiếp tục.';
+    let msg='Sẽ xóa toàn bộ dữ liệu lương kỳ '+ky+(cur!=null?(' ('+cur+' phiếu hiện có)'):'')+' rồi ghi '+rows.length+' phiếu mới.';
+    if(cur!=null && rows.length < cur*0.6) msg+='\n\nSố phiếu mới ('+rows.length+') giảm mạnh so với hiện có ('+cur+'). Có thể do cấu hình cột sai (Mã NV rơi vào cột trống) — hãy kiểm tra lại "Cấu hình" trước khi tiếp tục.';
     // [an toàn] Dòng mẫu để admin soi nhanh có bị lệch cột giá trị không (vd Thực lãnh sai bất thường).
     const s0=rows[0]||{}; if(s0.ho_ten||s0.tong_thuc_lanh) msg+='\n\nVD dòng đầu'+(fname?(' ('+fname+')'):'')+': '+(s0.ho_ten||'(tên trống)')+(s0.ma_nv?(' · '+s0.ma_nv):'')+(s0.tong_thuc_lanh?(' · Thực lãnh '+_tnMoney(s0.tong_thuc_lanh)+'₫'):'');
-    msg+='\n\nThao tác KHÔNG hoàn tác. Tiếp tục?';
-    let ok=false;
-    if(typeof appConfirm==='function') ok=await appConfirm(msg,{title:'Thay dữ liệu cũ — xác nhận',okLabel:'Xóa & ghi mới',danger:true});
-    else ok=confirm(msg);
+    msg+='\n\nThao tác không hoàn tác được. Tiếp tục?';
+    const ok=await appConfirm(msg,{title:'Thay dữ liệu cũ — xác nhận',okLabel:'Xóa & ghi mới',danger:true});
     if(!ok){ if(typeof showToast==='function')showToast('Đã hủy — không thay đổi gì','ok'); return; }
   }
   const _write=()=>{
@@ -536,11 +534,11 @@ async function tnAdminDoSync(ky,ten,rows,fname){
     supa.rpc('fn_tn_admin_clear',{p_ma:TN.ma,p_password:TN.pw,p_ky:ky,p_mode:'all'}).then(({data,error})=>{
       if(error || !data || !data.success){
         const nf = error && /find the function|does not exist|schema cache/i.test(error.message||'');
-        if(typeof showToast==='function')showToast(nf ? 'Chưa có hàm xóa (chạy SQL tn_v6_xoa) — ĐÃ HỦY ghi để tránh trộn dữ liệu' : ('Xóa dữ liệu cũ THẤT BẠI — ĐÃ HỦY ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
+        if(typeof showToast==='function')showToast(nf ? 'Chưa có hàm xóa (chạy SQL tn_v6_xoa) — đã hủy ghi để tránh trộn dữ liệu' : ('Xóa dữ liệu cũ thất bại — đã hủy ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
         return;
       }
       _write();
-    }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối khi xóa dữ liệu cũ — ĐÃ HỦY ghi mới (tránh trộn dữ liệu).','err'); });
+    }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối khi xóa dữ liệu cũ — đã hủy ghi mới (tránh trộn dữ liệu).','err'); });
   } else _write();
 }
 function tnAdminLoad(ky, allowAuto){
@@ -590,11 +588,9 @@ function tnAdClearResponses(){ tnAdClear('responses'); }
 async function tnAdClear(mode){
   const ky=TN.adKy; if(!ky) return;
   const msg = mode==='all'
-    ? 'XÓA TOÀN BỘ dữ liệu lương kỳ '+ky+'?\nMọi phiếu và phản hồi của kỳ này sẽ bị xóa vĩnh viễn.'
+    ? 'Xóa toàn bộ dữ liệu lương kỳ '+ky+'?\nMọi phiếu và phản hồi của kỳ này sẽ bị xóa vĩnh viễn.'
     : 'Xóa phản hồi NV kỳ '+ky+'?\nReset trạng thái "đã xem / đã xác nhận" và xóa hết ý kiến. Nhân viên sẽ phải xác nhận lại.';
-  let ok=false;
-  if(typeof appConfirm==='function'){ ok=await appConfirm(msg,{title: mode==='all'?'Xóa dữ liệu kỳ':'Xóa phản hồi', okLabel:'Xóa', danger:true}); }
-  else ok=confirm(msg);
+  const ok=await appConfirm(msg,{title: mode==='all'?'Xóa dữ liệu kỳ':'Xóa phản hồi', okLabel:'Xóa', danger:true});
   if(!ok) return;
   supa.rpc('fn_tn_admin_clear',{p_ma:TN.ma,p_password:TN.pw,p_ky:ky,p_mode:mode}).then(({data,error})=>{
     if(error && /find the function|does not exist|schema cache/i.test(error.message||'')){ if(typeof showToast==='function')showToast('Hãy chạy SQL tn_v6_xoa.sql trước','warn'); return; }
@@ -641,7 +637,7 @@ function tnStartCountdown(){
 }
 function _tnStatF(f,n,l,warn){ return TC.so(n,l,TN.adFilter===f,warn,"tnAdSetFilter('"+f+"')"); }
 function tnAdSetFilter(f){ TN.adFilter=(TN.adFilter===f && f!=='all')?'all':f; tnAdminRenderMain(); }
-function tnTh(col,label,cls){ const s=TN.adSort, on=s.col===col; return '<th class="'+(cls||'')+'" aria-sort="'+(on?(s.dir>0?'ascending':'descending'):'none')+'"><button class="tc-xep'+(on?' on':'')+'" onclick="tnAdSort(\''+col+'\')">'+_tnEsc(label)+(on?(s.dir>0?' ↑':' ↓'):'')+'</button></th>'; }
+function tnTh(col,label,cls){ const s=TN.adSort, on=s.col===col; return '<th class="'+(cls||'')+'" aria-sort="'+(on?(s.dir>0?'ascending':'descending'):'none')+'"><button class="tc-xep'+(on?' on':'')+'" onclick="tnAdSort(\''+col+'\')">'+_tnEsc(label)+(on?nsIc(s.dir>0?'len':'xuong'):'')+'</button></th>'; }
 function tnAdSort(col){ const s=TN.adSort; if(s.col===col)s.dir=-s.dir; else {s.col=col;s.dir=1;} tnAdRenderTable(); }
 function tnAdFilterSort(list){
   let r=list.slice(); const f=TN.adFilter;

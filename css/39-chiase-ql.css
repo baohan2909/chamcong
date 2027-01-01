@@ -294,9 +294,7 @@
   #page-chiase-ql .csq-so-tl>span{font-size:12px}
   #page-chiase-ql .csq-seg button{height:30px;padding:0 10px;font-size:12px}
 }
-@media (max-width:700px){
-  #page-chiase-ql .csq-chan-tt{display:none}
-}
+
 #page-chiase-ql .csq-sua-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 #page-chiase-ql .csq-sua-o textarea{height:auto}
 @media (max-width:700px){ #page-chiase-ql .csq-sua-2{grid-template-columns:minmax(0,1fr)} }

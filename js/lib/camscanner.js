@@ -97,9 +97,9 @@
     _root.id = 'cs-root';
     _root.innerHTML = `
       <style>
-        #cs-root { position:fixed; inset:0; z-index:99999; background:#0F172A; display:flex; flex-direction:column;
+        #cs-root { position:fixed; inset:0; z-index:99999; background:#071330; display:flex; flex-direction:column;
           font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif }
-        #cs-top { padding:12px 14px; padding-top:max(12px, env(safe-area-inset-top)); background:#1E293B; color:#fff;
+        #cs-top { padding:12px 14px; padding-top:max(12px, env(safe-area-inset-top)); background:#0A1B3A; color:#fff;
           display:flex; justify-content:space-between; align-items:center }
         #cs-top .ttl { font-size:14.5px; font-weight:600; letter-spacing:-.01em }
         #cs-close { background:rgba(255,255,255,.1); border:0; color:#fff; font-size:18px; cursor:pointer;
@@ -107,30 +107,30 @@
         #cs-stage { flex:1; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;
           padding:10px; touch-action:none }
         #cs-canvas { border-radius:8px; box-shadow:0 10px 40px rgba(0,0,0,.55); touch-action:none; cursor:grab; background:#fff }
-        #cs-status { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(30,41,59,.95);
+        #cs-status { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(18,48,90,.95);
           color:#fff; padding:9px 16px; border-radius:99px; font-size:12.5px; font-weight:600;
           backdrop-filter:blur(8px); white-space:nowrap; max-width:92%; overflow:hidden; text-overflow:ellipsis; z-index:5 }
-        #cs-status.err { background:#B91C1C }
-        #cs-bottom { padding:14px; padding-bottom:max(14px, env(safe-area-inset-bottom)); background:#1E293B;
+        #cs-status.err { background:#BE2D37 }
+        #cs-bottom { padding:14px; padding-bottom:max(14px, env(safe-area-inset-bottom)); background:#0A1B3A;
           display:flex; gap:10px }
         .cs-btn { padding:13px 18px; border-radius:12px; border:0; font-size:14px; font-weight:600; cursor:pointer; flex:1;
           font-family:inherit; letter-spacing:-.005em }
-        .cs-btn-full { background:#334155; color:#fff }
-        .cs-btn-primary { background:linear-gradient(135deg,#10B981,#047857); color:#fff;
-          box-shadow:0 6px 16px rgba(16,185,129,.35) }
+        .cs-btn-full { background:rgba(255,255,255,.14); color:#fff }
+        .cs-btn-primary { background:linear-gradient(135deg,#1D4A80,#3B7DC4); color:#fff;
+          box-shadow:0 6px 16px rgba(42,98,159,.45) }
         .cs-btn:active { transform:scale(.97) }
         .cs-btn:disabled { opacity:.5 }
-        #cs-spinner { display:none; position:absolute; inset:0; background:rgba(15,23,42,.7); z-index:20;
+        #cs-spinner { display:none; position:absolute; inset:0; background:rgba(7,19,48,.7); z-index:20;
           align-items:center; justify-content:center; flex-direction:column; gap:12px }
         #cs-spinner.on { display:flex }
-        #cs-spinner .ring { width:44px; height:44px; border:4px solid rgba(255,255,255,.2); border-top-color:#10B981;
+        #cs-spinner .ring { width:44px; height:44px; border:4px solid rgba(255,255,255,.2); border-top-color:#9DBFE3;
           border-radius:50%; animation:csspin .8s linear infinite }
         #cs-spinner .txt { color:#fff; font-size:13px; font-weight:600 }
         @keyframes csspin { to { transform:rotate(360deg) } }
       </style>
       <div id="cs-top">
         <div class="ttl">Căn chỉnh biên bản</div>
-        <button id="cs-close">✕</button>
+        <button id="cs-close" aria-label="Đóng">${nsIc('x')}</button>
       </div>
       <div id="cs-stage">
         <canvas id="cs-canvas"></canvas>
@@ -199,7 +199,7 @@
     const cw = parseFloat(_canvas.style.width), ch = parseFloat(_canvas.style.height);
     // Mask vùng ngoài
     _ctx.save();
-    _ctx.fillStyle = 'rgba(15,23,42,.55)';
+    _ctx.fillStyle = 'rgba(7,19,48,.55)';
     _ctx.fillRect(0, 0, cw, ch);
     _ctx.globalCompositeOperation = 'destination-out';
     _ctx.beginPath();
@@ -211,7 +211,7 @@
     _ctx.fill();
     _ctx.restore();
     // Stroke
-    _ctx.strokeStyle = '#10B981';
+    _ctx.strokeStyle = '#3B7DC4';
     _ctx.lineWidth = 2.5;
     _ctx.beginPath();
     _ctx.moveTo(c.tl.x*sc, c.tl.y*sc);
@@ -227,7 +227,7 @@
       _ctx.fillStyle = '#fff'; _ctx.fill();
       _ctx.beginPath(); _ctx.arc(cx, cy, 10, 0, Math.PI*2);
       const grd = _ctx.createRadialGradient(cx-2, cy-2, 1, cx, cy, 10);
-      grd.addColorStop(0, '#34D399'); grd.addColorStop(1, '#047857');
+      grd.addColorStop(0, '#9DBFE3'); grd.addColorStop(1, '#1D4A80');
       _ctx.fillStyle = grd; _ctx.fill();
     }
   }

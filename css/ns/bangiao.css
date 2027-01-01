@@ -263,8 +263,8 @@
 
 /* ───── LỚP PHỦ SỰ VỤ KHU VỰC (cơ động) ───── */
 #svcd-overlay.bgn-phu{position:fixed!important;inset:0!important;z-index:9000!important;display:block!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;background:var(--nen)!important;padding:calc(14px + env(safe-area-inset-top)) var(--le) calc(28px + env(safe-area-inset-bottom))!important}
+@media (max-width:899px){body.ns18-shell #svcd-overlay > .nsh-dau{margin-top:calc(-14px - env(safe-area-inset-top))!important;padding-top:calc(18px + env(safe-area-inset-top))!important}}
 #svcd-overlay #svcd-body{padding:0!important;overflow:visible!important}
-#svcd-overlay .bgn-dong{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
 @media (min-width:900px){#svcd-overlay.bgn-phu{left:246px!important;padding:24px var(--le) 56px!important}}
 
 /* ───── THANH CHỌN NHIỀU + HOÀN TÁC ───── */
@@ -291,4 +291,5 @@
 @media (min-width:900px){#page-bangiao .chk-quick-ok{flex:none!important}}
 .bgn-loc .nsh-o{min-height:0!important}
 .bg-cf-kv-l{padding:0!important}
+@media (max-width:374px){#page-bangiao .bg-tien-row .bgn-so{width:116px!important;max-width:116px!important;flex:none!important}}
 }

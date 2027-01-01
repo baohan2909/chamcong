@@ -334,15 +334,28 @@
     rac: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
     chon: '<path d="M20 6 9 17l-5-5"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
-    but: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'
+    but: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    toi: '<path d="m9 6 6 6-6 6"/>', lui: '<path d="m15 6-6 6 6 6"/>', len: '<path d="m6 15 6-6 6 6"/>', xuong: '<path d="m6 9 6 6 6-6"/>',
+    qua: '<path d="M5 12h14M13 6l6 6-6 6"/>', ve: '<path d="M19 12H5M11 6l-6 6 6 6"/>', tang: '<path d="M12 19V5M6 11l6-6 6 6"/>', giam: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    sapXep: '<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>', doiCho: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
+    taiLai: '<path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/>', hoanTac: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+    tin: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/>', phat: '<path d="M7 4.5v15l12-7.5z"/>', cong: '<path d="M12 5v14M5 12h14"/>',
+    noiTiep: '<path d="M6 5v6a4 4 0 0 0 4 4h9M15 11l4 4-4 4"/>', baCham: '<path d="M12 5h.01M12 12h.01M12 19h.01"/>', cham: '<circle cx="12" cy="12" r="5" fill="currentColor"/>', tai: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'
+  };
+  // [v19] Một cửa lấy biểu tượng nét 2px: nsIc('chon') → chuỗi <svg>. Cỡ theo chữ (1,15em), màu theo chữ.
+  window.nsIc = function (ten, lop) {
+    return P[ten] ? '<svg class="ns-ic' + (lop ? ' ' + lop : '') + '" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + P[ten] + '</svg>' : '';
   };
   var EMO = {
-    '⚠': ['canh', '#D97706'], '✅': ['dung', '#0F9D6E'], '❌': ['sai', '#DC2626'], '⛔': ['cam', '#DC2626'],
+    '⚠': ['canh', 'var(--cho)'], '✅': ['dung', 'var(--dat)'], '❌': ['sai', 'var(--loi)'], '⛔': ['cam', 'var(--loi)'],
     '📍': ['ghim'], '👁': ['mat'], '🙈': ['anMat'], '📎': ['kep'], '⏳': ['gio'], '⏱': ['gio'], '⏰': ['gio'],
-    '💡': ['den', '#CBA45A'], '🏪': ['cuaHang'], '🎉': ['vui', '#CBA45A'], '📦': ['hop'], '🔒': ['khoa'], '🔧': ['caiDat'], '⚙': ['caiDat'],
+    '💡': ['den'], '🏪': ['cuaHang'], '🎉': ['vui'], '📦': ['hop'], '🔒': ['khoa'], '🔧': ['caiDat'], '⚙': ['caiDat'],
     '📋': ['bang'], '📅': ['lich'], '🔔': ['chuong'], '📭': ['thu'], '🔍': ['tim'], '❄': ['tuyet'], '🧢': ['non'], '🖥': ['manHinh'],
     '🚻': ['nguoi2'], '📁': ['thuMuc'], '📷': ['may'], '👤': ['nguoi'], '🗑': ['rac'],
-    '✓': ['chon'], '✔': ['chon'], '✗': ['x'], '✕': ['x'], '✖': ['x'], '✎': ['but'], '✏': ['but']
+    '✓': ['chon'], '✔': ['chon'], '✗': ['x'], '✕': ['x'], '✖': ['x'], '✎': ['but'], '✏': ['but'],
+    '▸': ['toi'], '›': ['toi'], '‹': ['lui'], '▲': ['len'], '▼': ['xuong'], '▾': ['xuong'], '↕': ['sapXep'], '⇄': ['doiCho'],
+    '↻': ['taiLai'], '🔄': ['taiLai'], '↩': ['hoanTac'], 'ℹ': ['tin'], '▶': ['phat'], '⋮': ['baCham'],
+    '→': ['qua'], '←': ['ve'], '↑': ['tang'], '↓': ['giam'], '↳': ['noiTiep'], '⏎': ['noiTiep']
   };
   var RE_EMO = new RegExp('(' + Object.keys(EMO).join('|') + ')\uFE0F?', 'g');
   var BO_QUA = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, SELECT: 1, OPTION: 1, TITLE: 1, NOSCRIPT: 1, INPUT: 1 };
@@ -526,6 +539,38 @@
   window.nsThuLaiTrang = function () {
     try { if (typeof goToPage === 'function' && typeof currentPage !== 'undefined' && currentPage) { goToPage(currentPage); return; } } catch (e) {}
     location.reload();
+  };
+  // [v19] HỘP HỎI CHỮ (thay prompt của trình duyệt). Trả Promise: chuỗi đã gõ, hoặc null khi bấm Hủy/nền/Esc — đúng như prompt().
+  // nsHoiChu({tieuDe, moTa, macDinh, nut, nutHuy, goiY, batBuoc, nhieuDong, nguy})
+  window.nsHoiChu = function (o) {
+    o = o || {};
+    return new Promise(function (xong) {
+      var n = document.createElement('div');
+      n.className = 'nsh-nen ns-hoi-chu';
+      var nhan = esc(o.tieuDe || 'Nhập nội dung');
+      n.innerHTML = '<div class="nsh-hop" role="dialog" aria-modal="true" aria-label="' + nhan + '">' +
+        '<div class="nsh-hop-dau"><h3>' + nhan + '</h3><button type="button" class="nsh-icon" data-dong aria-label="Đóng">' + IC_X + '</button></div>' +
+        '<div class="nsh-hop-than">' + (o.moTa ? '<p class="ns-hoi-mo">' + esc(o.moTa) + '</p>' : '') +
+          (o.nhieuDong ? '<textarea class="nsh-o" rows="4"></textarea>' : '<input class="nsh-o" type="text" autocomplete="off" enterkeyhint="done">') + '</div>' +
+        '<div class="nsh-hop-chan"><button type="button" class="nsh-nut phu" data-dong>' + esc(o.nutHuy || 'Hủy') + '</button>' +
+          '<button type="button" class="nsh-nut' + (o.nguy ? ' nguy' : '') + '" data-ok>' + esc(o.nut || 'Lưu') + '</button></div></div>';
+      var inp = n.querySelector('.nsh-o'), ok = n.querySelector('[data-ok]');
+      inp.setAttribute('aria-label', o.tieuDe || 'Nhập nội dung');
+      inp.placeholder = o.goiY || '';
+      inp.value = o.macDinh == null ? '' : String(o.macDinh);
+      function xet() { ok.disabled = !!o.batBuoc && !inp.value.trim(); }
+      function dong(v) { document.removeEventListener('keydown', phim, true); n.remove(); henXetKhoa(30); xong(v); }
+      function phim(e) {
+        if (e.key === 'Escape') { e.stopPropagation(); dong(null); }
+        else if (e.key === 'Enter' && !o.nhieuDong && !e.isComposing && e.target === inp && !ok.disabled) { e.preventDefault(); dong(inp.value); }
+      }
+      inp.addEventListener('input', xet); xet();
+      ok.addEventListener('click', function () { dong(inp.value); });
+      n.addEventListener('click', function (e) { if (e.target === n || e.target.closest('[data-dong]')) dong(null); });
+      document.addEventListener('keydown', phim, true);
+      document.body.appendChild(n);
+      inp.focus(); if (!o.nhieuDong) inp.select();
+    });
   };
   // Mức 3 — lỗi chặn thao tác: cửa sổ nổi (điện thoại trượt từ dưới lên, máy tính giữa màn hình)
   window.nsHopLoi = function (tieuDe, noiDung, tuyChon) {

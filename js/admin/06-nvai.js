@@ -53,8 +53,13 @@ window.nvaiPageInit = async function(){
     if (!page) return;
     const vv = window.visualViewport;
     const vh = vv ? vv.height : window.innerHeight;
-    page.style.height = Math.max(220, Math.round(vh)) + 'px';
-    page.style.top = (vv ? Math.round(vv.offsetTop) : 0) + 'px';
+    // [v19] đầu app + băng tên trang như mọi trang; bàn phím mở thì khung chat phủ lên đầu app cho rộng chỗ
+    const go = vh < window.innerHeight * 0.78 || vh < window.screen.height * 0.6;
+    document.body.classList.toggle('nvai-go', go);
+    const mh = document.getElementById('main-header');
+    const dau = (!go && mh) ? mh.offsetHeight : 0;
+    page.style.height = Math.max(220, Math.round(vh) - dau) + 'px';
+    page.style.top = ((vv ? Math.round(vv.offsetTop) : 0) + dau) + 'px';
   };
   window._nvaiVVFit = _vvFit;
   if (window.visualViewport) {
@@ -71,7 +76,7 @@ window.nvaiPageInit = async function(){
 
 // Hook khi rời page nvai → show FAB + bottom-nav lại
 window.nvaiPageLeave = function(){
-  document.body.classList.remove('nvai-active');
+  document.body.classList.remove('nvai-active', 'nvai-go');
   if (window._nvaiVVFit && window.visualViewport) {
     window.visualViewport.removeEventListener('resize', window._nvaiVVFit);
     window.visualViewport.removeEventListener('scroll', window._nvaiVVFit);
@@ -82,7 +87,7 @@ window.nvaiPageLeave = function(){
   if (typeof _nvaiStreamTimer !== 'undefined' && _nvaiStreamTimer) { clearTimeout(_nvaiStreamTimer); _nvaiStreamTimer = null; }
   // [v13.62] Chỉ hiện lại bottom-nav nếu trang hiện tại KHÔNG thuộc nhóm ẩn nav
   // (home + các page đơn hàng có header riêng, ẩn nav để bàn phím không đẩy thanh nav).
-  const _hideNav = ['home','donhang','donhang-nhan','donhang-ql'];
+  const _hideNav = ['home'];
   const _cur = (typeof currentPage !== 'undefined') ? currentPage : '';
   const nav = document.querySelector('.bottom-nav');
   if (nav && _hideNav.indexOf(_cur) === -1) nav.style.display = '';
@@ -144,7 +149,7 @@ window.nvaiNewChat = function(){
       <div class="nvai-suggest-grid">
         <button class="nvai-suggest" onclick="nvaiSendSuggest('Cho anh xem tổng quan hệ thống hôm nay')">Tổng quan hệ thống hôm nay</button>
         <button class="nvai-suggest" onclick="nvaiSendSuggest('Hôm nay có ai đi trễ hoặc chưa chấm công không?')">Ai đi trễ hôm nay?</button>
-        <button class="nvai-suggest" onclick="nvaiSendSuggest('Liệt kê các sự vụ KHẨN CẤP đang còn mở')">Sự vụ khẩn cấp đang mở</button>
+        <button class="nvai-suggest" onclick="nvaiSendSuggest('Liệt kê các sự vụ khẩn cấp đang còn mở')">Sự vụ khẩn cấp đang mở</button>
         <button class="nvai-suggest" onclick="nvaiSendSuggest('Top 5 cửa hàng có nhiều sự vụ nhất 7 ngày qua')">Top CH nhiều vấn đề</button>
       </div>
     </div>`;
@@ -163,7 +168,7 @@ window.nvaiOpenSession = async function(sid){
 };
 
 window.nvaiDeleteSession = async function(sid){
-  if (!confirm('Xóa cuộc hội thoại này? Không thể hoàn tác.')) return;
+  if (!await appConfirm('Xóa cuộc hội thoại này? Không thể hoàn tác.', { title:'Xóa hội thoại', okLabel:'Xóa', danger:true })) return;
   try {
     const { data, error } = await supa.rpc('fn_chat_session_delete', { p_id: sid, p_ma_nv: SESSION.ma });
     if (error || (data && data.ok === false)) throw new Error((data&&data.error)||(error||{}).message);
@@ -208,6 +213,16 @@ function nvaiRenderMsg(m){
 // Markdown lite: **bold**, *italic*, `code`, list "- ", line break
 function nvaiFormatMarkdown(text){
   let s = escHtml(text||'');
+  // [v19] Bảng | a | b | → bảng thật (cuộn ngang trong khung); giữ chỗ bằng dấu riêng để bước xuống dòng bên dưới không chèn <br> vào bảng
+  const bang = [];
+  s = s.replace(/^[ \t]*\|.*\|[ \t]*\n[ \t]*\|[ \t:|-]+\|[ \t]*(?:\n[ \t]*\|.*\|[ \t]*)*/gm, m => {
+    const o = d => d.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+    const dong = m.trim().split('\n'), dau = o(dong[0]);
+    const so = dau.map((_, i) => dong.slice(2).every(d => /^[\s\d.,%+\-–—đ]*$/.test((o(d)[i] || '').replace(/\*/g, ''))));
+    const ve = (t, d) => '<tr>' + dau.map((_, i) => '<' + t + (i === 0 ? ' class="trai"' : so[i] ? '' : ' class="trai"') + '>' + (d[i] || '') + '</' + t + '>').join('') + '</tr>';
+    bang.push('<div class="nvai-bang nsh-bang-khung"><table class="nsh-bang"><thead>' + ve('th', dau) + '</thead><tbody>' + dong.slice(2).map(d => ve('td', o(d))).join('') + '</tbody></table></div>');
+    return '\n\u0001' + (bang.length - 1) + '\u0001\n';
+  });
   // Bold
   s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   // Italic
@@ -227,6 +242,7 @@ function nvaiFormatMarkdown(text){
   // Bỏ <br> dư ngay quanh khối list/heading (tránh khoảng trống lớn)
   s = s.replace(/<br>\s*(<(?:ul|h3|h4))/g, '$1');
   s = s.replace(/(<\/(?:ul|h3|h4)>)\s*<br>/g, '$1');
+  s = s.replace(/(?:<br>\s*)*\u0001(\d+)\u0001(?:\s*<br>)*/g, (m, i) => bang[+i].replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'));
   return s;
 }
 

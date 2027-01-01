@@ -69,7 +69,7 @@
   display:flex!important;flex-wrap:wrap!important;gap:6px!important;
   background:var(--surface)!important;border:1px solid var(--line)!important;
   border-radius:var(--r)!important;box-shadow:var(--shadow)!important;
-  padding:6px!important;margin-bottom:16px!important;
+  padding:6px!important;
 }
 #page-admin.ns18 .adm2-tab{
   flex:1 1 auto!important;display:flex!important;align-items:center;justify-content:center;gap:7px;

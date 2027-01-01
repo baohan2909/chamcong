@@ -452,6 +452,7 @@ img.selfie-preview { width:44px; height:44px; border-radius:10px; object-fit:cov
 .gps-modal { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:calc(100% - 28px); max-width:420px; display:none; }
 .gps-modal.show { display:block; }
 
+.gps-modal-body { padding:14px 20px; }
 .gps-option { cursor:pointer; transition:all .15s; }
 
 .gps-option-pill { display:inline-block; }

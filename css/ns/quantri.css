@@ -136,17 +136,16 @@ body .ns-loi-tc-nut{flex:none!important;min-height:38px!important;padding:0 16px
 .ns-xa-dem{font-size:13px!important;color:rgba(255,255,255,.8)!important;font-variant-numeric:tabular-nums}
 
 /* ───── 6. TRANG TÀI KHOẢN ───── */
-.tk-ho-so{display:flex!important;align-items:center!important;gap:16px!important;border:0!important;color:#fff!important;background:radial-gradient(circle at 96% -30%,rgba(157,191,227,.28) 0 96px,transparent 97px),var(--g-dau)!important}
-.tk-ho-so .acc-avatar{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:76px!important;height:76px!important;margin:0!important;border:2px solid rgba(255,255,255,.55)!important;border-radius:50%!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;overflow:visible!important;font-size:25px!important;font-weight:800!important;cursor:pointer}
+.tk-ho-so{display:flex!important;align-items:center!important;gap:16px!important}
+.tk-ho-so .acc-avatar{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:68px!important;height:68px!important;margin:0!important;border:0!important;border-radius:50%!important;background:var(--g-nut)!important;color:#fff!important;box-shadow:none!important;overflow:visible!important;font-size:25px!important;font-weight:800!important;cursor:pointer}
 .tk-ho-so .acc-avatar img{border-radius:50%!important}
-.tk-ho-so .acc-avatar-cam{position:absolute!important;right:-4px!important;bottom:-4px!important;display:flex!important;align-items:center!important;justify-content:center!important;width:28px!important;height:28px!important;border:0!important;border-radius:50%!important;background:#fff!important;color:var(--n-800)!important;box-shadow:var(--bong)!important}
+.tk-ho-so .acc-avatar-cam{position:absolute!important;right:-4px!important;bottom:-4px!important;display:flex!important;align-items:center!important;justify-content:center!important;width:28px!important;height:28px!important;border:1px solid var(--vien-2)!important;border-radius:50%!important;background:#fff!important;color:var(--n-800)!important;box-shadow:var(--bong)!important}
 .tk-ho-so .acc-avatar-cam svg{width:15px!important;height:15px!important}
 .tk-ho-so-chu{flex:1 1 0!important;min-width:0!important;text-align:left!important}
-.tk-ho-so .acc-name{margin:0!important;font-size:19px!important;line-height:25px!important;font-weight:800!important;color:#fff!important;text-align:left!important;overflow-wrap:anywhere}
-.tk-ho-so .acc-ma{margin:2px 0 8px!important;font-size:13px!important;line-height:19px!important;color:rgba(255,255,255,.84)!important;text-align:left!important}
-.tk-ho-so .nsh-nhan-tt{background:rgba(255,255,255,.16)!important;color:#fff!important}
-.tk-ho-so-nut{flex:none!important}.tk-ho-so-nut .nsh-nut{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
-@media (max-width:420px){.tk-ho-so:has(.tk-ho-so-nut:not([style*="none"])){flex-wrap:wrap!important}.tk-ho-so-nut{margin-left:92px!important}}
+.tk-ho-so .acc-name{margin:0!important;font-size:17px!important;line-height:23px!important;font-weight:800!important;color:var(--chu)!important;text-align:left!important;overflow-wrap:anywhere}
+.tk-ho-so .acc-ma{margin:2px 0 8px!important;font-size:13px!important;line-height:19px!important;color:var(--chu-3)!important;text-align:left!important}
+.tk-ho-so-nut{flex:none!important}
+@media (max-width:420px){.tk-ho-so:has(.tk-ho-so-nut:not([style*="none"])){flex-wrap:wrap!important}.tk-ho-so-nut{margin-left:84px!important}}
 /* cắt ảnh đại diện */
 .tk-cat-dau,.tk-cat-chan{display:flex!important;align-items:center!important;gap:12px!important;flex:none!important;padding:14px 16px!important;color:#fff!important}.tk-cat-dau > div{flex:1 1 0!important;min-width:0!important}.tk-cat-dau b{display:block;font-size:17px!important;line-height:23px!important;font-weight:800!important}.tk-cat-dau span{font-size:13px!important;line-height:18px!important;color:rgba(255,255,255,.8)!important}.tk-cat-dau .nsh-icon{border-color:rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important}
 .tk-cat-chan{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}.tk-cat-chan .nsh-nut{flex:1 1 0!important}.tk-cat-chan .tk-cat-nut{flex-grow:2!important;border-color:rgba(255,255,255,.3)!important}
@@ -164,7 +163,7 @@ body .ns-loi-tc-nut{flex:none!important;min-height:38px!important;padding:0 16px
 @media (min-width:900px){
   .tk-cot{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:var(--cach-muc)!important;align-items:start!important}
   #tk-loi-vao{grid-column:1/-1!important}#tk-loi-vao .tk-ds{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}#tk-loi-vao .nsh-dong{box-shadow:0 -1px 0 var(--vien),-1px 0 0 var(--vien)!important}
-  .tk-ho-so{gap:20px!important}.tk-ho-so .acc-name{font-size:22px!important;line-height:28px!important}
+  .tk-ho-so{gap:20px!important}.tk-ho-so .acc-name{font-size:19px!important;line-height:25px!important}
   .tk-thoat{width:auto!important;margin-top:8px!important}
 }
 
@@ -173,8 +172,7 @@ body .ns-loi-tc-nut{flex:none!important;min-height:38px!important;padding:0 16px
 #page-admin .nsh-tab svg{display:block!important;width:17px!important;height:17px!important;flex:none}
 #page-admin .nsh-tab span{display:inline!important;font:inherit!important;color:inherit!important}
 #page-admin .nsh-tab::before,#page-admin .nsh-tab::after{display:none!important}
-@media (max-width:899px){#page-admin .adm2-tabs{margin:0 calc(-1*var(--le)) var(--cach-muc)!important;padding:4px var(--le)!important;border-radius:0!important;width:auto!important;max-width:none!important}}
-@media (min-width:900px){#page-admin .adm2-tabs{margin-bottom:var(--cach-muc)!important}}
+#page-admin .adm2-tabs{margin-bottom:var(--cach-muc)!important}
 .adm2-section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 12px!important;padding:0!important}
 .adm2-section-title{font-size:16px!important;line-height:22px!important;font-weight:800!important;color:var(--chu)!important}
 .adm2-section-sub{margin-top:1px!important;font-size:13px!important;line-height:19px!important;color:var(--chu-3)!important}

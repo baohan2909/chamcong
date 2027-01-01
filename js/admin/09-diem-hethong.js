@@ -121,7 +121,7 @@ function _diemHubVeSo() {
   const rows = _diemHubPhamVi(), n = rows.length;
   const o = (t, v, k) => `<div class="nsh-so ${k || ''}"><span>${t}</span><b>${v}</b></div>`;
   const biTru = rows.filter(r => (r.so_loi || 0) > 0).length, loi = rows.reduce((t, r) => t + (r.so_loi || 0), 0);
-  el.innerHTML = o('Nhân viên', n) + o('Điểm TB', n ? (rows.reduce((t, r) => t + (r.diem || 0), 0) / n).toFixed(1) : '—')
+  el.innerHTML = o('Nhân viên', n) + o('Điểm TB', n ? (rows.reduce((t, r) => t + (r.diem || 0), 0) / n).toFixed(1).replace('.', ',') : '—')
     + o('NV bị trừ', biTru, biTru ? 'cho' : '') + o('Tổng lỗi', loi, loi ? 'loi' : '');
 }
 
@@ -391,7 +391,7 @@ function diemBulkCheck() {
 async function diemBulkExecute() {
   if (!_diemBulk.previewed) { showToast('Bấm "Xem trước" đã', 'warn'); return; }
   const p = _diemBulk.previewed;
-  if (!(await appConfirm('Xóa ' + p.n + ' điểm trừ của ' + p.nnv + ' nhân viên?\n\nĐiểm bị xóa vẫn ghi audit + khôi phục cá nhân được.', { title: 'XÁC NHẬN', okLabel: 'Xóa', danger: true }))) return;
+  if (!(await appConfirm('Xóa ' + p.n + ' điểm trừ của ' + p.nnv + ' nhân viên?\n\nĐiểm bị xóa vẫn ghi audit + khôi phục cá nhân được.', { title: 'Xóa điểm trừ', okLabel: 'Xóa', danger: true }))) return;
   if (_diemBulk.loading || _diemBulk.previewed !== p) return;
   _diemBulk.loading = true; diemBulkCheck();
   const btn = document.getElementById('bulk-btn-run');

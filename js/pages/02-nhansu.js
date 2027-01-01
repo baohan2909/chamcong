@@ -278,12 +278,19 @@ function _nsdDemLoc(id){
 }
 function nsdDanhDauO(nut){ document.querySelectorAll('#nsd-o-loc > button').forEach(b=>b.classList.toggle('active',b===nut)); }
 // Hàng tab/chip dài hơn màn: mờ mép còn nội dung để biết là cuộn được
-function _nsdMep(el){ const d=el.scrollWidth-el.clientWidth; el.classList.toggle('con-trai',d>4&&el.scrollLeft>4); el.classList.toggle('con-phai',d>4&&el.scrollLeft<d-4); }
-function _nsdQuetMep(){ document.querySelectorAll('.nsd-cuon').forEach(_nsdMep); }
-document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('nsd-cuon')) _nsdMep(t); },true);
+function _nsdMep(el){ const d=el.scrollWidth-el.clientWidth;
+  // lần đầu hiện: kéo mục đang chọn vào giữa tầm nhìn
+  if(!el._nsGiua&&el.clientWidth){ const a=el.querySelector(':scope > :is(.on,.active)'); if(a){ el._nsGiua=1; const x=a.offsetLeft-el.offsetLeft; if(d>4&&(x<el.scrollLeft||x+a.offsetWidth>el.scrollLeft+el.clientWidth-44)) el.scrollLeft=x-(el.clientWidth-a.offsetWidth)/2; } }
+  el.classList.toggle('con-trai',d>4&&el.scrollLeft>4); el.classList.toggle('con-phai',d>4&&el.scrollLeft<d-4); }
+const _NSD_DAI='.nsd-cuon,.nsh-tabs,.nsh-chips';
+function _nsdQuetMep(){ document.querySelectorAll('.page.active :is('+_NSD_DAI+'),.nsh-nen :is('+_NSD_DAI+')').forEach(_nsdMep); }
+document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.matches(_NSD_DAI)) _nsdMep(t); },true);
 function _nsdGiua(nut){ const h=nut.parentElement, a=nut.getBoundingClientRect(), b=h.getBoundingClientRect(); h.scrollBy({left:a.left-b.left-(b.width-a.width)/2,behavior:'smooth'}); }
 document.addEventListener('click',e=>{ const n=e.target&&e.target.closest&&e.target.closest('.nsd-cuon > button'); if(n) _nsdGiua(n); });
 window.addEventListener('resize',_nsdQuetMep);
+// dải do JS vẽ lại ở các trang khác: quét gọn một lần sau mỗi đợt thay đổi
+if(window.MutationObserver){ let hen=0; new MutationObserver(()=>{ if(!hen) hen=setTimeout(()=>{ hen=0; _nsdQuetMep(); },150); }).observe(document.body,{childList:true,subtree:true}); }
+document.addEventListener('click',()=>setTimeout(_nsdQuetMep,220));
 if(window.ResizeObserver) document.querySelectorAll('.nsd-cuon').forEach(el=>new ResizeObserver(()=>_nsdMep(el)).observe(el));
 if(window.MutationObserver) document.querySelectorAll('.nsd-cuon').forEach(el=>new MutationObserver(()=>_nsdMep(el)).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['style']}));
 
@@ -1194,7 +1201,7 @@ async function taiLichSuDuyet(){
       });
     } catch(e) {}
     const _renderCBItem = (r) => {
-      const _loaiTxt = (r.loaiCB === 'BỔ SUNG CA' && _bosungLan[r.id]) ? ('BỔ SUNG CA · Lần ' + _bosungLan[r.id]) : (r.loaiCB||'');
+      const _loaiTxt = (r.loaiCB === 'BỔ SUNG CA' && _bosungLan[r.id]) ? ('Bổ sung ca · Lần ' + _bosungLan[r.id]) : (r.loaiCB||'');
       const ngayParts = (r.ngay||'').split('-');
       const ngayFmt = ngayParts.length===3 ? ngayParts[2]+'/'+ngayParts[1]+'/'+ngayParts[0] : r.ngay;
       const dtDuyet = r.thoiGianDuyet ? new Date(r.thoiGianDuyet) : null;
@@ -1970,7 +1977,7 @@ async function duyetTatCaDonNghiNS(action){
   if(!ok) return;
   let ghiChuQLNS='';
   if(action==='no'){
-    ghiChuQLNS=prompt('Lý do từ chối chung (áp dụng cho tất cả):');
+    ghiChuQLNS=await dycHoiLyDo('Lý do từ chối chung (áp dụng cho tất cả)','Từ chối');
     if(!ghiChuQLNS)return;
   }
   document.querySelectorAll('#dnp-list .dnp-item').forEach(el=>el.classList.add('duyet-processing'));
@@ -2031,7 +2038,7 @@ async function duyetGopDonNghi(idsStr, quyetDinh){
   if (!ids.length){ showToast('Không có đơn để duyệt', 'err'); return; }
   let ghiChuQLNS = '';
   if (quyetDinh === 'Từ chối'){
-    ghiChuQLNS = prompt('Lý do từ chối cả ' + ids.length + ' ngày nghỉ?') || '';
+    ghiChuQLNS = await dycHoiLyDo('Lý do từ chối cả ' + ids.length + ' ngày nghỉ?','Từ chối') || '';
     if (!ghiChuQLNS) return;
   }
   showToast('Đang duyệt ' + ids.length + ' đơn...', 'ok');
@@ -2062,10 +2069,8 @@ async function xoaDonNghi(idsStr){
   if(typeof _canQuanLyNS==='function' && !_canQuanLyNS()){ if(typeof showToast==='function') showToast('Chỉ QLNS hoặc Admin mới được xóa','warn'); return; }
   const ids = String(idsStr || '').split(',').filter(Boolean);
   if (!ids.length){ showToast('Không có đơn để xóa', 'err'); return; }
-  const msg = 'Xóa ' + ids.length + ' ngày nghỉ này khỏi hệ thống?\nDùng khi đơn bị SAI hoặc NV KHÔNG nghỉ nữa. Thao tác KHÔNG hoàn tác.';
-  let ok=false;
-  if (typeof appConfirm==='function') ok = await appConfirm(msg, { title:'Xóa đơn nghỉ', okLabel:'Xóa', danger:true });
-  else ok = confirm(msg);
+  const msg = 'Xóa ' + ids.length + ' ngày nghỉ này khỏi hệ thống?\nDùng khi đơn bị sai hoặc NV không nghỉ nữa. Thao tác không hoàn tác được.';
+  const ok = await appConfirm(msg, { title:'Xóa đơn nghỉ', okLabel:'Xóa', danger:true });
   if (!ok) return;
   showToast('Đang xóa ' + ids.length + ' đơn...', 'ok');
   let okCnt = 0, errCnt = 0, lastErr = '';

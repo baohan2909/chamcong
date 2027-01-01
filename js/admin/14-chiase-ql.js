@@ -129,7 +129,7 @@ async function edge(body){
 function csqInitPage(){
   const root = document.getElementById('csq-root'); if (!root) return;
   if (typeof coQuyen === 'function' && !coQuyen('chiase.quanly')) {
-    root.innerHTML = '<div class="csq-trong">Bạn không có quyền xem mục này.</div>';
+    root.innerHTML = '<div class="nsh-dau"><div class="nsh-dau-ten">Chia sẻ bán hàng</div><div class="nsh-dau-mo">Lấy cửa hàng đặc biệt · gửi thông báo · xem báo cáo</div></div><div class="nsh-ds nsh-trong">Bạn không có quyền xem mục này.</div>';
     return;
   }
   if (!S.ngay) S.ngay = homNayVN(1);

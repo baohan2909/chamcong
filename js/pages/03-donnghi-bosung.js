@@ -290,6 +290,7 @@ function taiDashboard(){
     _set('dash-k-cb', tq.tongCanhBao||0);
     _set('dash-k-cbcho', tq.cbChuaXuLy||0);
     _set('dash-k-dncho', tq.dnChoDuyet||0);
+    if(tu===today && den===today && !q && SESSION.vaiTro!=='ADMIN' && typeof nsNhoTong==='function') nsNhoTong([['Đi làm hôm nay',tq.tongChamCong||0,'tongquan'],['Cảnh báo chưa xử lý',tq.cbChuaXuLy||0,'tongquan',1],['Đơn nghỉ chờ duyệt',tq.dnChoDuyet||0,'duyetyc',1]]);   // dải số ở Trang chủ
     // [v18.250] TB/ngày cho số TỔNG theo kỳ (Đi làm, Nghỉ phép, Cảnh báo). Tổng NS, Không HĐ, Chưa xử lý, Đơn chờ duyệt là số tức thời → không chia.
     if (typeof nsDatTb === 'function') {
       const _sn = nsSoNgayKy(tu, den);
@@ -340,8 +341,7 @@ function _renderDiemDash(list){
   const duoi=arr.filter(x=>(x.diem||0)<10);
   let html=_dashCap([[avg,'Điểm trung bình','dat'],[duoi.length,'NV bị trừ điểm',duoi.length?'loi':'']]);
   if(duoi.length){
-    // Tài khoản cửa hàng (nhân viên cùng dùng) không hiện chữ "thấp"
-    html+='<div class="nsd-tieu">'+((typeof _laCuaHang==='function'&&_laCuaHang())?'Nhân viên bị trừ điểm nhiều nhất':'Điểm thấp nhất')+'</div>';
+    html+='<div class="nsd-tieu">Nhân viên bị trừ điểm nhiều nhất</div>';
     html+=duoi.slice(0,5).map(x=>_dashDong(_dashEsc(x.ho_ten||x.ma_nv),'',(x.diem||0)+'/10',(x.diem||0)>=7?'cho':'loi')).join('');
   } else html+=_dashTrong('Tất cả NV đạt điểm tối đa');
   box.innerHTML=html;
@@ -526,7 +526,7 @@ function _bscRenderTrangThai(d){
   if(_bscCanBienBan(d)){
     if(bbWrap)bbWrap.style.display='';
     const bw=document.getElementById('bsc-bb-why'); if(bw)bw.textContent='· bổ sung lần '+lan;
-    h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span><b>Phải nộp BIÊN BẢN GIẤY (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</span></div>';
+    h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span><b>Phải nộp biên bản giấy (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</span></div>';
   } else if(bbWrap){ bbWrap.style.display='none'; }
   if(d.ky_luat) h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span>Điểm ≤'+(ng.diem_kl||5)+' — thuộc diện xử lý kỷ luật.</span></div>';
   st.innerHTML=h;
@@ -678,7 +678,7 @@ async function guiBoSungCa(){
   if (_laBB) {
     _ttNoiDung = ((document.getElementById('bsc-tt')||{}).value || '').trim();
     if (_ttNoiDung.length < 15) { errEl.textContent = 'Bắt buộc viết tường trình (tối thiểu 15 ký tự).'; errEl.style.display='block'; const _t=document.getElementById('bsc-tt'); if(_t)_t.focus(); return; }
-    if (!_bscBBAnhs.length) { errEl.textContent = 'Điểm ≤6 hoặc bổ sung lần ≥3 — BẮT BUỘC đính kèm ảnh biên bản giấy.'; errEl.style.display='block'; return; }
+    if (!_bscBBAnhs.length) { errEl.textContent = 'Điểm ≤6 hoặc bổ sung lần ≥3 — bắt buộc đính kèm ảnh biên bản giấy.'; errEl.style.display='block'; return; }
   }
 
   // [v16.2] Nếu chọn vị trí di động (Đội SALE/Cơ Động) → bắt buộc nhập CH thực, lưu CH thực vào ma_ch
@@ -780,6 +780,7 @@ function taiDonNghiACC(){
   const isQLBH = _role.startsWith('QLBH');
   const isCH = _role === 'CUA_HANG';
   const showListView = isQL || isQLBH || isCH;
+  if(isCH){ document.getElementById('accdnp-ten').textContent='Đơn nghỉ phép'; document.getElementById('accdnp-mo').textContent='Xem đơn nghỉ tại cửa hàng'; }   // [v19] cùng chữ với mục trong menu cửa hàng
   document.getElementById('accdnp-qlns-filter').style.display = showListView ? '' : 'none';
   const listEl=document.getElementById('accdnp-list');
   _dycDangTai(listEl,'Đang tải đơn...');
@@ -1283,7 +1284,7 @@ function _renderYC(filterQ){
         avatar:_renderAvatar(d.maNV, d.tenNV, 40), ten:_dycEsc(d.tenNV), phu:phu(d.maNV, d.cuaHang, d.khuVuc),
         nhan:xong?_dycNhanTT(d.trangThai):`<span class="dnp-badge nsh-nhan-tt ${d.giaiTrinh?'cho':'loi'}">${d.giaiTrinh?'Đã giải trình':'Chưa giải trình'}</span>`,
         hang:[
-          ['Cảnh báo','<b>'+_dycEsc(d.loaiCB)+'</b>'],
+          ['Cảnh báo','<b>'+_dycEsc(_nsHoa(d.loaiCB))+'</b>'],
           ['Nội dung',_dycEsc(d.noiDung).replace(/\n/g,'<br>')],
           d.giaiTrinh?['Giải trình',_dycEsc(d.giaiTrinh)]:['Giải trình','NV chưa giải trình. Khuyến nghị: chờ NV giải trình trước khi duyệt','loi'],
           ['Thời gian',[_dycEsc(d.gio||''),_dycNgay(d.ngay)].filter(Boolean).join(' · ')],
@@ -1313,7 +1314,7 @@ async function duyetTatCa(action){
   }
   // [v11.4 NS-03b/LC-03c] App-style confirm
   const ok = await appConfirm(
-    `${verb} tất cả ${items.length} yêu cầu?\nBạn có thể Hoàn tác trong 24h.`,
+    `${verb.charAt(0).toUpperCase()+verb.slice(1)} tất cả ${items.length} yêu cầu?\nBạn có thể Hoàn tác trong 24h.`,
     { title: `${qd} hàng loạt`, okLabel: qd, danger: action!=='ok' }
   );
   if(!ok) return;

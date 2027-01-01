@@ -15,7 +15,7 @@
 .ns18 .cc-hero-page{background:var(--grad)!important;}
 .ns18 .cc-hero-page::before{content:'';position:absolute;right:-30px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)!important;pointer-events:none}
 .ns18 .cc-hero-page::after{content:'';position:absolute;right:110px;top:26px;width:96px;height:96px;border-radius:50%;background:rgba(203,164,90,.18)!important;pointer-events:none}
-.ns18 .cc-hero-page-icon{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.20)!important;border:1px solid rgba(255,255,255,.2)!important;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.ns18 .cc-hero-page-icon{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.20)!important;border:1px solid rgba(255,255,255,.2)!important;align-items:center;justify-content:center;margin-bottom:10px}
 .ns18 .cc-hero-page-icon svg{width:22px;height:22px;color:#fff;stroke:#fff}
 .ns18 .cc-hero-page-label{font-size:11px;opacity:.85;letter-spacing:.12em;font-weight:600;text-transform:uppercase;color:#fff}
 

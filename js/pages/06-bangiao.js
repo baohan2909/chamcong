@@ -974,7 +974,7 @@ async function bgSubmit(){
     let _svMsg = '✓ Đã gửi biên bản';
     if (svCount) _svMsg += ' · ' + svCount + ' sự vụ mới';
     if (svTrung) _svMsg += ' · ' + svTrung + ' cập nhật vào sự vụ đang mở';
-    if (svFail)  _svMsg += ' · ⚠ ' + svFail + ' sự vụ TẠO LỖI';
+    if (svFail)  _svMsg += ' · ' + svFail + ' sự vụ tạo lỗi';
     showToast(_svMsg, svFail ? 'warn' : 'ok');
     // Reset
     bgState = {}; bgPhotos = [];
@@ -1384,7 +1384,7 @@ function bgSuVuTickCountdowns(){
     const diff = new Date(dl).getTime() - now;
     const box = el.closest('.bg-sv-deadline');
     if (diff <= 0){
-      el.textContent = 'QUÁ HẠN ' + _bgFmtConLai(diff);
+      el.textContent = 'quá hạn ' + _bgFmtConLai(diff);
       if (box){ box.classList.add('overdue'); box.classList.remove('soon'); }
     } else {
       el.textContent = 'còn ' + _bgFmtConLai(diff);
@@ -1761,8 +1761,7 @@ window.bgOpenBanGiaoDetail = async function(id){
     const xn = (xnRes.data && xnRes.data[0]) || null;
     document.getElementById('bgdetail-body').innerHTML = bgXacNhanHtml(id, xn) + bgDetailRenderHtml(data) + bgXoaBtnHtml(id, (data.su_vu||[]).length);
   } catch(e){
-    document.getElementById('bgdetail-body').innerHTML = 
-      '<div class="nsh-bao loi">Lỗi: ' + escHtml(e.message||'') + '</div>';
+    document.getElementById('bgdetail-body').innerHTML = nsLoiHtml(e.message||'', "this.closest('.bgdetail-bg').remove();bgOpenBanGiaoDetail('"+id+"')");
   }
 };
 
@@ -1821,7 +1820,7 @@ function bgXoaBtnHtml(id, soSV){
 }
 
 window.bgXoaBienBan = async function(id, soSV, btn){
-  let msg = 'XÓA VĨNH VIỄN biên bản này?\n\nSẽ xóa luôn:\n• Ảnh biên bản\n• Mục tài sản + hàng hóa\n• Xác nhận';
+  let msg = 'Xóa vĩnh viễn biên bản này?\n\nSẽ xóa luôn:\n• Ảnh biên bản\n• Mục tài sản + hàng hóa\n• Xác nhận';
   if (soSV > 0) msg += '\n• ' + soSV + ' sự vụ kèm (và lịch sử xử lý)';
   msg += '\n\nKHÔNG thể khôi phục.';
   if (!await bgHoi(msg, 'Xóa biên bản', 'Xóa', true)) return;
@@ -1926,13 +1925,13 @@ function bgDetailRenderHtml(d){
       if (s.deadline_xu_ly) {
         const ddt = new Date(s.deadline_xu_ly);
         const past = ddt < new Date() && !['HOAN_TAT','HUY'].includes(s.trang_thai);
-        dl = `<div class="bgn-han${past?' past':''}">${BG_IC.gio}Deadline: ${pad(ddt.getDate())}/${pad(ddt.getMonth()+1)} ${pad(ddt.getHours())}:${pad(ddt.getMinutes())}${past?' · QUÁ HẠN':''}</div>`;
+        dl = `<div class="bgn-han${past?' past':''}">${BG_IC.gio}Deadline: ${pad(ddt.getDate())}/${pad(ddt.getMonth()+1)} ${pad(ddt.getHours())}:${pad(ddt.getMinutes())}${past?' · quá hạn':''}</div>`;
       }
       return `<div class="bgd-sv">
         <div class="bgn-sv-dau">${bgNhanMucDo(s.muc_do)}<span class="bgn-day"></span>${bgNhanTrangThai(s.trang_thai, stLbl)}</div>
         <div class="bgn-sv-ten">${escHtml(s.tieu_de||'')}</div>
         ${s.mo_ta?`<div class="bgn-sv-mo">${escHtml(s.mo_ta)}</div>`:''}
-        ${s.phan_hoi_xu_ly?`<div class="bgn-sv-dap"><b>PHẢN HỒI:</b> ${escHtml(s.phan_hoi_xu_ly)}</div>`:''}${dl}
+        ${s.phan_hoi_xu_ly?`<div class="bgn-sv-dap"><b>Phản hồi:</b> ${escHtml(s.phan_hoi_xu_ly)}</div>`:''}${dl}
       </div>`;
     }).join('')}
   </div>`;
@@ -2006,7 +2005,7 @@ window.bgOpenConfirmSubmit = function(){
     : kv === 4 ? 'Khu vực 4 - Kho/Sinh hoạt' 
     : ((bgGroups.find(g => g.key === 'ts_kv'+kv)||{}).ten || `Khu vực ${kv}`);
   
-  const renderKVList = (byKV, color, showMota) => {
+  const renderKVList = (byKV, showMota) => {
     if (Object.keys(byKV).length === 0) return '<div class="bg-cf-empty">Không có hạng mục nào</div>';
     return Object.keys(byKV).sort().map(kv => `
       <div class="bg-cf-kv">
@@ -2056,17 +2055,17 @@ window.bgOpenConfirmSubmit = function(){
         
         ${itemsVD.length > 0 ? `<div class="bg-cf-sec">
           <div class="bg-cf-sec-l bg-cf-sec-vd">Hạng mục có vấn đề · ${itemsVD.length}</div>
-          ${renderKVList(vdByKV, '#DC2626', true)}
+          ${renderKVList(vdByKV, true)}
         </div>` : ''}
         
         ${itemsKhongCo.length > 0 ? `<div class="bg-cf-sec">
-          <div class="bg-cf-sec-l bg-cf-sec-khong">Hạng mục cửa hàng KHÔNG có · ${itemsKhongCo.length}</div>
-          ${renderKVList(khongByKV, '#94A3B8', false)}
+          <div class="bg-cf-sec-l bg-cf-sec-khong">Hạng mục cửa hàng không có · ${itemsKhongCo.length}</div>
+          ${renderKVList(khongByKV, false)}
         </div>` : ''}
         
         ${itemsDat.length > 0 ? `<div class="bg-cf-sec">
           <div class="bg-cf-sec-l bg-cf-sec-dat">Hạng mục đạt · ${itemsDat.length}</div>
-          ${renderKVList(datByKV, '#10B981', false)}
+          ${renderKVList(datByKV, false)}
         </div>` : ''}
         
         <div class="bgn-chu-nho">

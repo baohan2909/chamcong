@@ -382,7 +382,7 @@ body.ns18-shell #page-lichca.ns18 .lc-header{
 
 /* ── U5. ĐƠN NGHỈ CỦA TÔI: 1 thẻ + gạch chìm NGẮN (inset), badge v18 ── */
 
-#page-lichca.ns18 .dnp-item{position:relative;}
+#page-lichca.ns18 .dnp-item{border-bottom:none!important;position:relative;padding:13px 16px!important}
 #page-lichca.ns18 .dnp-item::after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:1px;background:var(--line)}
 #page-lichca.ns18 .dnp-item:last-child::after{display:none}
 

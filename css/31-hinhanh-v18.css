@@ -7,7 +7,6 @@
 
 /* ===== TRANG GỬI ẢNH ===== */
 .ns18 .cha-wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-@media (min-width:900px){ .ns18 #cha-root .cc-hero-page{max-width:720px;} }
 
 /* Thẻ vị trí */
 
