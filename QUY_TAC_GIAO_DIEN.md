@@ -41,4 +41,5 @@ Tên trang 20 (PC 24)/800 · tên mục 16/800 · nội dung 14–14,5 · nhãn 
 - Hỏi/báo: `await appConfirm(câu,{title,okLabel,danger})`, `await nsHoiChu({tieuDe,moTa,macDinh,nut,batBuoc,nhieuDong})` (chuỗi, hoặc null khi hủy), `dycHoiLyDo(tiêu đề, nút)`, `nsToast(câu,loại)`. KHÔNG dùng alert/confirm/prompt của trình duyệt.
 
 ## 6. Không được có
+Vòng tròn/vòng cung/chấm trang trí trong băng đầu, màn đăng nhập, màn chờ · thẻ hay khối bên dưới trồi lên, đè lên băng đầu.
 Thanh/viền đè lên nhau · khối lệch mép · chữ bị cắt · ô cao thấp khác nhau trong một hàng · trang cuộn ngang · thanh cuộn kép · nút dính nhau (<8px) · nội dung chui dưới thanh dưới · vùng trống lớn vô nghĩa · nhấp nháy khi vẽ lại (giữ nội dung cũ tới khi có mới).

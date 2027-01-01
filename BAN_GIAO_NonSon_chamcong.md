@@ -1087,3 +1087,4 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - **Lỗi cũ đã sửa:** ngày sai lúc 0–7 giờ sáng; đổi lịch luôn hiện "Chưa có ca"; chọn nhân viên trên phiên bán không lưu; "Duyệt tất cả" duyệt cả yêu cầu đang bị lọc ẩn; duyệt đổi lịch gửi nhầm hàm; xuất lịch sử duyệt trống 4 cột; giờ chấm không hiện ở danh sách nhân sự; biên bản bàn giao chỉ thêm được 6 ảnh.
 - **Chưa làm:** mật khẩu mặc định và số tài khoản nhận tiền còn viết trong mã (kho công khai) → cần chuyển lên máy chủ.
 - v19.1: mọi `<script src>` có `defer` (thẻ mới BẮT BUỘC có `defer`); `sw.js` giữ sẵn css/js có `?v=` trong máy, hỏi lại máy chủ ngầm → mỗi lần phát hành PHẢI nâng `?v=` ở index.html, `CACHE_VERSION` (sw.js), `sys.cache_version` (02-system.js) rồi mới đặt `app_settings`.
+- v19.2: bỏ vòng tròn trang trí ở băng đầu/đăng nhập/màn chờ; thẻ không còn trồi lên đè băng đầu (Trang chủ, Chấm công).

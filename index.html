@@ -7,13 +7,10 @@
 <script>/* [v19] Đã đăng nhập thì KHÔNG vẽ màn đăng nhập, hiện màn chờ tới khi trang đầu sẵn sàng (js/core/16-khoi-dong.js) */
 try{document.documentElement.classList.add('ns-moi','dang-mo');if(localStorage.getItem('session_cc'))document.documentElement.classList.add('co-phien');}catch(e){}</script>
 <style>
-:root{--vong:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none'%3E%3Cg stroke='%23A9CBF2' stroke-width='1.6'%3E%3Ccircle cx='500' cy='500' r='92' stroke-opacity='.34'/%3E%3Ccircle cx='500' cy='500' r='170' stroke-opacity='.26'/%3E%3Ccircle cx='500' cy='500' r='258' stroke-opacity='.18'/%3E%3Ccircle cx='500' cy='500' r='356' stroke-opacity='.12'/%3E%3Ccircle cx='500' cy='500' r='464' stroke-opacity='.08'/%3E%3C/g%3E%3Cg fill='%23D6E7FB'%3E%3Ccircle cx='408' cy='492' r='4.5'/%3E%3Ccircle cx='556' cy='661' r='4' fill-opacity='.85'/%3E%3Ccircle cx='318' cy='318' r='3.6' fill-opacity='.6'/%3E%3Ccircle cx='282' cy='638' r='4.5' fill-opacity='.8'/%3E%3Ccircle cx='252' cy='754' r='4' fill-opacity='.55'/%3E%3Ccircle cx='746' cy='756' r='4' fill-opacity='.6'/%3E%3C/g%3E%3C/svg%3E")} /* vòng cung + chấm sáng: dùng chung màn chờ, đăng nhập, trang chủ */
 html.co-phien #login-screen{display:none!important}
 #ns-cho{display:none;position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:radial-gradient(90% 70% at 92% -6%,rgba(96,150,222,.55) 0%,rgba(59,125,196,.22) 40%,transparent 70%),radial-gradient(80% 60% at 0% 108%,rgba(42,98,159,.55) 0%,transparent 62%),linear-gradient(140deg,#071330 0%,#0C2148 48%,#163B6C 100%);flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;font-family:'Be Vietnam Pro',system-ui,sans-serif;transition:opacity .22s ease}
 html.dang-mo{background:#0A1B3A}
 html.dang-mo #ns-cho{display:flex}
-#ns-cho::before{content:"";position:absolute;right:-420px;top:-420px;width:1000px;height:1000px;background:var(--vong) center/100% 100% no-repeat}
-@media (min-width:900px){#ns-cho::before{width:1300px;height:1300px;right:-330px;top:-540px}}
 #ns-cho.tan{opacity:0}
 #ns-cho b{font-size:20px;font-weight:800;letter-spacing:.02em}
 #ns-cho i{display:block;width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
@@ -46,29 +43,29 @@ html.dang-mo #ns-cho{display:flex}
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/00-tokens.css?v=19.1">
-<link rel="stylesheet" href="css/01-base.css?v=19.1">
-<link rel="stylesheet" href="css/02-giao-dien-dashboard.css?v=19.1">
-<link rel="stylesheet" href="css/03-banhang.css?v=19.1">
-<link rel="stylesheet" href="css/04-responsive.css?v=19.1">
-<link rel="stylesheet" href="css/05-admin.css?v=19.1">
-<link rel="stylesheet" href="css/06-modules.css?v=19.1">
-<link rel="stylesheet" href="css/08-redesign.css?v=19.1">
-<link rel="stylesheet" href="css/09-muanon.css?v=19.1">
-<link rel="stylesheet" href="css/10-muanon-admin.css?v=19.1">
-<link rel="stylesheet" href="css/11-face.css?v=19.1">
-<link rel="stylesheet" href="css/13-v18.css?v=19.1">
-<link rel="stylesheet" href="css/14-chamcong-v18.css?v=19.1">
-<link rel="stylesheet" href="css/15-pages-v18.css?v=19.1">
-<link rel="stylesheet" href="css/16-giocong-lichca-v18.css?v=19.1">
-<link rel="stylesheet" href="css/17-nhansu-v18.css?v=19.1">
-<link rel="stylesheet" href="css/18-bangiao-v18.css?v=19.1">
-<link rel="stylesheet" href="css/19-banhang-v18.css?v=19.1">
-<link rel="stylesheet" href="css/20-donhang-muanon-v18.css?v=19.1">
-<link rel="stylesheet" href="css/21-admin-home-v18.css?v=19.1">
-<link rel="stylesheet" href="css/22-v18-polish.css?v=19.1">
-<link rel="stylesheet" href="css/23-fix-v18.css?v=19.1">
-<link rel="stylesheet" href="css/30-huongdan.css?v=19.1">
+<link rel="stylesheet" href="css/00-tokens.css?v=19.2">
+<link rel="stylesheet" href="css/01-base.css?v=19.2">
+<link rel="stylesheet" href="css/02-giao-dien-dashboard.css?v=19.2">
+<link rel="stylesheet" href="css/03-banhang.css?v=19.2">
+<link rel="stylesheet" href="css/04-responsive.css?v=19.2">
+<link rel="stylesheet" href="css/05-admin.css?v=19.2">
+<link rel="stylesheet" href="css/06-modules.css?v=19.2">
+<link rel="stylesheet" href="css/08-redesign.css?v=19.2">
+<link rel="stylesheet" href="css/09-muanon.css?v=19.2">
+<link rel="stylesheet" href="css/10-muanon-admin.css?v=19.2">
+<link rel="stylesheet" href="css/11-face.css?v=19.2">
+<link rel="stylesheet" href="css/13-v18.css?v=19.2">
+<link rel="stylesheet" href="css/14-chamcong-v18.css?v=19.2">
+<link rel="stylesheet" href="css/15-pages-v18.css?v=19.2">
+<link rel="stylesheet" href="css/16-giocong-lichca-v18.css?v=19.2">
+<link rel="stylesheet" href="css/17-nhansu-v18.css?v=19.2">
+<link rel="stylesheet" href="css/18-bangiao-v18.css?v=19.2">
+<link rel="stylesheet" href="css/19-banhang-v18.css?v=19.2">
+<link rel="stylesheet" href="css/20-donhang-muanon-v18.css?v=19.2">
+<link rel="stylesheet" href="css/21-admin-home-v18.css?v=19.2">
+<link rel="stylesheet" href="css/22-v18-polish.css?v=19.2">
+<link rel="stylesheet" href="css/23-fix-v18.css?v=19.2">
+<link rel="stylesheet" href="css/30-huongdan.css?v=19.2">
 </head>
 <body class="cc-redesign-active">
 
@@ -99,7 +96,7 @@ html.dang-mo #ns-cho{display:flex}
       <button type="button" class="login-btn" id="login-btn" onclick="doLogin()">Đăng nhập</button>
     </div>
   </div>
-  <div class="login-ver">Nón Sơn · v19.1</div>
+  <div class="login-ver">Nón Sơn · v19.2</div>
 </div>
 
 <!-- MODAL ĐỔI MẬT KHẨU -->
@@ -658,7 +655,7 @@ html.dang-mo #ns-cho{display:flex}
       <!-- [v19] Thẻ phân hệ dựng từ NS_MENU (js/core/12-shell-v18.js · nsVeTrangChu) — cùng một danh mục với thanh bên -->
       <div class="hub-luoi" id="hub-luoi"></div>
 
-      <div class="hub-foot">Nón Sơn · Hệ thống nội bộ · v19.1</div>
+      <div class="hub-foot">Nón Sơn · Hệ thống nội bộ · v19.2</div>
     </div>
   </div>
 
@@ -1460,7 +1457,7 @@ html.dang-mo #ns-cho{display:flex}
       <div id="tk-install-wrap" style="display:none"><div id="tk-install-card"></div></div>
       <button type="button" class="nsh-dong" onclick="forceReloadApp()"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span><span class="nsh-dong-chu"><b>Tải lại ứng dụng</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <!-- Phiên bản + Kiểm tra cập nhật [v9.45] -->
-      <div class="nsh-dong"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="nsh-dong-chu"><b>Phiên bản</b><span>v19.1 · Bấm để kiểm tra cập nhật mới</span></span><button type="button" class="nsh-nut nho phu" id="btn-check-update" onclick="pwaManualCheckUpdate()">Kiểm tra</button></div>
+      <div class="nsh-dong"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="nsh-dong-chu"><b>Phiên bản</b><span>v19.2 · Bấm để kiểm tra cập nhật mới</span></span><button type="button" class="nsh-nut nho phu" id="btn-check-update" onclick="pwaManualCheckUpdate()">Kiểm tra</button></div>
     </div>
     </section>
     <section id="tk-loi-vao">
@@ -2510,47 +2507,47 @@ html.dang-mo #ns-cho{display:flex}
 </div>
 
 <!-- [v20] MỌI thẻ nạp script đều có defer: chạy đúng thứ tự dưới đây sau khi dựng xong trang. Thêm tệp mới PHẢI ghi defer. -->
-<script defer src="js/core/01-config.js?v=19.1"></script>
-<script defer src="js/core/02-system.js?v=19.1"></script>
+<script defer src="js/core/01-config.js?v=19.2"></script>
+<script defer src="js/core/02-system.js?v=19.2"></script>
 
 <!-- ════════════════════════════════════════════════════════════════════════ -->
 <!--  PWA SERVICE WORKER + UPDATE BANNER                                       -->
 <!-- ════════════════════════════════════════════════════════════════════════ -->
-<link rel="stylesheet" href="css/07-extras.css?v=19.1">
-<link rel="stylesheet" href="css/24-overlays-v18.css?v=19.1">
-<link rel="stylesheet" href="css/25-tn-v18.css?v=19.1">
-<link rel="stylesheet" href="css/27-tu-v18.css?v=19.1">
-<link rel="stylesheet" href="css/28-bs-kiemsoat-v18.css?v=19.1">
-<link rel="stylesheet" href="css/29-slipcfg-v18.css?v=19.1">
-<link rel="stylesheet" href="css/30-hh-v18.css?v=19.1">
-<link rel="stylesheet" href="css/31-hinhanh-v18.css?v=19.1">
-<link rel="stylesheet" href="css/32-dong-bo-v18.css?v=19.1">
-<link rel="stylesheet" href="css/34-thanh-phan.css?v=19.1">
-<link rel="stylesheet" href="css/35-nut-v18.css?v=19.1">
-<link rel="stylesheet" href="css/36-the-so-v18.css?v=19.1">
-<link rel="stylesheet" href="css/37-hop-noi-v18.css?v=19.1">
-<link rel="stylesheet" href="css/38-chiase.css?v=19.1">
-<link rel="stylesheet" href="css/39-chiase-ql.css?v=19.1">
-<link rel="stylesheet" href="css/40-thong-bao-day.css?v=19.1">
-<link rel="stylesheet" href="css/50-he-thong.css?v=19.1"><!-- [v19] BỘ QUY TẮC GIAO DIỆN — nạp cuối, lớp ưu tiên @layer ns -->
+<link rel="stylesheet" href="css/07-extras.css?v=19.2">
+<link rel="stylesheet" href="css/24-overlays-v18.css?v=19.2">
+<link rel="stylesheet" href="css/25-tn-v18.css?v=19.2">
+<link rel="stylesheet" href="css/27-tu-v18.css?v=19.2">
+<link rel="stylesheet" href="css/28-bs-kiemsoat-v18.css?v=19.2">
+<link rel="stylesheet" href="css/29-slipcfg-v18.css?v=19.2">
+<link rel="stylesheet" href="css/30-hh-v18.css?v=19.2">
+<link rel="stylesheet" href="css/31-hinhanh-v18.css?v=19.2">
+<link rel="stylesheet" href="css/32-dong-bo-v18.css?v=19.2">
+<link rel="stylesheet" href="css/34-thanh-phan.css?v=19.2">
+<link rel="stylesheet" href="css/35-nut-v18.css?v=19.2">
+<link rel="stylesheet" href="css/36-the-so-v18.css?v=19.2">
+<link rel="stylesheet" href="css/37-hop-noi-v18.css?v=19.2">
+<link rel="stylesheet" href="css/38-chiase.css?v=19.2">
+<link rel="stylesheet" href="css/39-chiase-ql.css?v=19.2">
+<link rel="stylesheet" href="css/40-thong-bao-day.css?v=19.2">
+<link rel="stylesheet" href="css/50-he-thong.css?v=19.2"><!-- [v19] BỘ QUY TẮC GIAO DIỆN — nạp cuối, lớp ưu tiên @layer ns -->
 <!-- NS-PHAN-HE: tệp css/ns/*.css của từng phân hệ thêm ngay dưới dòng này -->
-<link rel="stylesheet" href="css/ns/khung.css?v=19.1">
-<link rel="stylesheet" href="css/ns/chamcong.css?v=19.1">
-<link rel="stylesheet" href="css/ns/giocong.css?v=19.1">
-<link rel="stylesheet" href="css/ns/nhansu.css?v=19.1">
-<link rel="stylesheet" href="css/ns/hop-sua.css?v=19.1">
-<link rel="stylesheet" href="css/ns/duyet.css?v=19.1">
-<link rel="stylesheet" href="css/ns/phongdo.css?v=19.1">
-<link rel="stylesheet" href="css/ns/banhang.css?v=19.1">
-<link rel="stylesheet" href="css/ns/bangiao.css?v=19.1">
-<link rel="stylesheet" href="css/ns/mau-non.css?v=19.1">
-<link rel="stylesheet" href="css/ns/donhang.css?v=19.1">
-<link rel="stylesheet" href="css/ns/hinhanh.css?v=19.1">
-<link rel="stylesheet" href="css/ns/taichinh.css?v=19.1">
-<link rel="stylesheet" href="css/ns/chiase.css?v=19.1">
-<link rel="stylesheet" href="css/ns/quantri.css?v=19.1">
-<link rel="stylesheet" href="css/ns/ql-dt.css?v=19.1">
-<link rel="stylesheet" href="css/ns/may-tinh.css?v=19.1"><!-- bố cục riêng cho MÁY TÍNH (≥900px), nạp cuối -->
+<link rel="stylesheet" href="css/ns/khung.css?v=19.2">
+<link rel="stylesheet" href="css/ns/chamcong.css?v=19.2">
+<link rel="stylesheet" href="css/ns/giocong.css?v=19.2">
+<link rel="stylesheet" href="css/ns/nhansu.css?v=19.2">
+<link rel="stylesheet" href="css/ns/hop-sua.css?v=19.2">
+<link rel="stylesheet" href="css/ns/duyet.css?v=19.2">
+<link rel="stylesheet" href="css/ns/phongdo.css?v=19.2">
+<link rel="stylesheet" href="css/ns/banhang.css?v=19.2">
+<link rel="stylesheet" href="css/ns/bangiao.css?v=19.2">
+<link rel="stylesheet" href="css/ns/mau-non.css?v=19.2">
+<link rel="stylesheet" href="css/ns/donhang.css?v=19.2">
+<link rel="stylesheet" href="css/ns/hinhanh.css?v=19.2">
+<link rel="stylesheet" href="css/ns/taichinh.css?v=19.2">
+<link rel="stylesheet" href="css/ns/chiase.css?v=19.2">
+<link rel="stylesheet" href="css/ns/quantri.css?v=19.2">
+<link rel="stylesheet" href="css/ns/ql-dt.css?v=19.2">
+<link rel="stylesheet" href="css/ns/may-tinh.css?v=19.2"><!-- bố cục riêng cho MÁY TÍNH (≥900px), nạp cuối -->
 
 <!-- Update banner -->
 <div id="pwa-update-banner">
@@ -2585,47 +2582,47 @@ html.dang-mo #ns-cho{display:flex}
   <button type="button" class="pwa-close" aria-label="Đóng" onclick="pwaDismissInstall()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
 </div>
 
-<script defer src="js/core/16-khoi-dong.js?v=19.1"></script>
-<script defer src="js/core/03-router.js?v=19.1"></script>
-<script defer src="js/pages/01-lichca.js?v=19.1"></script>
-<script defer src="js/pages/02-nhansu.js?v=19.1"></script>
-<script defer src="js/pages/03-donnghi-bosung.js?v=19.1"></script>
-<script defer src="js/pages/11-bs-kiemsoat.js?v=19.1"></script>
-<script defer src="js/pages/12-theodoi.js?v=19.1"></script>
-<script defer src="js/pages/04-misc.js?v=19.1"></script>
-<script defer src="js/pages/05-muanon.js?v=19.1"></script>
-<script defer src="js/lib/camscanner.js?v=19.1"></script>
-<script defer src="js/pages/06-bangiao.js?v=19.1"></script>
-<script defer src="js/pages/07-lichhd.js?v=19.1"></script>
-<script defer src="js/pages/08-truongca.js?v=19.1"></script>
-<script defer src="js/pages/09-tn.js?v=19.1"></script>
-<script defer src="js/pages/10-tu.js?v=19.1"></script>
-<script defer src="js/pages/13-slipcfg.js?v=19.1"></script>
-<script defer src="js/pages/14-huongdan.js?v=19.1"></script>
-<script defer src="js/pages/15-hinhanh.js?v=19.1"></script>
-<script defer src="js/admin/13-hinhanh-ql.js?v=19.1"></script>
-<script defer src="js/pages/16-chiase.js?v=19.1"></script>
-<script defer src="js/admin/14-chiase-ql.js?v=19.1"></script>
-<script defer src="js/pages/17-hh.js?v=19.1"></script>
-<script defer src="js/admin/05-bangiao-ql.js?v=19.1"></script>
-<script defer src="js/admin/06-nvai.js?v=19.1"></script>
-<script defer src="js/admin/07-phanquyen.js?v=19.1"></script>
-<script defer src="js/admin/08-xoakhancap.js?v=19.1"></script>
-<script defer src="js/ai/face-recognition.js?v=19.1"></script>
-<script defer src="js/ai/face-recognition-v2.js?v=19.1"></script>
-<script defer src="js/admin/01-banhang.js?v=19.1"></script>
-<script defer src="js/admin/02-khuyenmai-checklist-suco.js?v=19.1"></script>
-<script defer src="js/admin/03-dashboard-settings-canhbao.js?v=19.1"></script>
-<script defer src="js/admin/04-muanon-admin.js?v=19.1"></script>
-<script defer src="js/admin/09-diem-hethong.js?v=19.1"></script>
-<script defer src="js/admin/10-mucbangiao.js?v=19.1"></script>
-<script defer src="js/donhang/01-dieuphoi.js?v=19.1"></script>
-<script defer src="js/donhang/02-nhandon.js?v=19.1"></script>
-<script defer src="js/donhang/03-quanly.js?v=19.1"></script>
-<script defer src="js/core/12-shell-v18.js?v=19.1"></script>
-<script defer src="js/core/13-chu-de.js?v=19.1"></script>
-<script defer src="js/core/14-thanh-phan.js?v=19.1"></script>
-<script defer src="js/core/15-thong-bao-day.js?v=19.1"></script>
-<script defer src="js/core/17-quay-lai.js?v=19.1"></script>
+<script defer src="js/core/16-khoi-dong.js?v=19.2"></script>
+<script defer src="js/core/03-router.js?v=19.2"></script>
+<script defer src="js/pages/01-lichca.js?v=19.2"></script>
+<script defer src="js/pages/02-nhansu.js?v=19.2"></script>
+<script defer src="js/pages/03-donnghi-bosung.js?v=19.2"></script>
+<script defer src="js/pages/11-bs-kiemsoat.js?v=19.2"></script>
+<script defer src="js/pages/12-theodoi.js?v=19.2"></script>
+<script defer src="js/pages/04-misc.js?v=19.2"></script>
+<script defer src="js/pages/05-muanon.js?v=19.2"></script>
+<script defer src="js/lib/camscanner.js?v=19.2"></script>
+<script defer src="js/pages/06-bangiao.js?v=19.2"></script>
+<script defer src="js/pages/07-lichhd.js?v=19.2"></script>
+<script defer src="js/pages/08-truongca.js?v=19.2"></script>
+<script defer src="js/pages/09-tn.js?v=19.2"></script>
+<script defer src="js/pages/10-tu.js?v=19.2"></script>
+<script defer src="js/pages/13-slipcfg.js?v=19.2"></script>
+<script defer src="js/pages/14-huongdan.js?v=19.2"></script>
+<script defer src="js/pages/15-hinhanh.js?v=19.2"></script>
+<script defer src="js/admin/13-hinhanh-ql.js?v=19.2"></script>
+<script defer src="js/pages/16-chiase.js?v=19.2"></script>
+<script defer src="js/admin/14-chiase-ql.js?v=19.2"></script>
+<script defer src="js/pages/17-hh.js?v=19.2"></script>
+<script defer src="js/admin/05-bangiao-ql.js?v=19.2"></script>
+<script defer src="js/admin/06-nvai.js?v=19.2"></script>
+<script defer src="js/admin/07-phanquyen.js?v=19.2"></script>
+<script defer src="js/admin/08-xoakhancap.js?v=19.2"></script>
+<script defer src="js/ai/face-recognition.js?v=19.2"></script>
+<script defer src="js/ai/face-recognition-v2.js?v=19.2"></script>
+<script defer src="js/admin/01-banhang.js?v=19.2"></script>
+<script defer src="js/admin/02-khuyenmai-checklist-suco.js?v=19.2"></script>
+<script defer src="js/admin/03-dashboard-settings-canhbao.js?v=19.2"></script>
+<script defer src="js/admin/04-muanon-admin.js?v=19.2"></script>
+<script defer src="js/admin/09-diem-hethong.js?v=19.2"></script>
+<script defer src="js/admin/10-mucbangiao.js?v=19.2"></script>
+<script defer src="js/donhang/01-dieuphoi.js?v=19.2"></script>
+<script defer src="js/donhang/02-nhandon.js?v=19.2"></script>
+<script defer src="js/donhang/03-quanly.js?v=19.2"></script>
+<script defer src="js/core/12-shell-v18.js?v=19.2"></script>
+<script defer src="js/core/13-chu-de.js?v=19.2"></script>
+<script defer src="js/core/14-thanh-phan.js?v=19.2"></script>
+<script defer src="js/core/15-thong-bao-day.js?v=19.2"></script>
+<script defer src="js/core/17-quay-lai.js?v=19.2"></script>
 </body>
 </html>

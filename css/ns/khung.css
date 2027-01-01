@@ -5,7 +5,7 @@
   padding:calc(24px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;justify-content:flex-start!important;gap:20px!important;font-family:'Be Vietnam Pro',system-ui,sans-serif!important}
 .login-khung,.login-ver{position:relative!important;z-index:1!important}
 /* vòng cung mảnh + chấm sáng — cùng hình với băng đầu trang và màn chờ */
-#login-screen::before{content:""!important;position:fixed!important;right:-420px!important;top:-420px!important;width:1000px!important;height:1000px!important;background:var(--vong) center/100% 100% no-repeat!important;pointer-events:none!important}
+#login-screen::before{display:none!important}
 .login-khung{width:100%!important;max-width:400px!important;margin:auto 0!important;display:flex!important;flex-direction:column!important;gap:26px!important}
 .login-logo-wrap{margin:0!important;text-align:center!important}
 #login-screen .login-logo-icon{width:64px!important;height:64px!important;margin:0 auto 16px!important;padding:0!important;border-radius:16px!important;background:none!important;overflow:hidden!important;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 32px rgba(120,170,240,.35)!important}
@@ -72,20 +72,20 @@
 #page-home.ns18 .hub-bell{width:42px!important;height:42px!important;border-radius:var(--bo-o)!important;box-shadow:none!important}
 #page-home.ns18 .hub-bell{position:relative!important}#page-home.ns18 .hub-bell-dot{top:-5px!important;right:-5px!important;width:auto!important;min-width:18px!important;height:18px!important;padding:0 4px!important;box-sizing:border-box!important;border-radius:9px!important;align-items:center!important;justify-content:center!important;font-size:10.5px!important;line-height:18px!important;font-weight:600!important}
 #page-home.ns18 .hub-head{position:relative!important;overflow:hidden!important;margin:0 0 20px!important;padding:30px!important;border:0!important;border-radius:var(--bo-the)!important;color:#fff!important;box-shadow:var(--bong)!important;background-color:#0A1B3A!important;
-  background-image:var(--vong),radial-gradient(70% 190% at 92% -30%,rgba(96,150,222,.62) 0%,rgba(59,125,196,.26) 40%,transparent 68%),linear-gradient(118deg,#071330 0%,#0C2148 46%,#163B6C 100%)!important;background-repeat:no-repeat!important;background-size:620px 620px,auto,auto!important;background-position:right -170px top -250px,0 0,0 0!important}
+  background-image:radial-gradient(70% 190% at 92% -30%,rgba(96,150,222,.62) 0%,rgba(59,125,196,.26) 40%,transparent 68%),linear-gradient(118deg,#071330 0%,#0C2148 46%,#163B6C 100%)!important;background-repeat:no-repeat!important;background-size:auto!important;background-position:0 0!important}
 .hub-ngay{margin:5px 0 0!important;font-size:14px!important;line-height:20px!important;color:rgba(255,255,255,.76)!important}
 @media (max-width:899px){
-  /* đầu trang + lời chào = MỘT khối navy tràn viền, thẻ trồi lên trên khối */
-  #page-home.ns18 .hub-topbar{position:sticky!important;top:0!important;z-index:6!important;margin:-14px calc(-1*var(--le)) 0!important;padding:calc(10px + env(safe-area-inset-top)) var(--le) 10px!important;border:0!important;background:var(--vong-goc) right -64px bottom -64px/128px 128px no-repeat #0A1B3A!important;box-shadow:none!important}
+  /* đầu trang + lời chào = MỘT khối navy tràn viền; lưới thẻ nằm hẳn bên dưới, không đè */
+  #page-home.ns18 .hub-topbar{position:sticky!important;top:0!important;z-index:6!important;margin:-14px calc(-1*var(--le)) 0!important;padding:calc(10px + env(safe-area-inset-top)) var(--le) 10px!important;border:0!important;background:#0A1B3A!important;box-shadow:none!important}
   #page-home.ns18 .hub-uname{color:#fff!important}
   #page-home.ns18 .hub-urole{color:rgba(255,255,255,.72)!important}
   #page-home.ns18 .hub-avatar{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}
   #page-home.ns18 .hub-bell{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}
   #page-home.ns18 .hub-bell svg{stroke:#fff!important}
-  #page-home.ns18 .hub-head{margin:-1px calc(-1*var(--le)) 0!important;padding:18px var(--le) 62px!important;border-radius:0 0 26px 26px!important;box-shadow:0 10px 28px rgba(10,27,58,.2)!important;
-    background-image:var(--vong-goc),radial-gradient(110% 120% at 98% 116%,rgba(72,132,206,.78) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important;background-size:128px 128px,auto,auto!important;background-position:right -64px top -64px,0 0,0 0!important}
-  #page-home.ns18 .hub-head > *{max-width:calc(100vw - 82px)!important}
-  .hub-luoi{position:relative!important;z-index:1!important;margin-top:-38px!important}
+  #page-home.ns18 .hub-head{margin:-1px calc(-1*var(--le)) 0!important;padding:10px var(--le) 24px!important;border-radius:0 0 26px 26px!important;box-shadow:0 4px 14px rgba(10,27,58,.10)!important;
+    background-image:radial-gradient(110% 120% at 98% 116%,rgba(72,132,206,.78) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important;background-size:auto!important;background-position:0 0!important}
+  #page-home.ns18 .hub-head > *{max-width:none!important}
+  .hub-luoi{position:relative!important;z-index:1!important;margin-top:18px!important}
 }
 #page-home.ns18 .hub-head::before,#page-home.ns18 .hub-head::after{display:none!important}
 #page-home.ns18 .hub-head-title{margin:0!important;font-size:25px!important;line-height:32px!important;font-weight:800!important;letter-spacing:-.015em!important;color:#fff!important;text-shadow:none!important}
@@ -104,7 +104,7 @@
 .hub-nhom-chu b{display:block!important;font-size:15px!important;line-height:20px!important;font-weight:600!important;color:var(--chu)!important}
 .hub-nhom-chu small{display:block!important;margin-top:3px!important;font-size:12.5px!important;line-height:17px!important;font-weight:400!important;color:var(--chu-3)!important}
 .hub-nhom-dau .pc{display:none!important}
-.hub-nhom-chu small,#page-home.ns18 .hub-head-title{text-wrap:balance}
+#page-home.ns18 .hub-head-title{text-wrap:balance}.hub-nhom-chu small{text-wrap:wrap}
 @media (max-width:899px){
   /* số thẻ lẻ: thẻ cuối nằm ngang trọn hàng, không mồ côi */
   .hub-nhom:last-child:nth-child(odd){grid-column:1/-1!important}
@@ -231,8 +231,6 @@
 
 /* ───── ĐẦU TRANG (điện thoại) — liền khối navy với băng tên trang ───── */
 @media (max-width:899px){
-  /* bản điện thoại của --vong (Trang chủ, đăng nhập): chỉ giữ chấm sáng ở mép phải, không rơi lên chữ và nút */
-  #main-app,#login-screen{--vong:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none'%3E%3Cg stroke='%23A9CBF2' stroke-width='1.6'%3E%3Ccircle cx='500' cy='500' r='92' stroke-opacity='.34'/%3E%3Ccircle cx='500' cy='500' r='170' stroke-opacity='.26'/%3E%3Ccircle cx='500' cy='500' r='258' stroke-opacity='.18'/%3E%3Ccircle cx='500' cy='500' r='356' stroke-opacity='.12'/%3E%3Ccircle cx='500' cy='500' r='464' stroke-opacity='.08'/%3E%3C/g%3E%3Cg fill='%23D6E7FB'%3E%3Ccircle cx='556' cy='661' r='4' fill-opacity='.85'/%3E%3Ccircle cx='639' cy='597' r='4.500' fill-opacity='.9'/%3E%3C/g%3E%3C/svg%3E")}
   body.ns18-shell .cc-header-name{color:#fff!important;font-size:15px!important;line-height:20px!important;font-weight:600!important}
   body.ns18-shell .cc-header-meta{color:rgba(255,255,255,.72)!important;font-size:12.5px!important;line-height:17px!important}
   body.ns18-shell .cc-header-meta .cc-clock-live{color:rgba(255,255,255,.72)!important;font-size:12.5px!important;font-weight:400!important}

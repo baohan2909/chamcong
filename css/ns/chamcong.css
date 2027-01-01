@@ -17,12 +17,12 @@
 .ccx-tieu{margin:0 0 6px!important;font-size:16px!important;line-height:22px!important;font-weight:800!important;color:var(--chu)!important}
 
 /* ═════ 2. KHỐI CA HÔM NAY ═════ */
-/* Khối đầu trang (.nsh-dau, con đầu tiên): điện thoại tràn viền liền đầu app, thẻ kế tiếp trồi lên; máy tính là thẻ bo 16 */
+/* Khối đầu trang (.nsh-dau, con đầu tiên): điện thoại tràn viền liền đầu app, thẻ kế tiếp nằm hẳn bên dưới; máy tính là thẻ bo 16 */
 #page-chamcong .cc-hero-body{position:static!important;padding:0!important}
 #page-chamcong .cc-hero::before,#page-chamcong .cc-hero::after{display:none!important}
 #page-chamcong :is(#tc-banner,#banner-pw,#diem-card,.ccx-bieu){position:relative!important}
 @media (max-width:899px){
-  #page-chamcong.ns18.active > .cc-hero{margin:-14px calc(-1*var(--le)) calc(-24px - var(--cach))!important;padding:12px var(--le) 46px!important}
+  #page-chamcong.ns18.active > .cc-hero{margin:-14px calc(-1*var(--le)) calc(18px - var(--cach))!important;padding:12px var(--le) 24px!important}
   #page-chamcong .ccx-ten b{display:none!important}
 }
 @media (min-width:900px){#page-chamcong.ns18.active > .cc-hero{margin:0!important}}
