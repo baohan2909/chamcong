@@ -99,10 +99,10 @@ async function dhNhanPoll(){
 function _dhTien(x){ return Number(x||0).toLocaleString('vi-VN'); }
 function _dhIsCK(d){ return d.phuong_thuc_tt === 'CK_TRUOC' || d.phuong_thuc_tt === 'SEPAY'; }
 function _dhPtBadge(d){
-  if (!_dhIsCK(d)) return '<span class="dh-nhan-pt">COD</span>';
+  if (!_dhIsCK(d)) return '<span class="nsh-nhan-tt mo">COD</span>';
   const da = d.tt_trang_thai === 'DA_TT';
-  return '<span class="dh-nhan-pt dh-pt-ck">Chuyển khoản</span>' +
-         '<span class="dh-nhan-tt ' + (da?'dh-tt-da':'dh-tt-cho') + '">' + (da?'Đã thanh toán':'Chờ thanh toán') + '</span>';
+  return '<span class="nsh-nhan-tt">Chuyển khoản</span>' +
+         '<span class="nsh-nhan-tt ' + (da?'dat':'cho') + '">' + (da?'Đã thanh toán':'Chờ thanh toán') + '</span>';
 }
 
 // [v13.88] Autocomplete nhân viên xử lý (nhập tên/mã, gợi ý như chấm công)
@@ -135,26 +135,29 @@ window.dhNhanNvPickEl = function(el){
   const dd = document.getElementById('dh-pop-nv-dd'); if (dd) { dd.classList.remove('on'); dd.innerHTML=''; }
 };
 
+// [v19] màn tự tải lại vài giây một lần: chỉ vẽ khi nội dung đổi → không nhấp nháy
+function _dhVeNeuDoi(box, html){ if (box._html === html && box.firstChild) return; box._html = html; box.innerHTML = html; }
+
 function dhNhanRenderList(list){
   const koCho = document.getElementById('ko-stat-cho'); if (koCho) koCho.textContent = list.length;
   const box = document.getElementById('dh-nhan-list');
   if (!box) return;
   if (!list.length) {
-    box.innerHTML = '<div class="dh-nhan-empty">Chưa có đơn nào đang chờ.</div>';
+    _dhVeNeuDoi(box, '<div class="nsh-ds nsh-trong"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.700-5M12 22V12"/></svg>Chưa có đơn nào đang chờ.</div>');
     return;
   }
-  box.innerHTML = list.map(d => `
-    <div class="dh-nhan-card" onclick='dhNhanShowPopupById(${d.dp_id})'>
-      <div class="dh-nhan-card-top">
-        <span class="dh-nhan-madon">${escHtml(d.ma_don||'')}</span>
-        <span class="dh-nhan-km">${d.km!=null? Number(d.km).toFixed(1)+' km':''}</span>
+  _dhVeNeuDoi(box, '<div class="nsh-luoi">' + list.map(d => `
+    <div class="dh-don nsh-the bam" onclick='dhNhanShowPopupById(${d.dp_id})'>
+      <div class="dh-don-dau">
+        <span class="dh-don-ma">${escHtml(d.ma_don||'')}</span>
+        <span class="dh-don-km">${d.km!=null? Number(d.km).toFixed(1)+' km':''}</span>
       </div>
-      <div class="dh-nhan-sp">${escHtml(d.sp_ten||'')}${d.sp_size?(' · '+escHtml(d.sp_size)):''} · SL ${d.so_luong||1}</div>
-      <div class="dh-nhan-meta">
-        <span class="dh-nhan-gt">${_dhTien(d.gia_tri)}đ</span>
-        ${_dhPtBadge(d)}
+      <div class="dh-don-sp">${escHtml(d.sp_ten||'')}${d.sp_size?(' · '+escHtml(d.sp_size)):''} · SL ${d.so_luong||1}</div>
+      <div class="dh-don-chan">
+        <span class="dh-don-nhan">${_dhPtBadge(d)}</span>
+        <b class="dh-don-gt">${_dhTien(d.gia_tri)}đ</b>
       </div>
-    </div>`).join('');
+    </div>`).join('') + '</div>');
   // lưu để mở popup theo id
   window._dhNhanData = {};
   list.forEach(d => { window._dhNhanData[d.dp_id] = d; });
@@ -247,10 +250,11 @@ window.dhNhanAccept = async function(){
 window.dhNhanOpenReject = function(){
   const lydo = document.getElementById('dh-pop-lydo');
   if (!lydo) return;
-  lydo.innerHTML = '<textarea id="dh-lydo-text" class="dh-lydo-ta" placeholder="Nhập lý do từ chối..." rows="2"></textarea>'
-    + '<button class="dh-lydo-send" onclick="dhNhanRejectSubmit()">Gửi từ chối</button>';
+  lydo.innerHTML = '<textarea id="dh-lydo-text" class="dh-lydo-ta nsh-o" aria-label="Lý do từ chối" placeholder="Nhập lý do từ chối..." rows="2"></textarea>'
+    + '<button class="nsh-nut nguy full" onclick="dhNhanRejectSubmit()">Gửi từ chối</button>';
   lydo.style.display = 'flex';
-  const ta = document.getElementById('dh-lydo-text'); if (ta) ta.focus();
+  const ta = document.getElementById('dh-lydo-text'); if (ta) ta.focus({ preventScroll: true });
+  lydo.scrollIntoView({ block: 'end' });   // [v19] thấy đủ cả ô lý do lẫn nút gửi
 };
 
 window.dhNhanRejectSubmit = function(){
