@@ -82,10 +82,14 @@ function taiLichCa(){
   if(!lcTuan){ const now=new Date(), dow=now.getDay(); lcTuan=(dow===6||dow===0)?_tuanISO(new Date(now.getTime()+7*86400000)):_tuanISO(now); }
   _taiGoiYCH(); // [v10.85] Preload gợi ý CH
   document.getElementById('lc-tuan-lbl').textContent=_tuanLabel(lcTuan);
-  document.getElementById('lc-week').innerHTML='<div style="padding:40px;text-align:center;color:var(--text-m);font-size:13px">Đang tải...</div>';
+  const _wk=document.getElementById('lc-week');
+  if(_wk.querySelector('.lc-day-card')) _wk.classList.add('gcx-dang-tai');   // [v19] giữ lịch cũ (mờ, khoá bấm) tới khi có lịch mới → không nháy
+  else _wk.innerHTML='<div class="nsh-trong">Đang tải...</div>';
+  const _xong=()=>_wk.classList.remove('gcx-dang-tai');
   // [v12-P3] Supabase RPC, adapt response sang format cũ
   supa.rpc('fn_get_lich_ca', { p_ma_nv: SESSION.ma, p_tuan: lcTuan })
   .then(({ data: res, error }) => {
+    _xong();
     if(error || !res){document.getElementById('lc-week').innerHTML=nsLoiHtml('Lỗi tải.');return;}
     // [v9.45] Backend mới: trả lich (mảng phẳng), conHan, trangThaiTuan, guiKhan, thuHai, chuNhat
     // Backward compat: nếu có res.lichCa cũ thì dùng, nếu không thì dùng res.lich
@@ -156,7 +160,7 @@ function taiLichCa(){
     });
     renderLichCa(lcData);
   })
-  .catch(()=>{document.getElementById('lc-week').innerHTML=nsLoiHtml('Lỗi tải.');});
+  .catch(()=>{_xong();document.getElementById('lc-week').innerHTML=nsLoiHtml('Lỗi tải.');});
 }
 
 // ─── Render lịch NV [FIX v9 #4 + #5] ─────────────────────────
@@ -252,6 +256,33 @@ function renderLichCa(data){
   _updateLCSendBtn(conHan, soNgayDienTu);
 }
 
+// [v19] Khuôn ô nhập 1 ca — dùng chung cho Lịch ca tuần và hộp Xin đổi lịch (p = tiền tố hàm/id)
+const _GCX_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const _GCX_CONG='<svg viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+function _gcxKhuonCa(ngay,idx,s,soCa,k){
+  const mau=(bd,kt,chu)=>`<button type="button" class="gcx-mau" onclick="${k.preset}('${ngay}',${idx},'${bd}','${kt}')">${chu}</button>`;
+  const v=k.coBuoi;
+  return `<div class="gcx-ca${k.lop||''}" data-ngay="${ngay}" data-idx="${idx}">
+    <div class="gcx-ca-dau"><b>Ca ${idx+1}</b>${soCa>1?`<button type="button" class="nsh-icon" onclick="${k.xoa}('${ngay}',${idx})" aria-label="Xoá ca này" title="Xoá ca này">${_GCX_X}</button>`:''}</div>
+    <div class="gcx-o-ch">
+      <input type="text" class="nsh-o" id="${k.id}-ch-inp-${ngay}-${idx}" placeholder="Nhập tên cửa hàng..." autocomplete="off"
+        value="${(s.tenCH||'').replace(/"/g,'&quot;')}" oninput="${k.go}('${ngay}',${idx})" onfocus="${k.hien}('${ngay}',${idx})" onblur="${k.an}('${ngay}',${idx})">
+      <div class="gcx-sug" id="${k.id}-ch-sug-${ngay}-${idx}" style="display:none"></div>
+    </div>
+    <div class="gcx-gio">
+      <input type="time" class="nsh-o" aria-label="Giờ bắt đầu" id="${k.id}-time-bd-${ngay}-${idx}" value="${s.gioBD||'08:00'}" onchange="${k.gio}('${ngay}',${idx},'bd',this.value)">
+      <span>đến</span>
+      <input type="time" class="nsh-o" aria-label="Giờ kết thúc" id="${k.id}-time-kt-${ngay}-${idx}" value="${s.gioKT||'17:00'}" onchange="${k.gio}('${ngay}',${idx},'kt',this.value)">
+    </div>
+    <div class="gcx-mau-nhan">Ca:</div>
+    <div class="gcx-mau-luoi">${mau('07:30','15:30',(v?'Sáng ':'')+'7:30-15:30')}${mau('08:00','14:00',(v?'Sáng ':'')+'8:00-14:00')}${mau('13:30','21:30',(v?'Chiều ':'')+'13:30-21:30')}${mau('14:00','22:00',(v?'Chiều ':'')+'14:00-22:00')}</div>
+    <div class="gcx-mau-nhan">Full:</div>
+    <div class="gcx-mau-luoi ba">${mau('07:30','21:30','7:30-21:30')}${mau('07:30','22:00','7:30-22:00')}${mau('08:00','21:00','8:00-21:00')}</div>
+  </div>`;
+}
+const _GCX_LC={id:'lc',lop:' lc-slot',preset:'applyPresetCa',xoa:'xoaCa',go:'onLCCHInput',hien:'showLCCHSuggest',an:'hideLCCHSuggest',gio:'setLCGio',coBuoi:true};
+const _GCX_XDL={id:'xdl',preset:'xdlPreset',xoa:'xdlXoaCa',go:'xdlOnCHInput',hien:'xdlShowCHSuggest',an:'xdlHideCHSuggest',gio:'xdlSetGio',coBuoi:false};
+
 // Render 1 card ngày [FIX v9 #4] — tách ra để có thể re-render từng ngày (UX mượt)
 function _renderLCDayCard({ngay,dow,ngayNum}){
   const today=new Date().toISOString().substring(0,10);
@@ -283,52 +314,15 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
     // Nghỉ phép: theo trạng thái duyệt
     const tts=e.trangThai||'Chờ duyệt';
     stCls=tts==='Đã duyệt'?'lcs-ok':tts==='Từ chối'?'lcs-deny':'lcs-wait';
-    stLabel=tts==='Đã duyệt'?'✓ Đã duyệt':tts==='Từ chối'?'Không duyệt':'Chờ duyệt';
+    stLabel=tts==='Đã duyệt'?'Đã duyệt':tts==='Từ chối'?'Không duyệt':'Chờ duyệt';
   }
 
   // Editor
   let editor='';
   if(type==='work'){
     const slots=(e&&e.slots)||[{maCH:'',tenCH:'',gioBD:'08:00',gioKT:'17:00'}];
-    editor=slots.map((s,idx)=>`
-      <div class="lc-slot" data-ngay="${ngay}" data-idx="${idx}">
-        <div class="lc-slot-head">
-          <span class="lc-slot-lbl">Ca ${idx+1}</span>
-          ${slots.length>1?`<button type="button" class="lc-slot-del" onclick="xoaCa('${ngay}',${idx})" title="Xoá ca này">×</button>`:''}
-        </div>
-        <div class="lc-ed-row" style="position:relative">
-          <input type="text" class="lc-ed-sel lc-ch-inp" id="lc-ch-inp-${ngay}-${idx}"
-            placeholder="Nhập tên cửa hàng..." autocomplete="off"
-            value="${(s.tenCH||'').replace(/"/g,'&quot;')}"
-            oninput="onLCCHInput('${ngay}',${idx})"
-            onfocus="showLCCHSuggest('${ngay}',${idx})"
-            onblur="hideLCCHSuggest('${ngay}',${idx})">
-          <div class="suggest-list lc-ch-sug" id="lc-ch-sug-${ngay}-${idx}"></div>
-        </div>
-        <div class="lc-ed-row" style="margin-top:8px">
-          <input type="time" class="lc-ed-time" id="lc-time-bd-${ngay}-${idx}" value="${s.gioBD||'08:00'}" onchange="setLCGio('${ngay}',${idx},'bd',this.value)">
-          <span class="lc-ed-sep">đến</span>
-          <input type="time" class="lc-ed-time" id="lc-time-kt-${ngay}-${idx}" value="${s.gioKT||'17:00'}" onchange="setLCGio('${ngay}',${idx},'kt',this.value)">
-        </div>
-        <!-- [v12-FIX] Chia Ca / Full trên 2 dòng -->
-        <div class="lc-preset-label">Ca:</div>
-        <div class="lc-preset-row">
-          <button type="button" class="lc-preset-chip" onclick="applyPresetCa('${ngay}',${idx},'07:30','15:30')">Sáng 7:30-15:30</button>
-          <button type="button" class="lc-preset-chip" onclick="applyPresetCa('${ngay}',${idx},'08:00','14:00')">Sáng 8:00-14:00</button>
-          <button type="button" class="lc-preset-chip" onclick="applyPresetCa('${ngay}',${idx},'13:30','21:30')">Chiều 13:30-21:30</button>
-          <button type="button" class="lc-preset-chip" onclick="applyPresetCa('${ngay}',${idx},'14:00','22:00')">Chiều 14:00-22:00</button>
-        </div>
-        <div class="lc-preset-label" style="margin-top:4px">Full:</div>
-        <div class="lc-preset-row">
-          <button type="button" class="lc-preset-chip lc-preset-full" onclick="applyPresetCa('${ngay}',${idx},'07:30','21:30')">7:30-21:30</button>
-          <button type="button" class="lc-preset-chip lc-preset-full" onclick="applyPresetCa('${ngay}',${idx},'07:30','22:00')">7:30-22:00</button>
-          <button type="button" class="lc-preset-chip lc-preset-full" onclick="applyPresetCa('${ngay}',${idx},'08:00','21:00')">8:00-21:00</button>
-        </div>
-      </div>`).join('');
-    editor+=`<button type="button" class="lc-add-ca" onclick="themCa('${ngay}')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Thêm ca / cửa hàng khác
-    </button>`;
+    editor=slots.map((s,idx)=>_gcxKhuonCa(ngay,idx,s,slots.length,_GCX_LC)).join('');
+    editor+=`<button type="button" class="nsh-nut phu full" onclick="themCa('${ngay}')">${_GCX_CONG}Thêm ca / cửa hàng khác</button>`;
   } else if(type==='nghi'){
     // [v10 Yc #2] Form inline: Lý do + Ảnh đính kèm (bắt buộc khi gửi mới)
     const ghiChuCu = e.ghiChuNV||'';
@@ -340,52 +334,37 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
     const ttDuyet  = e.trangThai || 'Chờ duyệt';
     const isLocked = ttDuyet==='Đã duyệt' && !anhMoi; // đã duyệt, chưa đính kèm ảnh mới → hiển thị read-only nhẹ
 
-    editor=`<div class="lc-nghi-form">
-      <label class="lc-nghi-lbl">Lý do nghỉ phép ${isLocked?'<span style="color:var(--green);font-weight:400">· đã duyệt</span>':'<span style="color:var(--red)">*</span>'}</label>
-      <textarea class="lc-nghi-input" id="lcnghi-lydo-${ngay}" rows="2"
-        placeholder="VD: Khám bệnh, việc gia đình..."
-        oninput="setLCNghiLyDo('${ngay}',this.value)">${lyDoHT.replace(/</g,'&lt;')}</textarea>
-
-      <label class="lc-nghi-lbl" style="margin-top:8px">
-        Ảnh đơn đính kèm ${isLocked?'<span style="color:var(--green);font-weight:400">· đã có</span>':'<span style="color:var(--red)">*</span>'}
-      </label>
-      <label class="lc-nghi-anh-btn ${anhMoi?'done':''}" for="lcnghi-anh-${ngay}">
-        <input type="file" id="lcnghi-anh-${ngay}" accept="image/*"
-               style="display:none" onchange="xuLyAnhNghiLich('${ngay}',this)">
-        <span class="lc-nghi-anh-ico">${anhMoi?'✅':'📎'}</span>
-        <span class="lc-nghi-anh-txt">${anhMoi?'Đã đính kèm ảnh mới':(linkAnhCu?'Đổi ảnh đơn':'Chụp / chọn ảnh đơn')}</span>
-      </label>
-      ${(!anhMoi && linkAnhCu) ? `<div onclick="nsMoAnh('${linkAnhCu}')" style="margin-top:6px;font-size:11px;color:var(--blue);text-decoration:underline;cursor:pointer">Xem ảnh đơn đã gửi trước đây</div>` : ''}
-
-      ${!isLocked ? `
-      <div class="lc-multi-row">
-        <label class="lc-multi-cb">
-          <input type="checkbox" id="lc-multi-${ngay}" onchange="toggleApplyMultiDays('${ngay}')">
-          <span>Áp dụng đơn này cho nhiều ngày liên tiếp</span>
+    editor=`<div class="gcx-nghi">
+      <div class="nsh-truong">
+        <label for="lcnghi-lydo-${ngay}">Lý do nghỉ phép ${isLocked?'<span class="gcx-xanh">· đã duyệt</span>':'<em class="gcx-sao">*</em>'}</label>
+        <textarea class="nsh-o" id="lcnghi-lydo-${ngay}" rows="2" placeholder="VD: Khám bệnh, việc gia đình..."
+          oninput="setLCNghiLyDo('${ngay}',this.value)">${lyDoHT.replace(/</g,'&lt;')}</textarea>
+      </div>
+      <div class="nsh-truong">
+        <div class="nsh-nhan">Ảnh đơn đính kèm ${isLocked?'<span class="gcx-xanh">· đã có</span>':'<em class="gcx-sao">*</em>'}</div>
+        <label class="gcx-anh${anhMoi?' xong':''}" for="lcnghi-anh-${ngay}">
+          <input type="file" id="lcnghi-anh-${ngay}" accept="image/*" style="display:none" onchange="xuLyAnhNghiLich('${ngay}',this)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">${anhMoi?'<path d="M5 12l5 5L20 7"/>':'<path d="M4 7h3l2-3h6l2 3h3a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1z"/><circle cx="12" cy="13" r="4"/>'}</svg>
+          <span>${anhMoi?'Đã đính kèm ảnh mới':(linkAnhCu?'Đổi ảnh đơn':'Chụp / chọn ảnh đơn')}</span>
         </label>
-        <div class="lc-multi-range" id="lc-multi-range-${ngay}" style="display:none">
-          <!-- [v11.7 L2] 2 dòng: Từ ngày | Đến ngày, format DD/MM/YYYY -->
-          <div class="lc-multi-line">
-            <span class="lc-multi-prefix">Từ</span>
-            <input type="date" id="lc-multi-from-${ngay}" value="${ngay}" min="${ngay}" onchange="renderMultiPreview('${ngay}')">
-            <span class="lc-multi-display" id="lc-multi-from-disp-${ngay}">${_lcVNDate(ngay)}</span>
-          </div>
-          <div class="lc-multi-line">
-            <span class="lc-multi-prefix">Đến</span>
-            <input type="date" id="lc-multi-to-${ngay}" value="${ngay}" min="${ngay}" onchange="renderMultiPreview('${ngay}')">
-            <span class="lc-multi-display" id="lc-multi-to-disp-${ngay}">${_lcVNDate(ngay)}</span>
-          </div>
-          <button type="button" class="lc-multi-apply-btn" onclick="applyMultiDays('${ngay}')">✓ Áp dụng cho dải ngày</button>
+        ${(!anhMoi && linkAnhCu) ? `<button type="button" class="nsh-nut phu nho" onclick="nsMoAnh('${linkAnhCu}')">Xem ảnh đơn đã gửi trước đây</button>` : ''}
+      </div>
+      ${!isLocked ? `
+      <label class="gcx-tich">
+        <input type="checkbox" id="lc-multi-${ngay}" onchange="toggleApplyMultiDays('${ngay}')">
+        <span>Áp dụng đơn này cho nhiều ngày liên tiếp</span>
+      </label>
+      <div class="gcx-dai" id="lc-multi-range-${ngay}" style="display:none">
+        <div class="gcx-dai-o">
+          <div class="nsh-truong"><label for="lc-multi-from-${ngay}">Từ</label><input type="date" class="nsh-o" id="lc-multi-from-${ngay}" value="${ngay}" min="${ngay}" onchange="renderMultiPreview('${ngay}')"></div>
+          <div class="nsh-truong"><label for="lc-multi-to-${ngay}">Đến</label><input type="date" class="nsh-o" id="lc-multi-to-${ngay}" value="${ngay}" min="${ngay}" onchange="renderMultiPreview('${ngay}')"></div>
         </div>
-      </div>
-      ` : ''}
-
-      <div style="margin-top:8px;font-size:11px;color:var(--text-m);line-height:1.4">
-        ${isLocked
+        <button type="button" class="nsh-nut phu full" onclick="applyMultiDays('${ngay}')">Áp dụng cho dải ngày</button>
+      </div>` : ''}
+      <div class="gcx-ghi-chu">${isLocked
           ? 'Đơn đã được duyệt. Chỉ đính kèm ảnh mới nếu muốn thay đổi đơn.'
-          : 'Cả Lý do và Ảnh đều bắt buộc. Khi bấm "Gửi lịch tuần" đơn sẽ được gửi.'}
-      </div>
-      ${e.ghiChuQLNS?`<div class="lc-qlns-note" style="margin-top:8px;font-size:12px;color:var(--green);font-style:italic;background:var(--green-lt);padding:6px 10px;border-radius:8px">QLNS: ${e.ghiChuQLNS}</div>`:''}
+          : 'Cả Lý do và Ảnh đều bắt buộc. Khi bấm "Gửi lịch tuần" đơn sẽ được gửi.'}</div>
+      ${e.ghiChuQLNS?`<div class="nsh-bao">QLNS: ${e.ghiChuQLNS}</div>`:''}
     </div>`;
   }
 
@@ -400,17 +379,15 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
         ${subTxt?`<div class="lc-day-sub">${subTxt}</div>`:''}
       </div>
       ${isLocked
-        ? `<span class="lc-day-status" style="background:#F1F5F9;color:#64748B">${isToday?'Hôm nay':'Đã qua'}</span>`
-        : (stLabel?`<span class="lc-day-status ${stCls}">${stLabel}</span>`:'')}
+        ? `<span class="lc-day-status gcx-mo">${isToday?'Hôm nay':'Đã qua'}</span>`
+        : (stLabel?`<span class="lc-day-status ${stCls}">${stLabel}</span>`:'')+'<svg class="nsh-mui" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}
     </div>
     <div class="lc-day-editor" id="lced-${ngay}">
       <div class="lc-type-row">
         <div class="lc-type-btn${type==='work'?' sel-work':''}" onclick="setLCDayType('${ngay}','work')">
-          <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 4px" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
           Đi làm
         </div>
         <div class="lc-type-btn${type==='nghi'?' sel-nghi':''}" onclick="setLCDayType('${ngay}','nghi')">
-          <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 4px" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
           Nghỉ phép
         </div>
       </div>
@@ -579,8 +556,8 @@ function onLCCHInput(ngay,idx){
   }
   if(!matched.length){sug.style.display='none';return;}
   sug.innerHTML=matched.map(ch=>{
-    const badge = ch._goiY ? `<span style="font-size:10px;color:var(--green,#1D9E75);margin-left:auto;font-weight:600">${ch.soLan}× tuần qua</span>` : '';
-    return `<div class="suggest-item" onmousedown="event.preventDefault();selectLCCH('${ngay}',${idx},'${esc(ch.ma)}','${esc(ch.ten)}')"><span class="s-ma">${ch.ma}</span><span class="s-ten">${ch.ten}</span>${badge}</div>`;
+    const badge = ch._goiY ? `<i>${ch.soLan}× tuần qua</i>` : '';
+    return `<div class="gcx-sug-dong" onmousedown="event.preventDefault();selectLCCH('${ngay}',${idx},'${esc(ch.ma)}','${esc(ch.ten)}')"><div><b>${ch.ten}</b><span>${ch.ma}</span></div>${badge}</div>`;
   }).join('');
   sug.style.display='block';
 }
@@ -917,6 +894,8 @@ function openXinDoiLichModal() {
   // Reset state
   _xdlEdit = {};
   document.getElementById('xdl-lydo').value = '';
+  const _nutGui = document.getElementById('xdl-submit-btn');   // [v19] gửi xong mở lại không còn kẹt "Đang gửi..."
+  if (_nutGui) { _nutGui.disabled = false; _nutGui.textContent = 'Gửi yêu cầu'; }
   
   // Set title theo tuần
   const titleEl = document.getElementById('xdl-tuan-label');
@@ -1029,53 +1008,10 @@ function _renderXDLDayCard(item, dowLbl){
   if (enabled){
     if (type === 'work'){
       const slots = e.slots || [{maCH:'',tenCH:'',gioBD:'08:00',gioKT:'17:00'}];
-      editor = slots.map((s, idx) => `
-        <div style="border:1px solid #E2E8F0;border-radius:8px;padding:10px;margin-bottom:8px;background:#FAFBFC" data-ngay="${item.ngay}" data-idx="${idx}">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <span style="font-size:11.5px;font-weight:600;color:#475569">Ca ${idx+1}</span>
-            ${slots.length>1?`<button type="button" onclick="xdlXoaCa('${item.ngay}',${idx})" style="background:#FEE2E2;border:none;color:#DC2626;width:22px;height:22px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1">×</button>`:''}
-          </div>
-          <div style="position:relative;margin-bottom:6px">
-            <input type="text" id="xdl-ch-inp-${item.ngay}-${idx}"
-              placeholder="Nhập tên cửa hàng..." autocomplete="off"
-              value="${(s.tenCH||'').replace(/"/g,'&quot;')}"
-              oninput="xdlOnCHInput('${item.ngay}',${idx})"
-              onfocus="xdlShowCHSuggest('${item.ngay}',${idx})"
-              onblur="xdlHideCHSuggest('${item.ngay}',${idx})"
-              style="width:100%;padding:8px 10px;border:1.5px solid #E2E8F0;border-radius:7px;font-size:12.5px;outline:none;box-sizing:border-box">
-            <div id="xdl-ch-sug-${item.ngay}-${idx}" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #E2E8F0;border-radius:7px;margin-top:2px;max-height:180px;overflow-y:auto;display:none;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.08)"></div>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
-            <input type="time" id="xdl-time-bd-${item.ngay}-${idx}" value="${s.gioBD||'08:00'}" onchange="xdlSetGio('${item.ngay}',${idx},'bd',this.value)"
-              style="flex:1;padding:7px 8px;border:1.5px solid #E2E8F0;border-radius:7px;font-size:12.5px;outline:none">
-            <span style="font-size:11px;color:#64748B">đến</span>
-            <input type="time" id="xdl-time-kt-${item.ngay}-${idx}" value="${s.gioKT||'17:00'}" onchange="xdlSetGio('${item.ngay}',${idx},'kt',this.value)"
-              style="flex:1;padding:7px 8px;border:1.5px solid #E2E8F0;border-radius:7px;font-size:12.5px;outline:none">
-          </div>
-          <div style="font-size:10.5px;color:#64748B;margin-bottom:4px">Ca:</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px">
-            <button type="button" onclick="xdlPreset('${item.ngay}',${idx},'07:30','15:30')" style="padding:4px 8px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font-size:11px;cursor:pointer">7:30-15:30</button>
-            <button type="button" onclick="xdlPreset('${item.ngay}',${idx},'08:00','14:00')" style="padding:4px 8px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font-size:11px;cursor:pointer">8:00-14:00</button>
-            <button type="button" onclick="xdlPreset('${item.ngay}',${idx},'13:30','21:30')" style="padding:4px 8px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font-size:11px;cursor:pointer">13:30-21:30</button>
-            <button type="button" onclick="xdlPreset('${item.ngay}',${idx},'14:00','22:00')" style="padding:4px 8px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font-size:11px;cursor:pointer">14:00-22:00</button>
-          </div>
-          <div style="font-size:10.5px;color:#64748B;margin-bottom:4px">Full:</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px">
-            <button type="button" onclick="xdlPreset('${item.ngay}',${idx},'07:30','21:30')" style="padding:4px 8px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;border-radius:6px;font-size:11px;cursor:pointer">7:30-21:30</button>
-            <button type="button" onclick="xdlPreset('${item.ngay}',${idx},'07:30','22:00')" style="padding:4px 8px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;border-radius:6px;font-size:11px;cursor:pointer">7:30-22:00</button>
-            <button type="button" onclick="xdlPreset('${item.ngay}',${idx},'08:00','21:00')" style="padding:4px 8px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;border-radius:6px;font-size:11px;cursor:pointer">8:00-21:00</button>
-          </div>
-        </div>
-      `).join('');
-      editor += `<button type="button" onclick="xdlThemCa('${item.ngay}')" style="width:100%;padding:8px;background:#fff;border:1.5px dashed #CBD5E1;color:#475569;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">
-        + Thêm ca / cửa hàng khác
-      </button>`;
+      editor = slots.map((s, idx) => _gcxKhuonCa(item.ngay, idx, s, slots.length, _GCX_XDL)).join('');
+      editor += `<button type="button" class="nsh-nut phu full" onclick="xdlThemCa('${item.ngay}')">${_GCX_CONG}Thêm ca / cửa hàng khác</button>`;
     } else if (type === 'nghi'){
-      editor = `
-        <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:10px">
-          <div style="font-size:12px;color:#991B1B;font-weight:600;margin-bottom:4px">Nghỉ phép</div>
-          <div style="font-size:11.5px;color:#64748B;line-height:1.5">Bạn đang đề nghị đổi ngày này thành nghỉ phép. Lý do nhập ở cuối form.</div>
-        </div>`;
+      editor = `<div class="nsh-bao cho">Bạn đang đề nghị đổi ngày này thành nghỉ phép. Lý do nhập ở cuối form.</div>`;
     }
   }
   
@@ -1084,37 +1020,26 @@ function _renderXDLDayCard(item, dowLbl){
   if (enabled){
     if (type === 'work'){
       const cnt = (e.slots || []).filter(s => s.maCH || s.tenCH).length;
-      badgeHtml = `<span style="background:#FFEDD5;color:#9A3412;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:600">${cnt} ca</span>`;
+      badgeHtml = `<span class="nsh-nhan-tt">${cnt} ca</span>`;
     } else {
-      badgeHtml = `<span style="background:#FEE2E2;color:#991B1B;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:600">Nghỉ phép</span>`;
+      badgeHtml = `<span class="nsh-nhan-tt cho">Nghỉ phép</span>`;
     }
   }
   
   return `
-    <div style="border:${enabled?'1.5px solid #EA580C':'1.5px solid #E2E8F0'};border-radius:10px;background:${enabled?'#FFFBF7':'#fff'};transition:all .15s" id="xdl-day-${item.ngay}">
-      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:11px 12px">
-        <input type="checkbox" ${enabled?'checked':''} onchange="xdlToggleDay('${item.ngay}', this.checked)"
-          style="width:18px;height:18px;accent-color:#EA580C;cursor:pointer;flex-shrink:0">
-        <div style="flex:1;min-width:0">
-          <div style="font-size:13px;font-weight:600;color:#0F172A">${dowStr}, ${dayStr}</div>
-          <div style="font-size:11px;color:#64748B;margin-top:1px">Hiện tại: ${caCuStr}</div>
-        </div>
+    <div class="gcx-ngay${enabled?' on':''}" id="xdl-day-${item.ngay}">
+      <label class="gcx-ngay-dau">
+        <input type="checkbox" ${enabled?'checked':''} onchange="xdlToggleDay('${item.ngay}', this.checked)">
+        <span class="nsh-dong-chu"><b>${dowStr}, ${dayStr}</b><span>Hiện tại: ${caCuStr}</span></span>
         ${badgeHtml}
       </label>
-      <div id="xdl-day-detail-${item.ngay}" style="display:${enabled?'block':'none'};padding:0 12px 12px;border-top:1px dashed #E2E8F0;padding-top:10px">
-        <!-- Type toggle: Đi làm vs Nghỉ phép -->
-        <div style="display:flex;gap:6px;margin-bottom:10px">
-          <button type="button" onclick="xdlSetType('${item.ngay}','work')"
-            style="flex:1;padding:7px;background:${type==='work'?'#FED7AA':'#fff'};color:${type==='work'?'#9A3412':'#475569'};border:1.5px solid ${type==='work'?'#EA580C':'#E2E8F0'};border-radius:7px;font-size:12px;font-weight:600;cursor:pointer">
-            Đi làm
-          </button>
-          <button type="button" onclick="xdlSetType('${item.ngay}','nghi')"
-            style="flex:1;padding:7px;background:${type==='nghi'?'#FEE2E2':'#fff'};color:${type==='nghi'?'#991B1B':'#475569'};border:1.5px solid ${type==='nghi'?'#DC2626':'#E2E8F0'};border-radius:7px;font-size:12px;font-weight:600;cursor:pointer">
-            Nghỉ phép
-          </button>
+      ${enabled?`<div class="gcx-ngay-than" id="xdl-day-detail-${item.ngay}">
+        <div class="nsh-doan gcx-loai">
+          <button type="button" class="${type==='work'?'on':''}" onclick="xdlSetType('${item.ngay}','work')">Đi làm</button>
+          <button type="button" class="${type==='nghi'?'on':''}" onclick="xdlSetType('${item.ngay}','nghi')">Nghỉ phép</button>
         </div>
         ${editor}
-      </div>
+      </div>`:''}
     </div>
   `;
 }
@@ -1212,15 +1137,8 @@ function xdlShowCHSuggest(ngay, idx){
   }
   if (!matched.length){ sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
-    const badge = ch._goiY ? `<span style="font-size:10px;color:#1D9E75;margin-left:auto;font-weight:600">${ch.soLan}× tuần qua</span>` : '';
-    return `<div onmousedown="event.preventDefault();xdlPickCH('${ngay}',${idx},'${(ch.ma||'').replace(/'/g,"\\'")}','${(ch.ten||'').replace(/'/g,"\\'")}')"
-       style="padding:8px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;gap:8px"
-       onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:600;color:#0F172A">${ch.ten || ''}</div>
-        <div style="font-size:10.5px;color:#64748B">${ch.ma || ''}</div>
-      </div>${badge}
-    </div>`;
+    const badge = ch._goiY ? `<i>${ch.soLan}× tuần qua</i>` : '';
+    return `<div class="gcx-sug-dong" onmousedown="event.preventDefault();xdlPickCH('${ngay}',${idx},'${(ch.ma||'').replace(/'/g,"\\'")}','${(ch.ten||'').replace(/'/g,"\\'")}')"><div><b>${ch.ten || ''}</b><span>${ch.ma || ''}</span></div>${badge}</div>`;
   }).join('');
   sug.style.display = 'block';
 }
@@ -1321,8 +1239,7 @@ async function submitXinDoiLich() {
   
   const btn = document.getElementById('xdl-submit-btn');
   btn.disabled = true;
-  btn.style.opacity = '0.6';
-  btn.innerHTML = '<span>Đang gửi...</span>';
+  btn.textContent = 'Đang gửi...';
   
   try {
     const { data: res, error } = await supa.rpc('fn_xin_doi_lich', {
@@ -1337,8 +1254,7 @@ async function submitXinDoiLich() {
     if (error || !res || !res.success) {
       showToast((res && res.error) || (error && error.message) || 'Lỗi gửi.', 'err');
       btn.disabled = false;
-      btn.style.opacity = '1';
-      btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Gửi yêu cầu';
+      btn.textContent = 'Gửi yêu cầu';
       return;
     }
     
@@ -1351,8 +1267,7 @@ async function submitXinDoiLich() {
     console.error('[XDL] Lỗi:', e);
     showToast('Lỗi kết nối: ' + e.message, 'err');
     btn.disabled = false;
-    btn.style.opacity = '1';
-    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Gửi yêu cầu';
+    btn.textContent = 'Gửi yêu cầu';
   }
 }
 

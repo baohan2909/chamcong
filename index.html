@@ -454,53 +454,26 @@ html.dang-mo #ns-cho{display:flex}
   </div>
 
   <!-- [v9.45] Modal XIN ĐỔI LỊCH — Multi-day, hỗ trợ cả tuần hiện tại và tuần sau -->
-  <div id="xdl-modal" class="ns-hop-phu" onclick="if(event.target===this)closeXinDoiLichModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)">
-    <div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column">
-      <!-- Header -->
-      <div style="padding:18px 18px 12px;border-bottom:1px solid #F1F5F9;flex-shrink:0">
-        <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
-          <div style="display:flex;align-items:start;gap:10px;flex:1">
-            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FFF7ED,#FED7AA);display:flex;align-items:center;justify-content:center;flex-shrink:0">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-              </svg>
-            </div>
-            <div>
-              <div style="font-size:16px;font-weight:600;color:#0F172A;letter-spacing:-0.2px">Xin đổi lịch</div>
-              <div style="font-size:11.5px;color:#64748B;margin-top:2px" id="xdl-tuan-label">Chọn ngày + ca mới · QLNS sẽ duyệt</div>
-            </div>
-          </div>
-          <button class="ns-hop-x" aria-label="Đóng" onclick="closeXinDoiLichModal()" style="background:#F1F5F9;border:none;width:30px;height:30px;border-radius:50%;color:#64748B;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
+  <div id="xdl-modal" class="ns-hop-phu nsh-nen" onclick="if(event.target===this)closeXinDoiLichModal()" style="display:none">
+    <div class="nsh-hop" role="dialog" aria-modal="true" aria-label="Xin đổi lịch">
+      <div class="nsh-hop-dau">
+        <div><h3>Xin đổi lịch</h3><div class="nsh-muc-phu" id="xdl-tuan-label">Chọn ngày + ca mới · QLNS sẽ duyệt</div></div>
+        <button class="nsh-icon" aria-label="Đóng" onclick="closeXinDoiLichModal()"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="nsh-hop-than">
+        <div class="nsh-nhan">Chọn ngày + ca mới <em class="gcx-sao">*</em></div>
+        <div class="gcx-ghi-chu">Chỉ những ngày từ hôm nay trở đi. Tích chọn để bật và đăng ký ca mới.</div>
+        <div id="xdl-days-list" class="gcx-khung-ds"></div>
+        <!-- Lý do luôn nằm dưới cùng [v10.85] -->
+        <div class="nsh-truong">
+          <label for="xdl-lydo">Lý do đổi lịch <em class="gcx-sao">*</em></label>
+          <textarea id="xdl-lydo" class="nsh-o" rows="3" placeholder="VD: Bệnh đột xuất, đổi ca với NS00xxx, theo phân công của QLNS, có việc gia đình..."></textarea>
+          <div class="gcx-ghi-chu">Lý do càng rõ, QLNS càng duyệt nhanh.</div>
         </div>
       </div>
-      
-      <!-- Body — scroll -->
-      <div style="padding:14px 18px;overflow-y:auto;flex:1">
-        <!-- [v10.85] Danh sách ngày dùng UI giống form Gửi lịch tuần -->
-        <div style="font-size:12.5px;font-weight:600;color:#374151;margin-bottom:8px">Chọn ngày + ca mới <span style="color:#DC2626">*</span></div>
-        <div id="xdl-days-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px"></div>
-        <div style="font-size:11px;color:#94A3B8;margin:-6px 0 14px">Chỉ những ngày từ hôm nay trở đi. Tích chọn để bật và đăng ký ca mới.</div>
-        
-        <!-- Lý do (luôn nằm dưới cùng — yêu cầu Aroma v10.85) -->
-        <div style="margin-bottom:8px">
-          <label style="display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:6px">Lý do đổi lịch <span style="color:#DC2626">*</span></label>
-          <textarea id="xdl-lydo" rows="3" placeholder="VD: Bệnh đột xuất, đổi ca với NS00xxx, theo phân công của QLNS, có việc gia đình..."
-            style="width:100%;padding:10px 12px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:13px;font-family:inherit;resize:vertical;outline:none;transition:border-color .15s"
-            onfocus="this.style.borderColor='#EA580C'" onblur="this.style.borderColor='#E2E8F0'"></textarea>
-          <div style="font-size:11px;color:#94A3B8;margin-top:4px">Lý do càng rõ, QLNS càng duyệt nhanh.</div>
-        </div>
-      </div>
-      
-      <!-- Footer fixed -->
-      <div style="padding:12px 18px;border-top:1px solid #F1F5F9;display:flex;gap:8px;flex-shrink:0;background:#FAFBFC">
-        <button onclick="closeXinDoiLichModal()" style="flex:1;padding:11px;background:#fff;color:#475569;border:1.5px solid #E2E8F0;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent">Hủy</button>
-        <button id="xdl-submit-btn" onclick="submitXinDoiLich()" style="flex:2;padding:11px;background:#EA580C;color:white;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          Gửi yêu cầu
-        </button>
+      <div class="nsh-hop-chan">
+        <button class="nsh-nut phu" onclick="closeXinDoiLichModal()">Hủy</button>
+        <button class="nsh-nut" id="xdl-submit-btn" onclick="submitXinDoiLich()">Gửi yêu cầu</button>
       </div>
     </div>
   </div>
@@ -696,12 +669,12 @@ html.dang-mo #ns-cho{display:flex}
       <div class="cc-hero-page-sub">Quản lý lịch làm việc & đơn nghỉ phép</div>
     </div>
     <!-- [FIX v9 #5] TAB CON: Lịch / Đơn nghỉ phép -->
-    <div class="lcnv-subtabs">
-      <button class="lcnv-subtab active" id="lcnvsub-lich" onclick="setLCNVSubTab('lich')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Lịch làm việc
+    <div class="lcnv-subtabs nsh-tabs">
+      <button class="lcnv-subtab nsh-tab active" id="lcnvsub-lich" onclick="setLCNVSubTab('lich')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Lịch làm việc
       </button>
-      <button class="lcnv-subtab" id="lcnvsub-nghi" onclick="setLCNVSubTab('nghi')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Đơn nghỉ phép
+      <button class="lcnv-subtab nsh-tab" id="lcnvsub-nghi" onclick="setLCNVSubTab('nghi')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Đơn nghỉ phép
         <span class="ns-subtab-badge" id="lcnv-donnghi-badge" style="display:none"></span>
       </button>
     </div>
@@ -714,44 +687,34 @@ html.dang-mo #ns-cho{display:flex}
     <div id="lcnv-sub-lich">
       <div class="lc-header">
         <div class="lc-tuan-nav">
-          <button class="thang-btn" onclick="doiTuanLC(-1)">‹</button>
+          <button class="thang-btn nsh-icon" aria-label="Tuần trước" onclick="doiTuanLC(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
           <div class="lc-tuan-lbl" id="lc-tuan-lbl">--</div>
-          <button class="thang-btn" onclick="doiTuanLC(1)">›</button>
+          <button class="thang-btn nsh-icon" aria-label="Tuần sau" onclick="doiTuanLC(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
         <div class="lc-meta">
           <span id="lc-han-badge" class="lc-han-badge lc-han-ok">--</span>
-          <span id="lc-meta-txt" style="font-size:11px;color:var(--text-m)"></span>
+          <span id="lc-meta-txt"></span>
         </div>
       </div>
       <!-- [v9.45] Banner "XIN ĐỔI LỊCH" — thay banner đơn nghỉ phép đột xuất cũ -->
-      <div id="lc-xdl-banner" style="display:none;margin:0 14px 10px;padding:12px 14px;background:linear-gradient(135deg,#FFF7ED,#FED7AA);border-radius:12px;border:1px solid color-mix(in srgb,#EA580C 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#EA580C 7%,transparent),color-mix(in srgb,#EA580C 7%,transparent))">
-        <div style="display:flex;align-items:start;gap:10px;margin-bottom:8px">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-          <div style="flex:1">
-            <div style="font-size:13.5px;font-weight:600;color:#9A3412;letter-spacing:-0.1px">Xin đổi lịch</div>
-            <div style="font-size:11.5px;color:#7C2D12;line-height:1.5;margin-top:3px">Đổi ca, điều động, xin nghỉ đột xuất — đề nghị sẽ chờ QLNS duyệt.</div>
-          </div>
+      <div id="lc-xdl-banner" class="nsh-the gcx-doi" style="display:none">
+        <div class="gcx-doi-dau">
+          <span class="nsh-dong-ic"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
+          <div class="nsh-dong-chu"><b>Xin đổi lịch</b><span>Đổi ca, điều động, xin nghỉ đột xuất — đề nghị sẽ chờ QLNS duyệt.</span></div>
         </div>
-        <div id="lc-xdl-pending-info" style="display:none;font-size:11.5px;color:#7C2D12;background:rgba(234,88,12,0.08);padding:6px 10px;border-radius:6px;margin-bottom:8px"></div>
-        <div style="display:flex;gap:8px">
-          <button onclick="openXinDoiLichModal()" style="flex:1;padding:10px;background:#EA580C;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent" id="lc-xdl-btn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            Gửi yêu cầu đổi lịch
-          </button>
-          <button onclick="huyDeNghiDoiLich()" id="lc-xdl-cancel-btn" style="display:none;padding:10px 14px;background:#fff;color:#9A3412;border:1.5px solid #FED7AA;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer">
-            Hủy đề nghị
-          </button>
+        <div id="lc-xdl-pending-info" class="nsh-bao cho gcx-doi-cho" style="display:none"></div>
+        <div class="nsh-hang-nut">
+          <button onclick="huyDeNghiDoiLich()" id="lc-xdl-cancel-btn" class="nsh-nut nguy-phu" style="display:none">Hủy đề nghị</button>
+          <button onclick="openXinDoiLichModal()" id="lc-xdl-btn" class="nsh-nut">Gửi yêu cầu đổi lịch</button>
         </div>
       </div>
       <div class="lc-progress" id="lc-progress"></div>
+      <div class="gcx-chu-giai"><span><i class="lam"></i>Đi làm</span><span><i class="nghi"></i>Nghỉ phép</span><span><i></i>Chưa đăng ký</span></div>
       <div class="lc-week" id="lc-week">
-        <div style="padding:40px;text-align:center;color:var(--text-m);font-size:13px">Đang tải lịch...</div>
+        <div class="nsh-trong">Đang tải lịch...</div>
       </div>
       <div class="lc-footer">
-        <button class="lc-btn-send" id="lc-btn-send" onclick="guiLichCa()" disabled>
+        <button class="lc-btn-send nsh-nut full" id="lc-btn-send" onclick="guiLichCa()" disabled>
           Gửi lịch tuần
         </button>
       </div>
@@ -760,21 +723,19 @@ html.dang-mo #ns-cho{display:flex}
     <!-- SUB: ĐƠN NGHỈ PHÉP (của chính NV) [v10 Yc #2 — chỉ để xem lịch sử, đã gộp tạo vào lịch tuần] -->
     <div id="lcnv-sub-nghi" style="display:none">
       <!-- Hướng dẫn -->
-      <div style="margin:10px 14px 0;padding:10px 12px;background:#FCE4EC;border-radius:10px;border:1px solid color-mix(in srgb,#C2185B 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#C2185B 7%,transparent),color-mix(in srgb,#C2185B 7%,transparent));font-size:12px;color:#AD1457;line-height:1.5">
-        <strong style="color:#C2185B">Cách tạo đơn mới:</strong> vào tab <strong>Lịch làm việc</strong>, chọn ngày muốn nghỉ, bấm <strong>Nghỉ phép</strong>, điền lý do + ảnh đơn, rồi bấm <strong>Gửi lịch tuần</strong>.
-      </div>
+      <div class="nsh-bao"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><b>Cách tạo đơn mới:</b> vào tab <b>Lịch làm việc</b>, chọn ngày muốn nghỉ, bấm <b>Nghỉ phép</b>, điền lý do + ảnh đơn, rồi bấm <b>Gửi lịch tuần</b>.</div></div>
       <!-- Bộ lọc thời gian -->
       <div class="ns-time-row">
-        <div class="ns-time-tabs">
-          <button class="ns-time-tab"        data-lcnvrange="thangnay"   onclick="setLCNVRange('thangnay')">Tháng này</button>
-          <button class="ns-time-tab"        data-lcnvrange="thangtruoc" onclick="setLCNVRange('thangtruoc')">Tháng trước</button>
-          <button class="ns-time-tab active" data-lcnvrange="tatca"      onclick="setLCNVRange('tatca')">Tất cả</button>
-          <button class="ns-time-tab"        data-lcnvrange="tuy"        onclick="setLCNVRange('tuy')">Khoảng ngày</button>
+        <div class="ns-time-tabs nsh-chips">
+          <button class="ns-time-tab nsh-chip" data-lcnvrange="thangnay"   onclick="setLCNVRange('thangnay')">Tháng này</button>
+          <button class="ns-time-tab nsh-chip" data-lcnvrange="thangtruoc" onclick="setLCNVRange('thangtruoc')">Tháng trước</button>
+          <button class="ns-time-tab nsh-chip active" data-lcnvrange="tatca"      onclick="setLCNVRange('tatca')">Tất cả</button>
+          <button class="ns-time-tab nsh-chip" data-lcnvrange="tuy"        onclick="setLCNVRange('tuy')">Khoảng ngày</button>
         </div>
-        <div class="ns-daterange" id="lcnv-daterange" style="display:none">
-          <input type="date" id="lcnv-tu"  class="gcql-date-inp" onchange="renderDonNghiCuaToi()">
+        <div class="ns-daterange gcx-khoang" id="lcnv-daterange" style="display:none">
+          <input type="date" id="lcnv-tu"  class="gcql-date-inp nsh-o" onchange="renderDonNghiCuaToi()">
           <span class="gcql-date-sep">→</span>
-          <input type="date" id="lcnv-den" class="gcql-date-inp" onchange="renderDonNghiCuaToi()">
+          <input type="date" id="lcnv-den" class="gcql-date-inp nsh-o" onchange="renderDonNghiCuaToi()">
         </div>
       </div>
       <div id="lcnv-nghi-list" class="dnp-list"><div class="dnp-empty">Đang tải đơn...</div></div>
@@ -792,38 +753,37 @@ html.dang-mo #ns-cho{display:flex}
     <!-- Header tuần -->
     <div class="lc-header">
       <div class="lc-tuan-nav">
-        <button class="thang-btn" onclick="doiTuanLCQL(-1)">‹</button>
+        <button class="thang-btn nsh-icon" aria-label="Tuần trước" onclick="doiTuanLCQL(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <div class="lc-tuan-lbl" id="lcql-tuan-lbl">--</div>
-        <button class="thang-btn" onclick="doiTuanLCQL(1)">›</button>
+        <button class="thang-btn nsh-icon" aria-label="Tuần sau" onclick="doiTuanLCQL(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
-      <div class="lc-meta"><span id="lcql-updated" style="font-size:11px;color:var(--text-lt)"></span></div>
+      <div class="lc-meta"><span id="lcql-updated"></span></div>
     </div>
     <!-- 3 thẻ mode -->
-    <div class="lcql-mode-tabs">
-      <button class="lcql-mode-tab active" id="lcqlm-kv" onclick="setLCQLMode('kv')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Khu vực
+    <div class="lcql-mode-tabs nsh-tabs">
+      <button class="lcql-mode-tab nsh-tab active" id="lcqlm-kv" onclick="setLCQLMode('kv')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Khu vực
       </button>
-      <button class="lcql-mode-tab" id="lcqlm-ch" onclick="setLCQLMode('ch')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Cửa hàng
+      <button class="lcql-mode-tab nsh-tab" id="lcqlm-ch" onclick="setLCQLMode('ch')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v11h16V9"/><path d="M3 9l2-6h14l2 6a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0z"/><path d="M10 20v-5h4v5"/></svg>Cửa hàng
       </button>
-      <button class="lcql-mode-tab" id="lcqlm-nv" onclick="setLCQLMode('nv')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Nhân sự
+      <button class="lcql-mode-tab nsh-tab" id="lcqlm-nv" onclick="setLCQLMode('nv')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Nhân sự
       </button>
     </div>
     <!-- 4 thẻ thống kê — bấm để lọc [FIX v9] -->
     <div class="lcql-mode-stats">
-      <div class="lcql-mstat" style="cursor:pointer" onclick="filterLCQL('all')" id="lcql-ms1-wrap"><div class="lcql-mstat-val" id="lcql-ms1">--</div><div class="lcql-mstat-lbl" id="lcql-ms1-lbl">Khu vực</div></div>
-      <div class="lcql-mstat" style="cursor:pointer" onclick="filterLCQL('dagui')" id="lcql-ms2-wrap"><div class="lcql-mstat-val" style="color:var(--green-m)" id="lcql-ms2">--</div><div class="lcql-mstat-lbl" id="lcql-ms2-lbl">Đã gửi</div></div>
-      <div class="lcql-mstat" style="cursor:pointer" onclick="filterLCQL('chuagui')" id="lcql-ms3-wrap"><div class="lcql-mstat-val" style="color:var(--amber)" id="lcql-ms3">--</div><div class="lcql-mstat-lbl" id="lcql-ms3-lbl">Chưa gửi</div></div>
-      <div class="lcql-mstat" id="lcql-ms4-wrap"><div class="lcql-mstat-val" style="color:var(--blue)" id="lcql-ms4">--</div><div class="lcql-mstat-lbl" id="lcql-ms4-lbl">Tổng giờ</div></div>
+      <div class="lcql-mstat" onclick="filterLCQL('all')" id="lcql-ms1-wrap"><div class="lcql-mstat-val" id="lcql-ms1">--</div><div class="lcql-mstat-lbl" id="lcql-ms1-lbl">Khu vực</div></div>
+      <div class="lcql-mstat" onclick="filterLCQL('dagui')" id="lcql-ms2-wrap"><div class="lcql-mstat-val" id="lcql-ms2">--</div><div class="lcql-mstat-lbl" id="lcql-ms2-lbl">Đã gửi</div></div>
+      <div class="lcql-mstat" onclick="filterLCQL('chuagui')" id="lcql-ms3-wrap"><div class="lcql-mstat-val" id="lcql-ms3">--</div><div class="lcql-mstat-lbl" id="lcql-ms3-lbl">Chưa gửi</div></div>
+      <div class="lcql-mstat" id="lcql-ms4-wrap"><div class="lcql-mstat-val" id="lcql-ms4">--</div><div class="lcql-mstat-lbl" id="lcql-ms4-lbl">Tổng giờ</div></div>
     </div>
     <!-- Tìm kiếm thông minh — hiện ở tất cả mode [FIX v9] -->
-    <div id="lcql-search-wrap" style="margin:8px 14px 0">
-      <input type="search" id="lcql-search" placeholder="Tìm khu vực, cửa hàng, nhân viên..." oninput="onLCQLSearch()"
-             style="width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid var(--border);font-size:13px;outline:none;background:white;box-shadow:var(--shadow)">
+    <div id="lcql-search-wrap">
+      <input type="search" id="lcql-search" placeholder="Tìm khu vực, cửa hàng, nhân viên..." class="nsh-o tim" oninput="onLCQLSearch()">
     </div>
     <!-- Danh sách accordion -->
-    <div id="lcql-list" style="margin:10px 14px 0;padding-bottom:8px">
+    <div id="lcql-list">
       <div class="ns-empty">Đang tải...</div>
     </div>
   </div>
@@ -838,7 +798,7 @@ html.dang-mo #ns-cho{display:flex}
       <div class="cc-hero-page-title">Đăng ký lịch cửa hàng</div>
       <div class="cc-hero-page-sub">Giờ hoạt động từng ngày · gửi lịch hằng tuần</div>
     </div>
-    <div class="lhd-subtabs" id="lhd-subtabs" style="display:flex;border-bottom:1px solid #E2E8F0;margin-bottom:14px"></div>
+    <div class="lhd-subtabs nsh-tabs" id="lhd-subtabs"></div>
     <div id="lhd-content"></div>
   </div>
 
@@ -1482,15 +1442,16 @@ html.dang-mo #ns-cho{display:flex}
       <div class="cc-hero-page-sub">Đăng ký · Thực tế · Chênh lệch</div>
     </div>
     <div class="gc-header">
-      <button class="thang-btn" onclick="doiThang(-1)">‹</button>
+      <button class="thang-btn nsh-icon" aria-label="Tháng trước" onclick="doiThang(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div class="thang-label" id="thang-label">--</div>
-      <button class="thang-btn" onclick="doiThang(1)">›</button>
+      <button class="thang-btn nsh-icon" aria-label="Tháng sau" onclick="doiThang(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <div class="gc-stats">
       <div class="stat-card"><div class="stat-val" id="gc-so-ngay">--</div><div class="stat-lbl">Ngày công</div></div>
       <div class="stat-card"><div class="stat-val" id="gc-tong-gio">--</div><div class="stat-lbl">Tổng giờ</div></div>
       <div class="stat-card"><div class="stat-val" id="gc-tb-ngay">--</div><div class="stat-lbl">TB / ngày</div></div>
     </div>
+    <div class="gcx-chu-giai gcx-cg-cong"><span><i class="dat"></i>Hợp lệ</span><span><i class="cho"></i>Chờ duyệt</span><span><i class="loi"></i>Chưa hợp lệ</span></div>
     <div class="gc-table-wrap">
       <div id="gc-content"><div class="gc-empty">Chọn tab Giờ công để xem</div></div>
     </div>
@@ -1505,30 +1466,30 @@ html.dang-mo #ns-cho{display:flex}
       <div class="cc-hero-page-sub">Báo cáo giờ công theo tháng</div>
     </div>
     <div class="gc-header" id="gcql-nav-thang">
-      <button class="thang-btn" onclick="doiThangQL(-1)">‹</button>
+      <button class="thang-btn nsh-icon" aria-label="Tháng trước" onclick="doiThangQL(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div class="thang-label" id="thang-label-ql">--</div>
-      <button class="thang-btn" onclick="doiThangQL(1)">›</button>
+      <button class="thang-btn nsh-icon" aria-label="Tháng sau" onclick="doiThangQL(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <div class="gc-header" id="gcql-nav-range" style="display:none">
-      <div class="thang-label" id="thang-label-ql-range" style="font-size:13px">Chọn khoảng ngày bên dưới</div>
+      <div class="thang-label" id="thang-label-ql-range">Chọn khoảng ngày bên dưới</div>
     </div>
     <!-- Chọn chế độ: tháng hoặc khoảng ngày -->
-    <div class="gcql-mode-tabs">
-      <button class="gcql-mode-tab active" id="gcqlm-thang" onclick="setGCQLMode('thang')">Theo tháng</button>
-      <button class="gcql-mode-tab"        id="gcqlm-range" onclick="setGCQLMode('range')">Khoảng ngày</button>
+    <div class="gcql-mode-tabs nsh-tabs">
+      <button class="gcql-mode-tab nsh-tab active" id="gcqlm-thang" onclick="setGCQLMode('thang')">Theo tháng</button>
+      <button class="gcql-mode-tab nsh-tab" id="gcqlm-range" onclick="setGCQLMode('range')">Khoảng ngày</button>
     </div>
     <!-- Lọc tháng (mặc định) -->
-    <div id="gcql-filter-thang" style="margin:8px 14px 0">
+    <div id="gcql-filter-thang">
       <!-- điều hướng tháng ở gc-header bên trên -->
     </div>
     <!-- Lọc khoảng ngày -->
-    <div id="gcql-filter-range" class="gcql-daterange" style="display:none">
-      <input type="date" class="gcql-date-inp" id="gcql-tu" onchange="taiGioCongQLRange()">
+    <div id="gcql-filter-range" class="gcql-daterange gcx-khoang" style="display:none">
+      <input type="date" class="gcql-date-inp nsh-o" id="gcql-tu" onchange="taiGioCongQLRange()">
       <span class="gcql-date-sep">→</span>
-      <input type="date" class="gcql-date-inp" id="gcql-den" onchange="taiGioCongQLRange()">
+      <input type="date" class="gcql-date-inp nsh-o" id="gcql-den" onchange="taiGioCongQLRange()">
     </div>
     <div class="gcql-filter">
-      <input type="text" class="gcql-search" id="gcql-search"
+      <input type="text" class="gcql-search nsh-o tim" id="gcql-search"
              placeholder="Lọc tên, mã NV, cửa hàng..."
              oninput="renderGioCongQL()" autocomplete="off">
     </div>
@@ -1538,36 +1499,29 @@ html.dang-mo #ns-cho{display:flex}
       <div class="stat-card"><div class="stat-val" id="gcql-gio">--</div><div class="stat-lbl">Tổng giờ</div></div>
       <div class="stat-card"><div class="stat-val" id="gcql-tb">--</div><div class="stat-lbl">TB giờ / ngày công</div></div>
     </div>
-    <div class="gc-table-wrap" style="margin-top:10px">
+    <div class="gc-table-wrap gcx-nhom-ds">
       <div id="gcql-content"><div class="gc-empty">Đang tải...</div></div>
     </div>
   </div>
 
   <!-- [v8.2] MODAL CHI TIẾT GIỜ CÔNG NV (Admin/QLNS drill-down) -->
-  <div id="gcql-detail-modal" class="ns-hop-phu" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto">
-    <div style="background:#fff;border-radius:16px;width:100%;max-width:480px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,0.3)">
-      <!-- Header modal -->
-      <div style="background:var(--green);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+  <div id="gcql-detail-modal" class="ns-hop-phu nsh-nen" onclick="if(event.target===this)_closeGioCongChiTiet()" style="display:none">
+    <div class="nsh-hop gcx-hop-cong" role="dialog" aria-modal="true" aria-labelledby="gcql-detail-title">
+      <div class="nsh-hop-dau">
         <div>
-          <div style="font-size:11px;opacity:0.85;font-weight:400">Chi tiết giờ công · <span id="gcql-detail-thang">--</span></div>
-          <div id="gcql-detail-title" style="font-size:15px;font-weight:600;margin-top:2px">--</div>
+          <h3 id="gcql-detail-title">--</h3>
+          <div class="nsh-muc-phu">Chi tiết giờ công · <span id="gcql-detail-thang">--</span></div>
         </div>
-        <button class="ns-hop-x ns-hop-x-toi" aria-label="Đóng" onclick="_closeGioCongChiTiet()" style="background:rgba(255,255,255,0.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center">✕</button>
+        <button class="nsh-icon" aria-label="Đóng" onclick="_closeGioCongChiTiet()"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <!-- KPI -->
-      <div style="display:flex;gap:8px;padding:12px 16px;background:#FAFAFA;flex-shrink:0">
-        <div style="flex:1;background:#fff;border-radius:10px;padding:8px;text-align:center;border:1px solid #E5E7EB">
-          <div id="gcql-detail-so-ngay" style="font-size:18px;font-weight:800;color:var(--green)">--</div>
-          <div style="font-size:10px;color:#6B7280;margin-top:2px">Ngày công</div>
+      <div class="nsh-hop-than">
+        <div class="nsh-so-luoi">
+          <div class="nsh-so"><span>Ngày công</span><b id="gcql-detail-so-ngay">--</b></div>
+          <div class="nsh-so"><span>Tổng giờ</span><b id="gcql-detail-tong-gio">--</b></div>
         </div>
-        <div style="flex:1;background:#fff;border-radius:10px;padding:8px;text-align:center;border:1px solid #E5E7EB">
-          <div id="gcql-detail-tong-gio" style="font-size:18px;font-weight:800;color:var(--green)">--</div>
-          <div style="font-size:10px;color:#6B7280;margin-top:2px">Tổng giờ</div>
-        </div>
-      </div>
-      <!-- Content (re-uses _renderGioCongTable output) -->
-      <div id="gcql-detail-content" style="flex:1;overflow-y:auto;padding:0">
-        <div class="gc-empty">Đang tải...</div>
+        <div class="gcx-chu-giai gcx-cg-cong"><span><i class="dat"></i>Hợp lệ</span><span><i class="cho"></i>Chờ duyệt</span><span><i class="loi"></i>Chưa hợp lệ</span></div>
+        <!-- Nội dung dùng lại _renderGioCongTable -->
+        <div id="gcql-detail-content"><div class="gc-empty">Đang tải...</div></div>
       </div>
     </div>
   </div>
