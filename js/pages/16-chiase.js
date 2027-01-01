@@ -454,14 +454,9 @@
     return CS.ds;
   };
   function chuaGui() { return (CS.ds || []).filter(function (d) { return d.trang_thai !== 'da_gui'; }); }
+  // [v19] số chưa gửi hiện ở chấm đếm của menu (thẻ riêng ở Trang chủ cũ đã bỏ)
   function veHuyHieu() {
-    var c = document.getElementById('hub-card-chiase');
-    if (!c) { try { if (typeof window.ns18SyncChiaSe === 'function') window.ns18SyncChiaSe(chuaGui().length); } catch (e) {} return; }
-    var n = chuaGui().length, b = c.querySelector('.cs-dem');
-    try { if (typeof window.ns18SyncChiaSe === 'function') window.ns18SyncChiaSe(n); } catch (e) {}   // [v18.256] chấm đếm thanh dưới
-    if (!n) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('span'); b.className = 'cs-dem'; c.appendChild(b); }
-    b.textContent = String(n);
+    try { if (typeof window.ns18SyncChiaSe === 'function') window.ns18SyncChiaSe(chuaGui().length); } catch (e) {}
   }
   function batTinhNang() { try { return typeof _getSetting !== 'function' || _getSetting('chiase.bat', true) !== false; } catch (e) { return true; } }
 

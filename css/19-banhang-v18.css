@@ -1,6 +1,6 @@
 /* ============================================================
    19-banhang-v18.css — CỤM BÁN HÀNG v18 (reskin)
-   Trang: #page-banhang · #page-dashboard · #page-chuongtrinh · #page-checklist-ql
+   Trang: #page-banhang · #page-dashboard · #page-chuongtrinh
    Scope #page-X.ns18 (chỉ NS00490, thêm qua NS18_PAGES). GIỮ NGUYÊN markup/ID/handler.
    - Điện thoại (<900px): 1 cột xếp dọc (giữ layout legacy, chỉ đổi màu).
    - Máy tính (>=900px): full-width sát 2 mép; KPI dàn hàng ngang lấp đầy.
@@ -333,65 +333,6 @@ body.ns18-shell .bh-modal .bh-chip{background:var(--teal-tint)!important;color:v
 }
 
 /* ══════════════════════════════════════════════════════════
-   D. #page-checklist-ql — SỰ CỐ CỬA HÀNG (QLNS/Admin)
-   ══════════════════════════════════════════════════════════ */
-#page-checklist-ql.ns18{background:var(--bg)}
-#page-checklist-ql.ns18 .chkql-wrap{max-width:none!important;margin:0!important;padding:0!important}
-
-/* Tab con → segmented v18 (active teal-deep đặc) */
-#page-checklist-ql.ns18 .chkql-subtabs{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important}
-#page-checklist-ql.ns18 .chkql-subtab{color:var(--ink-2)!important}
-#page-checklist-ql.ns18 .chkql-subtab.active{background:var(--teal-deep)!important;color:#fff!important;box-shadow:none!important}
-
-/* Thẻ KPI thống kê nhanh */
-#page-checklist-ql.ns18 .chkql-stats{gap:10px}
-#page-checklist-ql.ns18 .chkql-stat{position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important;padding:14px 8px!important}
-#page-checklist-ql.ns18 .chkql-stat::after{content:"";position:absolute;right:-20px;top:-20px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.14),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none}
-#page-checklist-ql.ns18 .chkql-stat-val{font-size:26px!important;font-weight:800!important;letter-spacing:-1px;font-variant-numeric:tabular-nums;position:relative}
-#page-checklist-ql.ns18 .chkql-stat-lbl{font-size:10px!important;font-weight:600!important;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)!important;position:relative}
-#page-checklist-ql.ns18 .chkql-stat.total .chkql-stat-val{color:var(--magenta)!important}
-#page-checklist-ql.ns18 .chkql-stat.issue .chkql-stat-val{color:var(--red)!important}
-#page-checklist-ql.ns18 .chkql-stat.khan .chkql-stat-val{color:var(--red)!important}
-#page-checklist-ql.ns18 .chkql-stat.pending .chkql-stat-val{color:var(--gold)!important}
-#page-checklist-ql.ns18 .chkql-stat.issue,#page-checklist-ql.ns18 .chkql-stat.khan{background:var(--pink-card)!important;border-color:var(--pink-line)!important}
-#page-checklist-ql.ns18 .chkql-stat.issue::after,#page-checklist-ql.ns18 .chkql-stat.khan::after{background:radial-gradient(circle at 40% 40%,rgba(214,0,108,.14),rgba(214,0,108,.03) 70%)}
-
-/* Bộ lọc + chip */
-#page-checklist-ql.ns18 .chkql-filters{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
-#page-checklist-ql.ns18 .chkql-inp{border:1.5px solid var(--line)!important;border-radius:10px!important}
-#page-checklist-ql.ns18 .chkql-inp:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
-#page-checklist-ql.ns18 .chkql-chip{border:1.5px solid var(--line)!important;background:#fff!important;color:var(--ink-2)!important}
-#page-checklist-ql.ns18 .chkql-chip.active{background:var(--teal-deep)!important;color:#fff!important;border-color:transparent!important}
-
-/* Thẻ sự cố (vấn đề) — giữ mức độ theo màu chức năng v18 */
-#page-checklist-ql.ns18 .chkql-vd{background:var(--surface)!important;border:1px solid var(--line)!important;border:1px solid color-mix(in srgb,var(--gold) 32%,transparent)!important;background-image:linear-gradient(color-mix(in srgb,var(--gold) 7%,transparent),color-mix(in srgb,var(--gold) 7%,transparent))!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
-#page-checklist-ql.ns18 .chkql-vd.vua{border-left-color:var(--gold)!important}
-#page-checklist-ql.ns18 .chkql-vd.khan{border-left-color:var(--red)!important}
-#page-checklist-ql.ns18 .chkql-vd-ch{color:var(--ink)!important}
-#page-checklist-ql.ns18 .chkql-vd-muc{color:var(--ink-2)!important}
-#page-checklist-ql.ns18 .chkql-vd-muc b{color:var(--ink)!important}
-#page-checklist-ql.ns18 .chkql-vd-mota{background:var(--bg)!important;color:var(--ink-2)!important}
-#page-checklist-ql.ns18 .chkql-vd-meta{color:var(--ink-3)!important}
-#page-checklist-ql.ns18 .chkql-vd-xuly{background:var(--grad)!important;border:none!important;color:#fff!important;box-shadow:var(--glow)!important;border-radius:8px!important;font-weight:600}
-#page-checklist-ql.ns18 .chkql-vd-done-tag{color:var(--green)!important}
-
-/* Thống kê (top cửa hàng nhiều sự cố) */
-#page-checklist-ql.ns18 .chkql-tk-card{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
-#page-checklist-ql.ns18 .chkql-tk-title{color:var(--ink)!important}
-#page-checklist-ql.ns18 .chkql-tk-rank{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
-#page-checklist-ql.ns18 .chkql-tk-name{color:var(--ink)!important}
-#page-checklist-ql.ns18 .chkql-tk-bar-wrap{background:var(--track)!important}
-#page-checklist-ql.ns18 .chkql-tk-bar{background:var(--grad)!important}
-#page-checklist-ql.ns18 .chkql-tk-num{color:var(--magenta)!important}
-#page-checklist-ql.ns18 .ns-empty{color:var(--ink-2)}
-
-@media (min-width:900px){
-  #page-checklist-ql.ns18 .chkql-stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important;gap:12px}
-  #page-checklist-ql.ns18 .chkql-stat-val{font-size:30px!important}
-  #page-checklist-ql.ns18 #chkql-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
-}
-
-/* ══════════════════════════════════════════════════════════
    E. ĐIỆN THOẠI (<=560px) — KPI xuống ít cột, số nhỏ lại cho vừa
    (legacy để 5-6 cột trên phone → chật; số v18 lớn hơn nên cần thu)
    ══════════════════════════════════════════════════════════ */
@@ -401,8 +342,7 @@ body.ns18-shell .bh-modal .bh-chip{background:var(--teal-tint)!important;color:v
   #page-banhang.ns18 .bh-ql-stat .n,
   #page-banhang.ns18 .bh-stat-num{font-size:22px!important}
   #page-dashboard.ns18 .dash-kpi-val{font-size:23px!important}
-  #page-checklist-ql.ns18 .chkql-stats{grid-template-columns:repeat(2,1fr)!important}
-  #page-checklist-ql.ns18 .chkql-stat-val{font-size:24px!important}
+
 }
 
 /* [v18.09] Chương trình KM: hủy clamp max-width:600px của 04-responsive trên desktop

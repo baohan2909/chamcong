@@ -7,7 +7,7 @@
    - Lớp phủ dựng bằng style inline → JS/HTML gắn class .ns-hop-phu (hộp = thẻ div con đầu tiên),
      .ns-hop-keo (thanh kéo), .ns-hop-x (nút đóng; .ns-hop-x-toi = nút trên nền tối), .ns-hop-tieu (tiêu đề),
      .ns-hop-phu-rong (bảng nhiều cột). Inline style phải thắng → dùng !important.
-   - Lớp phủ đã có class riêng (Bàn giao, Bản tin AI, Kiểm soát bổ sung, Livestream, Đơn hàng) → bám thẳng class.
+   - Lớp phủ đã có class riêng (Bàn giao, Bản tin AI, Kiểm soát bổ sung, Đơn hàng) → bám thẳng class.
    GIỮ NGUYÊN (ngoại lệ): lớp phủ dạng "trang" full màn có hero (Điểm hệ thống, Giám sát TC, Sự vụ khu vực,
    Mục kiểm tra bàn giao, Soạn hướng dẫn, menu con hub), Bảng xếp hạng (bảng đen full chiều cao), phiếu lương
    (tn-apv: tiêu đề trắng nằm trên nền phủ), camera / máy quét / cắt ảnh đại diện, bộ xem ảnh, bảng chọn, hộp lỗi.
@@ -16,7 +16,7 @@
 
 /* ─── Nhóm hộp bám class sẵn có ─── */
 /* lớp phủ */
-/* .bgql-modal-bg · .ai-digest-modal-bg · .ns18 .bsk-ov · .lsc-modal-ov · .dh-ql-detail · .dh-qr-overlay · .dh-sepay-ov · .bgql-svd-backdrop */
+/* .bgql-modal-bg · .ai-digest-modal-bg · .ns18 .bsk-ov · .dh-ql-detail · .dh-qr-overlay · .dh-sepay-ov · .bgql-svd-backdrop */
 
 @media (max-width:899px){
   /* — lớp phủ inline — */
@@ -24,12 +24,12 @@
   .ns-hop-phu:not(#_) > div:first-of-type{width:100%!important;max-width:none!important;max-height:90vh!important;margin:0!important;border-radius:20px 20px 0 0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;border-bottom:env(safe-area-inset-bottom,0px) solid #fff!important;box-shadow:0 -10px 40px rgba(20,33,58,.22)!important;animation:nsTpLen .22s ease}
 
   /* — lớp phủ có class — */
-  .bgql-modal-bg:not(#_),.ai-digest-modal-bg:not(#_),.lsc-modal-ov:not(#_),.dh-ql-detail:not(#_),.dh-qr-overlay:not(#_),.dh-sepay-ov:not(#_){align-items:flex-end;justify-content:center;padding:0;background:rgba(15,23,42,.48)}
+  .bgql-modal-bg:not(#_),.ai-digest-modal-bg:not(#_),.dh-ql-detail:not(#_),.dh-qr-overlay:not(#_),.dh-sepay-ov:not(#_){align-items:flex-end;justify-content:center;padding:0;background:rgba(15,23,42,.48)}
   .ns18 .bsk-ov:not(#_){align-items:flex-end;padding:0;background:rgba(15,23,42,.48)}
   .bgql-svd-backdrop:not(#_){background:rgba(15,23,42,.48)}
-  .bgql-modal:not(#_),.ai-digest-modal:not(#_),.ns18 .bsk-modal:not(#_),.lsc-modal:not(#_),.dh-det-card:not(#_),.dh-qr-card:not(#_),.dh-sepay-card:not(#_),.bgql-svd-sheet:not(#_){width:100%;max-width:none;max-height:90vh;margin:0;border-radius:20px 20px 0 0;border-bottom:env(safe-area-inset-bottom,0px) solid #fff}
-  .ns18 .bsk-modal:not(#_),.lsc-modal:not(#_){border-bottom-color:var(--bg,#F7F5F1)}
-  .lsc-modal-hero:not(#_){border-radius:20px 20px 0 0}
+  .bgql-modal:not(#_),.ai-digest-modal:not(#_),.ns18 .bsk-modal:not(#_),.dh-det-card:not(#_),.dh-qr-card:not(#_),.dh-sepay-card:not(#_),.bgql-svd-sheet:not(#_){width:100%;max-width:none;max-height:90vh;margin:0;border-radius:20px 20px 0 0;border-bottom:env(safe-area-inset-bottom,0px) solid #fff}
+  .ns18 .bsk-modal:not(#_){border-bottom-color:var(--bg,#F7F5F1)}
+
   .dh-qr-card:not(#_),.dh-sepay-card:not(#_){padding-bottom:22px}
   /* Bàn giao "Chi tiết biên bản" (trước full màn) → khuôn chung */
   .bgdetail-bg:not(#_){align-items:flex-end}
@@ -46,12 +46,12 @@
   .ns-hop-keo:not(#_){display:none!important}
 
   /* — lớp phủ có class — */
-  .bgql-modal-bg:not(#_),.ai-digest-modal-bg:not(#_),.lsc-modal-ov:not(#_),.dh-ql-detail:not(#_),.dh-qr-overlay:not(#_),.dh-sepay-ov:not(#_){align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.48)}
+  .bgql-modal-bg:not(#_),.ai-digest-modal-bg:not(#_),.dh-ql-detail:not(#_),.dh-qr-overlay:not(#_),.dh-sepay-ov:not(#_){align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.48)}
   .ns18 .bsk-ov:not(#_){align-items:center;padding:24px;background:rgba(15,23,42,.48)}
   .bgql-svd-modal:not(#_){align-items:center;padding:24px}
   .bgql-svd-backdrop:not(#_){background:rgba(15,23,42,.48)}
-  .bgql-modal:not(#_),.ai-digest-modal:not(#_),.ns18 .bsk-modal:not(#_),.lsc-modal:not(#_),.dh-det-card:not(#_),.dh-qr-card:not(#_),.dh-sepay-card:not(#_),.bgql-svd-sheet:not(#_){width:100%;max-width:560px;max-height:calc(100vh - 48px);margin:auto;border-radius:16px;box-shadow:0 24px 60px rgba(20,33,58,.28)}
-  .lsc-modal-hero:not(#_){border-radius:16px 16px 0 0}
+  .bgql-modal:not(#_),.ai-digest-modal:not(#_),.ns18 .bsk-modal:not(#_),.dh-det-card:not(#_),.dh-qr-card:not(#_),.dh-sepay-card:not(#_),.bgql-svd-sheet:not(#_){width:100%;max-width:560px;max-height:calc(100vh - 48px);margin:auto;border-radius:16px;box-shadow:0 24px 60px rgba(20,33,58,.28)}
+
   .ns18 .dh-det-card:not(#_){border-radius:16px!important}
   .bgql-svd-handle:not(#_){display:none}
   .bgql-modal-bg .bgql-modal-head:not(#_){padding-top:16px;border-radius:16px 16px 0 0}
@@ -71,8 +71,8 @@
 .ns-hop-x:not(#_):hover,.bgql-modal-x:not(#_):hover,.ai-digest-x:not(#_):hover,.dh-det-close:not(#_):hover,.bgql-svd-close:not(#_):hover{background:#E6ECEE!important;color:#14213A!important}
 .ns-hop-x:not(#_):focus-visible,.bgql-modal-x:not(#_):focus-visible,.ai-digest-x:not(#_):focus-visible{outline:2px solid var(--td-sang,#3FB6A8);outline-offset:2px}
 /* nút đóng trên đầu hộp nền tối/dải màu: kính mờ trắng */
-.ns-hop-x.ns-hop-x-toi:not(#_),.ns18 .bsk-mx:not(#_),.lsc-modal-x:not(#_){width:36px!important;height:36px!important;border-radius:50%!important;background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important}
-.ns-hop-x.ns-hop-x-toi:not(#_):hover,.ns18 .bsk-mx:not(#_):hover,.lsc-modal-x:not(#_):hover{background:rgba(255,255,255,.3)!important}
+.ns-hop-x.ns-hop-x-toi:not(#_),.ns18 .bsk-mx:not(#_){width:36px!important;height:36px!important;border-radius:50%!important;background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important}
+.ns-hop-x.ns-hop-x-toi:not(#_):hover,.ns18 .bsk-mx:not(#_):hover{background:rgba(255,255,255,.3)!important}
 /* đơn hàng: đầu hộp nền tối cũ đã chuyển trắng (dh-det-card trắng) → nút sáng như trên */
 
 /* ─── Tiêu đề ─── */

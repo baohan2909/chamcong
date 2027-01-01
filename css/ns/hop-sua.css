@@ -1,0 +1,31 @@
+/* css/ns/hop-sua.css — [v19] theo QUY_TAC_GIAO_DIEN.md
+   Danh sách nhân sự trong #ns-list (js/core/02-system.js → renderNhanSu): .nsn-* */
+@layer ns{
+/* ───── 1. Danh sách nhân sự ───── */
+#ns-list{transition:opacity .16s ease}
+#ns-list.nsn-tai{opacity:.5!important;pointer-events:none}
+.nsn-kv > i{margin-left:auto!important;font-style:normal!important;font-size:12.5px!important;font-weight:400!important;color:var(--chu-3)!important;white-space:nowrap}
+.ns-group-sep + .nsn-nv{border-top:1px solid var(--vien)!important}
+.nsn-nv + .ns-group-sep{border-top:1px solid var(--vien)!important}
+.nsn-nv em{white-space:nowrap;font-style:normal!important;font-size:12.5px!important;font-weight:600!important;color:var(--loi)!important}
+#ns-list .ns-avatar{flex:none!important}
+.nsn-loat{margin:0!important;padding:14px var(--dem)!important}
+.nsn-cb{display:flex!important;flex-direction:column!important;gap:10px!important;padding:14px var(--dem)!important}
+.nsn-cb + .nsn-cb,.nsn-loat + .nsn-cb{border-top:1px solid var(--vien)!important}
+.nsn-cb-dau{display:flex!important;align-items:flex-start!important;gap:12px!important}
+.nsn-cb-than{padding-left:52px!important}
+.nsn-cb-loai{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:2px 10px!important;font-size:13px!important;line-height:20px!important;color:var(--chu-3)!important}
+.nsn-cb-loai > b{font-size:14px!important;font-weight:600!important;color:var(--chu)!important}
+.nsn-cb-loai > i{padding:0 8px!important;border-radius:6px!important;background:var(--cho-nen)!important;color:var(--cho)!important;font-style:normal!important;font-size:12px!important;font-weight:600!important;white-space:nowrap}
+.nsn-cb-than p{margin:3px 0 0!important;font-size:13px!important;line-height:19px!important;color:var(--chu-2)!important;overflow-wrap:anywhere}
+.nsn-cb-than p b{font-weight:600!important;color:var(--chu)!important}
+#ns-list .nsn-cb-nut{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:8px!important;margin:0!important}
+@media (min-width:900px){
+  #ns-list > .nsh-trong{grid-column:1/-1!important;background:var(--mat)!important;border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important}
+  #ns-list > .nsn-loat{grid-column:1/-1!important;padding:0!important;justify-content:flex-start!important}
+  #ns-list > :is(.nsn-nv,.nsn-cb){border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important;background:var(--mat)!important;box-shadow:var(--bong)!important}
+  #ns-list > .nsn-nv{padding:12px 16px!important}
+  #ns-list > .nsn-kv{border:0!important}.nsn-kv > i{margin-left:0!important;font-size:13px!important}
+  #ns-list .nsn-cb-nut{margin-top:auto!important}
+}
+}
