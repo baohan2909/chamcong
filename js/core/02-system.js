@@ -781,7 +781,7 @@ const HUB_GROUPS = {
 //   Dưới restrictive VẪN theo vai trò (không đòi phân riêng) → không khóa nhầm chức năng thiết yếu
 //   (vd NV cấu hình thiếu → mất nút chấm công). GIỮ ĐỒNG BỘ với gd:true trong js/admin/07-phanquyen.js.
 var PQ_GD_QUYEN = ['chamcong.tu_cham','giocong.xem_minh','lichca.xem_minh','donnghi.tao','chuongtrinh.xem',
-                   'giaodien.dung','phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
+                   'phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
                    'huongdan.xem',    // [v18.170]
                    'hinhanh.gui',     // [v18.232]
                    'chiase.gui',      // [v18.252]
@@ -1300,35 +1300,13 @@ async function taiDiemTaiKhoan(){
     const soTru = sk.filter(e=>!e.da_mien).length;
     const _lo = (l)=>({QUEN_RA:'Quên ra ca',QUEN_VAO:'Quên vào ca',THIEU_LICH:'Thiếu lịch',THIEU_ANH:'Thiếu ảnh',THIEU_BANGIAO:'Thiếu bàn giao',BO_SUNG:'Bổ sung ca'}[l]||l);
     const _ng = (s)=>{ if(!s)return''; const p=String(s).substring(0,10).split('-'); return p.length===3?(p[2]+'/'+p[1]):s; };
-    let listHtml;
-    if(!sk.length){
-      listHtml = '<div style="text-align:center;color:rgba(255,255,255,.85);font-size:12.5px;padding:12px 8px 4px">Tháng này chưa bị trừ điểm nào — giữ vững nhé!</div>';
-    } else {
-      listHtml = sk.map(e=>{
-        const off = e.da_mien;
-        return '<div style="display:flex;align-items:center;gap:9px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.16)">'
-          + '<div style="flex:none;width:7px;height:7px;border-radius:50%;background:'+(off?'rgba(255,255,255,.4)':'#fff')+'"></div>'
-          + '<div style="flex:1;min-width:0;'+(off?'opacity:.55':'')+'">'
-          +   '<div style="font-size:13px;font-weight:600;color:#fff;'+(off?'text-decoration:line-through':'')+'">'+escHtml(_lo(e.loai))+'</div>'
-          +   '<div style="font-size:11px;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escHtml(_ng(e.ngay))+' · '+escHtml(e.mo_ta||'')+'</div>'
-          + '</div>'
-          + (off ? '<div style="flex:none;font-size:10px;font-weight:600;color:rgba(255,255,255,.85);background:rgba(255,255,255,.18);padding:3px 8px;border-radius:99px">đã bỏ</div>'
-                 : '<div style="flex:none;font-size:13px;font-weight:800;color:#fff">−1</div>')
-          + '</div>';
-      }).join('');
-    }
-    wrap.innerHTML = '<div class="tk-diem-card" style="margin:0 14px 14px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#FB923C 0%,#F97316 45%,#C2410C 100%);box-shadow:0 12px 30px -12px rgba(234,88,12,.55)">'
-      + '<div style="padding:16px 16px 12px;display:flex;align-items:center;gap:14px">'
-      +   '<div style="flex:none;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);border:2.5px solid rgba(255,255,255,.45);display:flex;flex-direction:column;align-items:center;justify-content:center">'
-      +     '<div style="font-size:28px;font-weight:800;color:#fff;line-height:1">'+diem+'</div><div style="font-size:9px;color:rgba(255,255,255,.8);font-weight:600">/ 10</div>'
-      +   '</div>'
-      +   '<div style="flex:1;min-width:0">'
-      +     '<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.85)">ĐIỂM PHONG ĐỘ THÁNG NÀY</div>'
-      +     '<div style="font-size:15px;font-weight:800;color:#fff;margin-top:2px">'+(soTru? ('Bị trừ '+soTru+' điểm') : 'Chưa bị trừ điểm')+'</div>'
-      +   '</div>'
-      + '</div>'
-      + '<div style="background:rgba(0,0,0,.10);padding:6px 16px 14px">'+listHtml+'</div>'
-      + '</div>';
+    const listHtml = !sk.length
+      ? '<div class="tk-diem-khong">Tháng này chưa bị trừ điểm nào — giữ vững nhé!</div>'
+      : sk.map(e=>'<div class="tk-diem-dong'+(e.da_mien?' mien':'')+'"><span class="nsh-dong-chu"><b>'+escHtml(_lo(e.loai))+'</b><span>'+escHtml(_ng(e.ngay))+' · '+escHtml(e.mo_ta||'')+'</span></span>'
+          + (e.da_mien ? '<span class="nsh-nhan-tt mo">đã bỏ</span>' : '<b class="tk-diem-tru">−1</b>') + '</div>').join('');
+    wrap.innerHTML = '<div class="nsh-the tk-diem"><div class="tk-diem-dau"><div class="tk-diem-so"><b>'+diem+'</b><small>/ 10</small></div>'
+      + '<div class="nsh-dong-chu"><span>Điểm phong độ tháng này</span><b>'+(soTru? ('Bị trừ '+soTru+' điểm') : 'Chưa bị trừ điểm')+'</b></div></div>'
+      + listHtml + '</div>';
   }catch(e){ wrap.innerHTML=''; }
 }
 window.taiDiemTaiKhoan = taiDiemTaiKhoan;
@@ -1480,13 +1458,8 @@ function khoiDongApp(){
       if (!data) return;
       const lbl = document.getElementById('menu-face-status');
       if (lbl) {
-        if (data.completed) {
-          lbl.textContent = '✓ Đã đăng ký';
-          lbl.style.color = '#0F6E56';
-        } else {
-          lbl.textContent = 'Chưa đăng ký';
-          lbl.style.color = '#EF4444';
-        }
+        lbl.textContent = data.completed ? 'Đã đăng ký' : 'Chưa đăng ký';
+        lbl.className = data.completed ? 'chu-dat' : 'chu-loi';
       }
     });
   } catch (e) {}
@@ -1610,7 +1583,7 @@ function khoiDongApp(){
     if (mBHQl) mBHQl.style.display='';
     // QLBH không duyệt, không quản lý lịch ca → KHÔNG hiện menu-duyetyc, menu-lichca-ql
     // Dashboard vẫn hiện để xem tổng quan
-    document.getElementById('menu-dashboard').style.display='';
+    { const mDB=document.getElementById('menu-dashboard'); if(mDB) mDB.style.display=''; }   // [v19] mục cũ ở trang Tài khoản đã gỡ
     // Mặc định mở tab Bán hàng (giám sát)
     setTimeout(()=>{ try{ goToPage('banhang'); }catch(e){} }, 100);
   }
@@ -3546,19 +3519,33 @@ function renderTaiKhoan(){
   _renderAvatarUI(SESSION.avatarUrl, init);
   
   document.getElementById('acc-name').textContent=SESSION.ten;
-  document.getElementById('acc-ma').textContent=SESSION.ma+' · '+SESSION.cuaHangTen;
-  const vt=SESSION.vaiTro;
-  if(vt==='QLNS'||vt==='ADMIN'){
-    const el=document.getElementById('acc-vaitro');
-    el.textContent=vt==='ADMIN'?'Admin':'Quản lý nhân sự';
-    el.style.display='inline-block';
-  }
+  document.getElementById('acc-ma').textContent=[SESSION.ma,SESSION.cuaHangTen===SESSION.ten?'':SESSION.cuaHangTen].filter(Boolean).join(' · ');
+  const vt=String(SESSION.vaiTro||'');
+  const elVt=document.getElementById('acc-vaitro');
+  elVt.textContent=vt==='ADMIN'?'Admin':vt==='QLNS'?'Quản lý nhân sự':vt.indexOf('QLBH')===0?'Quản lý bán hàng':vt==='CUA_HANG'?'Cửa hàng':vt==='CTV'?'Cộng tác viên':'Nhân viên';
+  elVt.style.display='';
+  _tkLocLoiVao();
 
   // [v16.95] Thẻ tải ứng dụng
   if (typeof tkRefreshInstallCard === 'function') tkRefreshInstallCard();
   if (typeof tbdVeTaiKhoan === 'function') tbdVeTaiKhoan();   // [v18.260] công tắc thông báo đẩy
   // [v17.67] Thẻ điểm phong độ + lịch sử trừ
   if (typeof taiDiemTaiKhoan === 'function') taiDiemTaiKhoan();
+}
+
+// [v19] "Lối vào khác": chỉ giữ mục KHÔNG có trong menu của người này (data-tk-menu = tên mục menu tương ứng, cách nhau |)
+function _tkLocLoiVao(){
+  const fe=document.getElementById('menu-face-enroll'); if(fe) fe.hidden=SESSION.vaiTro==='CUA_HANG';   // tài khoản cửa hàng không dùng khuôn mặt
+  const sec=document.getElementById('tk-loi-vao'); if(!sec) return;
+  const co=[]; try{ Object.keys(HUB_GROUPS).forEach(k=>HUB_GROUPS[k].items.forEach(it=>{ if(_hubItemVisible(it)) co.push(it.label); })); }catch(e){}
+  let con=0;
+  sec.querySelectorAll('.nsh-dong').forEach(d=>{
+    const trung=(d.getAttribute('data-tk-menu')||'').split('|').some(t=>t && co.indexOf(t)!==-1);
+    const boVai=(d.getAttribute('data-tk-tru')||'')===SESSION.vaiTro;
+    d.hidden=trung||boVai;
+    if(!d.hidden && d.style.display!=='none') con++;
+  });
+  sec.hidden=!con;
 }
 
 // [v16.95] ─── Thẻ tải ứng dụng (PWA install) ───
@@ -3568,30 +3555,14 @@ function tkRefreshInstallCard() {
   if (!card) return;
   const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-  const ico = (path) => '<div class="tk-ico" style="flex-shrink:0;width:38px;height:38px;border-radius:10px;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></div>';
-  const dlIcon = ico('<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><rect x="4" y="18" width="16" height="3" rx="1"/>');
+  const dong = (path, ten, mo, nut) => '<div class="nsh-dong"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></span>'
+    + '<span class="nsh-dong-chu"><b>' + ten + '</b><span>' + mo + '</span></span>' + (nut || '') + '</div>';
+  const P_TAI = '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/>';
   let inner;
-  if (standalone) {
-    inner = '<div style="display:flex;align-items:center;gap:12px">' +
-      ico('<polyline points="20 6 9 17 4 12"/>') +
-      '<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:600;color:#0F172A">Đã cài đặt ứng dụng</div>' +
-      '<div style="font-size:12px;color:#94A3B8;margin-top:2px">Bạn đang dùng bản đã cài trên thiết bị này</div></div></div>';
-  } else if (window._pwaCanInstall) {
-    inner = '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">' +
-      '<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">' + dlIcon +
-      '<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:600;color:#0F172A">Tải ứng dụng về máy</div>' +
-      '<div style="font-size:12px;color:#94A3B8;margin-top:2px">Cài Chấm công thành ứng dụng riêng trên máy</div></div></div>' +
-      '<button onclick="tkInstallApp()" class="tk-inst-btn" style="flex-shrink:0;background:var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56));color:#fff;border:none;padding:9px 16px;border-radius:9px;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit">Cài đặt</button></div>';
-  } else if (isIOS) {
-    inner = '<div style="display:flex;align-items:flex-start;gap:12px">' +
-      ico('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>') +
-      '<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:600;color:#0F172A">Thêm vào màn hình chính</div>' +
-      '<div style="font-size:12px;color:#64748B;margin-top:3px;line-height:1.5">Mở bằng Safari, bấm nút Chia sẻ ở thanh dưới, rồi chọn "Thêm vào MH chính".</div></div></div>';
-  } else {
-    inner = '<div style="display:flex;align-items:flex-start;gap:12px">' + dlIcon +
-      '<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:600;color:#0F172A">Tải ứng dụng về máy</div>' +
-      '<div style="font-size:12px;color:#64748B;margin-top:3px;line-height:1.5">Trên Chrome/Edge ở máy tính: mở menu <b>⋮</b> góc phải trên → chọn <b>"Cài đặt Chấm công…"</b> (hoặc bấm biểu tượng cài đặt ở thanh địa chỉ).</div></div></div>';
-  }
+  if (standalone) inner = dong('<polyline points="20 6 9 17 4 12"/>', 'Đã cài đặt ứng dụng', 'Bạn đang dùng bản đã cài trên thiết bị này');
+  else if (window._pwaCanInstall) inner = dong(P_TAI, 'Tải ứng dụng về máy', 'Cài Chấm công thành ứng dụng riêng trên máy', '<button type="button" onclick="tkInstallApp()" class="nsh-nut nho tk-inst-btn">Cài đặt</button>');
+  else if (isIOS) inner = dong('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>', 'Thêm vào màn hình chính', 'Mở bằng Safari, bấm nút Chia sẻ ở thanh dưới, rồi chọn "Thêm vào MH chính".');
+  else inner = dong(P_TAI, 'Tải ứng dụng về máy', 'Trên Chrome/Edge ở máy tính: mở menu <b>⋮</b> góc phải trên → chọn <b>"Cài đặt Chấm công…"</b> (hoặc bấm biểu tượng cài đặt ở thanh địa chỉ).');
   card.innerHTML = inner;
   if (wrap) wrap.style.display = '';
 }
@@ -4077,7 +4048,7 @@ async function xoaAvatar() {
 function openPwModal(){
   ['pw-cu','pw-moi','pw-xn'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('pw-msg').style.display='none';
-  const btn=document.getElementById('pw-btn');btn.disabled=false;btn.textContent='XÁC NHẬN ĐỔI MẬT KHẨU';
+  const btn=document.getElementById('pw-btn');btn.disabled=false;btn.textContent='Xác nhận đổi mật khẩu';
   document.getElementById('pw-modal').classList.add('show');
 }
 function closePwModal(){document.getElementById('pw-modal').classList.remove('show');}
@@ -4096,7 +4067,7 @@ function doDoiMatKhau(){
     p_new_password: moi,
     p_vai_tro: SESSION.vaiTro || ''
   }).then(({ data: res, error }) => {
-    btn.disabled=false;btn.textContent='XÁC NHẬN ĐỔI MẬT KHẨU';
+    btn.disabled=false;btn.textContent='Xác nhận đổi mật khẩu';
     if(error){showPwMsg(error.message || 'Lỗi máy chủ','err');return;}
     if(!res || !res.success){showPwMsg((res && res.error) || 'Đổi mật khẩu thất bại','err');return;}
     showPwMsg('✓ Đổi mật khẩu thành công!','ok');
@@ -4104,7 +4075,7 @@ function doDoiMatKhau(){
     try{ localStorage.setItem('session_cc',JSON.stringify(SESSION)); }catch(e){}
     document.getElementById('banner-pw').style.display='none';
     setTimeout(closePwModal,2000);
-  }).catch(()=>{btn.disabled=false;btn.textContent='XÁC NHẬN ĐỔI MẬT KHẨU';showPwMsg('Lỗi kết nối.','err');});
+  }).catch(()=>{btn.disabled=false;btn.textContent='Xác nhận đổi mật khẩu';showPwMsg('Lỗi kết nối.','err');});
 }
 function showPwMsg(msg,type){const el=document.getElementById('pw-msg');el.textContent=msg;el.className='pw-msg '+(type==='ok'?'pw-ok':'pw-err');el.style.display='block';}
 
@@ -5237,16 +5208,23 @@ function showToast(msg,type){
   // v18 (body.ns18-shell): BỎ toast BÁO THÀNH CÔNG/thông tin ('ok') ở đáy màn hình
   // (hành động đã hiện kết quả trực quan trên trang). GIỮ toast LỖI để không nuốt lỗi.
   try { if (document.body.classList.contains('ns18-shell') && (type === 'ok' || type === 'info' || type == null)) return; } catch (e) {}
-  let t=document.getElementById('_toast');
-  if(!t){
-    t=document.createElement('div');t.id='_toast';
-    t.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;z-index:99999;max-width:320px;text-align:center;transition:opacity .3s;white-space:pre-line;box-shadow:0 4px 16px rgba(0,0,0,.18);pointer-events:none';
-    document.body.appendChild(t);
-  }
-  t.style.background=type==='ok'?'var(--green)':'var(--red)';
-  t.style.color='white';t.style.opacity='1';t.textContent=msg;
-  clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity='0';},3500);
+  nsToast(msg,type);
 }
+// [v19] Thông báo nhỏ dùng chung (mọi loại). type: ok|success · info · warn · err|error. Không có chữ → ẩn hẳn (không để bóng).
+function nsToast(msg,type){
+  let t=document.getElementById('_toast');
+  const chu=String(msg==null?'':msg).replace(/^[\s✓✔⚠❌✗]+\uFE0F?\s*/,'').trim();
+  if(!chu){ if(t) t.classList.remove('mo'); return; }
+  if(!t){ t=document.createElement('div');t.id='_toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t); }
+  const loai=(type==='ok'||type==='success')?'dat':type==='info'?'tin':type==='warn'?'cho':'loi';
+  const ic={dat:'<circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',tin:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',cho:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',loi:'<circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>'}[loai];
+  t.className='nsh-toast '+loai;
+  t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg><span></span>';
+  t.lastChild.textContent=chu;
+  void t.offsetWidth; t.classList.add('mo');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('mo'),3500);
+}
+window.nsToast=nsToast;
 
 // [v10 FIX #7] Busy overlay: chặn UI trong lúc xử lý, hiện spinner + text
 function _showBusy(txt){
