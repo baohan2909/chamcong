@@ -2862,7 +2862,7 @@ html.dang-mo #ns-cho{display:flex}
           Lịch sử
         </button>
         <div class="nvai-mb-ttl" id="nvai-mb-ttl">Cuộc hội thoại mới</div>
-        <button class="nvai-mb-btn" onclick="nvaiNewChat()" title="Cuộc mới">
+        <button class="nvai-mb-btn" onclick="nvaiNewChat()" title="Cuộc mới" aria-label="Cuộc hội thoại mới">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
       </div>
@@ -2872,7 +2872,7 @@ html.dang-mo #ns-cho{display:flex}
           Cuộc hội thoại mới
         </button>
         <div class="nvai-sec-ttl">Lịch sử</div>
-        <div id="nvai-session-list"><div class="ns-empty" style="font-size:11.5px">⏳</div></div>
+        <div id="nvai-session-list"><div class="nvai-rong">Đang tải…</div></div>
       </div>
       <div class="nvai-main" id="nvai-main">
         <div id="nvai-msg-list" class="nvai-msg-list">
@@ -2889,7 +2889,7 @@ html.dang-mo #ns-cho{display:flex}
         </div>
         <div class="nvai-input-bar">
           <textarea id="nvai-input" class="nvai-input" placeholder="Hỏi gì cũng được..." rows="1" onkeydown="nvaiOnKey(event)" oninput="nvaiAutoResize(this)"></textarea>
-          <button class="nvai-send-btn" id="nvai-send-btn" onclick="nvaiSendMessage()">
+          <button class="nvai-send-btn" id="nvai-send-btn" onclick="nvaiSendMessage()" aria-label="Gửi">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
           </button>
         </div>
