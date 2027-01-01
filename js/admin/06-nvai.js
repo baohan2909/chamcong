@@ -53,8 +53,13 @@ window.nvaiPageInit = async function(){
     if (!page) return;
     const vv = window.visualViewport;
     const vh = vv ? vv.height : window.innerHeight;
-    page.style.height = Math.max(220, Math.round(vh)) + 'px';
-    page.style.top = (vv ? Math.round(vv.offsetTop) : 0) + 'px';
+    // [v19] đầu app + băng tên trang như mọi trang; bàn phím mở thì khung chat phủ lên đầu app cho rộng chỗ
+    const go = vh < window.innerHeight * 0.78 || vh < window.screen.height * 0.6;
+    document.body.classList.toggle('nvai-go', go);
+    const mh = document.getElementById('main-header');
+    const dau = (!go && mh) ? mh.offsetHeight : 0;
+    page.style.height = Math.max(220, Math.round(vh) - dau) + 'px';
+    page.style.top = ((vv ? Math.round(vv.offsetTop) : 0) + dau) + 'px';
   };
   window._nvaiVVFit = _vvFit;
   if (window.visualViewport) {
@@ -71,7 +76,7 @@ window.nvaiPageInit = async function(){
 
 // Hook khi rời page nvai → show FAB + bottom-nav lại
 window.nvaiPageLeave = function(){
-  document.body.classList.remove('nvai-active');
+  document.body.classList.remove('nvai-active', 'nvai-go');
   if (window._nvaiVVFit && window.visualViewport) {
     window.visualViewport.removeEventListener('resize', window._nvaiVVFit);
     window.visualViewport.removeEventListener('scroll', window._nvaiVVFit);
@@ -82,7 +87,7 @@ window.nvaiPageLeave = function(){
   if (typeof _nvaiStreamTimer !== 'undefined' && _nvaiStreamTimer) { clearTimeout(_nvaiStreamTimer); _nvaiStreamTimer = null; }
   // [v13.62] Chỉ hiện lại bottom-nav nếu trang hiện tại KHÔNG thuộc nhóm ẩn nav
   // (home + các page đơn hàng có header riêng, ẩn nav để bàn phím không đẩy thanh nav).
-  const _hideNav = ['home','donhang','donhang-nhan','donhang-ql'];
+  const _hideNav = ['home'];
   const _cur = (typeof currentPage !== 'undefined') ? currentPage : '';
   const nav = document.querySelector('.bottom-nav');
   if (nav && _hideNav.indexOf(_cur) === -1) nav.style.display = '';

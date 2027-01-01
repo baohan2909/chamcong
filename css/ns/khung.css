@@ -69,14 +69,15 @@
 .hub-ngay{margin:5px 0 0!important;font-size:14px!important;line-height:20px!important;color:rgba(255,255,255,.76)!important}
 @media (max-width:899px){
   /* đầu trang + lời chào = MỘT khối navy tràn viền, thẻ trồi lên trên khối */
-  #page-home.ns18 .hub-topbar{position:sticky!important;top:0!important;z-index:6!important;margin:-14px calc(-1*var(--le)) 0!important;padding:calc(10px + env(safe-area-inset-top)) var(--le) 10px!important;border:0!important;background:var(--vong) right -150px bottom -279px/470px 470px no-repeat #0A1B3A!important;box-shadow:none!important}
+  #page-home.ns18 .hub-topbar{position:sticky!important;top:0!important;z-index:6!important;margin:-14px calc(-1*var(--le)) 0!important;padding:calc(10px + env(safe-area-inset-top)) var(--le) 10px!important;border:0!important;background:var(--vong-goc) right -64px bottom -64px/128px 128px no-repeat #0A1B3A!important;box-shadow:none!important}
   #page-home.ns18 .hub-uname{color:#fff!important}
   #page-home.ns18 .hub-urole{color:rgba(255,255,255,.72)!important}
   #page-home.ns18 .hub-avatar{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}
   #page-home.ns18 .hub-bell{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}
   #page-home.ns18 .hub-bell svg{stroke:#fff!important}
   #page-home.ns18 .hub-head{margin:-1px calc(-1*var(--le)) 0!important;padding:18px var(--le) 62px!important;border-radius:0 0 26px 26px!important;box-shadow:0 10px 28px rgba(10,27,58,.2)!important;
-    background-image:var(--vong),radial-gradient(110% 120% at 98% 116%,rgba(72,132,206,.78) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important;background-size:470px 470px,auto,auto!important;background-position:right -150px top -190px,0 0,0 0!important}
+    background-image:var(--vong-goc),radial-gradient(110% 120% at 98% 116%,rgba(72,132,206,.78) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important;background-size:128px 128px,auto,auto!important;background-position:right -64px top -64px,0 0,0 0!important}
+  #page-home.ns18 .hub-head > *{max-width:calc(100vw - 82px)!important}
   .hub-luoi{position:relative!important;z-index:1!important;margin-top:-38px!important}
 }
 #page-home.ns18 .hub-head::before,#page-home.ns18 .hub-head::after{display:none!important}
@@ -144,9 +145,8 @@
 #hub-submenu-overlay .nsh-hop-than{padding:0 0 calc(8px + env(safe-area-inset-bottom))!important}
 #hub-submenu-overlay .nsh-dong{font-family:inherit!important;padding:11px 18px!important}
 
-/* ───── DẢI TAB THEO VAI (Quản lý / Của tôi) ───── */
+/* ───── DẢI TAB THEO VAI trong hộp nổi (Khuôn mặt); trong trang là công tắc .ns-vai ở băng đầu (css/50) ───── */
 .ns-tabs-vai .nsh-tab{flex:1 1 0!important;font-family:inherit!important}
-@media (min-width:900px){.page .ns-tabs-vai{width:fit-content!important;max-width:100%!important}.page .ns-tabs-vai .nsh-tab{flex:none!important;min-width:132px!important}}
 .ns-fa-sheet > .ns-tabs-vai{flex:none!important;margin:12px 0!important}
 
 /* ───── THANH BÊN (máy tính) — navy đậm ───── */
@@ -215,9 +215,6 @@
 
 /* ───── ĐẦU TRANG (điện thoại) — liền khối navy với băng tên trang ───── */
 @media (max-width:899px){
-  /* vòng cung chạy liền từ thanh đầu xuống băng (#main-app: đủ độ cụ thể thắng luật băng chung có #page-huongdan trong :is) */
-  #main-app .page.ns18.active > :is(.nsh-dau,.cc-hero-page):first-child{margin:-14px calc(-1*var(--le)) 18px!important;padding:12px var(--le) 26px!important;border-radius:0 0 26px 26px!important;box-shadow:0 10px 28px rgba(10,27,58,.2)!important;background-color:#0A1B3A!important;background-image:var(--vong),radial-gradient(110% 130% at 98% 118%,rgba(72,132,206,.75) 0%,rgba(42,98,159,.34) 40%,transparent 70%),linear-gradient(180deg,#0A1B3A 0%,#0F2A54 58%,#163B6C 100%)!important;background-repeat:no-repeat!important;background-size:470px 470px,auto,auto!important;background-position:right -150px top -215px,0 0,0 0!important}
-  body.ns18-shell #main-header{background:var(--vong) right -150px bottom -255px/470px 470px no-repeat #0A1B3A!important}
   body.ns18-shell .cc-header-name{color:#fff!important;font-size:15px!important;line-height:20px!important;font-weight:600!important}
   body.ns18-shell .cc-header-meta{color:rgba(255,255,255,.72)!important;font-size:12.5px!important;line-height:17px!important}
   body.ns18-shell .cc-header-meta .cc-clock-live{color:rgba(255,255,255,.72)!important;font-size:12.5px!important;font-weight:400!important}

@@ -509,7 +509,7 @@ function _chaVe(){
   let gui = document.getElementById('cha-gui');
   if (!gui) {
     root.innerHTML =
-      '<div class="cc-hero-page"><div class="cc-hero-page-title">Gửi ảnh cửa hàng</div></div>' +
+      '<div class="cc-hero-page"><div class="cc-hero-page-title">Gửi ảnh cửa hàng</div><div class="cc-hero-page-sub">Chụp ảnh tại cửa hàng</div></div>' +
       '<div class="cha-wrap"><div class="cha-gui" id="cha-gui"></div><div class="cha-ls" id="cha-ls"></div></div>';
     gui = document.getElementById('cha-gui');
     _chaVeLs();

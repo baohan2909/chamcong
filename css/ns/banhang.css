@@ -7,10 +7,8 @@
 #tc-banner-ch{margin:0 0 var(--cach)!important}
 
 /* ── 1. CỬA HÀNG ── */
-.nsb-dau{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:14px 12px!important;align-items:start!important;margin:0 0 var(--cach)!important}
-.nsb-gio{font-size:26px!important;line-height:28px!important;font-weight:800!important;color:#fff!important;font-variant-numeric:tabular-nums!important}
-.nsb-dau-nut{grid-column:1/-1!important;display:flex!important;gap:8px!important;flex-wrap:wrap!important}
-.nsb-dau-nut .nsh-nut{min-height:38px!important}
+.nsb-gio{align-self:center!important;margin:0 8px 0 0!important;font-size:26px!important;line-height:28px!important;font-weight:800!important;color:#fff!important;font-variant-numeric:tabular-nums!important}
+@media (max-width:899px){.nsb-gio,.nsb-ten-ch{display:none!important}}   /* điện thoại: tên cửa hàng + giờ đã có ở đầu app */
 .nsb-batdau{min-height:58px!important;font-size:17px!important;font-weight:700!important;border-radius:var(--bo-the)!important;margin:0 0 var(--cach)!important}
 .nsb-batdau svg{width:22px!important;height:22px!important}
 .nsb-dai{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;margin:0 0 var(--cach)!important;background:var(--mat)!important;border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important;box-shadow:var(--bong)!important;overflow:hidden!important}
@@ -256,17 +254,14 @@ html:has(.bh-modal.show,#bxh-modal.show,#bh-can-dien-modal,#bh-dien-kq-modal){ov
 
 /* ── 7. MÁY TÍNH ── */
 @media (min-width:900px){
-.nsb-dau{grid-template-columns:minmax(0,1fr) auto auto!important;align-items:center!important;padding:20px 26px!important}
-.nsb-dau-chu{grid-column:1!important;grid-row:1!important}
-.nsb-dau-nut{grid-column:2!important;grid-row:1!important}
-.nsb-gio{grid-column:3!important;grid-row:1!important;margin-left:12px!important}
-#bh-view-ch:not([style*="none"]){display:grid!important;grid-template-columns:minmax(0,1fr) 380px!important;grid-template-rows:auto auto auto auto 1fr!important;gap:0 var(--cach-muc)!important;align-items:start!important}
+#bh-view-ch:not([style*="none"]){display:grid!important;grid-template-columns:minmax(0,1fr) 380px!important;grid-template-rows:auto auto auto auto auto 1fr!important;gap:0 var(--cach-muc)!important;align-items:start!important}
 #bh-view-ch > *{grid-column:1!important;grid-row:auto!important;min-width:0!important}
 #bh-view-ch > .nsb-dau{grid-column:1/-1!important;grid-row:1!important}
-#bh-view-ch > .nsb-batdau{grid-row:2!important}
-#bh-view-ch > .nsb-dai{grid-row:3!important}
-#bh-view-ch > #bh-warn{grid-row:4!important}
-#bh-view-ch > .nsb-phien{grid-row:5!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))!important}
+#bh-view-ch > #tc-banner-ch{grid-row:2!important}
+#bh-view-ch > .nsb-batdau{grid-row:3!important}
+#bh-view-ch > .nsb-dai{grid-row:4!important}
+#bh-view-ch > #bh-warn{grid-row:5!important}
+#bh-view-ch > .nsb-phien{grid-row:6!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))!important}
 #bh-view-ch > .nsb-bxh{grid-column:2!important;grid-row:2/-1!important}
 .nsb-phien > .nsb-trong{grid-column:1/-1!important;padding:56px 20px!important}
 .nsb-o b{font-size:26px!important;line-height:32px!important}

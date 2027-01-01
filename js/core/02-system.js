@@ -479,11 +479,11 @@ function goToPage(page){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   // [v13.43] HOME HUB: ẩn main-header + bottom-nav (hub có header riêng).
-  // [v13.44] page donhang cũng dark full-screen → ẩn như home.
+  // [v19] Đơn hàng Online dùng đầu trang chung như mọi trang.
   // Các page khác: hiện lại (nvai sẽ tự ẩn bottom-nav qua nvaiPageInit).
   const _mh = document.getElementById('main-header');
   const _bn = document.getElementById('bottom-nav');
-  if (page === 'home' || page === 'donhang' || page === 'donhang-nhan' || page === 'donhang-ql') {
+  if (page === 'home') {
     if (_mh) _mh.style.display = 'none';
     if (_bn) _bn.style.display = 'none';
     if (page === 'home' && typeof hubRenderHeader === 'function') hubRenderHeader();
@@ -561,7 +561,7 @@ function goToPage(page){
   if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.281] Hoa hồng quản trị
   if(page!=='nhansu') stopNSPolling();
   if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(page); // [v18] tô sáng mục sidebar đang mở
-  if(typeof nsTabsVai==='function') nsTabsVai(page); // [v19] dải tab Quản lý / Của tôi (chỉ khi thấy ≥2 màn cùng chủ đề)
+  if(typeof nsTabsVai==='function') nsTabsVai(page); // [v19] công tắc Quản lý / Của tôi trong băng đầu (chỉ khi thấy ≥2 màn cùng chủ đề)
 }
 // Tab Giờ công: NV → giocong (cá nhân); QLNS/ADMIN → giocong-ql (toàn hệ thống);
 //   CUA_HANG → giocong-ql (lọc riêng NV chấm công tại CH mình — xem taiGioCongQL)
@@ -837,10 +837,11 @@ function moSuVuCoDong(){
   if(!ov){ ov = document.createElement('div'); ov.id='svcd-overlay'; document.body.appendChild(ov); }
   ov.className = 'bgn-phu';
   ov.innerHTML = `
-    <div class="nsh-dau"><div class="nsh-dau-hang">
+    <div class="nsh-dau">
       <div class="nsh-dau-ten">Sự vụ khu vực</div>
-      <button class="nsh-icon bgn-dong" aria-label="Đóng" onclick="document.getElementById('svcd-overlay').remove()">${BG_IC.x}</button>
-    </div></div>
+      <div class="nsh-dau-mo">Theo dõi, phản hồi theo khu vực</div>
+      <button class="nsh-icon" aria-label="Đóng" onclick="document.getElementById('svcd-overlay').remove()">${BG_IC.x}</button>
+    </div>
     <div id="svcd-body"><div class="ns-empty">Đang tải...</div></div>`;
   svcdReload();
 }

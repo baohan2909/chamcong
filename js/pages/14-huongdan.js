@@ -132,10 +132,9 @@ function hdRenderPage(){
   var data = hdGetData();
   var h = '';
   var dau = document.getElementById('hd-dau');   // [v19] băng đầu là con đầu tiên của trang
-  if(dau) dau.innerHTML = '<div class="nsh-dau-hang"><div><div class="nsh-dau-ten">Hướng dẫn &amp; xử lý sự cố chấm công</div>'
-     + '<div class="nsh-dau-mo">Cách xử lý nhanh khi chấm công gặp sự cố.</div></div>'
-     + (hdCanEdit() ? '<button class="nsh-nut kinh nho" onclick="hdOpenEditor()">'+HD_IC.but+'Soạn nội dung</button>' : '')
-     + '</div>';
+  if(dau) dau.innerHTML = '<div class="nsh-dau-ten">Hướng dẫn &amp; xử lý sự cố chấm công</div>'
+     + '<div class="nsh-dau-mo">Cách xử lý nhanh khi chấm công gặp sự cố.</div>'
+     + (hdCanEdit() ? '<button type="button" class="nsh-nut kinh" aria-label="Soạn nội dung" onclick="hdOpenEditor()">'+HD_IC.but+'<span>Soạn nội dung</span></button>' : '');
   if(data.luuY) h += '<div class="nsh-bao cho">'+HD_IC.nhac+'<div>'+hdFmtInline(data.luuY)+'</div></div>';
   h += '<div class="nsh-muc-ten hd-tieu">Các tình huống thường gặp</div><div class="hd-acc">';
   (data.muc||[]).forEach(function(m,i){
