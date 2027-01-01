@@ -828,8 +828,8 @@ async function _startEnrollFlow() {
 
   var steps = [
     { goc: 'thang', label: 'Nhìn thẳng vào ống kính', delay: 300 },
-    { goc: 'trai',  label: 'Quay nhẹ về vai TRÁI của bạn', delay: 1500 },
-    { goc: 'phai',  label: 'Quay nhẹ về vai PHẢI của bạn', delay: 1500 }
+    { goc: 'trai',  label: 'Quay nhẹ về vai trái của bạn', delay: 1500 },
+    { goc: 'phai',  label: 'Quay nhẹ về vai phải của bạn', delay: 1500 }
   ];
   for (var i = 0; i < steps.length; i++) {
     var st = steps[i];
@@ -919,7 +919,7 @@ async function v2StartChamCong(onSuccess, onFail) {
 
   if (!enrolled) {
     // NV cũ (đã đăng ký bản 1) hay NV mới đều đi qua đây — hệ mới cần mẫu mới 1 lần
-    if (window.confirm('Hệ thống quét khuôn mặt vừa được nâng cấp (nhanh và nhẹ hơn).\n\nBạn cần đăng ký lại khuôn mặt một lần (~1 phút). Đăng ký ngay?\nHủy: chấm công bằng ảnh tay.')) {
+    if (await appConfirm('Hệ thống quét khuôn mặt vừa được nâng cấp (nhanh và nhẹ hơn).\n\nBạn cần đăng ký lại khuôn mặt một lần (~1 phút). Đăng ký ngay?', { title:'Đăng ký lại khuôn mặt', okLabel:'Đăng ký', cancelLabel:'Chụp ảnh tay' })) {
       v2OpenEnrollment();
     } else {
       if (onFail) onFail({ reason: 'no_enroll', fallback: true });

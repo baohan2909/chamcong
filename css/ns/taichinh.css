@@ -3,7 +3,6 @@
    Lớp tc-* = tài chính · scf-* = hộp Cấu hình phiếu. */
 @layer ns{
 :is(#page-tn,#page-tn-admin,#page-tu,#page-tu-admin,#page-hh,#page-hh-admin){color:var(--chu)!important;font-family:inherit!important}
-body.ns18-shell :is(#page-tn,#page-tu,#page-hh) > .cc-hero-page{max-width:none!important;margin-left:0!important;margin-right:0!important}
 :is(#tn-body,#tn-ad-body,#tu-body,#tu-ad-body,#hh-body,#hh-ad-body){max-width:none!important;margin:0!important;padding:0!important}
 
 /* ── đang tải, lỗi ── */

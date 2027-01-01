@@ -111,7 +111,7 @@ function tcUpdateHero(){
 function tcCardHtml(coNutChuyen){
   const ten = escHtml((_tcState.tc && _tcState.tc.ten) || '');
   return `<div class="tc-the"><div class="tc-the-ic">${_tcSvg(TC_FLAG_SVG)}</div>
-    <div class="tc-the-chu"><span>Trưởng ca · Phụ trách cửa hàng</span><b>${ten}${coNutChuyen?'<i>BẠN</i>':''}</b></div>
+    <div class="tc-the-chu"><span>Trưởng ca · Phụ trách cửa hàng</span><b>${ten}${coNutChuyen?'<i>Bạn</i>':''}</b></div>
     ${coNutChuyen?'<button type="button" class="nsh-nut kinh nho" onclick="tcOpenTransfer()">Chuyển</button>':''}</div>`;
 }
 

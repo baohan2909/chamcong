@@ -25,15 +25,15 @@ function openNghiDotXuatModal(){
     // Check nếu ngày này đã có lịch DA_DUYET/CHO_DUYET
     const daCoLich = (lcEdit[ngayStr] && lcEdit[ngayStr].type);
     if(isPast){
-      html += `<div style="padding:8px 4px;text-align:center;background:#F3F4F6;border-radius:6px;opacity:.5;cursor:not-allowed">
-        <div style="font-size:10px;color:#9CA3AF">${dow}</div>
-        <div style="font-size:13px;font-weight:600;color:#9CA3AF">${dayNum}/${monthNum}</div>
+      html += `<div style="padding:8px 4px;text-align:center;background:var(--n-50);border-radius:10px;opacity:.55;cursor:not-allowed">
+        <div style="font-size:10px;color:var(--chu-3)">${dow}</div>
+        <div style="font-size:13px;font-weight:600;color:var(--chu-3)">${dayNum}/${monthNum}</div>
       </div>`;
     } else {
-      html += `<button id="dx-day-${ngayStr}" onclick="toggleDXDay('${ngayStr}')" style="padding:8px 4px;text-align:center;background:white;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;transition:all .15s">
-        <div style="font-size:10px;color:#6B7280">${dow}</div>
-        <div style="font-size:13px;font-weight:600;color:#111827">${dayNum}/${monthNum}</div>
-        ${daCoLich ? '<div style="font-size:9px;color:#F59E0B;margin-top:1px">đã có lịch</div>' : ''}
+      html += `<button id="dx-day-${ngayStr}" onclick="toggleDXDay('${ngayStr}')" style="padding:8px 4px;text-align:center;background:#fff;border:1.5px solid var(--vien-2);border-radius:10px;cursor:pointer;transition:all .15s">
+        <div style="font-size:12px;color:var(--chu-3)">${dow}</div>
+        <div style="font-size:13px;font-weight:600;color:var(--chu)">${dayNum}/${monthNum}</div>
+        ${daCoLich ? '<div style="font-size:9px;color:var(--cho);margin-top:1px">đã có lịch</div>' : ''}
       </button>`;
     }
   }
@@ -47,12 +47,13 @@ function toggleDXDay(ngayStr){
   if(_dxState.ngayChon.has(ngayStr)){
     _dxState.ngayChon.delete(ngayStr);
     btn.style.background = 'white';
-    btn.style.borderColor = '#E5E7EB';
-    btn.style.color = '#111827';
+    btn.style.borderColor = 'var(--vien-2)';
+    btn.style.color = 'var(--chu)';
+    btn.querySelectorAll('div').forEach((d,i)=>d.style.color=['var(--chu-3)','var(--chu)','var(--cho)'][i]||'');
   } else {
     _dxState.ngayChon.add(ngayStr);
-    btn.style.background = '#EA580C';
-    btn.style.borderColor = '#EA580C';
+    btn.style.background = 'var(--n-800)';
+    btn.style.borderColor = 'var(--n-800)';
     btn.style.color = 'white';
     btn.querySelectorAll('div').forEach(d=>d.style.color='white');
   }
@@ -455,7 +456,7 @@ function xemLichCaNV(maNV, tenNV){
     if(slots.length===0){
       infoHtml='<div class="lc-d-ch">Không đăng ký</div>';
     } else if(isNghi){
-      const ly=slots[0].ghiChuNV?`<div class="lc-d-gio" style="color:#C2185B">${slots[0].ghiChuNV.substring(0,40)}</div>`:'';
+      const ly=slots[0].ghiChuNV?`<div class="lc-d-gio" style="color:var(--chu-2)">${slots[0].ghiChuNV.substring(0,40)}</div>`:'';
       const qlns=slots[0].ghiChuQLNS?`<div class="lc-d-gio" style="color:var(--green)">${slots[0].ghiChuQLNS}</div>`:'';
       infoHtml=`<div class="lc-d-ch">Nghỉ phép</div>${ly}${qlns}`;
     } else {
@@ -1448,7 +1449,7 @@ async function taiLichSuDuyet(){
       });
     } catch(e) {}
     const _renderCBItem = (r) => {
-      const _loaiTxt = (r.loaiCB === 'BỔ SUNG CA' && _bosungLan[r.id]) ? ('BỔ SUNG CA · Lần ' + _bosungLan[r.id]) : (r.loaiCB||'');
+      const _loaiTxt = (r.loaiCB === 'BỔ SUNG CA' && _bosungLan[r.id]) ? ('Bổ sung ca · Lần ' + _bosungLan[r.id]) : (r.loaiCB||'');
       const ngayParts = (r.ngay||'').split('-');
       const ngayFmt = ngayParts.length===3 ? ngayParts[2]+'/'+ngayParts[1]+'/'+ngayParts[0] : r.ngay;
       const dtDuyet = r.thoiGianDuyet ? new Date(r.thoiGianDuyet) : null;
@@ -2224,7 +2225,7 @@ async function duyetTatCaDonNghiNS(action){
   if(!ok) return;
   let ghiChuQLNS='';
   if(action==='no'){
-    ghiChuQLNS=prompt('Lý do từ chối chung (áp dụng cho tất cả):');
+    ghiChuQLNS=await dycHoiLyDo('Lý do từ chối chung (áp dụng cho tất cả)','Từ chối');
     if(!ghiChuQLNS)return;
   }
   document.querySelectorAll('#dnp-list .dnp-item').forEach(el=>el.classList.add('duyet-processing'));
@@ -2285,7 +2286,7 @@ async function duyetGopDonNghi(idsStr, quyetDinh){
   if (!ids.length){ showToast('Không có đơn để duyệt', 'err'); return; }
   let ghiChuQLNS = '';
   if (quyetDinh === 'Từ chối'){
-    ghiChuQLNS = prompt('Lý do từ chối cả ' + ids.length + ' ngày nghỉ?') || '';
+    ghiChuQLNS = await dycHoiLyDo('Lý do từ chối cả ' + ids.length + ' ngày nghỉ?','Từ chối') || '';
     if (!ghiChuQLNS) return;
   }
   showToast('Đang duyệt ' + ids.length + ' đơn...', 'ok');
@@ -2316,10 +2317,8 @@ async function xoaDonNghi(idsStr){
   if(typeof _canQuanLyNS==='function' && !_canQuanLyNS()){ if(typeof showToast==='function') showToast('Chỉ QLNS hoặc Admin mới được xóa','warn'); return; }
   const ids = String(idsStr || '').split(',').filter(Boolean);
   if (!ids.length){ showToast('Không có đơn để xóa', 'err'); return; }
-  const msg = 'Xóa ' + ids.length + ' ngày nghỉ này khỏi hệ thống?\nDùng khi đơn bị SAI hoặc NV KHÔNG nghỉ nữa. Thao tác KHÔNG hoàn tác.';
-  let ok=false;
-  if (typeof appConfirm==='function') ok = await appConfirm(msg, { title:'Xóa đơn nghỉ', okLabel:'Xóa', danger:true });
-  else ok = confirm(msg);
+  const msg = 'Xóa ' + ids.length + ' ngày nghỉ này khỏi hệ thống?\nDùng khi đơn bị sai hoặc NV không nghỉ nữa. Thao tác không hoàn tác được.';
+  const ok = await appConfirm(msg, { title:'Xóa đơn nghỉ', okLabel:'Xóa', danger:true });
   if (!ok) return;
   showToast('Đang xóa ' + ids.length + ' đơn...', 'ok');
   let okCnt = 0, errCnt = 0, lastErr = '';
@@ -2343,11 +2342,11 @@ async function xoaDonNghi(idsStr){
 }
 if (typeof window !== 'undefined') window.xoaDonNghi = xoaDonNghi;
 
-function duyetDonNP(maNV, ngay, tuan, quyetDinh){
+async function duyetDonNP(maNV, ngay, tuan, quyetDinh){
   const ghiChuEl=document.getElementById(`dnp-note-inp-${maNV}-${ngay}`);
   let ghiChuQLNS=ghiChuEl?ghiChuEl.value.trim():'';
   if(quyetDinh==='Từ chối' && !ghiChuQLNS){
-    ghiChuQLNS=prompt('Lý do từ chối đơn này?');
+    ghiChuQLNS=await dycHoiLyDo('Lý do từ chối đơn này?','Từ chối');
     if(!ghiChuQLNS)return;
   }
   const itemEl=document.getElementById(`dnp-item-${maNV}-${ngay}`);

@@ -189,6 +189,7 @@ function renderNotifBadge() {
     if (unreadCount > 0) { badgeNew.textContent = txt; badgeNew.style.display = 'flex'; }
     else badgeNew.style.display = 'none';
   }
+  if (typeof nsVeNhanh === 'function') nsVeNhanh();   // [v19] dải số ở Trang chủ
 }
 
 function toggleNotifPanel() {

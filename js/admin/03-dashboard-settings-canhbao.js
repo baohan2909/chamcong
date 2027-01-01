@@ -183,6 +183,7 @@ async function adm2LoadDashboard() {
   try {
     const data = await adm2Rpc('fn_admin_dashboard', { p_admin: SESSION.ma });
     const d = data.data; ADM2.dashboardData = d;
+    if (typeof nsNhoTongAdmin === 'function') nsNhoTongAdmin(d);   // [v19] dải số ở Trang chủ
     // [v10.85] Đếm ca bị auto-close CHƯA được bổ sung RA_CA
     try {
       const vnNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
@@ -308,7 +309,7 @@ async function adm2DetailChuaRaCa(bodyEl) {
     ]);
     if (acRes.error) { bodyEl.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: ' + adm2Esc(acRes.error.message) + '</div>'; return; }
     const data = acRes.data || [];
-    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">✓ Không có ca nào bị tự động đóng trong 30 ngày</div>'; return; }
+    if (!data.length) { bodyEl.innerHTML = '<div class="adm2-empty nsh-trong">Không có ca nào bị tự động đóng trong 30 ngày</div>'; return; }
     const boSungMap = {};
     (bsRes.data||[]).forEach(r => { boSungMap[r.ma_nv + '_' + r.ngay] = r.thoi_gian; });
     // [v10.85] Build doiMap để detect đội sale
@@ -803,7 +804,7 @@ function _setActionBusy(btn, busy, busyText){
 }
 
 async function settingsForceLogoutAll(btn){
-  const ok = await appConfirm('Force logout TẤT CẢ user (kể cả bạn)?\nMọi user sẽ phải đăng nhập lại.', { title:'Force logout', okLabel:'Xác nhận', danger:true });
+  const ok = await appConfirm('Force logout tất cả user (kể cả bạn)?\nMọi user sẽ phải đăng nhập lại.', { title:'Force logout', okLabel:'Xác nhận', danger:true });
   if (!ok) return;
   _setActionBusy(btn, true, 'Đang force logout...');
   try {
@@ -1458,7 +1459,7 @@ async function adm2LoadSuaLogBody() {
           const tt = cb.trang_thai;
           const c  = tt==='DA_DUYET' ? 'dat' : tt==='TU_CHOI' ? 'loi' : 'cho';
           const _lan = (cb.loai_canh_bao === 'BỔ SUNG CA' && bsLanById[cb.id]) ? (' · Lần ' + bsLanById[cb.id]) : '';
-          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(cb.loai_canh_bao || '')}${_lan}</span>`;
+          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(_nsHoa(cb.loai_canh_bao || ''))}${_lan}</span>`;
         }).join('');
         return `
         <div class="gcx-log">
@@ -1503,7 +1504,7 @@ async function adm2LoadSuaLogBody() {
 
     const cbsHtml = cbs.length === 0 ? '' : `
       <div class="gcx-cb-ngay"><div class="nsh-muc-ten">Cảnh báo trong ngày:</div>
-        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(cb.loaiCB)}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
+        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(_nsHoa(cb.loaiCB))}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
       </div>`;
 
     body.classList.remove('gcx-dang-tai'); body.dataset.khoa = _khoa;
@@ -1946,7 +1947,7 @@ async function adm2SaveEditPhien(id){
 }
 
 async function adm2XoaPhien(id){
-  if (!(await appConfirm('Xóa VĨNH VIỄN phiên này? Không thể hoàn tác.', { title:'Xóa phiên', okLabel:'Xóa', danger:true }))) return;
+  if (!(await appConfirm('Xóa vĩnh viễn phiên này? Không thể hoàn tác.', { title:'Xóa phiên', okLabel:'Xóa', danger:true }))) return;
   if (!(await appConfirm('Xác nhận lần 2: thực sự xóa phiên này?', { title:'Xác nhận lần 2', okLabel:'Xóa vĩnh viễn', danger:true }))) return;
   try {
     // [v18.248] Qua hàm máy chủ (bảng phien_ban_hang đã khóa ghi trực tiếp)
@@ -2179,7 +2180,7 @@ function adm2OpenLichSuDuyet() {
 }
 
 async function adm2DongAllPhien() {
-  const ok = await adm2Confirm('Force đóng TẤT CẢ phiên đang mở?', 'Hành động này không hoàn tác được. Tất cả phiên sẽ tính là Không mua.', true);
+  const ok = await adm2Confirm('Force đóng tất cả phiên đang mở?', 'Hành động này không hoàn tác được. Tất cả phiên sẽ tính là Không mua.', true);
   if (!ok) return;
   try {
     const data = await adm2Rpc('fn_admin_dong_all_phien', { p_admin: SESSION.ma });
@@ -2192,7 +2193,7 @@ async function adm2XoaPhienTheoNgay() {
   const tu = document.getElementById('adm2-xoa-tu').value;
   const den = document.getElementById('adm2-xoa-den').value;
   if (!tu || !den) { adm2Toast('Chọn đủ 2 ngày', 'error'); return; }
-  const ok1 = await adm2Confirm('Xóa phiên từ ' + tu + ' đến ' + den + '?', 'XÓA VĨNH VIỄN. Không thể khôi phục.', true);
+  const ok1 = await adm2Confirm('Xóa phiên từ ' + tu + ' đến ' + den + '?', 'Xóa vĩnh viễn. Không thể khôi phục.', true);
   if (!ok1) return;
   const ok2 = await adm2Confirm('Thực sự chắc chắn?', 'Xác nhận xóa lần cuối.', true);
   if (!ok2) return;
@@ -2388,7 +2389,7 @@ async function cdmConfirm(){
   }
 
   const ok1 = await appConfirm(
-    `Chuyển toàn bộ data từ ${maCu} sang ${maMoi}?\nMã cũ sẽ bị khóa (DA_CHUYEN_MA), không đăng nhập được nữa.\nKHÔNG THỂ HOÀN TÁC.`,
+    `Chuyển toàn bộ data từ ${maCu} sang ${maMoi}?\nMã cũ sẽ bị khóa (DA_CHUYEN_MA), không đăng nhập được nữa.\nKhông thể hoàn tác.`,
     { title:'Xác nhận chuyển đổi mã NV', okLabel:'Chuyển đổi', danger:true }
   );
   if (!ok1) return;

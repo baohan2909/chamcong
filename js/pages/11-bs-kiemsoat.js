@@ -51,7 +51,7 @@ function _bscShowGrace(d){
         '<div class="dyc-cong-ic">'+DYC_IC.canh+'</div>'+
         '<h3>Cảnh báo kiểm soát</h3>'+
         '<p>Điểm <b>'+diem+'/10</b> — bạn còn <b>'+owed+' lỗi</b> cần nộp <b>giải trình + biên bản giấy (có ảnh)</b>. Nộp cho từng lỗi ở mục Theo dõi phong độ.</p>'+
-        '<div class="nsh-bao loi"><span>Lần này bạn được chấm công sau <b id="bsg-count">30</b> giây — <b>CHỈ 1 LẦN DUY NHẤT</b>. Nếu chưa nộp đủ biên bản, <b>lần chấm công sau sẽ bị CHẶN HOÀN TOÀN</b>.</span></div>'+
+        '<div class="nsh-bao loi"><span>Lần này bạn được chấm công sau <b id="bsg-count">30</b> giây — <b>chỉ 1 lần duy nhất</b>. Nếu chưa nộp đủ biên bản, <b>lần chấm công sau sẽ bị chặn hoàn toàn</b>.</span></div>'+
       '</div>'+
       '<div class="nsh-hop-chan dyc-chan-doc">'+
         '<button type="button" class="nsh-nut" onclick="_bscToiTheoDoi()">Nộp giải trình + biên bản (theo từng lỗi)</button>'+
@@ -298,7 +298,7 @@ function _bskRenderList(){
   var heads=[['Cửa hàng','trai','ten_ch'],['Nhân viên','trai','ten_nv'],['Điểm','','diem'],['Bổ sung công','','so_lan_bs'],['Hình thức xử lý','','hinh_thuc'],['Trạng thái','','trang_thai']];
   el.innerHTML='<div class="nsh-ds bsk-chi-dt">'+dong+'</div><div class="nsh-bang-khung bsk-chi-pc"><table class="nsh-bang bsk-bang">'+
     '<thead><tr>'+heads.map(function(h){
-      var ar=(_bskSortKey===h[2])?(_bskSortDir>0?' ▲':' ▼'):'';
+      var ar=(_bskSortKey===h[2])?nsIc(_bskSortDir>0?'len':'xuong'):'';
       return '<th class="'+h[1]+'" onclick="bskSort(\''+h[2]+'\')" title="Bấm để sắp xếp">'+h[0]+ar+'</th>';
     }).join('')+'</tr></thead>'+
     '<tbody>'+rows+'</tbody></table></div>';
@@ -334,7 +334,7 @@ function _bskRenderLoi(maNV, msg){
   var ov=document.getElementById('bsk-modal-root'); if(!ov) return;
   var to=/57014|timeout|canceling statement|quá tải/i.test(msg||'');
   ov.innerHTML='<div class="nsh-nen" onclick="if(event.target===this)bskCloseNV()"><div class="nsh-hop">'+_bskDauHop('Không tải được hồ sơ lỗi','')+
-    '<div class="nsh-hop-than"><div class="nsh-trong">'+DYC_IC.canh+(to?'Máy chủ quá tải (hết thời gian chờ). ĐÂY KHÔNG PHẢI nhân viên sạch lỗi — vui lòng bấm Thử lại.':'Có lỗi khi tải hồ sơ. Vui lòng thử lại.')+'</div></div>'+
+    '<div class="nsh-hop-than"><div class="nsh-trong">'+DYC_IC.canh+(to?'Máy chủ quá tải (hết thời gian chờ). Đây không phải nhân viên sạch lỗi — vui lòng bấm Thử lại.':'Có lỗi khi tải hồ sơ. Vui lòng thử lại.')+'</div></div>'+
     '<div class="nsh-hop-chan"><button type="button" class="nsh-nut" onclick="bskOpenNV(\''+_bscEsc(maNV)+'\')">Thử lại</button></div></div></div>';
 }
 function bskCloseNV(){
