@@ -180,8 +180,7 @@
    Dùng chung 3 trang. Reskin card + badge + phụ kiện.
    ============================================================ */
 #page-duyetyc.ns18 .yc-day-header{color:var(--ink)!important;font-weight:600}
-#page-nhansu.ns18 .dnp-day-cnt,
-#page-donnghi-acc.ns18 .dnp-day-cnt{background:var(--pink-card)!important;color:var(--magenta)!important}
+
 #page-duyetyc.ns18 .yc-day-count{background:var(--magenta)!important;color:#fff!important}
 
 /* item */
@@ -193,18 +192,6 @@
 #page-nhansu.ns18 .dnp-badge,
 #page-donnghi-acc.ns18 .dnp-badge,
 #page-duyetyc.ns18 .dnp-badge{border-radius:999px;font-weight:600;white-space:nowrap}
-#page-nhansu.ns18 .dnpb-cho,
-#page-donnghi-acc.ns18 .dnpb-cho,
-#page-duyetyc.ns18 .dnpb-cho{background:rgba(203,164,90,.20)!important;color:#8a6a1f!important}
-#page-nhansu.ns18 .dnpb-da,#page-donnghi-acc.ns18 .dnpb-da,#page-duyetyc.ns18 .dnpb-da{background:rgba(46,139,87,.14)!important;color:var(--green)!important}
-#page-nhansu.ns18 .dnpb-tc,
-#page-donnghi-acc.ns18 .dnpb-tc,
-#page-duyetyc.ns18 .dnpb-tc{background:rgba(198,55,60,.13)!important;color:var(--red)!important}
-/* lý do + phụ kiện */
-
-#page-nhansu.ns18 .dnp-qlns-note,
-#page-donnghi-acc.ns18 .dnp-qlns-note,
-#page-duyetyc.ns18 .dnp-qlns-note{color:var(--teal-deep)!important}
 
 /* yc-content: item không có card bọc → cho dáng thẻ v18 */
 #page-duyetyc.ns18 #yc-content > .dnp-item{
@@ -271,15 +258,10 @@
   #page-nhansu.ns18 .ns-list .ns-group-sep{grid-column:1/-1;border-bottom:none!important;padding:10px 2px 2px!important}
   #page-nhansu.ns18 .ns-list .ns-empty{grid-column:1/-1}
 
-  /* Đơn nghỉ (trang nhân sự): item card trong mỗi ngày flow nhiều cột */
-  #page-nhansu.ns18 .dnp-day-group{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;align-items:start;margin-bottom:16px}
-
   /* [v18.32] Đơn nghỉ ACC desktop — Aroma Hình 4: "dồn cục về bên trái". GỐC: grid đặt ở
      #accdnp-list nhưng con là .dnp-day-group (cả cụm ngày) → 1-vài ngày dồn trái, phải trống.
      Chuyển grid VÀO .dnp-card (nơi chứa .dnp-item thật), giống nhansu(:451)/duyetyc(:464). */
   #page-donnghi-acc.ns18 #accdnp-list{display:block!important}
-  #page-donnghi-acc.ns18 #accdnp-list .dnp-day-group{margin-bottom:16px}
 
   #page-donnghi-acc.ns18 #accdnp-list .dnp-item{
     background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;

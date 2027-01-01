@@ -57,7 +57,6 @@
   /* Button to + hover */
   .bh-btn-primary { font-size: 16px; padding: 16px 24px; transition: transform 0.15s, box-shadow 0.15s; }
   .bh-btn-primary:hover { opacity: 0.95; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(249,115,22,0.3); }
-  .bh-btn:hover { opacity: 0.92; }
 
   /* ─── TAB BÁN HÀNG - View QLBH (rộng hơn, 2 cột history+live) ─── */
   #bh-view-qlbh { max-width: 100%; }
@@ -76,7 +75,7 @@
   /* ─── TAB NHÂN SỰ - 2 cột ─── */
 
   .dnp-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .dnp-day-group,.yc-day-header { grid-column: 1 / -1; }
+  .yc-day-header { grid-column: 1 / -1; }
   .dnp-item { transition: box-shadow 0.15s, transform 0.15s; }
   .dnp-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); transform: translateY(-1px); }
 
@@ -107,12 +106,8 @@
   input:hover, textarea:hover, select:hover { border-color: rgba(0,0,0,0.25); }
 
   /* ─── Cursor pointer trên các element clickable ─── */
-  .nav-item,.bh-btn-primary,.bh-btn,.bh-live-card,.ns-btn-ok,.ns-btn-no,.lc-day,.gt-opt,.gt-btn { cursor: pointer; }
+  .nav-item,.bh-btn-primary,.bh-live-card,.ns-btn-ok,.ns-btn-no,.lc-day,.gt-opt,.gt-btn { cursor: pointer; }
 
-  /* Pre-defined modal to hơn cho PW/GT/LC/NS detail */
-  .lc-detail-box {
-    max-width: 560px !important;
-  }
 }
 
 /* ─── PC siêu rộng ≥1440px ─── */

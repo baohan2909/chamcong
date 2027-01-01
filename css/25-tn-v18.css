@@ -5,10 +5,9 @@
    ═══════════════════════════════════════════════════════════════════════ */
 #page-tn.ns18, #page-tn-admin.ns18{
   --tn-grad:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%));
-  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8); --tn-mag:#D6006C; --tn-gold:#CBA45A;
+  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8);
   --tn-ink:#14213A; --tn-ink2:#4A5670; --tn-ink3:#8894A0; --tn-line:#E6E2D8;
   --tn-surf:#FFFFFF; --tn-bg:#F5F6F4; --tn-glow:0 0 16px rgba(var(--td-rgb,63,182,168),.42);
-  --tn-sh:0 1px 2px rgba(20,33,58,.05),0 10px 30px rgba(20,33,58,.07);
   background:var(--tn-bg)!important;
 }
 #page-tn.ns18 *,#page-tn-admin.ns18 *{box-sizing:border-box}
@@ -32,7 +31,7 @@
    nếu không var() rơi về undefined và nút mất gradient/màu. */
 .tn-leave-ov{
   --tn-grad:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%));
-  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8); --tn-mag:#D6006C;
+  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8);
   --tn-ink:#14213A; --tn-ink2:#4A5670; --tn-ink3:#8894A0; --tn-line:#E6E2D8; --tn-surf:#FFFFFF;
   --tn-glow:0 0 16px rgba(var(--td-rgb,63,182,168),.42);
   position:fixed; inset:0; z-index:100000; display:none;
@@ -48,9 +47,8 @@
 /* ── [Request 1] Modal bảng lương chi tiết (admin xem NV) — BODY-LEVEL, tự cấp token ── */
 .tn-apv-ov{
   --tn-grad:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%));
-  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8); --tn-gold:#CBA45A;
+  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8);
   --tn-ink:#14213A; --tn-ink2:#4A5670; --tn-ink3:#8894A0; --tn-line:#E6E2D8; --tn-surf:#FFFFFF;
-  --tn-sh:0 1px 2px rgba(20,33,58,.05),0 10px 30px rgba(20,33,58,.07);
   position:fixed; inset:0; z-index:100000; display:none; overflow:auto;
   align-items:flex-start; justify-content:center; padding:24px 16px;
   font-family:'Be Vietnam Pro',system-ui,sans-serif;

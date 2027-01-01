@@ -42,23 +42,6 @@
 #page-bangiao.ns18 .chk-progress-fill{background:var(--grad);box-shadow:var(--glow)}
 
 /* ══════════════════════════════════════════════════════════
-   6. NÚT "TOÀN BỘ BÌNH THƯỜNG" (bg-global-ok) → teal grad + glow
-   ══════════════════════════════════════════════════════════ */
-#page-bangiao.ns18 .bg-global-ok{background:var(--grad);box-shadow:var(--glow);border-radius:var(--r)}
-
-/* ══════════════════════════════════════════════════════════
-   7. SECTION CARD (Tiền / Hàng) — bg-section, số thứ tự teal
-   ══════════════════════════════════════════════════════════ */
-#page-bangiao.ns18 .bg-section{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-#page-bangiao.ns18 .bg-section-num{background:var(--grad);color:#fff;box-shadow:0 3px 10px rgba(var(--td-rgb2,30,95,99),.3)}
-#page-bangiao.ns18 .bg-section-title{color:var(--ink);font-weight:800}
-#page-bangiao.ns18 .bg-section-status{color:var(--ink-2)}
-#page-bangiao.ns18 .bg-section-arrow{color:var(--ink-3)}
-#page-bangiao.ns18 .bg-section-body{border-top-color:var(--line)}
-#page-bangiao.ns18 .bg-section.done .bg-section-num{background:linear-gradient(135deg,#256B45,#2E8B57)}
-#page-bangiao.ns18 .bg-section.done .bg-section-status{color:var(--green);font-weight:800}
-
-/* ══════════════════════════════════════════════════════════
    8. TIỀN MẶT (bg-tien-*) — input v18, tổng = SỐ magenta
    Hàng tiền render inline trong JS → cần !important đè inline
    (kể cả onfocus/onblur set this.style.* KHÔNG important).
@@ -85,38 +68,14 @@
 #page-bangiao.ns18 .bg-hang-row button.has{background:var(--gold)!important;border-color:transparent!important;color:#fff!important}
 
 /* ══════════════════════════════════════════════════════════
-   13. SỰ VỤ — thẻ NV (chk-rec / bg-sv-*) : viền mức độ theo tông v18
-   ══════════════════════════════════════════════════════════ */
-#page-bangiao.ns18 .chk-rec{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent))}
-#page-bangiao.ns18 .chk-rec.has-issue{border-left-color:var(--red)}
-#page-bangiao.ns18 .chk-rec-time{color:var(--teal-deep)}
-#page-bangiao.ns18 .chk-rec-badge.ok{background:var(--teal-tint);color:var(--teal-deep)}
-#page-bangiao.ns18 .chk-rec-badge.issue{background:rgba(198,55,60,.12);color:var(--red)}
-
-/* ══════════════════════════════════════════════════════════
    14. TIMELINE (bg-tl-*) — dùng chung NV + QL. Tab active teal.
    ══════════════════════════════════════════════════════════ */
 
-#page-bangiao.ns18 .bg-tl-dropdown,
-#page-bangiao-ql.ns18 .bg-tl-dropdown{border:1.5px solid var(--line);border-radius:10px;color:var(--ink)}
 #page-bangiao.ns18 .bg-tl-daysep,
 #page-bangiao-ql.ns18 .bg-tl-daysep{color:var(--ink-2)}
 
 /* Ô tìm cửa hàng / khu vực (bgql-stats-search) */
 #page-bangiao-ql.ns18 .bgql-stats-search-dd{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg)}
-
-/* ══════════════════════════════════════════════════════════
-   17. QL — TIỀN CHI (bgql-tc-* / tienchi) : SỐ magenta
-   ══════════════════════════════════════════════════════════ */
-#page-bangiao-ql.ns18 .bgql-tc-summary{background:var(--teal-tint);border:1px solid rgba(var(--td-rgb,63,182,168),.3)}
-#page-bangiao-ql.ns18 .bgql-tc-summary-l{color:var(--teal-deep)}
-#page-bangiao-ql.ns18 .bgql-tc-summary-v{color:var(--magenta)}
-#page-bangiao-ql.ns18 .bgql-tc-summary-s{color:var(--teal-deep)}
-#page-bangiao-ql.ns18 .bgql-tienchi-card{background:var(--surface);border:1px solid var(--line);border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent));border-radius:var(--r);box-shadow:var(--shadow)}
-#page-bangiao-ql.ns18 .bgql-tienchi-tag{background:var(--teal-tint);color:var(--teal-deep)}
-#page-bangiao-ql.ns18 .bgql-tienchi-amount{color:var(--magenta)}
-#page-bangiao-ql.ns18 .bgql-tc-ch{color:var(--ink)}
-#page-bangiao-ql.ns18 .bgql-tc-note{background:var(--bg)}
 
 /* badge deadline: amber legacy → gold; quá hạn → đỏ */
 #page-bangiao-ql.ns18 .bgql-deadline{background:rgba(203,164,90,.18)!important;color:#8a6a1f!important;border-color:rgba(203,164,90,.4)!important}

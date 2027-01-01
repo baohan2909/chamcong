@@ -7,8 +7,8 @@
    Nút nhỏ đang chọn = nền đặc #1E5F63 (không dải màu, không quầng sáng).
    ============================================================ */
 
-#page-chiase-ql .csq-wrap,#csq-modal-root{--csq-cao:#1B7A4B;--csq-cao-t:#E8F4EE;--csq-gio:var(--td-dam,#1E5F63);--csq-gio-t:#E9F5F3;
-  --csq-thap:#B4232A;--csq-thap-t:#FBEDEE;--csq-cao2:#2E8B57;--csq-cao2-t:#EDF6F1;--csq-thap2:#B86A1E;--csq-thap2-t:#FBF2E8;
+#page-chiase-ql .csq-wrap,#csq-modal-root{--csq-cao:#1B7A4B;--csq-cao-t:#E8F4EE;--csq-gio-t:#E9F5F3;
+  --csq-thap:#B4232A;--csq-thap-t:#FBEDEE;
   --csq-them:#A9863F;--csq-them-t:#FCF6E9}
 
 /* ── Nút có icon ── */

@@ -6,9 +6,8 @@
    không bao giờ bóng tối đổ xuống. Nút nhỏ: trong suốt + viền mờ, hover viền + chữ teal, không glow.
    Hiệu năng: chỉ animate transform/opacity; .cs-yeu (máy yếu) tắt backdrop-filter; prefers-reduced-motion.
    ════════════════════════════════════════════════════════════════════════ */
-:root{
-  --cs-nen:#0B1220; --cs-nen2:#0F1E2E; --cs-teal:var(--td-sang,#3FB6A8); --cs-teal-dam:var(--td-dam,#1E5F63); --cs-vang:#CBA45A;
-  --cs-chu:#E7EEF4; --cs-chu2:#9FB0C0; --cs-vien:rgba(255,255,255,.09); --cs-kinh:rgba(255,255,255,.055);
+:root{ --cs-teal:var(--td-sang,#3FB6A8); --cs-vang:#CBA45A;
+  --cs-chu:#E7EEF4;
   --cs-grad:linear-gradient(135deg,var(--td-dam,#1E5F63) 0%,#2A8C86 55%,var(--td-sang,#3FB6A8) 100%);
   --cs-font:'Be Vietnam Pro','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --cs-mono:'JetBrains Mono','SFMono-Regular',ui-monospace,monospace;

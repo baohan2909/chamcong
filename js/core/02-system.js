@@ -1167,9 +1167,6 @@ function khoiDongApp(){
   // - QLNS/QLBH/CH: thêm nav-banhang vào bottom (đã có sẵn cho QLBH/CH)
   const nCT = document.getElementById('nav-chuongtrinh');
   const nBD = document.getElementById('nav-bandochidung');
-  if (isNV || isCH) {
-    // [v13.19] Menu Bàn giao ca thay thế hoàn toàn "Kiểm tra cửa hàng" cũ
-  }
   if (isNV) {
     // NV: bật bản đồ + chương trình ở bottom nav
     if (nCT) nCT.style.display = '';

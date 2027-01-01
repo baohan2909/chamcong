@@ -30,7 +30,6 @@
 
 #page-banhang.ns18 .bh-btn-primary{background:var(--grad)!important;color:#fff!important;border-radius:12px!important;box-shadow:var(--glow)!important;font-weight:800!important}
 #page-banhang.ns18 .bh-btn-primary:hover{box-shadow:0 0 20px rgba(var(--td-rgb,63,182,168),.6)!important}
-#page-banhang.ns18 .bh-footer-link{color:var(--teal-deep);font-weight:600}
 
 /* ─── BXH mini: khung thẻ trắng v18, icon không hộp, LIVE badge magenta ─── */
 #page-banhang.ns18 .bxh-mini{margin:0 0 14px!important;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
@@ -56,13 +55,6 @@
 #page-banhang.ns18 .bh-timer.danger{background:#FBEDED!important;color:var(--red)!important}
 
 #page-banhang.ns18 .bh-card-xinxoa{background:#FCF6E9!important;border-left-color:var(--gold)!important}
-
-/* ─── Nút .bh-btn-* (thẻ phiên + modal) → gradient teal / ghost / magenta / gold ─── */
-
-#page-banhang.ns18 .bh-btn.bh-btn-secondary,
-body.ns18-shell .bh-modal .bh-btn.bh-btn-secondary{background:var(--surface)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:none!important;border-radius:11px!important;font-weight:600!important}
-#page-banhang.ns18 .bh-btn.bh-btn-secondary::before,
-body.ns18-shell .bh-modal .bh-btn.bh-btn-secondary::before{content:none!important}
 
 /* ─── VIEW QLBH: header + tab ─── */
 
@@ -116,7 +108,6 @@ body.ns18-shell .bh-modal .bh-btn.bh-btn-secondary::before{content:none!importan
 body.ns18-shell .bh-modal .bh-md-title{color:var(--ink)!important;font-weight:800}
 body.ns18-shell .bh-modal .bh-md-sub{color:var(--ink-2)!important}
 
-body.ns18-shell .bh-modal .bh-cust-btn.active{background:var(--teal-tint)!important;border-color:var(--teal)!important;color:var(--teal-deep)!important}
 body.ns18-shell .bh-modal .bh-reason-item.selected{background:var(--teal-tint)!important;border-color:var(--teal)!important}
 
 /* ══════════════════════════════════════════════════════════
@@ -131,15 +122,6 @@ body.ns18-shell .bh-modal .bh-reason-item.selected{background:var(--teal-tint)!i
 #page-dashboard.ns18 .gcql-date-inp:focus{border-color:var(--teal)!important}
 #page-dashboard.ns18 .ns-search{border:1.5px solid var(--line)!important;border-radius:10px!important;box-shadow:none!important}
 #page-dashboard.ns18 .ns-search:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(var(--td-rgb,63,182,168),.18)!important}
-
-/* Xếp hạng */
-#page-dashboard.ns18 .dash-rank-idx{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
-#page-dashboard.ns18 .dash-rank-name{color:var(--ink);font-weight:600}
-#page-dashboard.ns18 .dash-rank-sub{color:var(--ink-2)}
-#page-dashboard.ns18 .dash-rank-val{color:var(--magenta)!important;font-weight:800}
-/* Cảnh báo */
-#page-dashboard.ns18 .dash-alert-txt{color:var(--ink)}
-#page-dashboard.ns18 .dash-alert-empty{color:var(--ink-2)}
 
 /* ══════════════════════════════════════════════════════════
    C. #page-chuongtrinh — CHƯƠNG TRÌNH KHUYẾN MÃI (.ct-banner riêng)

@@ -7,10 +7,9 @@
 /* ── Overlay + box ── (tự cấp token --scf-* vì nằm ngoài #page-*.ns18) */
 #slipcfg-ov{
   --scf-grad:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%));
-  --scf-teal:var(--td-dam,#1E5F63); --scf-teal2:var(--td-sang,#3FB6A8); --scf-mag:#D6006C;
+  --scf-teal:var(--td-dam,#1E5F63); --scf-teal2:var(--td-sang,#3FB6A8);
   --scf-ink:#14213A; --scf-ink2:#4A5670; --scf-ink3:#8894A0; --scf-line:#E6E2D8;
-  --scf-surf:#FFFFFF; --scf-bg:#F5F6F4; --scf-glow:0 0 16px rgba(var(--td-rgb,63,182,168),.42);
-  --scf-red:#C6373C; --scf-red-lt:#FCEEEE;
+  --scf-surf:#FFFFFF; --scf-glow:0 0 16px rgba(var(--td-rgb,63,182,168),.42);
   position:fixed;inset:0;display:none;
 }
 #slipcfg-ov.show{display:block}
@@ -141,10 +140,9 @@
 /* Token --tn-* để BẢN XEM TRƯỚC (.tn-slip, dùng chung) render đúng trong overlay body-level. */
 #slipcfg-ov{
   --tn-grad:var(--td-grad,linear-gradient(135deg,#182D3D 0%,#1E5F63 55%,#3FB6A8 100%));
-  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8); --tn-mag:#D6006C; --tn-gold:#CBA45A;
+  --tn-teal:var(--td-dam,#1E5F63); --tn-teal2:var(--td-sang,#3FB6A8);
   --tn-ink:#14213A; --tn-ink2:#4A5670; --tn-ink3:#8894A0; --tn-line:#E6E2D8;
   --tn-surf:#FFFFFF; --tn-bg:#F5F6F4; --tn-glow:0 0 16px rgba(var(--td-rgb,63,182,168),.42);
-  --tn-sh:0 1px 2px rgba(20,33,58,.05),0 10px 30px rgba(20,33,58,.07);
 }
 .scf-disp{display:grid;grid-template-columns:1fr 360px;gap:14px;align-items:start}
 .scf-disp-edit{min-width:0;display:flex;flex-direction:column;}
@@ -159,9 +157,7 @@
 .scf-grp-color{width:12px;height:12px;border-radius:4px;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.05)}
 .scf-grp-name{font:inherit;background:#F5F6F4}
 .scf-grp-name:focus{background:#fff;}
-.scf-acc{display:inline-flex;align-items:center;gap:3px}
-.scf-acc-sw{width:18px;height:18px;border-radius:5px;border:2px solid #fff;box-shadow:0 0 0 1px var(--scf-line);cursor:pointer;padding:0}
-.scf-acc-sw.on{box-shadow:0 0 0 2px var(--scf-ink)}
+
 .scf-acc-inp{width:24px;height:22px;border:1px solid var(--scf-line);border-radius:5px;padding:0;background:none;cursor:pointer}
 /* Toggle nhỏ */
 .scf-sw{position:relative;display:inline-block;width:38px;height:22px;flex:none;cursor:pointer}

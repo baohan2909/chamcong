@@ -792,18 +792,11 @@ body.cc-redesign-active .cc-hero-page-sub {
 }
 
 /* ═══ Button Admin SECONDARY (Mở Lịch sử duyệt) ═══ */
-body.cc-redesign-active .adm2-btn.adm2-btn-secondary,body.cc-redesign-active .bh-btn.bh-btn-secondary {
-  background: linear-gradient(135deg, #E1F5EE 0%, #D0EDDD 100%) !important;
-  color: #0F6E56 !important;
-  border: 1px solid #9FE1CB !important;
-  font-weight: 600 !important;
-  padding: 10px 16px !important;
-  border-radius: 12px !important;
+body.cc-redesign-active .adm2-btn.adm2-btn-secondary {
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 12px -3px rgba(15,110,86,0.18) !important;
 }
-body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before,body.cc-redesign-active .bh-btn.bh-btn-secondary::before {
+body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before {
   position: absolute;
   right: -20px; top: -20px;
   width: 70px; height: 70px;
@@ -977,7 +970,7 @@ body.cc-redesign-active #page-lichca .stat-card::before { content: none !importa
 body.cc-redesign-active .adm2-action-card::before { content: none !important; }
 
 /* Button SECONDARY teal nhạt (Mở Lịch sử duyệt, etc) — BỎ bubble */
-body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before,body.cc-redesign-active .bh-btn.bh-btn-secondary::before { content: none !important; }
+body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !important; }
 
 /* GIỮ bubble cho:
    - .cc-hero, .cc-hero-page (gradient teal đậm)
