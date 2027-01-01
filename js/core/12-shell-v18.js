@@ -317,7 +317,7 @@
     var side = document.getElementById(SIDEBAR_ID);
     if (!side) { side = document.createElement('aside'); side.id = SIDEBAR_ID; side.className = 'ns18'; document.body.appendChild(side); }
     var _cuon = side.querySelector('.side-scroll'), _vt = _cuon ? _cuon.scrollTop : 0;   // dựng lại khi có quyền → giữ chỗ đang cuộn
-    side.innerHTML = '<div class="brand"><div class="lg">NS</div><div style="flex:1;min-width:0"><b>CHẤM CÔNG</b><small>Nón Sơn</small></div>' +
+    side.innerHTML = '<div class="brand"><div class="lg">NS</div><div style="flex:1;min-width:0"><b>Chấm công</b><small>Nón Sơn</small></div>' +
       '<button type="button" class="ns18-bell" id="ns18-bell" title="Thông báo" aria-label="Thông báo"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="ns18-bell-badge" id="ns18-bell-badge" style="display:none">0</span></button></div>' +
       '<div class="side-scroll ns18-nav">' + _menuHTML(items) + '</div>' +
       '<div class="spacer"></div>' + _whoHTML();

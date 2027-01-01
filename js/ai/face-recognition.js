@@ -595,8 +595,8 @@ async function _startEnrollmentFlow() {
 
   const steps = [
     { goc: 'thang', label: 'Nhìn thẳng vào ống kính', delay: 300 },
-    { goc: 'trai',  label: 'Quay nhẹ về vai TRÁI của bạn', delay: 1500 },
-    { goc: 'phai',  label: 'Quay nhẹ về vai PHẢI của bạn', delay: 1500 }
+    { goc: 'trai',  label: 'Quay nhẹ về vai trái của bạn', delay: 1500 },
+    { goc: 'phai',  label: 'Quay nhẹ về vai phải của bạn', delay: 1500 }
   ];
 
   for (let i = 0; i < steps.length; i++) {
@@ -681,7 +681,7 @@ async function nsFaceStartChamCong(onSuccess, onFail) {
   } catch (e) {}
 
   if (!enrolled) {
-    if (window.confirm('Bạn chưa đăng ký khuôn mặt.\n\nĐăng ký ngay?\nHủy: chấm công bằng ảnh tay.')) {
+    if (await appConfirm('Bạn chưa đăng ký khuôn mặt. Đăng ký ngay?', { title:'Đăng ký khuôn mặt', okLabel:'Đăng ký', cancelLabel:'Chụp ảnh tay' })) {
       nsFaceOpenEnrollment();
     } else {
       if (onFail) onFail({ reason: 'no_enroll', fallback: true });
@@ -979,11 +979,11 @@ async function nsFaceToggleChamcong(newState) {
     });
     if (error) throw error;
     if (!data || !data.ok) throw new Error(data && data.message);
-    showToast(newState ? '✓ Đã BẬT chấm công khuôn mặt' : '✓ Đã TẮT', 'ok');
+    showToast(newState ? 'Đã bật chấm công khuôn mặt' : 'Đã tắt', 'ok');
     if (SESSION) { SESSION._faceEnabled = newState; SESSION._faceCfgTs = Date.now(); }
     const lbl = document.getElementById('menu-face-admin-status');
     if (lbl) {
-      lbl.textContent = newState ? 'BẬT' : 'TẮT';
+      lbl.textContent = newState ? 'Bật' : 'Tắt';
       lbl.className = 'menu-badge-pill ' + (newState ? 'on' : 'off');
     }
     nsFaceCloseAdmin();

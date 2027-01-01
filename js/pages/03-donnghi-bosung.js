@@ -444,8 +444,7 @@ function _renderDiemDash(list){
   const duoi=arr.filter(x=>(x.diem||0)<10);
   let html=_dashCap([[avg,'Điểm trung bình','dat'],[duoi.length,'NV bị trừ điểm',duoi.length?'loi':'']]);
   if(duoi.length){
-    // Tài khoản cửa hàng (nhân viên cùng dùng) không hiện chữ "thấp"
-    html+='<div class="nsd-tieu">'+((typeof _laCuaHang==='function'&&_laCuaHang())?'Nhân viên bị trừ điểm nhiều nhất':'Điểm thấp nhất')+'</div>';
+    html+='<div class="nsd-tieu">Nhân viên bị trừ điểm nhiều nhất</div>';
     html+=duoi.slice(0,5).map(x=>_dashDong(_dashEsc(x.ho_ten||x.ma_nv),'',(x.diem||0)+'/10',(x.diem||0)>=7?'cho':'loi')).join('');
   } else html+=_dashTrong('Tất cả NV đạt điểm tối đa');
   box.innerHTML=html;
@@ -483,13 +482,13 @@ function _renderDashAlerts(alerts){
   const el=document.getElementById('dash-alerts');
   if(!alerts||!alerts.length){el.innerHTML='<div class="dash-alert-empty">Không có cảnh báo nào</div>';return;}
   const iconMap={
-    CO_LICH_KHONG_TT:{cls:'warn',ico:'⏰'},
-    KHONG_HOAT_DONG: {cls:'err', ico:'⚠'},
-    DON_CHO_DUYET:   {cls:'info',ico:'📋'},
-    CH_THIEU_NHAN_SU:{cls:'err', ico:'🏪'},
+    CO_LICH_KHONG_TT:{cls:'warn',ico:nsIc('gio')},
+    KHONG_HOAT_DONG: {cls:'err', ico:nsIc('canh')},
+    DON_CHO_DUYET:   {cls:'info',ico:nsIc('bang')},
+    CH_THIEU_NHAN_SU:{cls:'err', ico:nsIc('cuaHang')},
   };
   el.innerHTML=alerts.slice(0,15).map(a=>{
-    const info=iconMap[a.loai]||{cls:'info',ico:'ℹ'};
+    const info=iconMap[a.loai]||{cls:'info',ico:nsIc('tin')};
     return `<div class="dash-alert-item">
       <div class="dash-alert-ico ${info.cls}">${info.ico}</div>
       <div class="dash-alert-txt">${a.noiDung}</div>
@@ -662,7 +661,7 @@ function _bscRenderTrangThai(d){
   if(_bscCanBienBan(d)){
     if(bbWrap)bbWrap.style.display='';
     const bw=document.getElementById('bsc-bb-why'); if(bw)bw.textContent='· bổ sung lần '+lan;
-    h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span><b>Phải nộp BIÊN BẢN GIẤY (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</span></div>';
+    h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span><b>Phải nộp biên bản giấy (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</span></div>';
   } else if(bbWrap){ bbWrap.style.display='none'; }
   if(d.ky_luat) h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span>Điểm ≤'+(ng.diem_kl||5)+' — thuộc diện xử lý kỷ luật.</span></div>';
   st.innerHTML=h;
@@ -814,7 +813,7 @@ async function guiBoSungCa(){
   if (_laBB) {
     _ttNoiDung = ((document.getElementById('bsc-tt')||{}).value || '').trim();
     if (_ttNoiDung.length < 15) { errEl.textContent = 'Bắt buộc viết tường trình (tối thiểu 15 ký tự).'; errEl.style.display='block'; const _t=document.getElementById('bsc-tt'); if(_t)_t.focus(); return; }
-    if (!_bscBBAnhs.length) { errEl.textContent = 'Điểm ≤6 hoặc bổ sung lần ≥3 — BẮT BUỘC đính kèm ảnh biên bản giấy.'; errEl.style.display='block'; return; }
+    if (!_bscBBAnhs.length) { errEl.textContent = 'Điểm ≤6 hoặc bổ sung lần ≥3 — bắt buộc đính kèm ảnh biên bản giấy.'; errEl.style.display='block'; return; }
   }
 
   // [v16.2] Nếu chọn vị trí di động (Đội SALE/Cơ Động) → bắt buộc nhập CH thực, lưu CH thực vào ma_ch
@@ -1496,7 +1495,7 @@ function _renderYC(filterQ){
         avatar:_renderAvatar(d.maNV, d.tenNV, 40), ten:_dycEsc(d.tenNV), phu:phu(d.maNV, d.cuaHang, d.khuVuc),
         nhan:xong?_dycNhanTT(d.trangThai):`<span class="dnp-badge nsh-nhan-tt ${d.giaiTrinh?'cho':'loi'}">${d.giaiTrinh?'Đã giải trình':'Chưa giải trình'}</span>`,
         hang:[
-          ['Cảnh báo','<b>'+_dycEsc(d.loaiCB)+'</b>'],
+          ['Cảnh báo','<b>'+_dycEsc(_nsHoa(d.loaiCB))+'</b>'],
           ['Nội dung',_dycEsc(d.noiDung).replace(/\n/g,'<br>')],
           d.giaiTrinh?['Giải trình',_dycEsc(d.giaiTrinh)]:['Giải trình','NV chưa giải trình. Khuyến nghị: chờ NV giải trình trước khi duyệt','loi'],
           ['Thời gian',[_dycEsc(d.gio||''),_dycNgay(d.ngay)].filter(Boolean).join(' · ')],

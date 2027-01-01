@@ -679,7 +679,7 @@ function applyMultiDays(ngay){
     showToast('Không có ngày nào trong dải hợp lệ trong tuần này', 'warn');
   } else {
     let _msg = `✓ Đã áp dụng đơn cho ${applied} ngày (trong tuần này)`;
-    if (ngoaiTuan > 0) _msg += ` · còn ${ngoaiTuan} ngày Ở TUẦN KHÁC — mở đúng tuần để xin nốt`;
+    if (ngoaiTuan > 0) _msg += ` · còn ${ngoaiTuan} ngày ở tuần khác — mở đúng tuần để xin nốt`;
     showToast(_msg, ngoaiTuan > 0 ? 'warn' : 'ok');
     // Đóng range picker
     const cb = document.getElementById('lc-multi-' + ngay);
@@ -734,7 +734,7 @@ async function guiLichCa(){
       const choPhepHT = _getSetting('lc.cho_phep_tuan_hien_tai', false);
       console.log('[guiLichCa] choPhepHT=', choPhepHT, 'typeof=', typeof choPhepHT, 'toanNghi=', toanNghi);
       if (!choPhepHT && !toanNghi) {
-        showToast('Tuần hiện tại chỉ cho phép gửi ĐƠN NGHỈ PHÉP đột xuất. Để đổi ca, liên hệ QLNS.','err');
+        showToast('Tuần hiện tại chỉ cho phép gửi đơn nghỉ phép đột xuất. Để đổi ca, liên hệ QLNS.','err');
         return;
       }
       // OK: choPhepHT=true → cho gửi tự do; hoặc toàn nghỉ phép → cho gửi đột xuất
@@ -744,7 +744,7 @@ async function guiLichCa(){
   // [v9.45] Nếu quá hạn T7 nhưng vẫn cho gửi tuần sau → hỏi lý do gấp
   let lyDoGap = '';
   if(lcData && lcData.guiKhan){
-    lyDoGap = prompt('Đã quá hạn Thứ 7. Vui lòng nhập LÝ DO GẤP để QLNS xem xét:\n\n(VD: Nghỉ bệnh đột xuất, đổi ca khẩn cấp, gia đình có việc...)');
+    lyDoGap = await nsHoiChu({ tieuDe:'Lý do gửi gấp', moTa:'Đã quá hạn Thứ 7. Vui lòng nhập lý do gấp để QLNS xem xét.', goiY:'VD: Nghỉ bệnh đột xuất, đổi ca khẩn cấp, gia đình có việc...', nut:'Gửi lịch', nhieuDong:true });
     if(!lyDoGap || !lyDoGap.trim()){
       showToast('Cần nhập lý do gấp để gửi lịch quá hạn.','err');
       return;

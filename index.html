@@ -107,9 +107,9 @@ html.dang-mo #ns-cho{display:flex}
   <div class="nsh-hop pw-hop">
     <div class="nsh-hop-dau"><h3>Đổi mật khẩu</h3><button type="button" class="nsh-icon" aria-label="Đóng" onclick="closePwModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
     <div class="nsh-hop-than">
-      <div class="nsh-truong"><label for="pw-cu">Mật khẩu hiện tại</label><div class="pw-row"><input class="nsh-o pw-input" id="pw-cu" type="password" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password"><span class="pw-eye" onclick="togglePwVis('pw-cu',this)">👁️</span></div></div>
-      <div class="nsh-truong"><label for="pw-moi">Mật khẩu mới</label><div class="pw-row"><input class="nsh-o pw-input" id="pw-moi" type="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password"><span class="pw-eye" onclick="togglePwVis('pw-moi',this)">👁️</span></div></div>
-      <div class="nsh-truong"><label for="pw-xn">Xác nhận mật khẩu mới</label><div class="pw-row"><input class="nsh-o pw-input" id="pw-xn" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password"><span class="pw-eye" onclick="togglePwVis('pw-xn',this)">👁️</span></div></div>
+      <div class="nsh-truong"><label for="pw-cu">Mật khẩu hiện tại</label><div class="pw-row"><input class="nsh-o pw-input" id="pw-cu" type="password" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password"><span class="pw-eye" onclick="togglePwVis('pw-cu',this)"><svg class="ns-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
+      <div class="nsh-truong"><label for="pw-moi">Mật khẩu mới</label><div class="pw-row"><input class="nsh-o pw-input" id="pw-moi" type="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password"><span class="pw-eye" onclick="togglePwVis('pw-moi',this)"><svg class="ns-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
+      <div class="nsh-truong"><label for="pw-xn">Xác nhận mật khẩu mới</label><div class="pw-row"><input class="nsh-o pw-input" id="pw-xn" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password"><span class="pw-eye" onclick="togglePwVis('pw-xn',this)"><svg class="ns-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
       <div class="pw-msg" id="pw-msg" style="display:none"></div>
     </div>
     <div class="nsh-hop-chan"><button type="button" class="nsh-nut phu" onclick="closePwModal()">Hủy</button><button type="button" class="nsh-nut" id="pw-btn" onclick="doDoiMatKhau()">Xác nhận đổi mật khẩu</button></div>
@@ -379,8 +379,8 @@ html.dang-mo #ns-cho{display:flex}
       </div>
       <div class="lc-d-body" id="lc-d-body"></div>
       <div class="lc-d-actions" id="lc-d-actions">
-        <button class="lc-d-ok" onclick="duyetLichTuModal('Da duyet')">✓ Duyệt lịch</button>
-        <button class="lc-d-no" onclick="duyetLichTuModal('Tu choi')">✗ Từ chối</button>
+        <button class="lc-d-ok" onclick="duyetLichTuModal('Da duyet')"><svg class="ns-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Duyệt lịch</button>
+        <button class="lc-d-no" onclick="duyetLichTuModal('Tu choi')"><svg class="ns-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Từ chối</button>
       </div>
     </div>
   </div>
@@ -452,35 +452,26 @@ html.dang-mo #ns-cho{display:flex}
   </div>
 
   <!-- [v9.45] Modal đơn nghỉ phép đột xuất (giữ làm fallback) -->
-  <div id="dx-modal" class="ns-hop-phu" onclick="if(event.target===this)closeNghiDotXuatModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)">
-    <div style="background:#fff;border-radius:14px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25)">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <div>
-          <div style="font-size:16px;font-weight:600;color:#9A3412">Đơn nghỉ phép đột xuất</div>
-          <div style="font-size:11px;color:#6B7280;margin-top:2px">Tuần hiện tại — gửi đơn gấp cho QLNS duyệt</div>
+  <div id="dx-modal" class="nsh-nen dyc-hoi" onclick="if(event.target===this)closeNghiDotXuatModal()" style="display:none">
+    <div class="nsh-hop" role="dialog" aria-modal="true" aria-labelledby="dx-ten">
+      <div class="nsh-hop-dau">
+        <div><h3 id="dx-ten">Đơn nghỉ phép đột xuất</h3><div class="nsh-muc-phu">Tuần hiện tại — gửi đơn gấp cho QLNS duyệt</div></div>
+        <button type="button" class="nsh-icon" aria-label="Đóng" onclick="closeNghiDotXuatModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="nsh-hop-than">
+        <div class="nsh-truong"><label>Ngày xin nghỉ *</label>
+          <div id="dx-days" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div>
+          <div class="nsh-muc-phu">Có thể chọn nhiều ngày · Chỉ chọn được ngày từ hôm nay trở đi trong tuần này</div>
         </div>
-        <button class="ns-hop-x" aria-label="Đóng" onclick="closeNghiDotXuatModal()" style="background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;padding:4px 8px">✕</button>
+        <div class="nsh-truong"><label for="dx-lydo">Lý do *</label><textarea id="dx-lydo" class="nsh-o" rows="3" placeholder="VD: Bệnh đột xuất, gia đình có việc gấp..."></textarea></div>
+        <div class="nsh-truong"><label for="dx-anh">Ảnh đính kèm *</label>
+          <input type="file" id="dx-anh" accept="image/*" onchange="onDXAnhChange(this)">
+          <div id="dx-anh-preview" style="display:none"><img id="dx-anh-img" alt="" style="max-width:100%;max-height:180px;border-radius:10px"></div>
+        </div>
       </div>
-      <div style="margin-bottom:12px">
-        <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px">Ngày xin nghỉ <span style="color:#DC2626">*</span></label>
-        <div id="dx-days" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
-        <div style="font-size:10px;color:#9CA3AF;margin-top:4px">Có thể chọn nhiều ngày · Chỉ chọn được ngày từ hôm nay trở đi trong tuần này</div>
-      </div>
-      <div style="margin-bottom:12px">
-        <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px">Lý do <span style="color:#DC2626">*</span></label>
-        <textarea id="dx-lydo" rows="3" placeholder="VD: Bệnh đột xuất, gia đình có việc gấp..."
-          style="width:100%;padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
-      </div>
-      <div style="margin-bottom:14px">
-        <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px">Ảnh đính kèm <span style="color:#DC2626">*</span></label>
-        <input type="file" id="dx-anh" accept="image/*"
-          onchange="onDXAnhChange(this)"
-          style="width:100%;padding:6px;border:1px solid #D1D5DB;border-radius:8px;font-size:12px">
-        <div id="dx-anh-preview" style="margin-top:8px;display:none"><img id="dx-anh-img" style="max-width:100%;max-height:180px;border-radius:8px;border:1px solid #E5E7EB"></div>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button onclick="closeNghiDotXuatModal()" style="flex:1;padding:10px;background:#F3F4F6;color:#374151;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Hủy</button>
-        <button id="dx-submit-btn" onclick="submitNghiDotXuat()" style="flex:2;padding:10px;background:#EA580C;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Gửi đơn nghỉ</button>
+      <div class="nsh-hop-chan">
+        <button type="button" class="nsh-nut phu" onclick="closeNghiDotXuatModal()">Hủy</button>
+        <button type="button" class="nsh-nut" id="dx-submit-btn" onclick="submitNghiDotXuat()">Gửi đơn nghỉ</button>
       </div>
     </div>
   </div>
@@ -757,7 +748,7 @@ html.dang-mo #ns-cho{display:flex}
     <div class="cc-hero-page">
       <div class="cc-hero-page-title">Tạo đơn giao</div>
       <div class="cc-hero-page-sub">Điều phối, giao hàng, hoa hồng</div>
-      <span class="dh-hero-tag nsh-dau-the" id="dh-demo-tag">DEMO</span>
+      <span class="dh-hero-tag nsh-dau-the" id="dh-demo-tag">Demo</span>
       <div class="ns-vai" role="tablist" aria-label="Đơn hàng Online">
         <button type="button" role="tab" class="on" aria-selected="true">Tạo đơn</button>
         <button type="button" role="tab" aria-selected="false" onclick="goToPage('donhang-nhan')">Đơn về CH</button>
@@ -870,7 +861,7 @@ html.dang-mo #ns-cho{display:flex}
     <div class="cc-hero-page">
       <div class="cc-hero-page-title">Khách Online</div>
       <div class="cc-hero-page-sub">Đơn về cửa hàng, bấm để nhận</div>
-      <span class="dh-hero-tag nsh-dau-the" id="dh-nhan-demo-tag">DEMO</span>
+      <span class="dh-hero-tag nsh-dau-the" id="dh-nhan-demo-tag">Demo</span>
       <div class="ns-vai" role="tablist" aria-label="Đơn hàng Online">
         <button type="button" role="tab" aria-selected="false" onclick="goToPage('donhang')">Tạo đơn</button>
         <button type="button" role="tab" class="on" aria-selected="true">Đơn về CH</button>
@@ -2025,7 +2016,7 @@ html.dang-mo #ns-cho{display:flex}
             </div>
             <div class="adm2-action-title">Xóa phiên theo khoảng ngày</div>
           </div>
-          <div class="adm2-action-desc">XÓA VĨNH VIỄN. Cần thiết khi cần dọn dữ liệu lỗi.</div>
+          <div class="adm2-action-desc">Xóa vĩnh viễn. Cần thiết khi cần dọn dữ liệu lỗi.</div>
           <div class="adm2-action-body">
             <div class="adm2-khoang">
               <input type="date" id="adm2-xoa-tu" class="adm2-date nsh-o" />
@@ -2052,7 +2043,7 @@ html.dang-mo #ns-cho{display:flex}
             </div>
             <div class="adm2-action-title">Duyệt tất cả cảnh báo chưa xử lý</div>
           </div>
-          <div class="adm2-action-desc">Đánh dấu DA_DUYET cho mọi cảnh báo đang DA_GIAI_TRINH / CHUA_GIAI_TRINH.</div>
+          <div class="adm2-action-desc">Duyệt mọi cảnh báo đang chờ: đã giải trình và chưa giải trình.</div>
           <div class="adm2-action-body">
             <button class="adm2-btn adm2-btn-primary" onclick="adm2DuyetAllCanhBao()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -2190,7 +2181,7 @@ html.dang-mo #ns-cho{display:flex}
           <option value="stt_desc">STT phiên ∞ → 1</option>
           <option value="dur_desc">Thời lượng dài → ngắn</option>
           <option value="dur_asc">Thời lượng ngắn → dài</option>
-          <option value="value_desc">Giá trị cao → thấp</option>
+          <option value="value_desc">Giá trị lớn → nhỏ</option>
         </select>
         <button type="button" class="nsh-icon nsb-tailai" onclick="bhQlReload()" aria-label="Tải lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
       </div>
@@ -2551,7 +2542,7 @@ html.dang-mo #ns-cho{display:flex}
             <div class="nvai-suggest-grid">
               <button class="nvai-suggest" onclick="nvaiSendSuggest('Cho anh xem tổng quan hệ thống hôm nay')">Tổng quan hệ thống hôm nay</button>
               <button class="nvai-suggest" onclick="nvaiSendSuggest('Hôm nay có ai đi trễ hoặc chưa chấm công không?')">Ai đi trễ hôm nay?</button>
-              <button class="nvai-suggest" onclick="nvaiSendSuggest('Liệt kê các sự vụ KHẨN CẤP đang còn mở')">Sự vụ khẩn cấp đang mở</button>
+              <button class="nvai-suggest" onclick="nvaiSendSuggest('Liệt kê các sự vụ khẩn cấp đang còn mở')">Sự vụ khẩn cấp đang mở</button>
               <button class="nvai-suggest" onclick="nvaiSendSuggest('Top 5 cửa hàng có nhiều sự vụ nhất 7 ngày qua')">Top CH nhiều vấn đề</button>
             </div>
           </div>
