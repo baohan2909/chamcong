@@ -561,6 +561,7 @@ function goToPage(page){
   if(page==='hh-admin' && typeof hhAdminInitPage==='function') hhAdminInitPage(); // [v18.281] Hoa hồng quản trị
   if(page!=='nhansu') stopNSPolling();
   if(typeof ns18SyncSidebar==='function') ns18SyncSidebar(page); // [v18] tô sáng mục sidebar đang mở
+  if(typeof nsTabsVai==='function') nsTabsVai(page); // [v19] dải tab Quản lý / Của tôi (chỉ khi thấy ≥2 màn cùng chủ đề)
 }
 // Tab Giờ công: NV → giocong (cá nhân); QLNS/ADMIN → giocong-ql (toàn hệ thống);
 //   CUA_HANG → giocong-ql (lọc riêng NV chấm công tại CH mình — xem taiGioCongQL)
@@ -649,6 +650,7 @@ function hubRenderHeader(){
       });
     }catch(e){}
   }
+  if(typeof nsVeTrangChu==='function') nsVeTrangChu();   // [v19] thẻ phân hệ
   _veLoiTat();
 }
 
@@ -685,6 +687,8 @@ const _hubIc = {
   box:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
   img:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
 };
+// [v19] HUB_GROUPS = SỔ ĐĂNG KÝ quyền + hàm mở của từng chức năng. Cách SẮP MENU (nhóm, tên ngắn, gộp vai) nằm ở
+//   NS_MENU trong js/core/12-shell-v18.js và tra theo `label` ở đây → đổi label phải đổi cả hai nơi.
 const HUB_GROUPS = {
   cc_ns: {
     title: 'Chấm công & Nhân sự',
@@ -966,40 +970,39 @@ window.svcdSetStatus = function(v){ _svcdStatus = v || 'all'; svcdRender(); };
 window.svcdSetSort   = function(v){ _svcdSort = v || 'thoi_han'; svcdRender(); };
 window.moSuVuCoDong = moSuVuCoDong;
 
+// [v19] Hộp các mục của một phân hệ (điện thoại). Danh mục lấy từ NS_MENU (js/core/12-shell-v18.js).
 function hubOpenGroup(key){
-  const g = HUB_GROUPS[key]; if(!g) return;
-  const items = g.items.filter(_hubItemVisible);
+  const g = (typeof nsMenuNhom==='function') ? nsMenuNhom(key) : null; if(!g) return;
+  const items = g.muc;
   window._hubCurItems = items;
   let ov = document.getElementById('hub-submenu-overlay');
-  if(!ov){ ov = document.createElement('div'); ov.id = 'hub-submenu-overlay'; document.body.appendChild(ov); }
-  const arrow = '<svg class="hubsub-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+  if(ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'hub-submenu-overlay'; ov.className = 'ns18 nsh-nen';
+  ov.onclick = e => { if(e.target===ov) hubCloseGroup(); };
+  const mui = '<svg class="nsh-mui" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   ov.innerHTML = `
-    <div class="hubsub-head">
-      <button class="hubsub-back" onclick="hubCloseGroup()" aria-label="Quay lại">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-      </button>
-      <div class="hubsub-title">${escHtml(g.title)}</div>
-    </div>
-    <div class="hubsub-list">
-      ${items.length ? items.map((it,i)=>`
-        <div class="hubsub-item" onclick="hubRunItem(${i})">
-          <div class="hubsub-ic">${it.ic||''}</div>
-          <div class="hubsub-txt"><div class="hubsub-lb">${escHtml(it.label)}</div>${it.desc?`<div class="hubsub-ds">${escHtml(it.desc)}</div>`:''}</div>
-          ${arrow}
-        </div>`).join('')
-      : '<div class="hubsub-empty">Không có chức năng nào khả dụng với tài khoản của bạn.</div>'}
+    <div class="nsh-hop" role="dialog" aria-modal="true" aria-label="${escHtml(g.ten)}">
+      <div class="nsh-hop-dau"><h3>${escHtml(g.ten)}</h3>
+        <button type="button" class="nsh-icon" onclick="hubCloseGroup()" aria-label="Đóng"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+      <div class="nsh-hop-than">${items.length ? items.map((it,i)=>`
+        <button type="button" class="nsh-dong" onclick="hubRunItem(${i})">
+          <span class="nsh-dong-ic">${it.ic||''}</span>
+          <span class="nsh-dong-chu"><b>${escHtml(it.label)}</b>${it.desc?`<span>${escHtml(it.desc)}</span>`:''}</span>
+          ${it.moi?'<span class="nsh-nhan-tt">Mới</span>':''}${mui}
+        </button>`).join('')
+      : '<div class="nsh-trong">Không có chức năng nào khả dụng với tài khoản của bạn.</div>'}</div>
     </div>`;
-  ov.style.display = 'flex';
-  requestAnimationFrame(()=>ov.classList.add('show'));
+  document.body.appendChild(ov);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('show')));
 }
 function hubRunItem(i){
   const it = (window._hubCurItems||[])[i]; if(!it) return;
   hubCloseGroup();
-  setTimeout(()=>{ try{ it.act(); }catch(e){ console.error('[hub]',e); } }, 80);
+  try{ it.act(); }catch(e){ console.error('[hub]',e); }
 }
 function hubCloseGroup(){
   const ov = document.getElementById('hub-submenu-overlay');
-  if(ov){ ov.classList.remove('show'); setTimeout(()=>{ ov.style.display='none'; }, 200); }
+  if(ov){ ov.classList.remove('show'); setTimeout(()=>ov.remove(), 200); }
 }
 // Thẻ Đơn hàng Online — mở màn điều phối (page tự kiểm tra công tắc demo + quyền)
 function hubOpenDonhang(){
@@ -1007,18 +1010,32 @@ function hubOpenDonhang(){
 }
 
 // ─── LOGIN ──────────────────────────────────────────────────
-function togglePwVis(id,el){const i=document.getElementById(id);if(i.type==='password'){i.type='text';el.textContent='🙈';}else{i.type='password';el.textContent='👁️';}}
+const _icMat = {
+  mo:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  dong:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.3 6.5A16.5 16.5 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>'
+};
+function togglePwVis(id,el){
+  const i=document.getElementById(id), hien=i.type==='password';
+  i.type=hien?'text':'password';
+  el.innerHTML=hien?_icMat.dong:_icMat.mo;
+  el.setAttribute('aria-label',hien?'Ẩn mật khẩu':'Hiện mật khẩu');
+}
+function _nutDangNhap(dang){
+  const btn=document.getElementById('login-btn');
+  btn.disabled=dang; btn.classList.toggle('dang',dang);
+  btn.textContent=dang?'Đang xác thực...':'Đăng nhập';
+}
 function doLogin(){
   const ma=document.getElementById('ln-ma').value.trim().toUpperCase();
   const pw=document.getElementById('ln-pw').value.trim();
-  const btn=document.getElementById('login-btn');
+  if(document.getElementById('login-btn').disabled) return;   // đang xử lý (phím Enter lặp)
   document.getElementById('login-err').style.display='none';
   if(!ma||!pw){showLoginErr('Vui lòng nhập mã nhân viên và mật khẩu.');return;}
-  btn.disabled=true;btn.textContent='Đang xác thực...';
+  _nutDangNhap(true);
   // [v12-P2] Supabase RPC thay Apps Script
   supa.rpc('fn_dang_nhap', { p_ma: ma, p_password: pw })
   .then(({ data: res, error }) => {
-    btn.disabled=false;btn.textContent='ĐĂNG NHẬP';
+    _nutDangNhap(false);
     if(error){showLoginErr(error.message||'Lỗi máy chủ.');return;}
     if(!res || !res.success){showLoginErr((res&&res.error)||'Đăng nhập thất bại.');return;}
     SESSION=res.nhanVien;
@@ -1036,7 +1053,7 @@ function doLogin(){
       localStorage.setItem('session_login_ts', String(Date.now()));
     }catch(e){}
     nsMoManCho(); khoiDongApp(); nsDongManCho();
-  }).catch(()=>{btn.disabled=false;btn.textContent='ĐĂNG NHẬP';showLoginErr('Lỗi kết nối.');});
+  }).catch(()=>{_nutDangNhap(false);showLoginErr('Lỗi kết nối.');});
 }
 function showLoginErr(msg){const el=document.getElementById('login-err');el.classList.remove('login-info');el.textContent=msg;el.style.display='block';}
 
@@ -1334,6 +1351,9 @@ async function taiDiemTaiKhoan(){
 window.taiDiemTaiKhoan = taiDiemTaiKhoan;
 
 function khoiDongApp(){
+  // [v19] Trang đầu theo vai, mở THẲNG một lần ở cuối hàm (trước: hiện Chấm công rồi 0,1 giây sau mới nhảy trang)
+  let _dich='chamcong'; currentPage='';
+  document.querySelectorAll('.page.active').forEach(p=>p.classList.remove('active'));
   pqLoadQuyenSession();   // [v15.7] nạp quyền nền — chưa khống chế UI ở bước này
   // [v15.9] Tab Khẩn cấp chỉ hiện cho chủ hệ thống NS00490
   try { if (SESSION && SESSION.ma === 'NS00490'){ const _tk=document.getElementById('adm2-tab-khancap'); if(_tk) _tk.style.display=''; } } catch(e){}
@@ -1539,7 +1559,7 @@ function khoiDongApp(){
     _show('acc-sec-sp');
 
     // [v13.43] ADMIN landing → HOME HUB (trang chủ phân hệ)
-    setTimeout(()=>{ try{ goToPage('home'); }catch(e){} }, 120);
+    _dich='home';
   }
 
   // [v11 muanon] QL (QLNS/QLBH) cũng thấy menu-muanon-admin
@@ -1593,7 +1613,7 @@ function khoiDongApp(){
     // [v13.90] Bật nhận đơn Khách Online chạy nền — popup hiện ở mọi tab
     setTimeout(()=>{ try{ if(typeof dhNhanStartGlobal==='function') dhNhanStartGlobal(); }catch(e){} }, 800);
     // Chuyển trang mặc định sang Bán hàng
-    setTimeout(()=>{ try{ goToPage('banhang'); }catch(e){} }, 100);
+    _dich='banhang';
   }
 
   // [v11] Phân quyền QLBH (Quản lý bán hàng)
@@ -1612,8 +1632,10 @@ function khoiDongApp(){
     // Dashboard vẫn hiện để xem tổng quan
     document.getElementById('menu-dashboard').style.display='';
     // Mặc định mở tab Bán hàng (giám sát)
-    setTimeout(()=>{ try{ goToPage('banhang'); }catch(e){} }, 100);
+    _dich='banhang';
   }
+
+  try{ goToPage(_dich); }catch(e){ console.error('[mo-app]',e); }
 
   // [v12-P2] Lấy DS cửa hàng + quản lý từ Supabase
   supa.rpc('fn_get_data_login').then(({ data: d, error }) => {
@@ -4077,7 +4099,7 @@ async function xoaAvatar() {
 function openPwModal(){
   ['pw-cu','pw-moi','pw-xn'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('pw-msg').style.display='none';
-  const btn=document.getElementById('pw-btn');btn.disabled=false;btn.textContent='XÁC NHẬN ĐỔI MẬT KHẨU';
+  const btn=document.getElementById('pw-btn');btn.disabled=false;btn.textContent='Xác nhận đổi mật khẩu';
   document.getElementById('pw-modal').classList.add('show');
 }
 function closePwModal(){document.getElementById('pw-modal').classList.remove('show');}
@@ -4096,7 +4118,7 @@ function doDoiMatKhau(){
     p_new_password: moi,
     p_vai_tro: SESSION.vaiTro || ''
   }).then(({ data: res, error }) => {
-    btn.disabled=false;btn.textContent='XÁC NHẬN ĐỔI MẬT KHẨU';
+    btn.disabled=false;btn.textContent='Xác nhận đổi mật khẩu';
     if(error){showPwMsg(error.message || 'Lỗi máy chủ','err');return;}
     if(!res || !res.success){showPwMsg((res && res.error) || 'Đổi mật khẩu thất bại','err');return;}
     showPwMsg('✓ Đổi mật khẩu thành công!','ok');
@@ -4104,7 +4126,7 @@ function doDoiMatKhau(){
     try{ localStorage.setItem('session_cc',JSON.stringify(SESSION)); }catch(e){}
     document.getElementById('banner-pw').style.display='none';
     setTimeout(closePwModal,2000);
-  }).catch(()=>{btn.disabled=false;btn.textContent='XÁC NHẬN ĐỔI MẬT KHẨU';showPwMsg('Lỗi kết nối.','err');});
+  }).catch(()=>{btn.disabled=false;btn.textContent='Xác nhận đổi mật khẩu';showPwMsg('Lỗi kết nối.','err');});
 }
 function showPwMsg(msg,type){const el=document.getElementById('pw-msg');el.textContent=msg;el.className='pw-msg '+(type==='ok'?'pw-ok':'pw-err');el.style.display='block';}
 
