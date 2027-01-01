@@ -388,7 +388,7 @@ function _bskRenderDetail(){
   var LOAI={TUONG_TRINH:'Tường trình',BIEN_BAN:'Biên bản',KY_LUAT:'Kỷ luật'};
   var LOAI_SK={QUEN_RA:'Quên ra ca',QUEN_VAO:'Quên vào ca',THIEU_LICH:'Thiếu lịch ca',THIEU_ANH:'Thiếu ảnh nón',THIEU_BANGIAO:'Thiếu bàn giao',BO_SUNG:'Bổ sung ca'};
   var h='<div class="nsh-nen" onclick="if(event.target===this)bskCloseNV()"><div class="nsh-hop rong bsk-hop">'+
-    _bskDauHop(_bscEsc(d.ten_nv||d.ma_nv), _bscEsc(d.ma_nv)+' · Tháng '+_bscEsc(d.thang||''))+
+    _bskDauHop(_bscEsc(d.ten_nv||d.ma_nv), _bscEsc(d.ma_nv)+' · Tháng '+_bscEsc(String(d.thang||'').split('-').reverse().join('/')))+
     '<div class="nsh-hop-than">'+
       '<div class="dyc-hai-so">'+
         '<div class="'+_bskDiemLop(d.diem)+'"><b>'+(d.diem!=null?d.diem:'—')+'<small>/10</small></b><span>Điểm</span></div>'+

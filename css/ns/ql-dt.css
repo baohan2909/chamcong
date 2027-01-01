@@ -1,0 +1,116 @@
+/* ═══ ql-dt.css — [v19] ĐIỆN THOẠI cho màn QUẢN LÝ (nạp cuối, sau các tệp phân hệ) ═══
+   1 thanh hành động dính liền thanh dưới · 2 mờ mép dải tab/chip · 3 ô số cùng một thứ tự · 4 sửa riêng từng màn */
+@layer ns{
+/* css/22 (ngoài lớp) vẫn chạy ns18PageIn có transform "both" → .page thành khung chứa, hộp/thanh position:fixed bên trong lệch chỗ. Chỉ giữ đổi độ mờ. */
+body.ns18-shell .page.ns18.active{animation:nsHien .2s ease-out!important}
+
+/* ───── 1. THANH HÀNH ĐỘNG Ở ĐÁY: trọn bề ngang, liền với thanh dưới, nội dung luôn cuộn qua khỏi nó ───── */
+@media (max-width:899px){
+  #page-chiase-ql.ns18 .csq-chan,.bgn-chon,body.ns18-shell .mn-noi:not([style*="none"]),#page-admin .pq-footer:not([style*="none"]){
+    position:fixed!important;left:0!important;right:0!important;bottom:calc(40px + env(safe-area-inset-bottom))!important;z-index:55!important;
+    display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px 10px!important;
+    width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:12px var(--le) 34px!important;box-sizing:border-box!important;transform:none!important;pointer-events:auto!important;
+    border:0!important;border-radius:20px 20px 0 0!important;background:var(--mat)!important;color:var(--chu)!important;box-shadow:0 -1px 0 var(--vien),0 -10px 30px rgba(10,27,58,.12)!important}
+  #page-chiase-ql .csq-chan-tt{display:none!important}
+  #page-chiase-ql .csq-nut-gui{flex:1 1 100%!important}
+  .bgn-chon-so,.pq-footer-info{flex:1 0 100%!important;font-size:13.5px!important;line-height:19px!important;color:var(--chu-2)!important}
+  .bgn-chon-so b{color:var(--chu)!important}
+  .bgn-chon-nut{flex:1 1 100%!important}
+  .mn-noi > .mn-nhieu-hop{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .mn-noi > .nsh-nut{box-shadow:var(--sang)!important}
+  /* chừa chỗ: dòng cuối cùng không bao giờ nằm dưới thanh */
+  #csq-chon:has(.csq-chan){padding-bottom:84px!important}
+  body:has(.bgn-chon) #bgql-suvu-list,#page-muanon-admin:has(.mn-nhieu) #muanon-admin-content,#page-admin:has(.pq-footer:not([style*="none"])) #pq-root{padding-bottom:118px!important}
+  #page-muanon-admin:has(#mna-cg-fab:not([style*="none"])) #muanon-admin-content{padding-bottom:84px!important}
+  /* thông báo nổi phải đứng trên thanh này */
+  body:has(:is(.bgn-chon,.mn-nhieu,#page-chiase-ql.active .csq-chan)) .nsh-toast{bottom:calc(168px + env(safe-area-inset-bottom,0px))!important}
+}
+@media (min-width:900px){
+  .bgn-chon{border:1px solid var(--vien)!important;background:var(--mat)!important;color:var(--chu)!important}
+}
+
+/* ───── 2. MỜ MÉP dải tab/chip dài hơn màn (lớp con-trai/con-phai do _nsdMep gắn) ───── */
+:is(.nsh-tabs,.nsh-chips):is(.con-trai,.con-phai){--mt:0px;--mp:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--mt),#000 calc(100% - var(--mp)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--mt),#000 calc(100% - var(--mp)),transparent 100%)}
+:is(.nsh-tabs,.nsh-chips).con-trai{--mt:36px}:is(.nsh-tabs,.nsh-chips).con-phai{--mp:44px}
+:is(.nsh-tab,.nsh-chip) i{font-size:12px}
+:is(.nsh-tabs,.nsh-chips){overflow-y:hidden!important}
+
+/* ───── 3. Ô SỐ: nhãn trên, số dưới, TB/ngày cuối — như mọi màn ───── */
+.nsd-so > span{order:1}.nsd-so > b{order:2}.nsd-so > :is(.ns-tb,small){order:3}
+.nsd-so > span{font-size:12.5px!important;line-height:17px!important}
+@media (max-width:899px){.nsd-so-luoi.tam > .nsd-so{gap:1px!important}}
+/* ô số đang chọn: viền navy, không tô đặc */
+.chq-so.on{background:var(--n-50)!important;border-color:var(--n-700)!important;box-shadow:0 0 0 1px var(--n-700)!important}
+.chq-so.on > span{color:var(--chu-2)!important}.chq-so.on > b{color:var(--chu)!important}
+
+/* vùng chạm ≥44px cho các nút nhỏ riêng của từng màn: lớp trong suốt nới ra, không đổi hình */
+@media (max-width:899px){
+  :is(.nsh-nut:not(.nho),.csq-chon-het,.csq-nghe,.csq-ngay-co button,.csq-cau-nut button,.bgql-hm-exp,.bgn-mk-sl,.bgql-xl-clear,.nsb-bxh-mo,.nsb-bo,.bsk-vien,.mn-sap-ds button,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.tc-gat,.hub-bell){position:relative}
+  :is(.nsh-nut:not(.nho),.csq-chon-het,.csq-nghe,.csq-ngay-co button,.csq-cau-nut button,.bgql-hm-exp,.bgn-mk-sl,.nsb-bxh-mo,.nsb-bo,.bsk-vien,.mn-sap-ds button,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.hub-bell)::after{content:"";position:absolute;inset:-5px 0;background:none}
+  .bgql-xl-clear::after{content:"";position:absolute;inset:-7px;background:none}
+  .tc-ten{position:relative}.tc-ten::after{content:"";position:absolute;inset:-5px 0}
+  :is(#set-search-input,#pq-tree-search-inp,#pq-ac-inp){height:44px!important}
+  .mn-cot input[type=range]{height:44px!important;background:transparent!important}
+  .bgql-card-cbx{position:relative;width:22px!important;height:22px!important}
+  .bgql-card-cbx::after{content:"";position:absolute;inset:-12px}
+}
+
+/* ───── 4. TỪNG MÀN ───── */
+/* Duyệt yêu cầu: khoảng ngày một hàng lướt ngang thay vì hai hàng */
+@media (max-width:899px){
+  #page-duyetyc .dyc-khoang,#page-donnghi-acc .dyc-khoang{display:flex!important;margin:0 calc(-1*var(--le)) var(--cach)!important;padding:1px var(--le)!important}
+  :is(#page-duyetyc,#page-donnghi-acc) .dyc-khoang > .nsh-chip{width:auto!important;padding:0 15px!important}
+}
+/* Danh sách nhân sự: giờ chấm gần nhất nằm dưới nhãn trạng thái, không đẩy tên cửa hàng xuống dòng */
+.nsn-phai{flex:none!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important}
+.nsn-phai > small{padding-right:11px!important;font-size:12.5px!important;line-height:16px!important;color:var(--chu-3)!important;font-variant-numeric:tabular-nums}
+/* hàng ba ô: nhãn vừa một dòng → ba con số thẳng hàng */
+@media (max-width:899px){.nsd-so-luoi.bay > :nth-child(n+5){padding-left:11px!important;padding-right:6px!important}}
+/* Giờ công theo khoảng: hai ô ngày đã nói đủ, bỏ dòng ngày lặp */
+#gcql-nav-range{display:none!important}
+/* hộp giờ công báo lỗi: một khối, không lồng khung */
+#gcql-detail-content:has(> .ns-loi-tc){border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+#gcql-detail-content > .ns-loi-tc{margin:0!important}
+/* Tổng quan nhân sự: ô trống gọn */
+#dash-tc .nsh-trong,#dash-diem .nsh-trong,#dash-alerts .nsh-trong{padding:14px 0 4px!important}
+
+/* Quản lý bán hàng */
+@media (max-width:899px){
+  #bh-view-qlbh .nsb-ngay{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+  #bh-view-qlbh .nsb-sx{grid-column:1/-1!important;grid-row:2!important;width:calc(100% - 54px)!important}
+  #bh-view-qlbh .nsb-tailai{grid-column:1/-1!important;grid-row:2!important;justify-self:end!important;width:44px!important}
+}
+#bh-view-qlbh[data-tab="dashboard"] :is(#bh-ql-stats,#bh-ql-sort,.nsb-loc-tim){display:none!important}
+@media (max-width:899px){#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px!important}#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay > span{display:none!important}#bh-view-qlbh[data-tab="dashboard"] .nsb-tailai{grid-column:3!important;grid-row:1!important}}
+@media (min-width:900px){#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay{grid-template-columns:150px auto 150px 40px!important}}
+/* bảng xếp hạng: vạch ngăn thẳng mép với bục và dải tab */
+#bxh-modal-body > .nsb-hang-ds{margin:12px 18px!important}
+#bxh-modal-body .nsb-hang{padding-left:0!important;padding-right:0!important}
+#bxh-modal-body .nsb-hang.toi{margin:0 -8px!important;padding-left:8px!important;padding-right:8px!important;border-radius:10px!important}
+
+/* Chia sẻ: số liệu cửa hàng thẳng cột (hôm qua trọn hàng · TB/ngày | người làm ca · mỗi giờ công trọn hàng) */
+@media (max-width:899px){
+  #page-chiase-ql .csq-ch-so{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px 12px!important}
+  #page-chiase-ql .csq-ch-so > span{min-width:0!important;margin:0!important;white-space:nowrap!important}
+  #page-chiase-ql .csq-ch-so > span:first-child{grid-column:1/-1!important}
+  #page-chiase-ql .csq-ch-so > .csq-ch-nv{order:2!important}
+  #page-chiase-ql .csq-ch-so > span:nth-child(3):not(.csq-ch-nv){order:3!important;grid-column:1/-1!important}
+}
+.csq-th .csq-th-bang th{font-size:12.5px!important;line-height:17px!important}
+
+/* Quản trị: thẻ lẻ cuối cùng trải trọn hàng */
+@media (max-width:899px){
+  .adm2-stat:last-child:nth-child(odd){grid-column:1/-1!important;flex-direction:row!important;align-items:center!important}
+  .adm2-stat:last-child:nth-child(odd) .nsh-mui{top:50%!important;transform:translateY(-50%)!important}
+  #page-admin .adm2-tabs{margin:0 0 var(--cach-muc)!important;padding:4px!important;border-radius:var(--bo-o)!important}
+}
+/* Nhân viên AI: bảng trong câu trả lời */
+#page-nvai .nvai-bubble .nvai-bang{margin:10px 0!important;border-radius:var(--bo-o)!important;box-shadow:none!important;white-space:nowrap!important}
+#page-nvai .nvai-bubble .nvai-bang .nsh-bang{width:100%!important;font-size:13.5px!important;line-height:19px!important}
+#page-nvai .nvai-bubble .nvai-bang .trai{text-align:left!important}
+/* Xem ảnh: nền đặc, trang phía sau không hắt qua ảnh */
+.ns-xa,.mn-xem-anh{background:#071330!important}
+/* Cấu hình phiếu: khung xem trước có viền đủ bốn phía, cuộn riêng không kéo cả hộp */
+.scf-preview{border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important;overscroll-behavior:contain!important}
+.scf-preview .tc-phieu{border:0!important;border-radius:0!important}
+}

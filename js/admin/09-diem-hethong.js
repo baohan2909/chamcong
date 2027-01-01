@@ -122,7 +122,7 @@ function _diemHubVeSo() {
   const rows = _diemHubPhamVi(), n = rows.length;
   const o = (t, v, k) => `<div class="nsh-so ${k || ''}"><span>${t}</span><b>${v}</b></div>`;
   const biTru = rows.filter(r => (r.so_loi || 0) > 0).length, loi = rows.reduce((t, r) => t + (r.so_loi || 0), 0);
-  el.innerHTML = o('Nhân viên', n) + o('Điểm TB', n ? (rows.reduce((t, r) => t + (r.diem || 0), 0) / n).toFixed(1) : '—')
+  el.innerHTML = o('Nhân viên', n) + o('Điểm TB', n ? (rows.reduce((t, r) => t + (r.diem || 0), 0) / n).toFixed(1).replace('.', ',') : '—')
     + o('NV bị trừ', biTru, biTru ? 'cho' : '') + o('Tổng lỗi', loi, loi ? 'loi' : '');
 }
 
