@@ -3,9 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0F6E56" id="meta-theme-color">
-<script>/* [v18.281] Gắn SỚM lớp chủ đề Tết (trước khi vẽ) — chi tiết ở js/core/13-chu-de.js */
-try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung',tet_son:'son',tet_tu_dong:1},_cd=localStorage.getItem('ns_chu_de_tet');if(!_K[_cd]&&_cd!=='mac_dinh'){try{_cd=(JSON.parse(localStorage.getItem('_app_settings')||'{}')||{})['ui.chu_de'];}catch(e){}}if(!_K[_cd]&&_cd!=='mac_dinh')_cd='tet_tu_dong';if(_cd==='tet_tu_dong'){var _h=new Date().getHours();_cd=(_h>=6&&_h<18)?'tet_mai':'tet_giaothua';}if(_K[_cd]){document.documentElement.classList.add('cd-tet','cd-k-'+_K[_cd]);}}catch(e){}</script>
+<meta name="theme-color" content="#0A1B3A" id="meta-theme-color">
+<script>/* [v19] Đã đăng nhập thì KHÔNG vẽ màn đăng nhập, hiện màn chờ tới khi trang đầu sẵn sàng (js/core/16-khoi-dong.js) */
+try{document.documentElement.classList.add('ns-moi');if(localStorage.getItem('session_cc'))document.documentElement.classList.add('co-phien','dang-mo');}catch(e){}</script>
+<style>
+html.co-phien #login-screen{display:none!important}
+#ns-cho{display:none;position:fixed;inset:0;z-index:2147483600;background:radial-gradient(ellipse at 80% -10%,rgba(90,140,220,.35),transparent 60%),linear-gradient(150deg,#0A1B3A 0%,#12305A 55%,#2A629F 100%);flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;font-family:'Be Vietnam Pro',system-ui,sans-serif;transition:opacity .22s ease}
+html.dang-mo #ns-cho{display:flex}
+#ns-cho.tan{opacity:0}
+#ns-cho b{font-size:20px;font-weight:800;letter-spacing:.02em}
+#ns-cho i{display:block;width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+#ns-cho i::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:#fff;animation:nsCho 1s ease-in-out infinite alternate}
+@keyframes nsCho{from{transform:translateX(0)}to{transform:translateX(88px)}}
+@media (prefers-reduced-motion:reduce){#ns-cho i::after{animation-duration:2.4s}}
+</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chấm công">
@@ -58,6 +69,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
 <body class="cc-redesign-active">
 
 <!-- LOGIN -->
+<div id="ns-cho" role="status" aria-label="Đang mở ứng dụng"><b>Nón Sơn</b><i></i></div>
 <div id="login-screen">
   <div class="login-logo-wrap">
     <div class="login-logo-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
@@ -673,7 +685,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
 </div>
 
   <!-- PAGE: LICH CA (NV) -->
-  <div class="page" id="page-lichca">
+  <div class="page ns18" id="page-lichca">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-icon">
@@ -770,7 +782,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: LỊCH CA HỆ THỐNG (QLNS) [SỬA HOÀN TOÀN v8] -->
-  <div class="page" id="page-lichca-ql">
+  <div class="page ns18" id="page-lichca-ql">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">LỊCH CA QUẢN LÝ</div>
@@ -817,7 +829,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: LỊCH HOẠT ĐỘNG — CỬA HÀNG [v17.67] -->
-  <div class="page" id="page-lichhd-ch">
+  <div class="page ns18" id="page-lichhd-ch">
     <div class="cc-hero-page">
       <div class="cc-hero-page-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -831,7 +843,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: LỊCH HOẠT ĐỘNG — QUẢN LÝ [v17.67] -->
-  <div class="page" id="page-lichhd-ql">
+  <div class="page ns18" id="page-lichhd-ql">
     <div class="cc-hero-page">
       <div class="cc-hero-page-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -850,7 +862,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
        PAGE: HOME HUB (trang chủ phân hệ - ADMIN landing) [v13.43]
        Dark theme navy/gold/teal. Tự chứa header riêng, ẩn main-header + bottom-nav.
        ════════════════════════════════════════════════════════════════ -->
-  <div class="page" id="page-home">
+  <div class="page ns18" id="page-home">
     <div class="hub-shell">
       <div class="hub-topbar">
         <div class="hub-user">
@@ -869,7 +881,6 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
       <div class="hub-head">
         <div class="hub-head-label">HỆ THỐNG QUẢN TRỊ NÓN SƠN</div>
         <div class="hub-head-title" id="hub-greeting">Chọn phân hệ</div>
-        <div class="hub-tet" id="hub-tet"></div>
         <!-- [v18.239] Chưa biết xưng hô → hỏi 1 lần: Anh / Chị (js/core/13-chu-de.js) -->
         <div class="hub-dx" id="hub-dx" style="display:none"></div>
       </div>
@@ -973,15 +984,6 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
           <div class="hub-nm">Tài khoản</div>
           <div class="hub-ds">Đổi tài khoản, đăng xuất, cập nhật</div>
         </div>
-
-        <!-- [v18.288] Giao diện: mọi tài khoản đều thấy -->
-        <div class="hub-card hub-card-sm" onclick="goToPage('giaodien')">
-          <div class="hub-ic hub-ic-sm" style="background:linear-gradient(135deg,#1E5F63,#3FB6A8)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14.5L20 4M20 4l1 1M7 14a3.5 3.5 0 0 0-3.5 3.5c0 1.5-1 2.5-1.5 2.5 1 1 2.700 1.500 4.500 1.500A3.800 3.800 0 0 0 10.500 17.500 3.500 3.500 0 0 0 7 14z"/></svg>
-          </div>
-          <div class="hub-nm">Giao diện</div>
-          <div class="hub-ds">Chọn kiểu Tết, màu, hoa rơi</div>
-        </div>
       </div>
 
       <div class="hub-foot">Nón Sơn · Hệ thống nội bộ</div>
@@ -992,7 +994,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
        PAGE: ĐƠN HÀNG ONLINE - MÀN ĐIỀU PHỐI [v13.44]
        Dark theme. Ẩn sau công tắc demo (chỉ ADMIN khi che_do=demo).
        ════════════════════════════════════════════════════════════════ -->
-  <div class="page" id="page-donhang">
+  <div class="page ns18" id="page-donhang">
     <div class="cc-hero-page dh-hero">
       <button class="dh-hero-back" onclick="goToPage('home')" aria-label="Trang chủ">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -1093,7 +1095,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   <!-- ════════════════════════════════════════════════════════════════
        PAGE: ĐƠN VỀ CỬA HÀNG - màn CH nhận đơn [v13.45]
        ════════════════════════════════════════════════════════════════ -->
-  <div class="page" id="page-donhang-nhan">
+  <div class="page ns18" id="page-donhang-nhan">
     <div class="cc-hero-page dh-hero">
       <button class="dh-hero-back" onclick="goToPage('donhang')" aria-label="Quay lại">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -1180,7 +1182,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   <!-- ════════════════════════════════════════════════════════════════
        PAGE: QUẢN LÝ ĐƠN HÀNG - 3 tab (Theo dõi · Báo cáo · Cài đặt) [v13.46]
        ════════════════════════════════════════════════════════════════ -->
-  <div class="page" id="page-donhang-ql">
+  <div class="page ns18" id="page-donhang-ql">
     <div class="cc-hero-page dh-hero">
       <button class="dh-hero-back" onclick="goToPage('donhang')" aria-label="Quay lại">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -1235,7 +1237,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: CHẤM CÔNG -->
-  <div class="page active" id="page-chamcong">
+  <div class="page ns18 active" id="page-chamcong">
     <!-- [v17.5x] THẺ ĐIỂM PHONG ĐỘ -->
     <div id="diem-card" class="cc-diem">
       <div class="cc-diem-ring">
@@ -1469,7 +1471,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: GIỜ CÔNG (NV tự xem) -->
-  <div class="page" id="page-giocong">
+  <div class="page ns18" id="page-giocong">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-icon">
@@ -1495,7 +1497,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: GIỜ CÔNG TOÀN HỆ THỐNG (QLNS) -->
-  <div class="page" id="page-giocong-ql">
+  <div class="page ns18" id="page-giocong-ql">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">GIỜ CÔNG QUẢN LÝ</div>
@@ -1571,7 +1573,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: NHÂN SỰ (QLNS/ADMIN) -->
-  <div class="page" id="page-nhansu">
+  <div class="page ns18" id="page-nhansu">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-icon">
@@ -1946,7 +1948,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: TÀI KHOẢN -->
-  <div class="page" id="page-taikhoan">
+  <div class="page ns18" id="page-taikhoan">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-icon">
@@ -2145,13 +2147,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
         <div class="menu-label">Đổi mật khẩu</div>
         <div class="menu-arrow">›</div>
       </div>
-      <div class="menu-item menu-clr-slate" onclick="goToPage('giaodien')">
-        <div class="menu-icon" style="background:linear-gradient(135deg,#64748B,#475569)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
-        </div>
-        <div class="menu-label">Giao diện</div>
-        <div class="menu-arrow">›</div>
-      </div>
+      <div id="tk-xung-ho"></div>
       <div class="menu-item menu-clr-rose" onclick="doLogout()">
         <div class="menu-icon" style="background:linear-gradient(135deg,#B91C1C,#DC2626)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -2190,67 +2186,8 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
   </div>
 
-  <!-- PAGE: GIAO DIỆN (theme) [v10.85] -->
-  <div class="page" id="page-giaodien">
-    <!-- [v11.0] Hero card -->
-    <div class="cc-hero-page">
-      <div class="cc-hero-page-label">GIAO DIỆN</div>
-      <div class="cc-hero-page-title">Tuỳ chỉnh giao diện</div>
-      <div class="cc-hero-page-sub">Chủ đề Tết · màu chủ đạo của ứng dụng</div>
-    </div>
-    <div style="padding:20px 14px">
-      <!-- [v18.237] Chủ đề giao diện: Mặc định / Tết — vẽ bởi js/core/13-chu-de.js -->
-      <div id="cd-root" style="margin-bottom:22px"></div>
-      <div class="gd-title">Màu chủ đạo</div>
-      <div class="gd-subtitle">Chọn màu chính cho giao diện (nút, badge, nhấn mạnh, thanh status)</div>
-
-      <!-- Preset palette -->
-      <div class="gd-palette">
-        <div class="gd-swatch" data-color="#0F6E56" onclick="chonMauChinh('#0F6E56')" title="Xanh lá (mặc định)"><span class="gd-sw-label">Mặc định</span></div>
-        <div class="gd-swatch" data-color="#185FA5" onclick="chonMauChinh('#185FA5')" title="Xanh dương"></div>
-        <div class="gd-swatch" data-color="#0F766E" onclick="chonMauChinh('#0F766E')" title="Xanh ngọc đậm"></div>
-        <div class="gd-swatch" data-color="#DB2777" onclick="chonMauChinh('#DB2777')" title="Hồng"></div>
-        <div class="gd-swatch" data-color="#DC2626" onclick="chonMauChinh('#DC2626')" title="Đỏ"></div>
-        <div class="gd-swatch" data-color="#EA580C" onclick="chonMauChinh('#EA580C')" title="Cam"></div>
-        <div class="gd-swatch" data-color="#CA8A04" onclick="chonMauChinh('#CA8A04')" title="Vàng đậm"></div>
-        <div class="gd-swatch" data-color="#0891B2" onclick="chonMauChinh('#0891B2')" title="Ngọc lam"></div>
-        <div class="gd-swatch" data-color="#059669" onclick="chonMauChinh('#059669')" title="Lục ngọc"></div>
-        <div class="gd-swatch" data-color="#1E5F63" onclick="chonMauChinh('#1E5F63')" title="Xanh Nón Sơn"></div>
-        <div class="gd-swatch" data-color="#BE123C" onclick="chonMauChinh('#BE123C')" title="Đỏ rượu vang"></div>
-        <div class="gd-swatch" data-color="#334155" onclick="chonMauChinh('#334155')" title="Xám đen"></div>
-      </div>
-
-      <!-- Custom picker -->
-      <div class="gd-custom">
-        <label class="gd-custom-lbl" for="gd-picker">Hoặc chọn màu tuỳ chỉnh</label>
-        <div class="gd-custom-row">
-          <input type="color" id="gd-picker" value="#0F6E56" oninput="chonMauChinh(this.value)">
-          <input type="text" id="gd-picker-hex" placeholder="#0F6E56" maxlength="7" oninput="_guiMauChinhTuHex(this.value)">
-          <button class="gd-reset-btn" onclick="chonMauChinh('#0F6E56')">Khôi phục mặc định</button>
-        </div>
-      </div>
-
-      <!-- Preview -->
-      <div class="gd-preview-card">
-        <div class="gd-pv-lbl">Xem trước</div>
-        <div class="gd-pv-content">
-          <div class="gd-pv-header">Header & Status bar</div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="gd-pv-btn">Nút chính</button>
-            <span class="gd-pv-badge">Badge</span>
-            <span class="gd-pv-link">Liên kết</span>
-          </div>
-        </div>
-      </div>
-
-      <div style="margin-top:20px;padding:14px;background:var(--green-lt,#e7f6f0);border-radius:12px;font-size:12px;line-height:1.6;color:var(--green,#1D9E75)">
-        💡 <strong>Lưu ý:</strong> Thanh trên cùng của iOS (status bar) cũng sẽ đổi theo màu bạn chọn. Màu được lưu trên thiết bị này.
-      </div>
-    </div>
-  </div>
-
   <!-- PAGE: DASHBOARD QLNS [MỚI v9 #12] -->
-  <div class="page" id="page-dashboard">
+  <div class="page ns18" id="page-dashboard">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">TỔNG QUAN</div>
@@ -2306,15 +2243,15 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
 
   <!-- PAGE: TN (nhân viên) [v18.39] -->
   <!-- [v18.75] PHÂN HỆ LIVESTREAM (gate ls.bat — JS render toàn bộ vào #ls-root) -->
-  <div class="page" id="page-livestream"><div id="ls-root"></div></div>
+  <div class="page ns18" id="page-livestream"><div id="ls-root"></div></div>
 
   <!-- [v18.75] TRUNG TÂM KIỂM SOÁT LIVESTREAM (Admin + QLNS — JS render vào #lsc-root) -->
-  <div class="page" id="page-ls-control"><div id="lsc-root"></div></div>
+  <div class="page ns18" id="page-ls-control"><div id="lsc-root"></div></div>
 
   <!-- [v18.75] CHI TIẾT PHẢN HỒI LIVESTREAM (Admin + QLNS — JS render vào #lsf-root) -->
-  <div class="page" id="page-ls-feedback"><div id="lsf-root"></div></div>
+  <div class="page ns18" id="page-ls-feedback"><div id="lsf-root"></div></div>
 
-  <div class="page" id="page-tn">
+  <div class="page ns18" id="page-tn">
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">TN</div>
       <div class="cc-hero-page-title">Thông tin của bạn</div>
@@ -2324,7 +2261,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: TN — quản trị [v18.39] -->
-  <div class="page" id="page-tn-admin">
+  <div class="page ns18" id="page-tn-admin">
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">TN · QUẢN TRỊ</div>
       <div class="cc-hero-page-title">Quản lý TN</div>
@@ -2334,7 +2271,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: TẠM ỨNG (nhân viên) [v18.75] -->
-  <div class="page" id="page-tu">
+  <div class="page ns18" id="page-tu">
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">TẠM ỨNG</div>
       <div class="cc-hero-page-title">Phiếu tạm ứng của bạn</div>
@@ -2344,7 +2281,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: TẠM ỨNG — quản trị [v18.75] -->
-  <div class="page" id="page-tu-admin">
+  <div class="page ns18" id="page-tu-admin">
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">TẠM ỨNG · QUẢN TRỊ</div>
       <div class="cc-hero-page-title">Quản lý Tạm ứng</div>
@@ -2354,7 +2291,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: HOA HỒNG (nhân viên) [v18.281] -->
-  <div class="page" id="page-hh">
+  <div class="page ns18" id="page-hh">
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">HOA HỒNG</div>
       <div class="cc-hero-page-title">Phiếu hoa hồng của bạn</div>
@@ -2364,7 +2301,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: HOA HỒNG — quản trị [v18.281] -->
-  <div class="page" id="page-hh-admin">
+  <div class="page ns18" id="page-hh-admin">
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">HOA HỒNG · QUẢN TRỊ</div>
       <div class="cc-hero-page-title">Quản lý Hoa hồng</div>
@@ -2374,7 +2311,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- [v18.75] KIỂM SOÁT BỔ SUNG & KỶ LUẬT (ADMIN + QLNS — JS render thân trang vào #bsk-root) -->
-  <div class="page" id="page-bs-kiemsoat">
+  <div class="page ns18" id="page-bs-kiemsoat">
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">NHÂN SỰ · KIỂM SOÁT</div>
       <div class="cc-hero-page-title">Kiểm soát bổ sung &amp; kỷ luật</div>
@@ -2384,39 +2321,39 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: THEO DÕI PHONG ĐỘ (app nhân viên) [v18.86] -->
-  <div class="page" id="page-theodoi">
+  <div class="page ns18" id="page-theodoi">
     <div id="tdd-root"></div>
   </div>
 
   <!-- PAGE: HƯỚNG DẪN & XỬ LÝ SỰ CỐ CHẤM CÔNG [v18.231] — nội dung ĐỘNG (admin tự soạn), render bởi js/pages/14-huongdan.js -->
-  <div class="page" id="page-huongdan">
+  <div class="page ns18" id="page-huongdan">
     <div class="hd-wrap"><div id="hd-root"></div></div>
   </div>
 
   <!-- PAGE: GỬI ẢNH CỬA HÀNG (tài khoản cửa hàng / cá nhân) [v18.232] — render bởi js/pages/15-hinhanh.js
        [v18.233] bỏ capture → iOS/Android cho chọn: chụp mới HOẶC ảnh có sẵn -->
-  <div class="page" id="page-hinhanh">
+  <div class="page ns18" id="page-hinhanh">
     <div id="cha-root"></div>
     <input type="file" id="cha-file" accept="image/*" style="display:none" onchange="chaNhanAnh(this)">
   </div>
 
   <!-- PAGE: HÌNH ẢNH CỬA HÀNG — quản lý + in [v18.232] — render bởi js/admin/13-hinhanh-ql.js -->
-  <div class="page" id="page-hinhanh-ql">
+  <div class="page ns18" id="page-hinhanh-ql">
     <div id="chq-root"></div>
   </div>
 
   <!-- PAGE: CHIA SẺ BÁN HÀNG (nhân viên) [v18.252] — render bởi js/pages/16-chiase.js -->
-  <div class="page" id="page-chiase">
+  <div class="page ns18" id="page-chiase">
     <div id="cs-root"></div>
   </div>
 
   <!-- PAGE: CHIA SẺ BÁN HÀNG · QUẢN LÝ [v18.252] — render bởi js/admin/14-chiase-ql.js -->
-  <div class="page" id="page-chiase-ql">
+  <div class="page ns18" id="page-chiase-ql">
     <div id="csq-root"></div>
   </div>
 
   <!-- PAGE: ĐƠN NGHỈ PHÉP (từ menu Tài khoản) [v10 Yc #4] -->
-  <div class="page" id="page-donnghi-acc">
+  <div class="page ns18" id="page-donnghi-acc">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">ĐƠN NGHỈ PHÉP</div>
@@ -2458,7 +2395,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- PAGE: DUYỆT YÊU CẦU (QLNS/ADMIN) [v10 Yc #5] -->
-  <div class="page" id="page-duyetyc">
+  <div class="page ns18" id="page-duyetyc">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">DUYỆT YÊU CẦU</div>
@@ -2512,7 +2449,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
 
   <!-- ═══════════════════════════════════════════════════════════ -->
   <!-- [v10.85] CHƯƠNG TRÌNH KHUYẾN MÃI -->
-  <div class="page" id="page-chuongtrinh">
+  <div class="page ns18" id="page-chuongtrinh">
     <div class="ct-wrap">
       <div class="ct-banner">
         <div class="ct-banner-tag">CHƯƠNG TRÌNH</div>
@@ -2541,7 +2478,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
 
   <!-- ═══════════════════════════════════════════════════════════ -->
   <!-- [v10.85] CHECKLIST CỬA HÀNG -->
-  <div class="page" id="page-checklist">
+  <div class="page ns18" id="page-checklist">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">KIỂM TRA CỬA HÀNG</div>
@@ -2591,7 +2528,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
   <!-- [v10.85] QUẢN LÝ SỰ CỐ CỬA HÀNG (QLNS/Admin) -->
-  <div class="page" id="page-checklist-ql">
+  <div class="page ns18" id="page-checklist-ql">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">SỰ CỐ CỬA HÀNG</div>
@@ -2633,7 +2570,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
 
   <!-- ═══════════════════════════════════════════════════════════ -->
   <!-- [v13.19] BÀN GIAO CA — thay thế cho Kiểm tra cửa hàng -->
-  <div class="page" id="page-bangiao">
+  <div class="page ns18" id="page-bangiao">
     <!-- Hero card kế thừa pattern checklist -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">BIÊN BẢN BÀN GIAO</div>
@@ -2725,7 +2662,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 <!-- [v12] PAGE: ADMIN — quản trị toàn hệ thống                    -->
   <!-- ═══════════════════════════════════════════════════════════ -->
-  <div class="page" id="page-admin">
+  <div class="page ns18" id="page-admin">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-icon">
@@ -2910,7 +2847,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   <!-- ═══════════════════════════════════════════════════════════ -->
   <!-- [v11] PAGE: BÁN HÀNG (2 views: CH thao tác, QLBH giám sát)    -->
   <!-- ═══════════════════════════════════════════════════════════ -->
-  <div class="page" id="page-banhang">
+  <div class="page ns18" id="page-banhang">
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-icon">
@@ -3290,7 +3227,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   <div id="bh-toast-wrap" style="position:fixed;bottom:100px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:200;pointer-events:none"></div>
 
   <!-- PAGE: BẢN ĐỒ CHỈ ĐƯỜNG -->
-  <div class="page" id="page-bandochidung">
+  <div class="page ns18" id="page-bandochidung">
     <div class="cc-hero-page ns18-hero-only"><div class="cc-hero-page-label">CHẤM CÔNG</div><div class="cc-hero-page-title">Bản đồ cửa hàng</div><div class="cc-hero-page-sub">Tìm cửa hàng và chỉ đường đến nơi làm việc</div></div>
     <div class="map-search-wrap">
       <div class="map-search-inner">
@@ -3334,7 +3271,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   <!-- ════════════════════════════════════════════════════════════════════════ -->
   <!--  PAGE: GỬI ẢNH MẪU NÓN (v11 muanon)                                       -->
   <!-- ════════════════════════════════════════════════════════════════════════ -->
-  <div class="page" id="page-muanon">
+  <div class="page ns18" id="page-muanon">
     <!-- [v11 muanon] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">MẪU NÓN HÀNG TUẦN</div>
@@ -3350,7 +3287,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   <!-- ════════════════════════════════════════════════════════════════════════ -->
   <!--  PAGE: HÌNH ẢNH SẢN PHẨM HÀNG TUẦN — ADMIN (v11 muanon)                   -->
   <!-- ════════════════════════════════════════════════════════════════════════ -->
-  <div class="page" id="page-muanon-admin">
+  <div class="page ns18" id="page-muanon-admin">
     <!-- Hero -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">QUẢN LÝ MẪU NÓN</div>
@@ -3367,7 +3304,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
     </div>
   </div>
 <!-- [v13.24] BÀN GIAO CA — QUẢN LÝ -->
-  <div class="page" id="page-bangiao-ql">
+  <div class="page ns18" id="page-bangiao-ql">
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">QUẢN LÝ BÀN GIAO</div>
       <div class="cc-hero-page-title">Bàn giao ca · Hệ thống</div>
@@ -3408,7 +3345,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   </div>
 
 <!-- [v13.41] PAGE NHÂN VIÊN AI -->
-  <div class="page" id="page-nvai">
+  <div class="page ns18" id="page-nvai">
     <div class="cc-hero-page">
       <button class="nvai-home-btn" onclick="goToPage('home')" aria-label="Về trang chủ">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -3573,7 +3510,6 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
 <link rel="stylesheet" href="css/30-hh-v18.css?v=18.288">
 <link rel="stylesheet" href="css/31-hinhanh-v18.css?v=18.288">
 <link rel="stylesheet" href="css/32-dong-bo-v18.css?v=18.288">
-<link rel="stylesheet" href="css/33-tet-v18.css?v=18.288">
 <link rel="stylesheet" href="css/34-thanh-phan.css?v=18.288">
 <link rel="stylesheet" href="css/35-nut-v18.css?v=18.288">
 <link rel="stylesheet" href="css/36-the-so-v18.css?v=18.288">
@@ -3581,6 +3517,22 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
 <link rel="stylesheet" href="css/38-chiase.css?v=18.288">
 <link rel="stylesheet" href="css/39-chiase-ql.css?v=18.288">
 <link rel="stylesheet" href="css/40-thong-bao-day.css?v=18.288">
+<link rel="stylesheet" href="css/50-he-thong.css?v=18.288"><!-- [v19] BỘ QUY TẮC GIAO DIỆN — nạp cuối, lớp ưu tiên @layer ns -->
+<!-- NS-PHAN-HE: tệp css/ns/*.css của từng phân hệ thêm ngay dưới dòng này -->
+<link rel="stylesheet" href="css/ns/khung.css?v=18.288">
+<link rel="stylesheet" href="css/ns/chamcong.css?v=18.288">
+<link rel="stylesheet" href="css/ns/giocong.css?v=18.288">
+<link rel="stylesheet" href="css/ns/nhansu.css?v=18.288">
+<link rel="stylesheet" href="css/ns/duyet.css?v=18.288">
+<link rel="stylesheet" href="css/ns/phongdo.css?v=18.288">
+<link rel="stylesheet" href="css/ns/banhang.css?v=18.288">
+<link rel="stylesheet" href="css/ns/bangiao.css?v=18.288">
+<link rel="stylesheet" href="css/ns/mau-non.css?v=18.288">
+<link rel="stylesheet" href="css/ns/donhang.css?v=18.288">
+<link rel="stylesheet" href="css/ns/hinhanh.css?v=18.288">
+<link rel="stylesheet" href="css/ns/taichinh.css?v=18.288">
+<link rel="stylesheet" href="css/ns/chiase.css?v=18.288">
+<link rel="stylesheet" href="css/ns/quantri.css?v=18.288">
 
 <!-- Update banner -->
 <div id="pwa-update-banner">
@@ -3615,6 +3567,7 @@ try{var _K={tet_mai:'mai',tet_giaothua:'giaothua',tet_dao:'dao',tet_chung:'chung
   <button class="pwa-close" onclick="pwaDismissInstall()">×</button>
 </div>
 
+<script src="js/core/16-khoi-dong.js?v=18.288"></script>
 <script src="js/core/03-router.js?v=18.288"></script>
 <script src="js/pages/01-lichca.js?v=18.288"></script>
 <script src="js/pages/02-nhansu.js?v=18.288"></script>

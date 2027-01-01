@@ -25,6 +25,8 @@ var _NS_MO_LUC = Date.now();   // [v18.258] thời điểm trang vừa tải
       if (window._nsBusy) return true;
       if (document.querySelector('.ns-face-modal')) return true;
       if (document.getElementById('cs-tc')) return true;      // đang trò chuyện Chia sẻ bán hàng
+      var _lm = document.getElementById('ln-ma'), _lp = document.getElementById('ln-pw');   // [v19] đang gõ đăng nhập → không nạp lại
+      if (typeof SESSION !== 'undefined' && !SESSION && ((_lm && _lm.value) || (_lp && _lp.value))) return true;
     } catch (e) {}
     return false;
   }
@@ -54,7 +56,7 @@ var _NS_MO_LUC = Date.now();   // [v18.258] thời điểm trang vừa tải
       if (_dangCN) return true;
       _dangCN = true;
       try { sessionStorage.setItem(k, String(n + 1)); } catch (e) {}
-      hienBao();
+      if (typeof nsMoManCho === 'function' && Date.now() - _NS_MO_LUC < 15000) nsMoManCho(); else hienBao();
       var tai = function () {
         try { location.replace(location.pathname + '?cn=' + encodeURIComponent(sv) + location.hash); }
         catch (e) { location.reload(); }
@@ -144,6 +146,7 @@ var _NS_MO_LUC = Date.now();   // [v18.258] thời điểm trang vừa tải
       .catch(err => console.warn('[PWA] SW register failed:', err));
     
     let refreshing = false;
+    const _coChuTruoc = !!navigator.serviceWorker.controller;   // [v19] lần cài đầu tiên cũng bắn controllerchange → KHÔNG phải bản mới
     function _nsReloadNow() { if (refreshing) return; refreshing = true; window.location.reload(); }
     // [v18.177] TỰ CẬP NHẬT nhưng CHỌN THỜI ĐIỂM AN TOÀN để reload (NV không phải bấm banner,
     //   cũng KHÔNG bị văng giữa lúc chấm công / quét khuôn mặt). SW mới activate nền → chỉ ĐÁNH DẤU
@@ -156,11 +159,20 @@ var _NS_MO_LUC = Date.now();   // [v18.258] thời điểm trang vừa tải
     }
     window._nsReloadIfSafe = _nsReloadIfSafe;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
+      if (refreshing || !_coChuTruoc) return;
+      // [v19] Trang đang chạy đã đúng bản của bộ nhớ đệm mới → không cần nạp lại (trước đây nạp thêm 1 lần → giật)
+      const c = navigator.serviceWorker.controller, cur = String((window.APP_SETTINGS_DEFAULTS || {})['sys.cache_version'] || '').replace(/^v/, '');
+      if (c && cur && !c._nsHoi) { const k = new MessageChannel(); let xong = false;
+        k.port1.onmessage = (e) => { if (xong) return; xong = true; const v = String((e.data && e.data.version) || ''); if (v && v.replace(/^nonson-v/, '') !== cur) _nsDanhDauCho(); };
+        setTimeout(() => { if (!xong) { xong = true; _nsDanhDauCho(); } }, 1500);
+        c.postMessage({ action: 'getVersion' }, [k.port2]); return; }
+      _nsDanhDauCho();
+    });
+    function _nsDanhDauCho() {
       window._nsReloadPending = true;                     // KHÔNG reload ngay — chờ thời điểm an toàn
       // [v18.258] CẬP NHẬT NHANH: vừa mở app (≤ 12 giây, chưa ai thao tác) → nạp bản mới NGAY, khỏi chờ chuyển nền
-      if (Date.now() - _NS_MO_LUC < 12000) _nsReloadIfSafe();
-    });
+      if (Date.now() - _NS_MO_LUC < 12000 && typeof SESSION !== 'undefined' && SESSION) { if (typeof nsMoManCho === 'function') nsMoManCho(); _nsReloadIfSafe(); }
+    }
     // (1) App chuyển sang nền (ẩn) = lúc lý tưởng: reload ngầm, mở lại đã là bản mới (không ai thấy gián đoạn).
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') {

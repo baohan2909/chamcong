@@ -1,0 +1,36 @@
+# QUY TẮC GIAO DIỆN NÓN SƠN (v19) — bắt buộc cho mọi màn của app Chấm công
+
+Một nguồn duy nhất: `css/50-he-thong.css` (biến + thành phần `.nsh-*`). Phân hệ chỉ viết phần RIÊNG của mình trong `css/ns/<phân hệ>.css`.
+
+## 1. Kỹ thuật
+- Mọi luật trong `css/ns/*.css` bọc trong `@layer ns{ … }` và có `!important`. Luật !important trong lớp thắng mọi !important ngoài lớp → KHÔNG dùng `:not(#_)`, không nối ID, không sửa 40 tệp cũ. Trong cùng lớp thì độ cụ thể và thứ tự vẫn tính: tệp phân hệ nạp sau tệp chung.
+- Style viết thẳng `style="…!important"` trong JS/HTML vẫn thắng lớp → gặp thì bỏ khỏi JS.
+- Ưu tiên GẮN LỚP `.nsh-*` vào HTML/JS cũ (giữ nguyên lớp cũ, id, data-*, onclick vì logic bám vào) thay vì viết CSS mới. Chỉ viết CSS riêng khi khuôn chung không có.
+- Màu, bo góc, khoảng cách: chỉ dùng biến (`--n-*`, `--chu*`, `--vien*`, `--dat/--cho/--loi`, `--bo-*`, `--le/--dem/--cach`). Không mã màu lẻ, trừ biểu đồ.
+
+## 2. Màu
+- Chủ đạo xanh navy: nút chính, tab/chip/mục đang chọn, băng đầu trang, viền đang chọn (`--n-700`), biểu tượng. KHÔNG vàng kim, hồng, tím, xanh ngọc trang trí.
+- Xanh lá = đạt/hoàn tất · cam = chờ/nhắc · đỏ = lỗi/nguy hiểm. Chỉ dùng khi MANG NGHĨA trạng thái, không dùng trang trí.
+- Chuyển sắc (`--g-dau`, `--g-nut`) chỉ ở băng đầu, nút chính, mục đang chọn trên khung. Thẻ nội dung nền trắng. Không lồng thẻ trong thẻ: bên trong thẻ dùng vạch ngăn mảnh.
+
+## 3. Khung trang
+- Lề ngang do `.page` lo: 16px điện thoại, 28px máy tính, rộng tối đa 1440. Lớp bọc con KHÔNG thêm lề ngang → mọi khối thẳng mép trái–phải với nhau và với băng đầu.
+- Thứ tự: băng đầu (`.nsh-dau`/`.cc-hero-page`: tên trang + 1 dòng mô tả) → tab màn con (`.nsh-tabs`) → bộ lọc (`.nsh-loc`, `.nsh-chips`) → số liệu (`.nsh-so-luoi`) → nội dung.
+- Khoảng cách: trong nhóm 12 (PC 16), giữa các mục 20 (PC 24). Đệm thẻ 16 (PC 20).
+
+## 4. Chữ (giữ phông và câu chữ đang có)
+Tên trang 20 (PC 24)/800 · tên mục 16/800 · nội dung 14–14,5 · nhãn ô 13/600 · chú thích 12–12,5 · số lớn 25/800. Không nhỏ hơn 12 (trừ nhãn thanh dưới 10,5). Không VIẾT HOA CẢ DÒNG, không giãn chữ. Chữ dài thì XUỐNG DÒNG, không cắt "…", trừ ô nhập và ô bảng có bấm mở.
+
+## 5. Thành phần
+- Nút: `.nsh-nut` (chính, mỗi màn/hộp một nút), `.phu`, `.nguy`, `.nguy-phu`, `.nho`, `.full`; cụm nút `.nsh-hang-nut` (phụ bên trái, chính bên phải rộng hơn). Nút chỉ có hình: `.nsh-icon` 44px + aria-label.
+- Chuyển màn con = tab đoạn (`.nsh-tabs/.nsh-tab.on`). Lọc = viên thuốc (`.nsh-chips/.nsh-chip.on`). Chọn 1 trong 2–3 giá trị trong biểu mẫu = `.nsh-doan`.
+- Ô nhập: `.nsh-truong > label + .nsh-o`; cao 44 (PC 40), chữ 16px trên điện thoại (không bị phóng to), các ô cùng hàng cao bằng nhau, lưới 2 cột đều. Ô tìm: `.nsh-o.tim`. Nhiều hơn 3 ô lọc trên điện thoại → 2 cột, ô tìm trải hết hàng.
+- Danh sách: một khung `.nsh-ds`, từng dòng `.nsh-dong` (biểu tượng/chữ cái · tên + dòng phụ · nhãn trạng thái · mũi tên). Dùng lưới `.nsh-luoi` trên PC khi mỗi mục là một thẻ.
+- Trạng thái: `.nsh-nhan-tt` + `.dat/.cho/.loi/.mo`; luôn ở góc phải, không chen chữ.
+- Bảng: `.nsh-bang-khung > table.nsh-bang`; đầu cột và ô CĂN GIỮA, tên căn trái (`.trai`), tiền căn phải (`.tien`), dòng tổng `.tong`; cuộn ngang trong khung, không làm trang cuộn ngang.
+- Hộp nổi: `.nsh-nen > .nsh-hop > .nsh-hop-dau + .nsh-hop-than + .nsh-hop-chan`; điện thoại trượt từ dưới, PC giữa màn; chỉ thân cuộn; nút ở chân luôn thấy; bấm nền và nút X đóng được; khoá cuộn trang sau.
+- Trống/đang tải/lỗi: `.nsh-trong` (biểu tượng nét + 1 câu). Ghi chú `.nsh-bao`.
+- Biểu tượng: SVG nét 2px, viewBox 24, `stroke=currentColor`, bo tròn đầu nét; KHÔNG emoji, không hình nhiều màu. Một việc dùng đúng một hình ở mọi nơi (menu, trang chủ, tiêu đề).
+
+## 6. Không được có
+Thanh/viền đè lên nhau · khối lệch mép · chữ bị cắt · ô cao thấp khác nhau trong một hàng · trang cuộn ngang · thanh cuộn kép · nút dính nhau (<8px) · nội dung chui dưới thanh dưới · vùng trống lớn vô nghĩa · nhấp nháy khi vẽ lại (giữ nội dung cũ tới khi có mới).

@@ -527,7 +527,7 @@ function _capNhatGDUI(){
 // Áp màu từ localStorage ngay khi parse HTML (trước khi login)
 try{
   const saved = localStorage.getItem('_mauChinh');
-  if(saved && _isHexHopLe(saved)) _apDungMauChinh(saved);
+  /* [v19] bỏ màu tự chọn */
 }catch(e){}
 
 // ─── End giao diện ───────────────────────────────────────────

@@ -87,7 +87,6 @@ function _settingsDone(ok){
   window._settingsLoaded = true;
   try { if (_settingsReadyResolve) { _settingsReadyResolve(ok); _settingsReadyResolve = null; } } catch(e){}
   if (!ok) return;
-  try { if (typeof cdApDung === 'function') cdApDung(); } catch(e){}   // [v18.237] chủ đề hệ thống (ui.chu_de)
   try { if (currentPage === 'home' && typeof hubRenderHeader === 'function') hubRenderHeader(); } catch(e){}
   try { if (typeof ns18InitShell === 'function') ns18InitShell(); } catch(e){}
 }
@@ -259,8 +258,7 @@ function tick(){
           localStorage.removeItem('session_cc');
           localStorage.removeItem('session_login_ts');
           SESSION = null;
-          alert('Phiên đăng nhập đã hết hạn (tự đăng xuất đầu tuần). Vui lòng đăng nhập lại.');
-          location.reload();
+          nsVeDangNhap('Phiên đăng nhập của tuần trước đã kết thúc. Vui lòng đăng nhập lại.');
           return;
         }
       }
@@ -393,7 +391,6 @@ const PAGE_TITLES={
   'donnghi-acc':'ĐƠN NGHỈ PHÉP',
   'duyetyc':   'DUYỆT YÊU CẦU',
   // [v10.85]
-  'giaodien':  'GIAO DIỆN',
   // [v11]
   'banhang':   'BÁN HÀNG',
   // [v12]
@@ -514,7 +511,7 @@ function goToPage(page){
   setTimeout(() => { window.scrollTo(0, 0); }, 150);
   if(page==='giocong')    taiGioCong();
   if(page==='giocong-ql') taiGioCongQL();
-  if(page==='taikhoan'){renderTaiKhoan();_silentUpdateAccBadges();}
+  if(page==='taikhoan'){renderTaiKhoan();if(window.dxVeTaiKhoan)dxVeTaiKhoan();_silentUpdateAccBadges();}
   if(page==='bandochidung')khoiDongBanDo();
   if(page==='huongdan' && typeof hdRenderPage==='function') hdRenderPage();   // [v18.172] trang hướng dẫn render động từ app_settings
   if(page==='hinhanh' && typeof chaInitPage==='function') chaInitPage();      // [v18.232] gửi ảnh cửa hàng
@@ -537,7 +534,6 @@ function goToPage(page){
   if(page==='dashboard') taiDashboard(); // [FIX v9 #12]
   if(page==='donnghi-acc') taiDonNghiACC(); // [v10 Yc #4]
   if(page==='duyetyc')     taiDuyetYC();    // [v10 Yc #5]
-  if(page==='giaodien')    _capNhatGDUI(); // [v10.85]
   if(page==='banhang')     bhInitPage();    // [v11] Init module bán hàng
   if(page==='admin')       adm2InitPage(); // [v12 v2]
   if(page==='checklist')   chkInitPage();   // [v10.85] Checklist cửa hàng (retire — fallback)
@@ -598,7 +594,6 @@ function hubRenderHeader(){
     const h=new Date().getHours();
     let g = h<11 ? 'Chào buổi sáng' : h<14 ? 'Chào buổi trưa' : h<18 ? 'Chào buổi chiều' : 'Chào buổi tối';
     // Chủ đề Tết: lời chào theo mùa (js/core/13-chu-de.js)
-    if (typeof cdLoiChao === 'function') { const _lc = cdLoiChao(); if (_lc) g = _lc; }
     // [v18.239] Lời chào có xưng hô: "…, Anh Hân" / "…, Chị Ngân". Tài khoản cửa hàng: tên cửa hàng đầy đủ
     // (trước lấy chữ cuối → "Chào buổi sáng, 2" với "ĐNI Biên Hòa 2").
     const _laCH = SESSION.vaiTro === 'CUA_HANG';
@@ -1040,7 +1035,7 @@ function doLogin(){
       localStorage.setItem('session_cc',JSON.stringify(SESSION));
       localStorage.setItem('session_login_ts', String(Date.now()));
     }catch(e){}
-    khoiDongApp();
+    nsMoManCho(); khoiDongApp(); nsDongManCho();
   }).catch(()=>{btn.disabled=false;btn.textContent='ĐĂNG NHẬP';showLoginErr('Lỗi kết nối.');});
 }
 function showLoginErr(msg){const el=document.getElementById('login-err');el.classList.remove('login-info');el.textContent=msg;el.style.display='block';}
@@ -1091,6 +1086,7 @@ async function doLogout(){
   document.getElementById('main-app').style.display='none';
   document.getElementById('main-header').style.display='none';
   if(typeof ns18TearDownShell==='function') ns18TearDownShell(); // [v18] dọn sidebar khi đăng xuất
+  document.documentElement.classList.remove('co-phien','dang-mo');
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('ln-ma').value='';document.getElementById('ln-pw').value='';
   document.getElementById('login-err').style.display='none';
@@ -1106,6 +1102,9 @@ async function _kiemTraDoiViTri(){
     if (error || !data || !data.role) return;          // lỗi/không rõ → KHÔNG kick (an toàn)
     const roleMoi = String(data.role).toUpperCase();
     if ((roleMoi === 'NV' || roleMoi === 'CTV') && roleMoi !== roleCu) {
+      // [v19] đã mời đăng nhập lại vì đúng lý do này trong 12 giờ qua mà máy chủ vẫn trả vai trò cũ → không mời nữa (tránh vòng lặp ra vào)
+      const _kk='_ns_doi_vt_'+SESSION.ma+'_'+roleMoi; if (Date.now()-Number(localStorage.getItem(_kk)||0) < 12*3600e3) return;
+      try { localStorage.setItem(_kk, String(Date.now())); } catch(e){}
       try { localStorage.removeItem('session_cc'); localStorage.removeItem('session_login_ts'); sessionStorage.removeItem('session_cc'); } catch(e){}
       if (typeof showToast === 'function') showToast('Vị trí của bạn đã đổi ('+roleCu+' → '+roleMoi+'). Vui lòng đăng nhập lại.', 'warn');
       setTimeout(function(){ location.reload(); }, 2000);
@@ -1167,9 +1166,10 @@ window.addEventListener('load',()=>{
     localStorage.removeItem('session_cc'); localStorage.removeItem('session_login_ts'); s=null;
     setTimeout(()=>{ try{ const el=document.getElementById('login-err'); if(el){ el.textContent='Hệ thống vừa nâng cấp bảo mật. Vui lòng đăng nhập lại một lần.'; el.style.display='block'; el.classList.add('login-info'); } }catch(e){} }, 0);
   } }catch(e){} }
-  if(s){try{SESSION=JSON.parse(s);_fetchAvatarUrl();try{_loadAvatarBulk();}catch(e){}try{_loadAllSettings();}catch(e){}khoiDongApp();}catch(e){
+  if(s){try{SESSION=JSON.parse(s);_fetchAvatarUrl();try{_loadAvatarBulk();}catch(e){}try{_loadAllSettings();}catch(e){}khoiDongApp();nsDongManCho();}catch(e){
+    nsVeDangNhap('');
     try{ localStorage.removeItem('session_cc'); }catch(_){}
-  }}
+  }} else { nsVeDangNhap(''); try{ nsKiemBanTruocDangNhap(); }catch(e){} }
   // [v12-P3] Ẩn bottom-nav khi bàn phím hiện (iOS/Android)
   _setupKeyboardHandler();
 });
@@ -1222,6 +1222,7 @@ function pqLoadQuyenSession(){
       window.SESSION_DACAUHINH = (data.da_cau_hinh === true);   // [A2] chức danh có dòng quyền riêng trong chuc_danh_quyen?
       window.SESSION_CORIENG   = (data.nguon_quyen === 'ca_nhan'); // [v18.155] quyền lấy từ quyen_ca_nhan (phân quyền Riêng) → whitelist tuyệt đối, đè cả ADMIN
       window.SESSION_QUYEN_READY = true;
+      try { if (window._nsQuyenXong) window._nsQuyenXong(); } catch(e){}
       // [v18.151] Quyền về ASYNC (sau khi đã dựng hub+sidebar lúc SESSION_DACAUHINH còn false) → VẼ LẠI
       //   hub Trang chủ + sidebar/drawer/bnav để chế độ restrictive (pq.restrictive) ẩn đúng mục đã bỏ phân quyền.
       try { if (typeof currentPage!=='undefined' && currentPage==='home' && typeof hubRenderHeader==='function') hubRenderHeader(); } catch(e){}
@@ -1420,8 +1421,7 @@ function khoiDongApp(){
   // [v10.85] Áp theme từ localStorage (nếu đã chọn trước)
   // [v10.85] Áp màu chủ đạo từ localStorage (nếu đã chọn trước)
   try{
-    const saved = localStorage.getItem('_mauChinh');
-    if(saved) _apDungMauChinh(saved);
+    localStorage.removeItem('_mauChinh');   // [v19] một bộ màu duy nhất (css/50-he-thong.css)
   }catch(e){}
   const now=new Date();
   gcThang=now.getFullYear()+'-'+pad(now.getMonth()+1);
