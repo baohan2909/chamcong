@@ -15,6 +15,7 @@ Một nguồn duy nhất: `css/50-he-thong.css` (biến + thành phần `.nsh-*`
 
 ## 3. Khung trang
 - Lề ngang do `.page` lo: 16px điện thoại, 28px máy tính, rộng tối đa 1440. Lớp bọc con KHÔNG thêm lề ngang → mọi khối thẳng mép trái–phải với nhau và với băng đầu.
+- Điện thoại: thanh đầu app và băng tên trang là MỘT khối navy tràn viền, bo đáy 26 — nên băng đầu PHẢI là phần tử con ĐẦU TIÊN của `.page`, tab/lọc nằm SAU nó. Máy tính: thanh bên navy đậm, băng đầu là thẻ bo 16.
 - Thứ tự: băng đầu (`.nsh-dau`/`.cc-hero-page`: tên trang + 1 dòng mô tả) → tab màn con (`.nsh-tabs`) → bộ lọc (`.nsh-loc`, `.nsh-chips`) → số liệu (`.nsh-so-luoi`) → nội dung.
 - Khoảng cách: trong nhóm 12 (PC 16), giữa các mục 20 (PC 24). Đệm thẻ 16 (PC 20).
 
