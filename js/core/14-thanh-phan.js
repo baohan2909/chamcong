@@ -61,6 +61,8 @@
     dsSel.forEach(function (sel) {
       if (trung || !sel.isConnected) { if (!sel.isConnected) dsSel.delete(sel); return; }
       if (sel.disabled) return;
+      // [v19] có hộp nổi đang che ô chọn → cú bấm không dành cho nó
+      if (!(e.target.contains(sel) || (sel.parentElement && sel.parentElement.contains(e.target)))) return;
       var r = sel.getBoundingClientRect();
       if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) trung = sel;
     });
