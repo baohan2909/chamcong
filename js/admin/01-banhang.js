@@ -163,11 +163,18 @@ function bhCountSpQty(spList) {
   return total;
 }
 
+// [v19] Khuôn trống/đang tải + nhãn nhân viên đã chọn (một nguồn, không style viết thẳng)
+function bhTrong(text) { return '<div class="nsh-trong">' + bhEscHtml(text) + '</div>'; }
+const BH_IC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+function bhNvDaChon(ten) { return '<span class="nsb-dachon">' + BH_IC_OK + '<span>' + bhEscHtml(ten) + '</span></span>'; }
+const BH_NV_CHUA = '<span class="nsb-chua">Chưa chọn nhân viên</span>';
+
 function bhShowToast(text, type, undoFn) {
+  text = String(text == null ? '' : text).replace(/^[✓⚠]\s*/, '');   // đã có biểu tượng SVG
   const wrap = document.getElementById('bh-toast-wrap');
   if (!wrap) return;
   const t = document.createElement('div');
-  t.className = 'bh-toast' + (type ? ' ' + type : '');
+  t.className = 'nsb-toast' + (type ? ' ' + type : '');
   const icon = type === 'success'
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
@@ -390,6 +397,7 @@ function bhInitPage() {
   // [v9.45] Realtime subscription cho BXH — Apps Script push → Supabase → realtime → app
   bxhStartRealtime();
 
+  document.getElementById('page-banhang').classList.toggle('nsb-la-ch', isCH);
   if (isCH) {
     viewCH.style.display = '';
     viewQL.style.display = 'none';
@@ -479,7 +487,7 @@ async function bxhLoad(force) {
     console.warn('[BXH] Lỗi:', e);
     const els = [document.getElementById('bxh-mini-list'), document.getElementById('bxh-mini-list-ql')].filter(Boolean);
     if (!BXH.data.NGAY.length) {
-      els.forEach(el => el.innerHTML = '<div class="bxh-empty">Chưa có dữ liệu</div>');
+      els.forEach(el => el.innerHTML = '<div class="nsh-trong">Chưa có dữ liệu</div>');
     }
   }
 }
@@ -533,14 +541,14 @@ function _bxhRankChangeHtml(loai, maNV, currentRank) {
   const prevKey = loai + ':' + maNV;
   const prevRank = BXH.prevRanks[prevKey];
   if (prevRank === undefined) {
-    return `<span class="bxh-mini-change new">${BXH_SPARK}NEW</span>`;
+    return `<span class="nsb-doi moi">Mới</span>`;
   }
   if (prevRank === currentRank) {
-    return `<span class="bxh-mini-change same">${BXH_DASH}</span>`;
+    return `<span class="nsb-doi">${BXH_DASH}</span>`;
   }
   const diff = prevRank - currentRank;
-  if (diff > 0) return `<span class="bxh-mini-change up">${BXH_ARROW_UP}${diff}</span>`;
-  return `<span class="bxh-mini-change down">${BXH_ARROW_DOWN}${Math.abs(diff)}</span>`;
+  if (diff > 0) return `<span class="nsb-doi len">${BXH_ARROW_UP}${diff}</span>`;
+  return `<span class="nsb-doi xuong">${BXH_ARROW_DOWN}${Math.abs(diff)}</span>`;
 }
 
 // [v9.45] SVG icon corner: 1=crown, 2=star, 3=medal — size lớn hơn cho ô 48px
@@ -570,38 +578,26 @@ function bxhRenderMini() {
   const els = [document.getElementById('bxh-mini-list'), document.getElementById('bxh-mini-list-ql')].filter(Boolean);
   if (!els.length) return;
   if (!top.length) {
-    els.forEach(el => el.innerHTML = '<div class="bxh-empty">Chưa có dữ liệu xếp hạng</div>');
+    els.forEach(el => el.innerHTML = '<div class="nsh-trong">Chưa có dữ liệu xếp hạng</div>');
     return;
   }
   const meCode = SESSION && SESSION.ma ? String(SESSION.ma).toUpperCase() : '';
-
-  // [v10.85] Màu theo hạng
-  const RANK_COLOR = {
-    1: { num:'#C99A2E', bg:'linear-gradient(160deg,#FFFDF5 0%,#FDF6E3 100%)', bd:'#E8D08A', glow:'rgba(201,154,46,.25)' },
-    2: { num:'#7C8BA0', bg:'linear-gradient(160deg,#FBFCFE 0%,#EEF2F7 100%)', bd:'#CBD5E1', glow:'rgba(124,139,160,.2)' },
-    3: { num:'#B06A3B', bg:'linear-gradient(160deg,#FEFAF6 0%,#F8EDE3 100%)', bd:'#E0BD9C', glow:'rgba(176,106,59,.2)' }
-  };
 
   // ─── Top 3 podium ───
   const top3 = top.slice(0, 3);
   const rest = top.slice(3);
 
-  let podiumHtml = '<div class="bxh-podium">';
+  let podiumHtml = '<div class="nsb-buc">';
   top3.forEach(e => {
     const r = e.xep_hang;
-    const c = RANK_COLOR[r] || RANK_COLOR[3];
     const isMe = e.ma_nv && String(e.ma_nv).toUpperCase() === meCode;
-    const changeHtml = _bxhRankChangeHtml('NGAY', e.ma_nv, r);
-    const meBadge = isMe ? '<span class="bxh-mini-me-badge">BẠN</span>' : '';
-    const crown = r === 1 ? '<div class="bxh-pod-crown"><svg width="20" height="20" viewBox="0 0 24 24" fill="#C99A2E"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/></svg></div>' : '';
-    podiumHtml += `<div class="bxh-pod-card r${r} ${isMe?'is-me':''}" data-ma-nv="${bxhEsc(e.ma_nv)}" style="background:${c.bg};border-color:${c.bd};box-shadow:0 4px 16px ${c.glow}">
-      ${crown}
-      <div class="bxh-pod-rank" style="color:${c.num}">${r}</div>
-      <div class="bxh-pod-avatar">${_renderAvatar(e.ma_nv, e.ten_nv || e.ma_nv, r===1?80:64)}</div>
-      <div class="bxh-pod-name">${bxhEsc(e.ten_nv || e.ma_nv)}${meBadge}</div>
-      <div class="bxh-pod-ch">${bxhEsc(e.ten_ch || '—')}</div>
-      <div class="bxh-pod-diem" style="color:${c.num}">${e.diem.toLocaleString('vi-VN')}</div>
-      <div class="bxh-pod-change">${changeHtml}</div>
+    podiumHtml += `<div class="nsb-buc-o h${r} ${isMe ? 'toi' : ''}" data-ma-nv="${bxhEsc(e.ma_nv)}">
+      <div class="nsb-buc-anh">${_renderAvatar(e.ma_nv, e.ten_nv || e.ma_nv, 56)}<i>${r}</i></div>
+      <b>${bxhEsc(e.ten_nv || e.ma_nv)}</b>
+      ${isMe ? '<em class="nsb-ban">Bạn</em>' : ''}
+      <span>${bxhEsc(e.ten_ch || '—')}</span>
+      <strong>${e.diem.toLocaleString('vi-VN')}</strong>
+      ${_bxhRankChangeHtml('NGAY', e.ma_nv, r)}
     </div>`;
   });
   podiumHtml += '</div>';
@@ -623,23 +619,21 @@ function bxhRenderMini() {
     }
     let gapHtml = '';
     const gap = top[idx-1].diem - e.diem;
-    if (gap > 0) gapHtml = `<span class="bxh-gap">cách ${gap.toLocaleString('vi-VN')} điểm</span>`;
+    if (gap > 0) gapHtml = ` · <em class="nsb-cach">cách ${gap.toLocaleString('vi-VN')} điểm</em>`;
     const changeHtml = _bxhRankChangeHtml('NGAY', e.ma_nv, e.xep_hang);
-    const meBadge = isMe ? '<span class="bxh-mini-me-badge">BẠN</span>' : '';
-    listHtml += `<div class="bxh-mini-row ${isMe ? 'is-me' : ''} ${animClass}" data-ma-nv="${bxhEsc(e.ma_nv)}">
-      <div class="bxh-mini-num">${e.xep_hang}</div>
-      ${_renderAvatar(e.ma_nv, e.ten_nv || e.ma_nv, 40)}
-      <div class="bxh-mini-info">
-        <div class="bxh-mini-name">${bxhEsc(e.ten_nv || e.ma_nv)}${meBadge}</div>
-        <div class="bxh-mini-ch">${bxhEsc(e.ten_ch || '—')}${gapHtml}</div>
-      </div>
+    const meBadge = isMe ? '<em class="nsb-ban">Bạn</em>' : '';
+    listHtml += `<div class="nsb-hang ${isMe ? 'toi' : ''} ${animClass}" data-ma-nv="${bxhEsc(e.ma_nv)}">
+      <i>${e.xep_hang}</i>
+      ${_renderAvatar(e.ma_nv, e.ten_nv || e.ma_nv, 36)}
+      <div class="nsh-dong-chu"><b>${bxhEsc(e.ten_nv || e.ma_nv)}${meBadge}</b><span>${bxhEsc(e.ten_ch || '—')}${gapHtml}</span></div>
       ${changeHtml}
-      <div class="bxh-mini-diem">${e.diem.toLocaleString('vi-VN')}</div>
+      <strong>${e.diem.toLocaleString('vi-VN')}</strong>
     </div>`;
   });
 
-  const html = podiumHtml + (listHtml ? `<div class="bxh-mini-rest">${listHtml}</div>` : '');
-  els.forEach(el => el.innerHTML = html);
+  const html = podiumHtml + (listHtml ? `<div class="nsb-hang-ds">${listHtml}</div>` : '');
+  // [v19] Cùng nội dung thì không vẽ lại (hết nháy ảnh đại diện mỗi 60 giây)
+  els.forEach(el => { if (el._nsbHtml !== html || !el.querySelector('.nsb-buc')) { el.innerHTML = html; el._nsbHtml = html; } });
   try { if (window._avatarLoadedAll) _patchAvatars(); } catch(e){}
   
   // Lưu rank vào localStorage
@@ -666,7 +660,7 @@ function bxhFlashUpdate() {
       el.classList.remove('just-updated');
       void el.offsetWidth;
       el.classList.add('just-updated');
-      el.innerHTML = '<span class="dot"></span>VỪA CẬP NHẬT';
+      el.innerHTML = '<span class="dot"></span>Vừa cập nhật';
       setTimeout(() => {
         if (el) el.innerHTML = '<span class="dot"></span>LIVE';
       }, 2000);
@@ -682,7 +676,7 @@ function bxhConfetti() {
     container.id = 'bxh-confetti';
     document.body.appendChild(container);
   }
-  const colors = ['#C9A227', '#F5E6A8', '#5EEAD4', '#60A5FA', '#10B981', '#F472B6'];
+  const colors = ['#12305A', '#1D4A80', '#2A629F', '#3B7DC4', '#9DBFE3', '#C7DAEF'];
   for (let i = 0; i < 35; i++) {
     const piece = document.createElement('div');
     piece.className = 'bxh-confetti-piece';
@@ -745,7 +739,7 @@ function bxhRenderFull() {
   }
 
   if (!top.length) {
-    body.innerHTML = '<div class="bxh-empty">Chưa có dữ liệu xếp hạng cho khoảng này.</div>';
+    body.innerHTML = '<div class="nsh-trong">Chưa có dữ liệu xếp hạng cho khoảng này.</div>';
     return;
   }
 
@@ -753,46 +747,31 @@ function bxhRenderFull() {
   const rest = top.slice(3);
   const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean);
 
+  const meCode = SESSION && SESSION.ma ? String(SESSION.ma).toUpperCase() : '';
+  const laToi = e => !!(e.ma_nv && String(e.ma_nv).toUpperCase() === meCode);
   const podiumHtml = `
-    <div class="bxh-full-podium">
-      ${podiumOrder.map(e => {
-        const sz = e.xep_hang === 1 ? 80 : 68;
-        // [v10.85] Avatar thực + medal nhỏ ở góc
-        const avatarHtml = window._avatarCache && window._avatarCache[e.ma_nv]
-          ? `<img src="${window._avatarCache[e.ma_nv]}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" loading="lazy" decoding="async">`
-          : `<div style="width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz*0.4)}px;font-weight:600;color:#5C4408">${_avatarInitial(e.ten_nv)}</div>`;
-        return `
-        <div class="bxh-full-podium-item rank-${e.xep_hang}">
-          <div class="bxh-podium-rank-num">${e.xep_hang}</div>
-          <div class="bxh-podium-icon" style="width:${sz}px;height:${sz}px;overflow:hidden;padding:3px">${avatarHtml}</div>
-          <div class="bxh-name" title="${bxhEsc(e.ten_nv)}">${bxhEsc(e.ten_nv || e.ma_nv)}</div>
-          <div class="bxh-ch" title="${bxhEsc(e.ten_ch)}">${bxhEsc(e.ten_ch || '—')}</div>
-          <div class="bxh-diem-big">${e.diem.toLocaleString('vi-VN')}</div>
-          <div class="bxh-diem-label">điểm</div>
-        </div>
-        `;
-      }).join('')}
+    <div class="nsb-buc lon">
+      ${podiumOrder.map(e => `
+        <div class="nsb-buc-o h${e.xep_hang} ${laToi(e) ? 'toi' : ''}">
+          <div class="nsb-buc-anh">${_renderAvatar(e.ma_nv, e.ten_nv || e.ma_nv, e.xep_hang === 1 ? 76 : 62)}<i>${e.xep_hang}</i></div>
+          <b>${bxhEsc(e.ten_nv || e.ma_nv)}</b>
+          ${laToi(e) ? '<em class="nsb-ban">Bạn</em>' : ''}
+          <span>${bxhEsc(e.ten_ch || '—')}</span>
+          <strong>${e.diem.toLocaleString('vi-VN')} <small>điểm</small></strong>
+        </div>`).join('')}
     </div>
   `;
 
-  const meCode = SESSION && SESSION.ma ? String(SESSION.ma).toUpperCase() : '';
   const listHtml = rest.length ? `
-    <div class="bxh-list">
-      ${rest.map(e => {
-        const isMe = e.ma_nv && String(e.ma_nv).toUpperCase() === meCode;
-        const changeHtml = _bxhRankChangeHtml(BXH.currentLoai, e.ma_nv, e.xep_hang).replace('bxh-mini-change', 'bxh-rank-change');
-        return `
-          <div class="bxh-row ${isMe ? 'is-me' : ''}">
-            <div class="bxh-rank-num">${e.xep_hang}</div>
-            ${_renderAvatar(e.ma_nv, e.ten_nv || e.ma_nv, 32)}
-            <div class="bxh-row-info">
-              <div class="bxh-row-name">${bxhEsc(e.ten_nv || e.ma_nv)} ${isMe ? '<span class="bxh-mini-me-badge">BẠN</span>' : ''}</div>
-              <div class="bxh-row-sub">${bxhEsc(e.ten_ch || '—')} ${changeHtml}</div>
-            </div>
-            <div class="bxh-row-diem">${e.diem.toLocaleString('vi-VN')}</div>
-          </div>
-        `;
-      }).join('')}
+    <div class="nsb-hang-ds">
+      ${rest.map(e => `
+          <div class="nsb-hang ${laToi(e) ? 'toi' : ''}">
+            <i>${e.xep_hang}</i>
+            ${_renderAvatar(e.ma_nv, e.ten_nv || e.ma_nv, 36)}
+            <div class="nsh-dong-chu"><b>${bxhEsc(e.ten_nv || e.ma_nv)}${laToi(e) ? '<em class="nsb-ban">Bạn</em>' : ''}</b><span>${bxhEsc(e.ten_ch || '—')}</span></div>
+            ${_bxhRankChangeHtml(BXH.currentLoai, e.ma_nv, e.xep_hang)}
+            <strong>${e.diem.toLocaleString('vi-VN')}</strong>
+          </div>`).join('')}
     </div>
   ` : '';
 
@@ -1296,7 +1275,7 @@ function bhRenderSessions() {
     if (empty) {
       empty.style.display = 'block';
       empty.querySelector('.bh-empty-title').textContent = 'Chưa có phiên nào';
-      empty.querySelector('.bh-empty-sub').textContent = 'Bấm nút bên dưới khi có khách vào';
+      empty.querySelector('.bh-empty-sub').textContent = 'Bấm nút bên trên khi có khách vào';
     }
   } else if (empty) {
     empty.style.display = 'none';
@@ -1307,8 +1286,8 @@ function bhRenderSessions() {
 // [v11.8] Build card history cho view CH (đã mua / chưa mua / tự đóng)
 function bhBuildHistCardCh(p) {
   const card = document.createElement('div');
-  card.className = 'bh-hist-card-ch';
-  let cls = 'bh-hist-bought';
+  card.className = 'bh-hist-card-ch nsb-ls';
+  let cls = 'dat';
   let label = 'Đã mua';
   let detail = '';
   if (p.trangThai === 'Đã mua') {
@@ -1317,34 +1296,25 @@ function bhBuildHistCardCh(p) {
       detail = bhCountSpQty(p.spDaMua) + ' SP';
     }
   } else {
-    cls = (p.trangThai === 'Tự đóng' || p.trangThai === 'Admin đã đóng') ? 'bh-hist-auto' : 'bh-hist-notbought';
+    cls = (p.trangThai === 'Tự đóng' || p.trangThai === 'Admin đã đóng') ? 'cho' : 'mo';
     label = p.trangThai === 'Tự đóng' ? 'Tự đóng'
           : p.trangThai === 'Admin đã đóng' ? 'Admin đã đóng'
           : 'Chưa mua';
-    if (p.lyDo) detail = bhEscHtml(p.lyDo.length > 40 ? p.lyDo.slice(0,40)+'…' : p.lyDo);
+    if (p.lyDo) detail = bhEscHtml(p.lyDo);
   }
   // [v13.50] Nhãn ngày khi phiên KHÔNG phải hôm nay (xem phiên 7 ngày để bổ sung)
   const _hnStr = (function(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
   let ngayBadge = '';
   if (p.ngay && p.ngay !== _hnStr) {
     const _pr = String(p.ngay).split('-');
-    if (_pr.length === 3) ngayBadge = '<span class="bh-hist-ngay">' + _pr[2] + '/' + _pr[1] + '</span>';
+    if (_pr.length === 3) ngayBadge = ' · ' + _pr[2] + '/' + _pr[1];
   }
   card.innerHTML = `
-    <div class="bh-hist-ch-status ${cls}"></div>
-    <div class="bh-hist-ch-info">
-      <div class="bh-hist-ch-title">
-        <span class="bh-hist-ch-stt">#${p.stt || '?'}</span>
-        ${bhEscHtml(label)}
-        ${ngayBadge}
-        ${p.tenNV ? '· NV: ' + bhEscHtml(p.tenNV) : ''}
-      </div>
-      <div class="bh-hist-ch-meta">
-        ${p.gioBD || '--'} → ${p.gioKT || '--'}
-        ${p.thoiLuong ? ' · ' + bhEscHtml(p.thoiLuong) : ''}
-        ${detail ? ' · ' + detail : ''}
-      </div>
+    <div class="nsh-dong-chu">
+      <b>#${p.stt || '?'}${ngayBadge}${p.tenNV ? ' · ' + bhEscHtml(p.tenNV) : ''}</b>
+      <span>${p.gioBD || '--'} → ${p.gioKT || '--'}${p.thoiLuong ? ' · ' + bhEscHtml(p.thoiLuong) : ''}${detail ? ' · ' + detail : ''}</span>
     </div>
+    <span class="nsh-nhan-tt ${cls}">${bhEscHtml(label)}</span>
   `;
   return card;
 }
@@ -1475,18 +1445,9 @@ function bhRenderCardContent(card, s) {
   const isClosing = s.status === 'closing';
   if (isClosing) {
     card.innerHTML = `
-      <div class="bh-card-header">
-        <div class="bh-card-title">
-          <span class="bh-dot" style="background:#9CA3AF;animation:none"></span>
-          <div>
-            <div class="bh-session-num">Phiên #${s.num}</div>
-            <div class="bh-session-meta">đang lưu kết quả...</div>
-          </div>
-        </div>
-        <div style="font-size:12px;color:var(--text-m);display:flex;align-items:center;gap:6px">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:bhSpin 1s linear infinite"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15A9 9 0 1 1 5.64 5.64L23 10"/></svg>
-          <span>Đang lưu</span>
-        </div>
+      <div class="nsb-the-dau">
+        <div class="nsh-dong-chu"><b>Phiên #${s.num}</b><span>đang lưu kết quả...</span></div>
+        <span class="nsh-nhan-tt mo"><svg class="nsb-xoay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15A9 9 0 1 1 5.64 5.64L23 10"/></svg>Đang lưu</span>
       </div>`;
     return;
   }
@@ -1498,17 +1459,14 @@ function bhRenderCardContent(card, s) {
       const sp = (BH.spCache && BH.spCache[maCu]) || BH_SP_CACHE[maCu];
       const ten = sp ? sp.ten : maCu;
       const ma  = sp ? (sp.maThamChieu || sp.maCu) : maCu;
-      return `<div class="bh-card-sp-item">
-        <div class="bh-card-sp-name">${bhEscHtml(ten)}</div>
-        <div class="bh-card-sp-meta">Mã: ${bhEscHtml(ma)}</div>
-      </div>`;
+      return `<div class="nsb-sp"><b>${bhEscHtml(ten)}</b><span>Mã: ${bhEscHtml(ma)}</span></div>`;
     }).join('');
   }
   // [v9.0] Khi locked → bỏ nút thêm SP, NV row không click được, buttons disable
-  const addBtnHtml = locked ? '' : `<div class="bh-card-add-sp" onclick="bhOpenSpModal('${s.idPhien}')">
-    <svg style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    ${s.products.length > 0 ? 'Thêm sản phẩm' : 'Thêm sản phẩm khách quan tâm'}
-  </div>`;
+  const addBtnHtml = locked ? '' : `<button type="button" class="nsb-them" onclick="bhOpenSpModal('${s.idPhien}')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span>${s.products.length > 0 ? 'Thêm sản phẩm' : 'Thêm sản phẩm khách quan tâm'}</span>
+  </button>`;
 
   // [v11.8] Đổi class card khi đã yêu cầu xóa
   if (s.xinXoa) {
@@ -1518,43 +1476,31 @@ function bhRenderCardContent(card, s) {
   }
 
   card.innerHTML = `
-    <div class="bh-card-header">
-      <div class="bh-card-title">
-        <span class="bh-dot"></span>
-        <div>
-          <div class="bh-session-num">Phiên #${s.num}${s.xinXoa ? ' <span class="bh-yc-badge">chờ xóa</span>' : ''}</div>
-          <div class="bh-session-meta">bắt đầu ${timeLabel}</div>
-        </div>
-      </div>
+    <div class="nsb-the-dau">
+      <div class="nsh-dong-chu"><b>Phiên #${s.num}${s.xinXoa ? ' <em class="nsh-nhan-tt cho">chờ xóa</em>' : ''}</b><span>bắt đầu ${timeLabel}</span></div>
       <div class="bh-timer${tc}" data-timer="${s.idPhien}">${bhFormatTimeCs(elapsedMs)}</div>
     </div>
-    <!-- [v11.7 BH-3] Chip Nhân viên trực phiên (nằm trên SP) -->
-    <div class="bh-card-nv-row" ${locked ? 'style="opacity:0.5;pointer-events:none"' : `onclick="bhOpenSessionNVModal('${s.idPhien}')"`}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      ${s.nv ? `<span class="bh-card-nv-name"><strong>${bhEscHtml(s.nv.ma)}</strong> · ${bhEscHtml(s.nv.ten)}</span>${locked ? '' : '<span class="bh-card-nv-edit">đổi</span>'}` : '<span class="bh-card-nv-empty">Chọn nhân viên tư vấn (tùy chọn)</span>'}
-    </div>
-    <div class="bh-chips-label">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-      Sản phẩm khách quan tâm
-    </div>
-    <div class="bh-card-sp-list">${spListHtml}${addBtnHtml}</div>
+    <!-- [v11.7 BH-3] Nhân viên trực phiên (nằm trên SP) -->
+    <button type="button" class="nsb-nv-dong" ${locked ? 'disabled' : `onclick="bhOpenSessionNVModal('${s.idPhien}')"`}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      ${s.nv ? `<span><b>${bhEscHtml(s.nv.ma)}</b> · ${bhEscHtml(s.nv.ten)}</span>${locked ? '' : '<u>đổi</u>'}` : '<span class="nsb-chua">Chọn nhân viên tư vấn (tùy chọn)</span>'}
+    </button>
+    <div class="nsb-sp-ds"><div class="nsh-nhan">Sản phẩm khách quan tâm</div>${spListHtml}${addBtnHtml}</div>
     ${locked
-      ? `<div style="background:#FFF7ED;border:1px dashed #FDBA74;border-radius:8px;padding:10px;text-align:center;font-size:12px;color:#9A3412;line-height:1.5;margin-top:4px">Phiên đang chờ xóa<br><span style="font-size:11px;color:#C2410C">Đã khóa thao tác. Hủy yêu cầu xóa để tiếp tục bán.</span></div>`
-      : `<div class="bh-actions">
-      <button class="bh-btn bh-btn-secondary" onclick="bhOpenNotBoughtModal('${s.idPhien}')">
+      ? `<div class="nsh-bao cho nsb-khoa"><span><b>Phiên đang chờ xóa</b><br>Đã khóa thao tác. Hủy yêu cầu xóa để tiếp tục bán.</span></div>`
+      : `<div class="nsb-the-nut">
+      <button type="button" class="nsh-nut phu" onclick="bhOpenNotBoughtModal('${s.idPhien}')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         Chưa mua
       </button>
-      <button class="bh-btn bh-btn-success" onclick="bhOpenBoughtModal('${s.idPhien}')">
+      <button type="button" class="nsh-nut" onclick="bhOpenBoughtModal('${s.idPhien}')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         Đã mua
       </button>
     </div>`
     }
-    <!-- [v18.158] CH xóa phiên TRỰC TIẾP (chỉ phiên đang dở dang) — thay "Yêu cầu xóa" -->
-    <div class="bh-card-yc-row">
-      <a class="bh-yc-link" onclick="bhXoaPhienCH('${s.idPhien}')">Xóa phiên này</a>
-    </div>`;
+    <!-- [v18.158] CH xóa phiên TRỰC TIẾP (chỉ phiên đang dở dang) -->
+    <button type="button" class="nsb-xoa" onclick="bhXoaPhienCH('${s.idPhien}')">Xóa phiên này</button>`;
 }
 
 // [v11.2 BH-02] Tick mỗi 50ms cho centiseconds mượt
@@ -1630,30 +1576,26 @@ async function bhShowPhienCanDienModal(soPhien) {
     listHtml = phienCanDien.map(p => {
       const nb = (p.ngay && p.ngay !== hnStr) ? ' · ' + String(p.ngay).split('-').reverse().slice(0,2).join('/') : '';
       return `
-      <div style="background:#FFF7ED;border:1px solid #FDBA74;border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <div>
-          <div style="font-size:13px;font-weight:600;color:#9A3412">Phiên #${p.stt} · ${p.gioBD} → ${p.gioKT}${nb}</div>
-          <div style="font-size:11px;color:#C2410C;margin-top:2px">Đã quá 60 phút, tự đóng</div>
-        </div>
-        <button onclick="bhMoModalDienKetQua('${p.idPhien}')" style="background:var(--green);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">Điền kết quả</button>
+      <div class="nsh-dong nsb-candien">
+        <div class="nsh-dong-chu"><b>Phiên #${p.stt} · ${p.gioBD} → ${p.gioKT}${nb}</b><span>Đã quá 60 phút, tự đóng</span></div>
+        <button type="button" class="nsh-nut nho" onclick="bhMoModalDienKetQua('${p.idPhien}')">Điền kết quả</button>
       </div>`;
     }).join('');
   } else {
-    listHtml = '<div style="text-align:center;color:var(--text-m);font-size:12px;padding:14px">Không còn phiên tự đóng nào cần điền (có thể đã được xử lý ở thiết bị khác).</div>';
+    listHtml = bhTrong('Không còn phiên tự đóng nào cần điền (có thể đã được xử lý ở thiết bị khác).');
   }
   const modal = document.createElement('div');
   modal.id = 'bh-can-dien-modal';
-  modal.className = 'ns-hop-phu'; modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
+  modal.className = 'nsh-nen';
+  modal.onclick = ev => { if (ev.target === modal) modal.remove(); };
   modal.innerHTML = `
-    <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column">
-      <div style="padding:16px 18px;border-bottom:1px solid #F3F4F6">
-        <div style="font-size:15px;font-weight:600;color:#9A3412">Còn ${phienCanDien.length || soPhien} phiên chưa điền kết quả</div>
-        <div style="font-size:12px;color:var(--text-m);margin-top:4px;line-height:1.5">Phải điền kết quả (Mua/Chưa mua) hoặc gửi yêu cầu xóa cho phiên cũ trước khi mở phiên mới.</div>
+    <div class="nsh-hop" role="dialog" aria-modal="true">
+      <div class="nsh-hop-dau"><h3>Còn ${phienCanDien.length || soPhien} phiên chưa điền kết quả</h3><button type="button" class="nsh-icon" onclick="document.getElementById('bh-can-dien-modal').remove()" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="nsh-hop-than">
+        <div class="nsh-bao cho"><span>Phải điền kết quả (Mua/Chưa mua) hoặc gửi yêu cầu xóa cho phiên cũ trước khi mở phiên mới.</span></div>
+        <div class="nsb-candien-ds">${listHtml}</div>
       </div>
-      <div style="padding:14px 18px;overflow-y:auto">${listHtml}</div>
-      <div style="padding:12px 18px;border-top:1px solid #F3F4F6;text-align:right">
-        <button onclick="document.getElementById('bh-can-dien-modal').remove()" style="background:#E5E7EB;color:var(--text);border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer">Đóng</button>
-      </div>
+      <div class="nsh-hop-chan"><button type="button" class="nsh-nut phu" onclick="document.getElementById('bh-can-dien-modal').remove()">Đóng</button></div>
     </div>`;
   document.body.appendChild(modal);
 }
@@ -1670,19 +1612,17 @@ function bhMoModalDienKetQua(phienId) {
   // Mở modal nhỏ chọn Mua / Chưa mua
   const modal = document.createElement('div');
   modal.id = 'bh-dien-kq-modal';
-  modal.className = 'ns-hop-phu'; modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
+  modal.className = 'nsh-nen';
+  modal.onclick = ev => { if (ev.target === modal) modal.remove(); };
   modal.innerHTML = `
-    <div style="background:#fff;border-radius:16px;width:100%;max-width:400px;overflow:hidden">
-      <div style="padding:16px 18px;border-bottom:1px solid #F3F4F6">
-        <div style="font-size:15px;font-weight:600">Điền kết quả phiên #${p.stt}</div>
-        <div style="font-size:12px;color:var(--text-m);margin-top:3px">${p.gioBD} → ${p.gioKT}</div>
+    <div class="nsh-hop" role="dialog" aria-modal="true">
+      <div class="nsh-hop-dau"><div class="nsb-hop-ten"><h3>Điền kết quả phiên #${p.stt}</h3><div class="nsh-muc-phu">${p.gioBD} → ${p.gioKT}</div></div><button type="button" class="nsh-icon" onclick="document.getElementById('bh-dien-kq-modal').remove()" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="nsh-hop-than nsb-kq-nut">
+        <button type="button" class="nsh-nut full" onclick="bhDienKetQuaPhien('${phienId}','MUA')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Khách đã mua</button>
+        <button type="button" class="nsh-nut phu full" onclick="bhDienKetQuaPhien('${phienId}','CHUA_MUA')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Khách chưa mua</button>
+        <button type="button" class="nsh-nut nguy-phu full" onclick="bhYCXoaTuModal('${phienId}')">Gửi yêu cầu xóa phiên này</button>
       </div>
-      <div style="padding:18px;display:flex;flex-direction:column;gap:10px">
-        <button onclick="bhDienKetQuaPhien('${phienId}','MUA')" style="background:var(--green);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">✓ Khách đã mua</button>
-        <button onclick="bhDienKetQuaPhien('${phienId}','CHUA_MUA')" style="background:#fff;color:var(--red);border:1.5px solid var(--red);border-radius:10px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">✗ Khách chưa mua</button>
-        <button onclick="bhYCXoaTuModal('${phienId}')" style="background:#FFF7ED;color:#9A3412;border:1px solid #FDBA74;border-radius:10px;padding:11px;font-size:12px;font-weight:600;cursor:pointer;margin-top:4px">Gửi yêu cầu xóa phiên này</button>
-        <button onclick="document.getElementById('bh-dien-kq-modal').remove()" style="background:transparent;color:var(--text-m);border:none;padding:8px;font-size:12px;cursor:pointer">Huỷ</button>
-      </div>
+      <div class="nsh-hop-chan"><button type="button" class="nsh-nut phu" onclick="document.getElementById('bh-dien-kq-modal').remove()">Huỷ</button></div>
     </div>`;
   document.body.appendChild(modal);
 }
@@ -1919,7 +1859,7 @@ async function bhRenderSpListLocal(containerId, query, toggleFn, selectedList) {
 
   // Fallback nếu chưa có cache
   if (!BH.spList.length) {
-    list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text-m);font-size:13px">Đang tải SP...</div>';
+    list.innerHTML = bhTrong('Đang tải SP...');
     await bhLoadSpData();
     if (!BH.spList.length) {
       list.innerHTML = nsLoiHtml('Không tải được dữ liệu SP. Kiểm tra mạng?');
@@ -1937,7 +1877,7 @@ async function bhRenderSpListLocal(containerId, query, toggleFn, selectedList) {
 
   const items = bhSearchSpLocal(query, 20);
   if (!items.length) {
-    list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text-m);font-size:13px">Không tìm thấy</div>';
+    list.innerHTML = bhTrong('Không tìm thấy');
     return;
   }
   const selSet = new Set(selectedList || []);
@@ -1945,13 +1885,10 @@ async function bhRenderSpListLocal(containerId, query, toggleFn, selectedList) {
     const sel = selSet.has(p.maCu);
     const gia = (p.giaSale > 0) ? p.giaSale : p.giaNY;
     return `
-      <div class="bh-sp-item ${sel ? 'selected' : ''}" onclick="${toggleFn}('${bhEscHtml(p.maCu)}')">
-        <div class="bh-sp-name">${bhEscHtml(p.ten)}</div>
-        <div class="bh-sp-meta">
-          <span class="sku">${bhEscHtml(p.maThamChieu || p.maCu)}</span>
-          ${gia > 0 ? '<span class="price">' + bhFormatMoney(gia) + 'đ</span>' : ''}
-        </div>
-      </div>
+      <button type="button" class="nsb-kq-o ${sel ? 'chon' : ''}" onclick="${toggleFn}('${bhEscHtml(p.maCu)}')">
+        <span class="nsh-dong-chu"><b>${bhEscHtml(p.ten)}</b><span>${bhEscHtml(p.maThamChieu || p.maCu)}</span></span>
+        ${gia > 0 ? '<strong>' + bhFormatMoney(gia) + 'đ</strong>' : ''}
+      </button>
     `;
   }).join('');
 }
@@ -1961,7 +1898,7 @@ function bhRenderSpSelectedQT() {
   const wrap = document.getElementById('bh-sp-selected');
   if (!wrap) return;
   if (!BH.tempProducts.length) {
-    wrap.innerHTML = '<div class="bh-selected-empty">Chưa chọn sản phẩm</div>';
+    wrap.innerHTML = '<div class="nsb-chua">Chưa chọn sản phẩm</div>';
     return;
   }
   wrap.innerHTML = BH.tempProducts.map(maCu => {
@@ -1970,12 +1907,9 @@ function bhRenderSpSelectedQT() {
     const ma  = sp ? (sp.maThamChieu || sp.maCu) : maCu;
     const gia = sp ? ((sp.giaSale > 0) ? sp.giaSale : (sp.giaNY || 0)) : 0;
     return `
-      <div class="bh-selected-item">
-        <div class="bh-selected-item-main">
-          <div class="bh-selected-item-name">${bhEscHtml(ten)}</div>
-          <div class="bh-selected-item-meta">Mã: <strong>${bhEscHtml(ma)}</strong></div>
-        </div>
-        <button class="bh-selected-rm" onclick="bhToggleSpQuanTam('${bhEscHtml(maCu)}')" title="Bỏ chọn">×</button>
+      <div class="nsb-chon-o">
+        <div class="nsh-dong-chu"><b>${bhEscHtml(ten)}</b><span>Mã: ${bhEscHtml(ma)}</span></div>
+        <button type="button" class="nsb-bo" onclick="bhToggleSpQuanTam('${bhEscHtml(maCu)}')" aria-label="Bỏ chọn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>`;
   }).join('');
 }
@@ -2075,10 +2009,10 @@ async function bhOpenBoughtModal(sid) {
   const nvInfo = document.getElementById('bh-bought-nv-info');
   if (BH.tempBoughtNV) {
     nvInp.value = BH.tempBoughtNV.ma;
-    nvInfo.innerHTML = '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(BH.tempBoughtNV.ten) + '</span>';
+    nvInfo.innerHTML = bhNvDaChon(BH.tempBoughtNV.ten);
   } else {
     nvInp.value = '';
-    nvInfo.innerHTML = '<span style="color:var(--text-lt);font-size:12px">Chưa chọn nhân viên</span>';
+    nvInfo.innerHTML = BH_NV_CHUA;
   }
   document.getElementById('bh-bought-search').value = '';
   document.getElementById('bh-bought-note').value = '';
@@ -2122,10 +2056,10 @@ async function bhOpenSessionNVModal(sid) {
   if (BH.tempSessionNV) {
     inp.value = BH.tempSessionNV.ma;
     document.getElementById('bh-sessnv-nv-info').innerHTML =
-      '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(BH.tempSessionNV.ten) + '</span>';
+      bhNvDaChon(BH.tempSessionNV.ten);
   } else {
     inp.value = '';
-    document.getElementById('bh-sessnv-nv-info').innerHTML = '<span style="color:var(--text-lt);font-size:12px">Chưa chọn nhân viên</span>';
+    document.getElementById('bh-sessnv-nv-info').innerHTML = BH_NV_CHUA;
   }
   bhUpdateSessNVConfirmBtn();
   await bhLoadAllNV();
@@ -2186,7 +2120,7 @@ function _bhRenderNvSuggestGeneric(suffix, onSelectFn) {
     ).slice(0, 12);
   }
   if (!matched.length) {
-    sug.innerHTML = '<div style="padding:8px 12px;font-size:12px;color:var(--text-m)">Không có NV nào khớp</div>';
+    sug.innerHTML = bhTrong('Không có NV nào khớp');
     sug.style.display = 'block';
     return;
   }
@@ -2195,10 +2129,8 @@ function _bhRenderNvSuggestGeneric(suffix, onSelectFn) {
   sug.innerHTML = matched.map(nv => {
     const maJs = JSON.stringify(nv.ma || '');
     const tenJs = JSON.stringify(nv.ten || '');
-    return `<div class="bh-nv-sug-item" onpointerdown="event.preventDefault();${onSelectFn}(${maJs.replace(/"/g, '&quot;')},${tenJs.replace(/"/g, '&quot;')})">
-      <span style="font-weight:600;color:var(--text)">${bhEscHtml(nv.ma)}</span>
-      <span style="font-size:13px;color:var(--text-m);margin-left:6px">${bhEscHtml(nv.ten)}</span>
-      ${nv.cuaHang ? '<span style="font-size:10px;color:var(--text-lt);margin-left:6px">· ' + bhEscHtml(nv.cuaHang) + '</span>' : ''}
+    return `<div class="nsb-sug-o" onpointerdown="event.preventDefault();${onSelectFn}(${maJs.replace(/"/g, '&quot;')},${tenJs.replace(/"/g, '&quot;')})">
+      <b>${bhEscHtml(nv.ma)} · ${bhEscHtml(nv.ten)}</b>${nv.cuaHang ? '<span>' + bhEscHtml(nv.cuaHang) + '</span>' : ''}
     </div>`;
   }).join('');
   sug.style.display = 'block';
@@ -2212,7 +2144,7 @@ function bhSelectNV(ma, ten) {
   BH.tempBoughtNV = { ma, ten };
   document.getElementById('bh-bought-nv-input').value = ma;
   document.getElementById('bh-bought-nv-info').innerHTML =
-    '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(ten) + '</span>';
+    bhNvDaChon(ten);
   document.getElementById('bh-bought-nv-sug').style.display = 'none';
   bhUpdateBoughtConfirmBtn();
 }
@@ -2267,7 +2199,7 @@ function bhRenderBoughtSelected() {
   const wrap = document.getElementById('bh-bought-selected');
   if (!wrap) return;
   if (!BH.tempItems.length) {
-    wrap.innerHTML = '<div class="bh-selected-empty">Chưa chọn SP đã mua</div>';
+    wrap.innerHTML = '<div class="nsb-chua">Chưa chọn SP đã mua</div>';
     return;
   }
   // [v11.7 BH-6] List dọc, mỗi SP 1 dòng đầy đủ thông tin (tên không bị cắt)
@@ -2278,17 +2210,14 @@ function bhRenderBoughtSelected() {
     const gia = bhGiaSP(it.maCu);
     const subtotal = gia * it.qty;
     return `
-      <div class="bh-selected-item bh-selected-item-bought">
-        <div class="bh-selected-item-main">
-          <div class="bh-selected-item-name">${bhEscHtml(ten)}</div>
-          <div class="bh-selected-item-meta">Mã: <strong>${bhEscHtml(ma)}</strong></div>
-          <div class="bh-bought-item-row">
-            <button class="bh-qty-btn" onclick="bhChangeQty('${bhEscHtml(it.maCu)}',-1)">−</button>
-            <span class="bh-qty-num">${it.qty}</span>
-            <button class="bh-qty-btn" onclick="bhChangeQty('${bhEscHtml(it.maCu)}',1)">+</button>
-          </div>
+      <div class="nsb-chon-o">
+        <div class="nsh-dong-chu"><b>${bhEscHtml(ten)}</b><span>Mã: ${bhEscHtml(ma)}</span></div>
+        <div class="nsb-sl">
+          <button type="button" onclick="bhChangeQty('${bhEscHtml(it.maCu)}',-1)" aria-label="Bớt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+          <span>${it.qty}</span>
+          <button type="button" onclick="bhChangeQty('${bhEscHtml(it.maCu)}',1)" aria-label="Thêm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
         </div>
-        <button class="bh-selected-rm" onclick="bhRemoveBoughtSp('${bhEscHtml(it.maCu)}')">×</button>
+        <button type="button" class="nsb-bo" onclick="bhRemoveBoughtSp('${bhEscHtml(it.maCu)}')" aria-label="Bỏ sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
     `;
   }).join('');
@@ -2313,7 +2242,6 @@ function bhUpdateBoughtConfirmBtn() {
     const note = document.getElementById('bh-bought-note').value.trim();
     const ok = !!BH.tempBoughtNV && BH.tempItems.length > 0 && note.length > 0;
     btn.disabled = !ok;
-    btn.style.opacity = ok ? '1' : '0.5';
   }, 80);
 }
 
@@ -2549,10 +2477,10 @@ async function bhOpenNotBoughtModal(sid) {
   const nvInfo = document.getElementById('bh-notbought-nv-info');
   if (BH.tempNotBoughtNV) {
     nvInp.value = BH.tempNotBoughtNV.ma;
-    nvInfo.innerHTML = '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(BH.tempNotBoughtNV.ten) + '</span>';
+    nvInfo.innerHTML = bhNvDaChon(BH.tempNotBoughtNV.ten);
   } else {
     nvInp.value = '';
-    nvInfo.innerHTML = '<span style="color:var(--text-lt);font-size:12px">Chưa chọn nhân viên</span>';
+    nvInfo.innerHTML = BH_NV_CHUA;
   }
   document.getElementById('bh-notbought-note').value = '';
   [...document.querySelectorAll('.bh-reason-item')].forEach(r => r.classList.remove('selected'));
@@ -2576,7 +2504,7 @@ function bhSelectNvNotBought(ma, ten) {
   BH.tempNotBoughtNV = { ma, ten };
   document.getElementById('bh-notbought-nv-input').value = ma;
   document.getElementById('bh-notbought-nv-info').innerHTML =
-    '<span style="color:var(--green);font-size:12px;font-weight:400">✓ ' + bhEscHtml(ten) + '</span>';
+    bhNvDaChon(ten);
   document.getElementById('bh-notbought-nv-sug').style.display = 'none';
   bhUpdateNotBoughtConfirmBtn();
 }
@@ -2597,7 +2525,6 @@ function bhUpdateNotBoughtConfirmBtn() {
     const note = document.getElementById('bh-notbought-note').value.trim();
     const ok = !!BH.tempNotBoughtNV && !!BH.tempReason && note.length > 0;
     btn.disabled = !ok;
-    btn.style.opacity = ok ? '1' : '0.5';
   }, 80);
 }
 
@@ -2704,6 +2631,8 @@ function bhInitViewQLBH() {
   // Realtime sub: nhận INSERT/UPDATE/DELETE từ DB ngay lập tức
   bhStartRealtimeSubQL();
 
+  // [v19] Lần mở đầu chưa có dữ liệu → báo đang tải thay vì để trống
+  ['live','history'].forEach(t => { const el = document.getElementById('bh-ql-content-' + t); if (el && !el.innerHTML.trim()) el.innerHTML = bhTrong('Đang tải...'); });
   bhQlReload();
 }
 
@@ -2756,10 +2685,10 @@ function bhQlRenderLive() {
     let emptyMsg = 'Hiện không có phiên nào đang diễn ra';
     if (sf === 'yc') emptyMsg = 'Hiện không có yêu cầu xóa nào';
     else if (q) emptyMsg = 'Không tìm thấy CH/SP/NV nào khớp';
-    liveEl.innerHTML = '<div style="padding:40px 20px;text-align:center;color:var(--text-m);font-size:13px">' + emptyMsg + '</div>';
+    liveEl.innerHTML = bhTrong(emptyMsg);
     return;
   }
-  liveEl.innerHTML = live.map(p => {
+  liveEl.innerHTML = '<div class="nsb-live-luoi">' + live.map(p => {
     // [v5.1 fix BH-4] Dùng _gioMoIso (timestamp ISO đầy đủ có giây + ms)
     // KHÔNG dùng ngay+gioBD (chỉ HH:MM → mất giây → tất cả phiên cùng phút có startMs giống nhau)
     let startMs;
@@ -2768,25 +2697,21 @@ function bhQlRenderLive() {
       if (isNaN(startMs)) startMs = Date.now();
     } catch(e){ startMs = Date.now(); }
     const elapsed = Math.floor((Date.now() - startMs) / 1000);
-    const hot = elapsed >= 900 ? ' hot' : '';
-    const sttTC = p.stt ? `<span class="bh-stt-tc">#${p.stt}</span>` : '';
+    const hot = elapsed >= 900 ? ' lau' : '';
+    const sttTC = p.stt ? '#' + p.stt + ' · ' : '';
     // [v11.8] Badge yêu cầu xóa
     const hasYC = p.yeuCauXoa && p.yeuCauXoa.co;
-    const ycCls = hasYC ? ' has-yc' : '';
-    const ycBadge = hasYC ? '<span class="bh-yc-card-badge">YC XÓA</span>' : '';
     return `
-      <div class="bh-live-card${hot}${ycCls}" onclick="bhQlOpenDetail('${p.idPhien}')" data-start="${startMs}" data-live="1">
-        <div class="bh-live-card-head">
-          <div>
-            <div class="bh-live-ch">${ycBadge}${sttTC}${bhEscHtml(p.tenCH)}</div>
-            <div class="bh-live-ch-meta">${bhEscHtml(p.maCH)} · ${bhEscHtml(p.khuVuc || '')} · bắt đầu ${p.gioBD}${p.tenNV ? ' · NV: ' + bhEscHtml(p.tenNV) : ''}</div>
-          </div>
-          <div class="bh-live-timer" data-qltimer="${p.idPhien}">${bhFormatTimeShort(elapsed)}</div>
+      <div class="nsb-live-the${hot}${hasYC ? ' yc' : ''}" role="button" tabindex="0" onclick="bhQlOpenDetail('${p.idPhien}')" data-start="${startMs}" data-live="1">
+        <div class="nsb-the-dau">
+          <div class="nsh-dong-chu"><b>${sttTC}${bhEscHtml(p.tenCH)}</b><span>${bhEscHtml(p.maCH)} · ${bhEscHtml(p.khuVuc || '')} · bắt đầu ${p.gioBD}</span></div>
+          <div class="bh-timer" data-qltimer="${p.idPhien}">${bhFormatTimeShort(elapsed)}</div>
         </div>
-        ${p.spQuanTam && p.spQuanTam.length ? '<div class="bh-live-sp">' + p.spQuanTam.map(maCu => '<span class="bh-chip">' + bhEscHtml(bhTenSP(maCu).slice(0, 22)) + '</span>').join('') + '</div>' : ''}
+        ${(p.tenNV || hasYC) ? `<div class="nsb-live-phu"><span>${p.tenNV ? 'NV: ' + bhEscHtml(p.tenNV) : ''}</span>${hasYC ? '<em class="nsh-nhan-tt loi">YC xóa</em>' : ''}</div>` : ''}
+        ${p.spQuanTam && p.spQuanTam.length ? '<div class="nsb-the-sp">' + p.spQuanTam.map(maCu => '<span>' + bhEscHtml(bhTenSP(maCu)) + '</span>').join('') + '</div>' : ''}
       </div>
     `;
-  }).join('');
+  }).join('') + '</div>';
 
   // [v11.8] Hiển thị thanh xóa hàng loạt nếu có yêu cầu
   // [v18.111] Banner YC luôn theo TOÀN BỘ live (không phụ thuộc filter 'đang bán' đã loại YC)
@@ -3135,28 +3060,24 @@ function bhQlRenderHistory() {
   });
   document.getElementById('bh-ql-count-history').textContent = fin.length;
   if (!fin.length) {
-    histEl.innerHTML = '<div style="padding:40px 20px;text-align:center;color:var(--text-m);font-size:13px">' + (q ? 'Không tìm thấy phiên nào khớp' : 'Không có phiên nào') + '</div>';
+    histEl.innerHTML = bhTrong(q ? 'Không tìm thấy phiên nào khớp' : 'Không có phiên nào');
     return;
   }
-  histEl.innerHTML = fin.map(p => {
-    const cls = p.trangThai === 'Đã mua' ? 'bought' : (p.trangThai === 'Tự đóng' || p.trangThai === 'Admin đã đóng' ? 'auto' : 'notbought');
-    const sttTC = p.stt ? `<span class="bh-stt-tc">#${p.stt}</span>` : '';
+  histEl.innerHTML = '<div class="nsh-ds">' + fin.map(p => {
+    const cls = p.trangThai === 'Đã mua' ? 'dat' : (p.trangThai === 'Tự đóng' || p.trangThai === 'Admin đã đóng' ? 'cho' : (p.trangThai === 'Đang bán' ? '' : 'mo'));
+    const sttTC = p.stt ? '#' + p.stt + ' · ' : '';
     // [v10.85 YC#2] Luôn hiển thị ngày dd/MM (trước đây ẩn nếu trùng ngày filter)
     const ngayHienThi = p.ngay ? (p.ngay.slice(8,10) + '/' + p.ngay.slice(5,7)) : '';
     return `
-      <div class="bh-hist-card" onclick="bhQlOpenDetail('${p.idPhien}')">
-        <div class="bh-hist-status ${cls}"></div>
-        <div class="bh-hist-info">
-          <div class="bh-hist-ch">${sttTC}${bhEscHtml(p.tenCH)} · ${bhEscHtml(p.trangThai)}</div>
-          <div class="bh-hist-meta">
-            ${ngayHienThi ? '<span style="color:#0F6E56;font-weight:600">'+ngayHienThi+'</span> · ' : ''}${bhEscHtml(p.maCH)} · ${p.gioBD} → ${p.gioKT || '--'} · ${p.thoiLuong || '--'}
-            ${p.tenNV ? ' · NV: ' + bhEscHtml(p.tenNV) : ''}
-          </div>
-        </div>
-        <div class="bh-hist-time">${ngayHienThi}</div>
-      </div>
+      <button type="button" class="nsh-dong" onclick="bhQlOpenDetail('${p.idPhien}')">
+        <span class="nsh-dong-chu">
+          <b>${sttTC}${bhEscHtml(p.tenCH)}</b>
+          <span>${ngayHienThi ? ngayHienThi + ' · ' : ''}${bhEscHtml(p.maCH)} · ${p.gioBD} → ${p.gioKT || '--'} · ${p.thoiLuong || '--'}${p.tenNV ? ' · NV: ' + bhEscHtml(p.tenNV) : ''}</span>
+        </span>
+        <span class="nsh-nhan-tt ${cls}">${bhEscHtml(p.trangThai)}</span>
+      </button>
     `;
-  }).join('');
+  }).join('') + '</div>';
 }
 
 // Parse "5:30" → 5.5 phút
@@ -3169,7 +3090,7 @@ function bhParseThoiLuong(s) {
 setInterval(() => {
   if (currentPage !== 'banhang' || BH.qlTab !== 'live') return;
   document.querySelectorAll('[data-qltimer]').forEach(el => {
-    const card = el.closest('.bh-live-card');
+    const card = el.closest('.nsb-live-the');
     if (!card) return;
     const startMs = parseInt(card.dataset.start || '0');
     if (!startMs) return;
@@ -3183,7 +3104,7 @@ function bhQlOpenDetail(idPhien) {
   BH.qlCurrentDetailId = idPhien;
   document.getElementById('bh-md-detail-title').textContent = 'Chi tiết phiên';
   document.getElementById('bh-md-detail-sub').textContent = String(idPhien).slice(0, 20);
-  document.getElementById('bh-md-detail-body').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-m);font-size:13px">Đang tải...</div>';
+  document.getElementById('bh-md-detail-body').innerHTML = bhTrong('Đang tải...');
   // [v11.7+ fix] Show nút xóa cho QLBH/ADMIN/QLBH theo KV
   const delBtn = document.getElementById('bh-md-detail-delete');
   const closeBtn = document.getElementById('bh-md-detail-close');
@@ -3200,7 +3121,7 @@ function bhQlOpenDetail(idPhien) {
     .maybeSingle()
     .then(({ data: r, error }) => {
       if (error || !r) {
-        document.getElementById('bh-md-detail-body').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-m)">Không tìm thấy phiên</div>';
+        document.getElementById('bh-md-detail-body').innerHTML = bhTrong('Không tìm thấy phiên');
         return;
       }
       // Format
@@ -3227,29 +3148,27 @@ function bhQlOpenDetail(idPhien) {
       // [v12] Show nút "Đóng phiên" nếu phiên đang mở + user là QLBH/ADMIN
       if (closeBtn && isQLBH && r.trang_thai === 'DANG_MO') closeBtn.style.display = '';
       const spQTHtml = (p.spQuanTam && p.spQuanTam.length)
-        ? '<div class="bh-chips">' + p.spQuanTam.map(s => '<span class="bh-chip">' + bhEscHtml(bhTenSP(s)) + '</span>').join('') + '</div>'
-        : '<div style="color:var(--text-lt);font-size:12px">Không có</div>';
+        ? '<div class="nsb-the-sp">' + p.spQuanTam.map(s => '<span>' + bhEscHtml(bhTenSP(s)) + '</span>').join('') + '</div>'
+        : 'Không có';
       const spMuaHtml = (p.spDaMua && p.spDaMua.length)
-        ? '<div class="bh-chips">' + p.spDaMua.map(s => '<span class="bh-chip">' + bhEscHtml(s) + '</span>').join('') + '</div>'
-        : '<div style="color:var(--text-lt);font-size:12px">—</div>';
+        ? '<div class="nsb-the-sp">' + p.spDaMua.map(s => '<span>' + bhEscHtml(s) + '</span>').join('') + '</div>'
+        : '—';
 
       document.getElementById('bh-md-detail-body').innerHTML = `
-        <div class="bh-field-label">Thời gian</div>
-        <div style="font-size:13px;color:var(--text-m)">${p.ngay} · ${p.gioBD} → ${p.gioKT || 'đang bán'} · ${p.thoiLuong || '--'}</div>
-        <div class="bh-field-label">Khu vực</div>
-        <div style="font-size:13px">${bhEscHtml(p.khuVuc || '—')}</div>
-        ${(p.maNV || p.tenNV) ? '<div class="bh-field-label">Nhân viên trực phiên</div><div style="font-size:13px"><strong>' + bhEscHtml(p.maNV || '') + '</strong> · ' + bhEscHtml(p.tenNV || '') + '</div>' : ''}
-        <div class="bh-field-label">Sản phẩm quan tâm</div>
-        ${spQTHtml}
-        <div class="bh-field-label">Sản phẩm đã mua</div>
-        ${spMuaHtml}
-        ${p.lyDo ? '<div class="bh-field-label">Lý do không mua</div><div style="font-size:13px;color:var(--text-m)">' + bhEscHtml(p.lyDo) + '</div>' : ''}
-        ${p.ghiChu ? '<div class="bh-field-label">Ghi chú</div><div style="font-size:13px;color:var(--text-m);white-space:pre-wrap">' + bhEscHtml(p.ghiChu) + '</div>' : ''}
+        <dl class="nsb-ct-phien">
+          <div><dt>Thời gian</dt><dd>${p.ngay} · ${p.gioBD} → ${p.gioKT || 'đang bán'} · ${p.thoiLuong || '--'}</dd></div>
+          <div><dt>Khu vực</dt><dd>${bhEscHtml(p.khuVuc || '—')}</dd></div>
+          ${(p.maNV || p.tenNV) ? '<div><dt>Nhân viên trực phiên</dt><dd><b>' + bhEscHtml(p.maNV || '') + '</b> · ' + bhEscHtml(p.tenNV || '') + '</dd></div>' : ''}
+          <div><dt>Sản phẩm quan tâm</dt><dd>${spQTHtml}</dd></div>
+          <div><dt>Sản phẩm đã mua</dt><dd>${spMuaHtml}</dd></div>
+          ${p.lyDo ? '<div><dt>Lý do không mua</dt><dd>' + bhEscHtml(p.lyDo) + '</dd></div>' : ''}
+          ${p.ghiChu ? '<div><dt>Ghi chú</dt><dd class="nsb-giudong">' + bhEscHtml(p.ghiChu) + '</dd></div>' : ''}
+        </dl>
       `;
     })
     .catch((e) => {
       console.error('[BH detail]', e);
-      document.getElementById('bh-md-detail-body').innerHTML = '<div style="padding:24px;text-align:center;color:var(--red)">Lỗi mạng</div>';
+      document.getElementById('bh-md-detail-body').innerHTML = nsLoiHtml('Lỗi mạng');
     });
 }
 
@@ -3359,7 +3278,7 @@ async function bhQlXoaPhien() {
 
 async function bhQlLoadDashboard() {
   const el = document.getElementById('bh-ql-content-dashboard');
-  el.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-m)">Đang tải dashboard...</div>';
+  if (!el.querySelector('.nsb-db')) el.innerHTML = bhTrong('Đang tải dashboard...');   // [v19] tải lại: giữ nội dung cũ tới khi có mới
   try {
     // [v12-P1] Query phiên trong khoảng → aggregate client-side
     const kvFilter = BH.qlFilterKV || '';
@@ -3468,40 +3387,34 @@ async function bhQlLoadDashboard() {
     document.getElementById('bh-ql-stat-rate').textContent = (t.tyLeChuyenDoi || 0) + '%';
 
     const renderBar = (items, title) => {
-      if (!items || !items.length) return '<div class="bh-dash-section"><div class="bh-dash-title">' + title + '</div><div style="color:var(--text-lt);font-size:12px">Chưa có dữ liệu</div></div>';
+      if (!items || !items.length) return '<section class="nsh-the"><div class="nsh-muc-ten">' + title + '</div><div class="nsb-chua">Chưa có dữ liệu</div></section>';
       const max = Math.max(...items.map(i => i.count));
-      return '<div class="bh-dash-section"><div class="bh-dash-title">' + title + '</div>' +
+      return '<section class="nsh-the"><div class="nsh-muc-ten">' + title + '</div>' +
         items.slice(0, 10).map(i => {
           const pct = Math.round(i.count / max * 100);
           const label = bhTenSP(i.key) || i.key;
-          return `<div><div class="bh-dash-bar-item"><span class="bh-dash-bar-label">${bhEscHtml(label)}</span><span class="bh-dash-bar-count">${i.count}</span></div><div class="bh-dash-bar-fill"><div style="width:${pct}%"></div></div></div>`;
-        }).join('') + '</div>';
+          return `<div class="nsb-cot"><span>${bhEscHtml(label)}</span><b>${i.count}</b><i><u style="width:${pct}%"></u></i></div>`;
+        }).join('') + '</section>';
     };
 
     const renderCH = (dsCH) => {
       if (!dsCH || !dsCH.length) return '';
-      return '<div class="bh-dash-section"><div class="bh-dash-title">Top cửa hàng theo số phiên</div>' +
-        dsCH.slice(0, 15).map(c => {
-          return `<div class="bh-dash-bar-item">
-            <span class="bh-dash-bar-label">${bhEscHtml(c.tenCH)}</span>
-            <span style="font-size:11px;color:var(--text-m);margin-right:6px">${c.tong} phiên · <strong style="color:var(--green)">${c.tyLe}%</strong></span>
-          </div>`;
-        }).join('') + '</div>';
+      return '<section class="nsh-the"><div class="nsh-muc-ten">Top cửa hàng theo số phiên</div><table class="nsh-bang"><thead><tr><th class="trai">Cửa hàng</th><th>Phiên</th><th>Tỷ lệ</th></tr></thead><tbody>' +
+        dsCH.slice(0, 15).map(c => `<tr><td class="trai">${bhEscHtml(c.tenCH)}</td><td>${c.tong}</td><td><b>${c.tyLe}%</b></td></tr>`).join('') + '</tbody></table></section>';
     };
 
     el.innerHTML = `
-      <div class="bh-dash-section">
-        <div class="bh-dash-title">Tổng quan</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px">
-          <div><div style="color:var(--text-m);font-size:11px">Tổng phiên</div><div style="font-size:18px;font-weight:600">${t.tongPhien || 0}</div></div>
-          <div><div style="color:var(--text-m);font-size:11px">Tỷ lệ chuyển đổi</div><div style="font-size:18px;font-weight:600;color:var(--blue)">${t.tyLeChuyenDoi || 0}%</div></div>
-          <div><div style="color:var(--text-m);font-size:11px">Thời lượng TB</div><div style="font-size:16px;font-weight:600">${t.thoiLuongTB || '0'} phút</div></div>
+      <div class="nsb-db">
+        <div class="nsb-db-tong">
+          <div class="nsh-so"><span>Tổng phiên</span><b>${t.tongPhien || 0}</b></div>
+          <div class="nsh-so"><span>Tỷ lệ chuyển đổi</span><b>${t.tyLeChuyenDoi || 0}%</b></div>
+          <div class="nsh-so"><span>Thời lượng TB</span><b>${t.thoiLuongTB || '0'} <small>phút</small></b></div>
         </div>
+        ${renderBar(db.topSPQuanTam, 'Top sản phẩm quan tâm')}
+        ${renderBar(db.topSPDaMua, 'Top sản phẩm đã bán')}
+        ${renderBar(db.topLyDo, 'Top lý do khách không mua')}
+        ${renderCH(db.theoCuaHang)}
       </div>
-      ${renderBar(db.topSPQuanTam, 'Top sản phẩm quan tâm')}
-      ${renderBar(db.topSPDaMua, 'Top sản phẩm đã bán')}
-      ${renderBar(db.topLyDo, 'Top lý do khách không mua')}
-      ${renderCH(db.theoCuaHang)}
     `;
   } catch(e) {
     console.error('[BH dashboard]', e);
