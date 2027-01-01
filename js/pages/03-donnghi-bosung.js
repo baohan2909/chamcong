@@ -1,4 +1,83 @@
 // ═══════════════════════════════════════════════════════════
+// [v19] MẢNH GIAO DIỆN DÙNG CHUNG: Đơn nghỉ · Duyệt yêu cầu · Bổ sung ca (css/ns/duyet.css)
+// ═══════════════════════════════════════════════════════════
+function _dycSvg(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; }
+const DYC_IC = {
+  x:    _dycSvg('<path d="M18 6L6 18M6 6l12 12"/>'),
+  tick: _dycSvg('<path d="M20 6L9 17l-5-5"/>'),
+  anh:  _dycSvg('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'),
+  lich: _dycSvg('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+  but:  _dycSvg('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'),
+  rac:  _dycSvg('<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>'),
+  canh: _dycSvg('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'),
+  cam:  _dycSvg('<circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>'),
+  don:  _dycSvg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'),
+  tai:  _dycSvg('<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>')
+};
+function _dycEsc(s){ return escHtmlSafe(s); }
+function _dycTrong(cau, phu){ return '<div class="nsh-trong">'+DYC_IC.don+'<b>'+cau+'</b>'+(phu||'')+'</div>'; }
+// Đang tải: giữ nội dung cũ (mờ nhẹ) tới khi có mới — chỉ hiện chữ "đang tải" khi chưa có gì
+function _dycDangTai(el, cau){
+  if(el.querySelector('.dyc-ds')) el.classList.add('dyc-cho-tai');
+  else el.innerHTML='<div class="nsh-trong">'+cau+'</div>';
+}
+function _dycVe(el, html){ el.classList.remove('dyc-cho-tai'); el.innerHTML=html; }
+function _dycNgay(s, dai){
+  const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return _dycEsc(s||'');
+  const d=new Date(+m[1], +m[2]-1, +m[3]);
+  const thu=(dai?['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7']:['CN','T2','T3','T4','T5','T6','T7'])[d.getDay()];
+  return thu+', '+m[3]+'/'+m[2]+'/'+m[1];
+}
+function _dycLuc(t){
+  if(!t) return ''; const d=new Date(t); if(isNaN(d)) return '';
+  return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function _dycDauNgay(ngay, n, lop){ return '<div class="dyc-ngay '+(lop||'')+'">'+DYC_IC.lich+'<span>'+_dycNgay(ngay,true)+'</span><i class="yc-day-count">'+n+'</i></div>'; }
+function _dycNhanTT(tt){
+  const c=(tt==='Đã duyệt'||tt==='DA_DUYET')?'dat':(tt==='Từ chối'||tt==='TU_CHOI')?'loi':(tt==='DA_HUY')?'mo':'cho';
+  const t={DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',CHO_DUYET:'Chờ duyệt',DA_HUY:'Đã hủy'}[tt]||tt;
+  return '<span class="dnp-badge nsh-nhan-tt '+c+'">'+_dycEsc(t)+'</span>';
+}
+// Một ngày = tiêu đề ngày + các thẻ; ngày ít đơn nằm cạnh nhau trên máy tính (khỏi trống nửa màn)
+function _dycNhom(ngay, ds, motThe, lop){ return '<div class="dyc-nhom n'+Math.min(ds.length,3)+'">'+_dycDauNgay(ngay, ds.length, lop)+ds.map(motThe).join('')+'</div>'; }
+// Một khuôn thẻ cho mọi yêu cầu: người → lý do → thời gian → nút. hang = [[nhãn, html, lớp?], …]
+function _dycThe(o){
+  const hang=(o.hang||[]).filter(r=>r&&r[1]).map(r=>'<div class="dyc-hang '+(r[2]||'')+'"><span>'+r[0]+'</span><div>'+r[1]+'</div></div>').join('');
+  return '<div class="dnp-item nsh-the dyc-the" '+(o.thuoc||'')+'>'+
+    '<div class="dyc-nguoi">'+(o.avatar||'')+
+      '<div class="nsh-dong-chu"><b>'+o.ten+'</b>'+(o.phu?'<span>'+o.phu+'</span>':'')+'</div>'+(o.nhan||'')+'</div>'+
+    hang+
+    (o.anh?'<button type="button" class="dyc-xem-anh" onclick="nsMoAnh(\''+_dycEsc(String(o.anh).replace(/[\\']/g,c=>c==="'"?'%27':'%5C'))+'\')">'+DYC_IC.anh+(o.anhChu||'Xem ảnh đính kèm')+'</button>':'')+
+    (o.nut?'<div class="ns-duyet-wrap dyc-nut'+(o.nutLe?' le':'')+'">'+o.nut+'</div>':'')+
+  '</div>';
+}
+// Thẻ vừa duyệt: mờ đi rồi gỡ; đánh dấu dnp-removed để số đếm theo ngày đúng ngay
+function _dycGoThe(el){
+  if(!el) return;
+  el.classList.add('dnp-removed');
+  setTimeout(()=>{ try{ el.remove(); }catch(e){} },260);
+}
+// Hộp hỏi lý do (thay prompt của trình duyệt) → chuỗi, hoặc null khi hủy.
+function dycHoiLyDo(tieu, nutChu){
+  return new Promise(xong=>{
+    const nen=document.createElement('div'); nen.className='nsh-nen dyc-hoi';
+    nen.innerHTML='<div class="nsh-hop" role="dialog" aria-modal="true">'+
+      '<div class="nsh-hop-dau"><h3>'+_dycEsc(tieu)+'</h3><button type="button" class="nsh-icon" data-dong aria-label="Đóng">'+DYC_IC.x+'</button></div>'+
+      '<div class="nsh-hop-than"><textarea class="nsh-o" rows="4" aria-label="'+_dycEsc(tieu)+'" placeholder="Nhập lý do..."></textarea></div>'+
+      '<div class="nsh-hop-chan"><button type="button" class="nsh-nut phu" data-dong>Hủy</button><button type="button" class="nsh-nut nguy" data-ok disabled>'+_dycEsc(nutChu||'Từ chối')+'</button></div></div>';
+    const o=nen.querySelector('textarea'), ok=nen.querySelector('[data-ok]');
+    const dong=v=>{ document.removeEventListener('keydown',phim); nen.remove(); xong(v); };
+    const phim=e=>{ if(e.key==='Escape') dong(null); };
+    o.addEventListener('input',()=>{ ok.disabled=!o.value.trim(); });
+    ok.addEventListener('click',()=>dong(o.value.trim()));
+    nen.addEventListener('click',e=>{ if(e.target===nen||e.target.closest('[data-dong]')) dong(null); });
+    document.addEventListener('keydown',phim);
+    document.body.appendChild(nen); o.focus();
+  });
+}
+window.dycHoiLyDo=dycHoiLyDo;
+
+// ═══════════════════════════════════════════════════════════
 // TAB ĐƠN NGHỈ PHÉP CỦA NV [FIX v9 #5]
 // ═══════════════════════════════════════════════════════════
 let _lcnvSubTab='lich'; // 'lich' | 'nghi'
@@ -18,11 +97,11 @@ function taiDonNghiCuaToi(){
   if(!SESSION)return;
   const listEl=document.getElementById('lcnv-nghi-list');
   if(!listEl)return;
-  listEl.innerHTML='<div class="dnp-empty">Đang tải đơn...</div>';
+  _dycDangTai(listEl,'Đang tải đơn...');
   // [v12-P3] Supabase RPC
   supa.rpc('fn_get_don_nghi_cua_toi', { p_ma_nv: SESSION.ma })
   .then(({ data: arr, error }) => {
-    if(error || !Array.isArray(arr)){listEl.innerHTML=nsLoiHtml('Lỗi tải.');return;}
+    if(error || !Array.isArray(arr)){_dycVe(listEl,nsLoiHtml('Lỗi tải.'));return;}
     
     // [v9.45 BUG-FIX] Group by ngày → tạo cấu trúc theoDon mà renderDonNghiCuaToi cần
     // Adapt sang format cũ: { ngay, loai, ghiChuNV (lyDo|anhUrl), trangThai, ghiChuQLNS, tenCH, maCH }
@@ -58,7 +137,7 @@ function taiDonNghiCuaToi(){
     renderDonNghiCuaToi();
   }).catch((e)=>{
     console.error('[Đơn nghỉ NV] Lỗi:', e);
-    listEl.innerHTML='<div class="dnp-empty">Lỗi kết nối.</div>';
+    _dycVe(listEl,_dycTrong('Lỗi kết nối.'));
   });
 }
 
@@ -102,45 +181,21 @@ function renderDonNghiCuaToi(){
   const theoDonAll=_donCuaToi.theoDon||[];
   const theoDon=theoDonAll.filter(g=>g.ngay>=tu&&g.ngay<=den);
   if(!theoDon.length){
-    listEl.innerHTML='<div class="dnp-empty" style="margin-top:16px">Không có đơn nào trong phạm vi.<br><span style="font-size:11px;margin-top:4px;display:inline-block;color:var(--text-m)">Chọn "Tất cả" để xem mọi đơn đã gửi.</span></div>';
+    _dycVe(listEl,_dycTrong('Không có đơn nào trong phạm vi.','Chọn "Tất cả" để xem mọi đơn đã gửi.'));
     return;
   }
-  const dow2=['CN','T2','T3','T4','T5','T6','T7'];
-  listEl.innerHTML=theoDon.map(group=>{
-    const d=new Date(group.ngay+'T00:00:00');
-    const ngayFmt=dow2[d.getDay()]+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
-    const items=group.danhSach.map(don=>{
-      const badgeCls=don.trangThai==='Đã duyệt'?'dnpb-da':don.trangThai==='Từ chối'?'dnpb-tc':'dnpb-cho';
-      // Parse lý do và link ảnh
-      const ghiChu=don.ghiChuNV||'';
-      const pipeIdx=ghiChu.indexOf(' | ');
-      let lyDoTxt=ghiChu, linkAnh='';
-      if(pipeIdx>=0){
-        lyDoTxt=ghiChu.substring(0,pipeIdx).trim();
-        linkAnh=ghiChu.substring(pipeIdx+3).trim();
-      }
-      const qlnsNote=don.ghiChuQLNS?`<div class="dnp-qlns-note">QLNS: ${don.ghiChuQLNS}</div>`:'';
-      return `<div class="dnp-item">
-        <div class="dnp-item-top">
-          <div class="dnp-info">
-            <div class="dnp-name">${don.tenCH||don.maCH||'Đơn xin nghỉ'}</div>
-            <div class="dnp-sub">${don.ngay}</div>
-          </div>
-          <span class="dnp-badge ${badgeCls}">${don.trangThai}</span>
-        </div>
-        ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn">Xem ảnh đơn đã gửi</div>`:''}
-        ${qlnsNote}
-      </div>`;
-    }).join('');
-    return `<div class="dnp-day-group">
-      <div class="dnp-day-head">
-        <span>${ngayFmt}</span>
-        <span class="dnp-day-cnt">${group.soDon} đơn</span>
-      </div>
-      <div class="dnp-card">${items}</div>
-    </div>`;
-  }).join('');
+  _dycVe(listEl,'<div class="dyc-ds">'+theoDon.map(group=>_dycNhom(group.ngay, group.danhSach, don=>{
+    // Parse lý do và link ảnh
+    const ghiChu=don.ghiChuNV||'';
+    const pipeIdx=ghiChu.indexOf(' | ');
+    let lyDoTxt=ghiChu, linkAnh='';
+    if(pipeIdx>=0){ lyDoTxt=ghiChu.substring(0,pipeIdx).trim(); linkAnh=ghiChu.substring(pipeIdx+3).trim(); }
+    return _dycThe({
+      ten:_dycEsc(don.tenCH||don.maCH||'Đơn xin nghỉ'), nhan:_dycNhanTT(don.trangThai),
+      hang:[['Lý do',_dycEsc(lyDoTxt)],['Ngày nghỉ',_dycNgay(don.ngay)],['QLNS',_dycEsc(don.ghiChuQLNS)]],
+      anh:linkAnh, anhChu:'Xem ảnh đơn đã gửi'
+    });
+  })).join('')+'</div>');
 }
 
 // ── Modal tạo đơn nghỉ phép mới ──
@@ -150,7 +205,7 @@ function moFormTaoDonNghi(){
   const today=new Date();
   document.getElementById('dn-ngay').value=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
   document.getElementById('dn-lydo').value='';
-  document.getElementById('dn-anh-ico').textContent='📎';
+  document.getElementById('dn-anh-ico').innerHTML=DYC_IC.anh;
   document.getElementById('dn-anh-txt').textContent='Chụp / chọn ảnh đơn';
   document.getElementById('dn-anh-sub').textContent='Bắt buộc để QLNS đối soát';
   document.getElementById('dn-anh-btn').classList.remove('done');
@@ -175,7 +230,7 @@ function xuLyAnhDonNghi(input){
       canvas.height=Math.round(img.height*scale);
       canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
       _dnAnhB64=canvas.toDataURL('image/jpeg',0.78);
-      document.getElementById('dn-anh-ico').textContent='✅';
+      document.getElementById('dn-anh-ico').innerHTML=DYC_IC.tick;
       document.getElementById('dn-anh-txt').textContent='Đã đính kèm đơn';
       document.getElementById('dn-anh-sub').textContent='Bấm để chụp lại';
       document.getElementById('dn-anh-btn').classList.add('done');
@@ -551,7 +606,7 @@ function _renderDashAlerts(alerts){
 // Cho QLNS: xem/duyệt đơn tất cả (có bộ lọc + search)
 // ═══════════════════════════════════════════════════════════
 let _accDnpRange='tatca'; // [v10 FIX #6] default 'Tất cả'
-let _accDnpData=null;
+let _accDnpData=null, _accDnpLuot=0;
 
 // [v16.2] Nhận diện vị trí di động (Đội SALE + Cơ Động) — dùng cho form bổ sung ca
 function _bscLaDiDong(tenCH, maCH){
@@ -614,7 +669,7 @@ async function moModalBoSungCa(){
     const ten = window._bscChMap ? window._bscChMap[SESSION.cuaHangMa] : '';
     inpCH.value = ten ? `${ten} (${SESSION.cuaHangMa})` : SESSION.cuaHangMa;
     const hint = document.getElementById('bsc-ch-hint');
-    if (hint && ten) { hint.textContent = '✓ ' + ten; hint.style.color = '#059669'; }
+    if (hint && ten) hint.textContent = '✓ ' + ten;
   }
 
   m.style.display = 'flex';
@@ -653,7 +708,7 @@ function bscBBXoaAnh(i){ _bscBBAnhs.splice(i,1); _bscBBRender(); }
 function _bscBBRender(){
   const g=document.getElementById('bsc-bb-grid'); if(!g) return;
   g.innerHTML=_bscBBAnhs.map(function(a,i){
-    return '<div style="position:relative;width:70px;height:70px"><img src="'+(a.dataUrl||'')+'" style="width:70px;height:70px;border-radius:8px;border:1px solid #E5E7EB;object-fit:cover"><button type="button" onclick="bscBBXoaAnh('+i+')" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;border:2px solid #fff;font-size:12px;line-height:1;cursor:pointer">×</button></div>';
+    return '<div class="dyc-anh"><img src="'+(a.dataUrl||'')+'" alt="Ảnh biên bản '+(i+1)+'"><button type="button" aria-label="Xóa ảnh" onclick="bscBBXoaAnh('+i+')">'+DYC_IC.x+'</button></div>';
   }).join('');
   const ten=document.getElementById('bsc-bb-ten'); if(ten)ten.textContent=_bscBBAnhs.length?('✓ '+_bscBBAnhs.length+' ảnh'):'';
 }
@@ -671,7 +726,7 @@ window.bscBBChonAnh=bscBBChonAnh; window.bscBBXoaAnh=bscBBXoaAnh;
 // [v18.69] Tải trạng thái kiểm soát bổ sung của NV (số lần, điểm, cần tường trình, chặn)
 window._bscTT = null;
 async function _bscLoadTrangThai(){
-  const st=document.getElementById('bsc-status'); if(st)st.innerHTML='<div style="font-size:12px;color:#9CA3AF">Đang tải trạng thái…</div>';
+  const st=document.getElementById('bsc-status'); if(st)st.innerHTML='<div class="nsh-muc-phu dyc-mo">Đang tải trạng thái…</div>';
   window._bscTT=null;
   try{
     // [v18.142] Truyền NGÀY CA đang chọn → cổng tính số lần bổ sung theo ĐÚNG tháng của ngày ca
@@ -686,24 +741,22 @@ async function _bscLoadTrangThai(){
 function _bscRenderTrangThai(d){
   const st=document.getElementById('bsc-status'), ttWrap=document.getElementById('bsc-tt-wrap'), btn=document.getElementById('bsc-btn-gui');
   if(!st) return;
-  if(!d || !d.ok || d.co_dong){ st.innerHTML=''; if(ttWrap)ttWrap.style.display='none'; if(btn){btn.disabled=false;btn.style.opacity='';btn.textContent='Gửi yêu cầu';} return; }
+  if(!d || !d.ok || d.co_dong){ st.innerHTML=''; if(ttWrap)ttWrap.style.display='none'; if(btn){btn.disabled=false;btn.textContent='Gửi yêu cầu';} return; }
   const lan=d.lan_ke||1, diem=(d.diem!=null)?d.diem:'—';
   const ng=d.nguong||{};
-  const dColor=(d.diem!=null&&d.diem<=(ng.diem_kl||5))?'#DC2626':(d.diem!=null&&d.diem<=(ng.diem_tt||6))?'#D97706':'#059669';
-  let h='<div style="display:flex;gap:8px">'+
-    '<div style="flex:1;text-align:center;padding:8px 6px;background:#F3F4F6;border-radius:8px"><div style="font-size:18px;font-weight:800;color:#111827;line-height:1">Lần '+lan+'</div><div style="font-size:10px;color:#6B7280;margin-top:2px">bổ sung tháng này</div></div>'+
-    '<div style="flex:1;text-align:center;padding:8px 6px;background:#F3F4F6;border-radius:8px"><div style="font-size:18px;font-weight:800;color:'+dColor+';line-height:1">'+diem+'<span style="font-size:11px;color:#9CA3AF">/10</span></div><div style="font-size:10px;color:#6B7280;margin-top:2px">điểm phong độ</div></div>'+
-    '</div>';
+  const dLop=(d.diem!=null&&d.diem<=(ng.diem_kl||5))?'loi':(d.diem!=null&&d.diem<=(ng.diem_tt||6))?'cho':'dat';
+  let h='<div class="dyc-hai-so"><div><b>Lần '+lan+'</b><span>bổ sung tháng này</span></div>'+
+    '<div class="'+dLop+'"><b>'+diem+'<small>/10</small></b><span>điểm phong độ</span></div></div>';
   if(d.chan_bo_sung){
-    h+='<div style="margin-top:8px;padding:9px 11px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:8px;font-size:12px;color:#991B1B;line-height:1.5"><b>Hết lượt bổ sung tháng này (lần '+lan+').</b> Liên hệ QLNS để xử lý — không thể tự gửi thêm.</div>';
+    h+='<div class="nsh-bao loi">'+DYC_IC.cam+'<span><b>Hết lượt bổ sung tháng này (lần '+lan+').</b> Liên hệ QLNS để xử lý — không thể tự gửi thêm.</span></div>';
     if(ttWrap)ttWrap.style.display='none';
-    if(btn){btn.disabled=true;btn.style.opacity='.5';btn.textContent='Đã hết lượt';}
+    if(btn){btn.disabled=true;btn.textContent='Đã hết lượt';}
     st.innerHTML=h; return;
   }
-  if(btn){btn.disabled=false;btn.style.opacity='';btn.textContent='Gửi yêu cầu';}
+  if(btn){btn.disabled=false;btn.textContent='Gửi yêu cầu';}
   if(_bscCanBienBan(d)){   // [v18.190] hiện ô tường trình theo luật OR (điểm ≤6 HOẶC lần ≥3), không chỉ lần
     const why=(lan>=(ng.lan_tt||3))?('bổ sung lần '+lan):('điểm còn '+d.diem);
-    h+='<div style="margin-top:8px;padding:8px 11px;background:#FEF3C7;border:1px solid #FBBF24;border-radius:8px;font-size:11.5px;color:#92400E"><b>Bắt buộc tường trình</b> — '+why+'.</div>';
+    h+='<div class="nsh-bao cho">'+DYC_IC.canh+'<span><b>Bắt buộc tường trình</b> — '+why+'.</span></div>';
     if(ttWrap)ttWrap.style.display='';
     const w=document.getElementById('bsc-tt-why'); if(w)w.textContent='· '+why;
   } else if(ttWrap){ ttWrap.style.display='none'; }
@@ -712,9 +765,9 @@ function _bscRenderTrangThai(d){
   if(_bscCanBienBan(d)){
     if(bbWrap)bbWrap.style.display='';
     const bw=document.getElementById('bsc-bb-why'); if(bw)bw.textContent='· bổ sung lần '+lan;
-    h+='<div style="margin-top:6px;padding:8px 11px;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;font-size:11.5px;color:#991B1B"><b>Phải nộp BIÊN BẢN GIẤY (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</div>';
+    h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span><b>Phải nộp BIÊN BẢN GIẤY (chụp ảnh) kèm giải trình</b> — bổ sung lần '+lan+'.</span></div>';
   } else if(bbWrap){ bbWrap.style.display='none'; }
-  if(d.ky_luat) h+='<div style="margin-top:6px;font-size:11px;color:#B91C1C;font-weight:600">Điểm ≤'+(ng.diem_kl||5)+' — thuộc diện xử lý kỷ luật.</div>';
+  if(d.ky_luat) h+='<div class="nsh-bao loi">'+DYC_IC.canh+'<span>Điểm ≤'+(ng.diem_kl||5)+' — thuộc diện xử lý kỷ luật.</span></div>';
   st.innerHTML=h;
 }
 
@@ -743,14 +796,9 @@ function bscShowCHSug(){
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
     const isDoi = _bscLaDiDong(ch.ten_ch || '', ch.ma_ch || '');
-    const tagHtml = isDoi
-      ? `<span style="background:#F0FDFA;color:#0F766E;font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px">DI ĐỘNG</span>`
-      : '';
-    return `<div onmousedown="event.preventDefault();bscPickCH('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
-         style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
-         onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-        <div style="font-weight:600;color:#0F172A">${(ch.ten_ch || '').replace(/</g,'&lt;')}${tagHtml}</div>
-        <div style="font-size:10.5px;color:#64748B;margin-top:2px">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
+    return `<div class="dyc-goi-mot" onmousedown="event.preventDefault();bscPickCH('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)">
+        <b>${(ch.ten_ch || '').replace(/</g,'&lt;')}${isDoi ? '<em>Di động</em>' : ''}</b>
+        <span>${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</span>
       </div>`;
   }).join('');
   sug.style.display = 'block';
@@ -763,7 +811,7 @@ function bscPickCH(ma, ten){
   document.getElementById('bsc-ch').value = ma;
   document.getElementById('bsc-ch-sug').style.display = 'none';
   const hint = document.getElementById('bsc-ch-hint');
-  if (hint) { hint.textContent = '✓ ' + ten; hint.style.color = '#059669'; }
+  if (hint) hint.textContent = '✓ ' + ten;
   // [v16.2] Nếu chọn vị trí di động (Đội SALE hoặc Cơ Động) → hiện field CH thực
   const isDoi = _bscLaDiDong(ten, ma);
   const wrap = document.getElementById('bsc-chthuc-wrap');
@@ -796,11 +844,9 @@ function bscShowCHThucSug() {
   ).slice(0, 15);
   if (!matched.length) { sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch =>
-    `<div onmousedown="event.preventDefault();bscPickCHThuc('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)"
-         style="padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #F1F5F9"
-         onmouseenter="this.style.background='#F8FAFC'" onmouseleave="this.style.background='#fff'">
-      <div style="font-weight:600;color:#0F172A">${(ch.ten_ch || '').replace(/</g,'&lt;')}</div>
-      <div style="font-size:10.5px;color:#64748B;margin-top:2px">${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</div>
+    `<div class="dyc-goi-mot" onmousedown="event.preventDefault();bscPickCHThuc('${ch.ma_ch}', \`${(ch.ten_ch||'').replace(/`/g,"'")}\`)">
+      <b>${(ch.ten_ch || '').replace(/</g,'&lt;')}</b>
+      <span>${ch.ma_ch}${ch.khu_vuc ? ' · ' + ch.khu_vuc.replace(/</g,'&lt;') : ''}</span>
     </div>`
   ).join('');
   sug.style.display = 'block';
@@ -980,7 +1026,8 @@ function taiDonNghiACC(){
   const showListView = isQL || isQLBH || isCH;
   document.getElementById('accdnp-qlns-filter').style.display = showListView ? '' : 'none';
   const listEl=document.getElementById('accdnp-list');
-  listEl.innerHTML='<div class="dnp-empty">Đang tải đơn...</div>';
+  _dycDangTai(listEl,'Đang tải đơn...');
+  const luot=++_accDnpLuot;   // [v19] gõ tìm liên tục: chỉ vẽ kết quả của lần gọi mới nhất
   const [tu,den]=_getACCDNPRange();
   if(showListView){
     // [v12-P3] Supabase RPC
@@ -994,7 +1041,8 @@ function taiDonNghiACC(){
       p_q: q || null,
       p_ma_ch: maCH
     }).then(({ data: res, error }) => {
-      if(error || !res){listEl.innerHTML=nsLoiHtml('Lỗi tải.');return;}
+      if(luot!==_accDnpLuot) return;
+      if(error || !res){_dycVe(listEl,nsLoiHtml('Lỗi tải.'));return;}
       // Adapt: Apps Script trả {tongChoDuyet, theoDon: [{ngay, donList:[]}], theoNV: [...]}
       // RPC mới trả {tongChoDuyet, danhSach: [...]} → group theo ngày
       let ds = res.danhSach || [];
@@ -1032,12 +1080,13 @@ function taiDonNghiACC(){
         theoDon, theoNV: []
       };
       _renderACCDnpQL();
-    }).catch((e)=>{listEl.innerHTML='<div class="dnp-empty">❌ '+((e&&e.message)||'Lỗi kết nối')+'</div>';});
+    }).catch((e)=>{if(luot===_accDnpLuot) _dycVe(listEl,_dycTrong(_dycEsc((e&&e.message)||'Lỗi kết nối')));});
   } else {
     // [v12-P3] NV xem
     supa.rpc('fn_get_don_nghi_cua_toi', { p_ma_nv: SESSION.ma })
     .then(({ data: arr, error }) => {
-      if(error || !Array.isArray(arr)){listEl.innerHTML=nsLoiHtml('Lỗi tải.');return;}
+      if(luot!==_accDnpLuot) return;
+      if(error || !Array.isArray(arr)){_dycVe(listEl,nsLoiHtml('Lỗi tải.'));return;}
       const theoDon = arr.map(d => ({
         ngay: d.ngayNghi,
         soDon: 1,
@@ -1046,7 +1095,7 @@ function taiDonNghiACC(){
           id: d.id, maNV: SESSION.ma, tenNV: SESSION.ten,
           ngay: d.ngayNghi, loaiNghi: d.loaiNghi, lyDo: d.lyDo,
           anhUrl: d.anhUrl, trangThai: d.trangThai,
-          ghiChuQLNS: d.ghiChuQLNS
+          ghiChuQLNS: d.ghiChuQLNS, createdAt: d.createdAt
         }]
       }));
       _accDnpData = {
@@ -1054,7 +1103,7 @@ function taiDonNghiACC(){
         theoDon: theoDon, theoNV: []
       };
       _renderACCDnpNV(tu,den);
-    }).catch((e)=>{listEl.innerHTML='<div class="dnp-empty">❌ '+((e&&e.message)||'Lỗi NV')+'</div>';});
+    }).catch((e)=>{if(luot===_accDnpLuot) _dycVe(listEl,_dycTrong(_dycEsc((e&&e.message)||'Lỗi NV')));});
   }
 }
 
@@ -1063,35 +1112,14 @@ function _renderACCDnpNV(tu,den){
   const theoDonAll=_accDnpData.theoDon||[];
   const theoDon=theoDonAll.filter(g=>g.ngay>=tu&&g.ngay<=den);
   if(!theoDon.length){
-    listEl.innerHTML='<div class="dnp-empty" style="margin-top:16px">Không có đơn nào trong phạm vi.<br><span style="font-size:11px;margin-top:4px;display:inline-block;color:var(--text-m)">Chọn "Tất cả" để xem mọi đơn.</span></div>';
+    _dycVe(listEl,_dycTrong('Không có đơn nào trong phạm vi.','Chọn "Tất cả" để xem mọi đơn.'));
     return;
   }
-  const dow2=['CN','T2','T3','T4','T5','T6','T7'];
-  listEl.innerHTML=theoDon.map(group=>{
-    const d=new Date(group.ngay+'T00:00:00');
-    const ngayFmt=dow2[d.getDay()]+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
-    const items=group.danhSach.map(don=>{
-      const badgeCls=don.trangThai==='Đã duyệt'?'dnpb-da':don.trangThai==='Từ chối'?'dnpb-tc':'dnpb-cho';
-      // [v8.8] Dùng lyDo + anhUrl trực tiếp từ RPC
-      const lyDoTxt = don.lyDo || '';
-      const linkAnh = don.anhUrl || '';
-      const qlnsNote=don.ghiChuQLNS?`<div class="dnp-qlns-note">QLNS: ${don.ghiChuQLNS}</div>`:'';
-      return `<div class="dnp-item">
-        <div class="dnp-item-top">
-          <div class="dnp-info">
-            <div class="dnp-name">${don.tenCH||don.maCH||'Đơn xin nghỉ'}</div>
-            <div class="dnp-sub">${don.ngay}</div>
-          </div>
-          <span class="dnp-badge ${badgeCls}">${don.trangThai}</span>
-        </div>
-        ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn">Xem ảnh đính kèm</div>`:''}
-        ${_dnpNgayGui(don.createdAt)}
-        ${qlnsNote}
-      </div>`;
-    }).join('');
-    return `<div class="dnp-day-group"><div class="dnp-day-head"><span>${ngayFmt}</span><span class="dnp-day-cnt">${group.soDon} đơn</span></div><div class="dnp-card">${items}</div></div>`;
-  }).join('');
+  _dycVe(listEl,'<div class="dyc-ds">'+theoDon.map(group=>_dycNhom(group.ngay, group.danhSach, don=>_dycThe({
+    ten:_dycEsc(don.tenCH||don.maCH||'Đơn xin nghỉ'), nhan:_dycNhanTT(don.trangThai),
+    hang:[['Lý do',_dycEsc(don.lyDo)],['Ngày nghỉ',_dycNgay(don.ngay)],['Gửi đơn',_dycLuc(don.createdAt)],['QLNS',_dycEsc(don.ghiChuQLNS)]],
+    anh:don.anhUrl
+  }))).join('')+'</div>');
 }
 
 // [v18.100] HTML "Gửi đơn: ngày giờ" (thời điểm NV tạo/gửi đơn lên hệ thống)
@@ -1105,67 +1133,36 @@ function _renderACCDnpQL(){
   // Dùng lại logic renderDonNghiPhep nhưng đổi container
   const listEl=document.getElementById('accdnp-list');
   const theoDon=_accDnpData.theoDon||[];
-  if(!theoDon.length){listEl.innerHTML='<div class="dnp-empty">Không có đơn nào.</div>';return;}
-  const dow2=['CN','T2','T3','T4','T5','T6','T7'];
-  listEl.innerHTML=theoDon.map(group=>{
-    const d=new Date(group.ngay+'T00:00:00');
-    const ngayFmt=dow2[d.getDay()]+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
-    const items=group.danhSach.map(don=>{
-      const init=don.tenNV.split(' ').slice(-2).map(w=>w[0]||'').join('').toUpperCase();
-      const badgeCls=don.trangThai==='Đã duyệt'?'dnpb-da':don.trangThai==='Từ chối'?'dnpb-tc':'dnpb-cho';
-      // [v8.8] Dùng lyDo + anhUrl trực tiếp từ RPC
-      const lyDoTxt = don.lyDo || '';
-      const linkAnh = don.anhUrl || '';
-      // [v18.213] QL/Admin: Duyệt/Từ chối khi Chờ duyệt + nút XÓA (đơn sai / NV không nghỉ nữa) ở MỌI trạng thái.
-      const _canQLx = (typeof _canQuanLyNS==='function' && _canQuanLyNS());
-      const _duyetB = (don.trangThai==='Chờ duyệt' && _canQLx)
-        ? `<button class="ns-btn-ok" onclick="duyetDonNghiById('${don.id}','Đã duyệt')">✓ Duyệt</button>
-           <button class="ns-btn-no" onclick="duyetDonNghiById('${don.id}','Từ chối')">✗ Từ chối</button>`
-        : '';
-      const _xoaB = _canQLx
-        ? `<button class="ns-btn-no" onclick="xoaDonNghi('${don.id}')" title="Xóa đơn (đơn sai hoặc NV không nghỉ nữa) — không hoàn tác" style="background:#fff;color:#B91C1C;border:1px solid #FCA5A5">Xóa</button>`
-        : '';
-      const btns=(_duyetB||_xoaB)
-        ? `<div class="ns-duyet-wrap" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${_duyetB}${_xoaB}</div>`
-        : '';
-      const qlnsNote=don.ghiChuQLNS?`<div class="dnp-qlns-note">QLNS: ${don.ghiChuQLNS}</div>`:'';
-      const nguoiDuyetInfo = (don.trangThai!=='Chờ duyệt' && don.nguoiDuyet)
-        ? `<div style="font-size:11px;color:var(--text-m);margin-top:5px">${don.nguoiDuyet}</div>` : '';
-      return `<div class="dnp-item">
-        <div class="dnp-item-top">
-          ${_renderAvatar(don.maNV, don.tenNV, 32)}
-          <div class="dnp-info" style="flex:1;margin-left:10px">
-            <div class="dnp-name">${don.tenNV} <span style="font-size:10px;font-weight:400;color:var(--text-m)">${don.maNV}</span></div>
-            <div class="dnp-sub">${don.tenCH||don.maCH||'—'}${don.khuVuc?' · '+don.khuVuc:''}</div>
-          </div>
-          <span class="dnp-badge ${badgeCls}">${don.trangThai}</span>
-        </div>
-        ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-        ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn">Xem ảnh đính kèm</div>`:''}
-        ${_dnpNgayGui(don.createdAt)}
-        ${nguoiDuyetInfo}
-        ${qlnsNote}${btns}
-      </div>`;
-    }).join('');
-    return `<div class="dnp-day-group"><div class="dnp-day-head"><span>${ngayFmt}</span><span class="dnp-day-cnt">${group.soDon} đơn</span></div><div class="dnp-card">${items}</div></div>`;
-  }).join('');
+  if(!theoDon.length){_dycVe(listEl,_dycTrong('Không có đơn nào.'));return;}
+  // [v18.213] QL/Admin: Duyệt/Từ chối khi Chờ duyệt + nút XÓA (đơn sai / NV không nghỉ nữa) ở MỌI trạng thái.
+  const _canQLx = (typeof _canQuanLyNS==='function' && _canQuanLyNS());
+  _dycVe(listEl,'<div class="dyc-ds">'+theoDon.map(group=>_dycNhom(group.ngay, group.danhSach, don=>{
+    const choDuyet = don.trangThai==='Chờ duyệt' && _canQLx;
+    const _xoaB = _canQLx ? `<button type="button" class="nsh-nut phu" onclick="xoaDonNghi('${don.id}')" title="Xóa đơn (đơn sai hoặc NV không nghỉ nữa) — không hoàn tác">${DYC_IC.rac}Xóa</button>` : '';
+    const _duyetB = choDuyet
+      ? `<button type="button" class="nsh-nut nguy-phu" onclick="duyetDonNghiById('${don.id}','Từ chối')">${DYC_IC.x}Từ chối</button>
+         <button type="button" class="nsh-nut" onclick="duyetDonNghiById('${don.id}','Đã duyệt')">${DYC_IC.tick}Duyệt</button>` : '';
+    return _dycThe({
+      avatar:_renderAvatar(don.maNV, don.tenNV, 40), ten:_dycEsc(don.tenNV),
+      phu:[don.maNV, don.tenCH||don.maCH, don.khuVuc].filter(Boolean).map(_dycEsc).join(' · '), nhan:_dycNhanTT(don.trangThai),
+      hang:[['Lý do',_dycEsc(don.lyDo)],['Ngày nghỉ',_dycNgay(don.ngay)],['Gửi đơn',_dycLuc(don.createdAt)],
+            ['Người duyệt',don.trangThai!=='Chờ duyệt'?_dycEsc(don.nguoiDuyet):''],['QLNS',_dycEsc(don.ghiChuQLNS)]],
+      anh:don.anhUrl, nut:_xoaB+_duyetB, nutLe:!choDuyet
+    });
+  })).join('')+'</div>');
 }
 
 // [v12-FIX] Duyệt đơn nghỉ bằng UUID trực tiếp
-function duyetDonNghiById(dnId, qd){
+async function duyetDonNghiById(dnId, qd){
   if(typeof _canQuanLyNS==='function' && !_canQuanLyNS()){ if(typeof showToast==='function') showToast('Chỉ QLNS hoặc Admin mới được duyệt','warn'); return; }
   let ghiChu = '';
   if(qd==='Từ chối'){
-    ghiChu=prompt('Lý do từ chối đơn này?');
+    ghiChu=await dycHoiLyDo('Lý do từ chối đơn này?');
     if(!ghiChu)return;
   }
   // Fade out UI
   const itemEl=document.querySelector(`[data-dnitem="${dnId}"]`);
-  if(itemEl){
-    itemEl.style.transition='opacity .25s, max-height .25s, margin .25s';
-    itemEl.style.opacity='0';itemEl.style.maxHeight='0';itemEl.style.margin='0';
-    setTimeout(()=>{try{itemEl.remove();}catch(e){}},260);
-  }
+  _dycGoThe(itemEl);
   // Update local data
   if(_ycData){
     _ycData.donNghi=(_ycData.donNghi||[]).filter(d=>d.id!==dnId);
@@ -1191,7 +1188,7 @@ function duyetDonNghiById(dnId, qd){
     p_ghi_chu:ghiChu||null
   }).then(({data:res,error})=>{
     if(error||!res||!res.success) showToast('⚠ '+ ((res&&res.error)||(error&&error.message)||'Lỗi'),'warn');
-    else _silentUpdateAccBadges();
+    else { _silentUpdateAccBadges(); if(currentPage==='donnghi-acc') taiDonNghiACC(); }   // [v19] trang Đơn nghỉ: đổi trạng thái ngay sau khi duyệt
   }).catch(()=>showToast('Mất kết nối','warn'));
 }
 
@@ -1200,20 +1197,13 @@ async function duyetDoiLichById(lcId, qd) {
   if(typeof _canQuanLyNS==='function' && !_canQuanLyNS()){ if(typeof showToast==='function') showToast('Chỉ QLNS hoặc Admin mới được duyệt','warn'); return; }
   let ghiChu = '';
   if (qd === 'Từ chối') {
-    ghiChu = prompt('Lý do từ chối yêu cầu này?');
+    ghiChu = await dycHoiLyDo('Lý do từ chối yêu cầu này?');
     if (!ghiChu) return;
   }
   
   // Fade out
   const itemEl = document.querySelector(`[data-dnitem="${lcId}"]`);
-  if (itemEl) {
-    itemEl.style.transition = 'opacity .25s, max-height .25s, margin .25s';
-    itemEl.style.opacity = '0';
-    itemEl.style.maxHeight = '0';
-    itemEl.style.margin = '0';
-    setTimeout(() => { try { itemEl.remove(); } catch(e) {} }, 260);
-  }
-  
+  _dycGoThe(itemEl);
   // Update local
   if (_ycData) {
     _ycData.donNghi = (_ycData.donNghi || []).filter(d => d.id !== lcId);
@@ -1256,9 +1246,9 @@ async function duyetDoiLichById(lcId, qd) {
 
 // Hàm duyệt đơn — dùng chung cho cả QLNS page Nhân sự và page Duyệt YC
 // [v11.6 Item 1] Fire-and-forget: fade out NGAY, server xử lý ngầm
-function duyetDonNghi(maNV,ngay,tuan,qd,ghiChuQLNS,fromACC){
+async function duyetDonNghi(maNV,ngay,tuan,qd,ghiChuQLNS,fromACC){
   if(qd==='Từ chối' && !ghiChuQLNS){
-    ghiChuQLNS=prompt('Lý do từ chối đơn này?');
+    ghiChuQLNS=await dycHoiLyDo('Lý do từ chối đơn này?');
     if(!ghiChuQLNS)return;
   }
   const itemEl=document.querySelector(`[data-dnitem="${maNV}_${ngay}"]`);
@@ -1334,12 +1324,14 @@ function _updateYCDayCounts(){
     // Nếu day không còn item nào → ẩn header
     if(count === 0) h.style.display='none';
   });
+  // [v19] Duyệt hết → hiện câu "không có…" thay vì màn trống
+  if(currentPage==='duyetyc' && _ycData && !((_ycTab==='donnghi'?_ycData.donNghi:_ycData.giaiTrinh)||[]).length) setTimeout(()=>_renderYC(),280);
 }
 
 // ═══════════════════════════════════════════════════════════
 // [v10 Yc #5] PAGE DUYỆT YÊU CẦU (QLNS/ADMIN)
 // ═══════════════════════════════════════════════════════════
-let _ycRange='tatca', _ycTab='donnghi', _ycData=null, _ycSort='moi';
+let _ycRange='tatca', _ycTab='donnghi', _ycData=null, _ycSort='moi', _ycLuot=0;
 // [req4b] Sort theo ngày cho Duyệt yêu cầu (giữ nguyên search hiện tại khi đổi)
 function setYCSort(v){ _ycSort=v||'moi'; if(typeof filterYCLocal==='function') filterYCLocal(); }
 
@@ -1416,7 +1408,8 @@ async function _fetchYeuCauDoiLich(tu, den, ttFilter) {
 function taiDuyetYC(){
   if(typeof _chanXemNS==='function' && _chanXemNS()) return;   // [v18.29] ADMIN/QLNS + CH (xem, lọc p_ma_ch); nút duyệt vẫn gate _canQuanLyNS
   const content=document.getElementById('yc-content');
-  content.innerHTML='<div class="dnp-empty">Đang tải...</div>';
+  _dycDangTai(content,'Đang tải...');
+  const luot=++_ycLuot;
   const [tu,den]=_getYCRange();
   const ttFilter = (document.getElementById('yc-filter-tt')||{}).value || null;
   // [v12-FIX] Truyền filter trạng thái
@@ -1427,7 +1420,8 @@ function taiDuyetYC(){
   ])
   .then(([ycRes, doiLichArr]) => {
     const { data: res, error } = ycRes;
-    if(error || !res){content.innerHTML=nsLoiHtml('Lỗi tải.');return;}
+    if(luot!==_ycLuot) return;
+    if(error || !res){_dycVe(content,nsLoiHtml('Lỗi tải.'));return;}
     
     // [v9.45] Convert lich_ca XIN ĐỔI LỊCH thành format giống donNghi để inject vào UI
     const doiLichItems = (doiLichArr || []).map(lc => {
@@ -1519,12 +1513,13 @@ function taiDuyetYC(){
       accBadge.style.display=tot>0?'flex':'none';
     }
     _renderYC();
-  }).catch(()=>{content.innerHTML='<div class="dnp-empty">Lỗi kết nối.</div>';});
+  }).catch(()=>{ if(luot===_ycLuot) _dycVe(content,_dycTrong('Lỗi kết nối.')); });
 }
 
 function _renderYC(filterQ){
   const content=document.getElementById('yc-content');
   if(!_ycData){return;}
+  if(filterQ===undefined) filterQ=((document.getElementById('yc-filter-q')||{}).value||'').trim().toLowerCase();   // [v19] tải lại/đổi tab vẫn giữ chữ đang tìm
   const bulkBar=document.getElementById('yc-bulk-bar');
   const bulkCnt=document.getElementById('yc-bulk-count');
   let ds = _ycTab==='donnghi' ? (_ycData.donNghi||[]) : (_ycData.giaiTrinh||[]);
@@ -1553,52 +1548,37 @@ function _renderYC(filterQ){
     : Object.keys(grouped).sort().reverse(); // mặc định: mới nhất trước
   ngayList.forEach(k => grouped[k].sort((a, b) => (a.tenNV || '').localeCompare(b.tenNV || '', 'vi')));
 
-  // Format ngày VN
-  const fmtNgay = (s) => {
-    if (!s) return '';
-    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (!m) return s;
-    const d = new Date(m[1] + '-' + m[2] + '-' + m[3]);
-    const dow = ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][d.getDay()];
-    return `${dow}, ${m[3]}/${m[2]}/${m[1]}`;
-  };
+  const nut=(lop,lenh,chu)=>`<button type="button" class="nsh-nut ${lop}" onclick="${lenh}">${chu}</button>`;
+  const quyen=(typeof _canQuanLyNS==='function' && _canQuanLyNS());
+  const phu=(...a)=>a.filter(Boolean).map(_dycEsc).join(' · ');
+  const ve=motThe=>_dycVe(content,'<div class="dyc-ds">'+ngayList.map(k=>_dycNhom(k,grouped[k],motThe,'yc-day-header')).join('')+'</div>');
 
   if(_ycTab==='donnghi'){
-    if(!ds.length){content.innerHTML='<div class="dnp-empty">Không có đơn nghỉ chờ duyệt.</div>';return;}
-    let html = '<div class="dnp-list">';
-    ngayList.forEach(k => {
-      html += `<div class="yc-day-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${fmtNgay(k)} <span class="yc-day-count">${grouped[k].length}</span></div>`;
-      html += grouped[k].map(d => {
-        const init=d.tenNV.split(' ').slice(-2).map(w=>w[0]||'').join('').toUpperCase();
-        const lyDo=d.ghiChuNV||'';
-        let lyDoTxt=lyDo, linkAnh='';
-        const pipeIdx=lyDo.indexOf(' | ');
-        if(pipeIdx>=0){lyDoTxt=lyDo.substring(0,pipeIdx).trim();linkAnh=lyDo.substring(pipeIdx+3).trim();}
-        return `<div class="dnp-item ${d._isXinDoiLich?'xdl-item':''}" data-dnitem="${d.id||d.maNV+'_'+d.ngay}"${d._isXinDoiLich?' style="border:1px solid color-mix(in srgb,#EA580C 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#EA580C 7%,transparent),color-mix(in srgb,#EA580C 7%,transparent));background:linear-gradient(to right,#FFF7ED 0%,#FFFFFF 50%)"':''}>
-          ${d._isXinDoiLich ? `<div style="display:inline-flex;align-items:center;gap:5px;background:#EA580C;color:#fff;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:99px;margin-bottom:6px;letter-spacing:0.2px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>YÊU CẦU ĐỔI LỊCH</div>` : ''}
-          <div class="dnp-item-top">
-            ${_renderAvatar(d.maNV, d.tenNV, 32)}
-            <div class="dnp-info" style="flex:1;margin-left:10px">
-              <div class="dnp-name">${d.tenNV} <span style="font-size:10px;font-weight:400;color:var(--text-m)">${d.maNV}</span></div>
-              <div class="dnp-sub">${d.tenCH||d.maCH||'—'}${d.khuVuc?' · '+d.khuVuc:''}</div>
-            </div>
-            <span class="dnp-badge ${d.trangThai==='DA_DUYET'?'dnpb-dd':d.trangThai==='TU_CHOI'?'dnpb-tc':'dnpb-cho'}">${d.trangThai==='DA_DUYET'?'Đã duyệt':d.trangThai==='TU_CHOI'?'Từ chối':'Chờ duyệt'}</span>
-          </div>
-          ${d._isXinDoiLich && d._caMoi ? `<div style="margin-top:8px;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #FED7AA;font-size:12px"><div style="color:#9A3412;font-weight:600;font-size:11px;margin-bottom:3px">Đổi thành:</div><div style="color:#7C2D12">${d._caMoi}</div></div>` : ''}
-          ${lyDoTxt?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Lý do</div>${lyDoTxt}</div>`:''}
-          ${linkAnh?`<div onclick="nsMoAnh('${linkAnh}')" class="dnp-anh-btn">Xem ảnh đơn đính kèm</div>`:''}
-          ${(d.trangThai==='CHO_DUYET' && (typeof _canQuanLyNS==='function' && _canQuanLyNS()))?`<div class="ns-duyet-wrap" style="margin-top:8px">
-            <button class="ns-btn-ok" onclick="${d._isXinDoiLich?`duyetDoiLichById('${d.id}','Đã duyệt')`:`duyetDonNghiById('${d.id}','Đã duyệt')`}">✓ Duyệt</button>
-            <button class="ns-btn-no" onclick="${d._isXinDoiLich?`duyetDoiLichById('${d.id}','Từ chối')`:`duyetDonNghiById('${d.id}','Từ chối')`}">✗ Từ chối</button>
-          </div>`:(d.nguoiDuyet?`<div style="font-size:11px;color:var(--text-m);margin-top:6px">Duyệt bởi: ${d.nguoiDuyet}${d.ghiChuQLNS?' · '+d.ghiChuQLNS:''}</div>`:'')}
-        </div>`;
-      }).join('');
+    if(!ds.length){_dycVe(content,_dycTrong('Không có đơn nghỉ chờ duyệt.'));return;}
+    ve(d=>{
+      const lyDo=d.ghiChuNV||'';
+      let lyDoTxt=lyDo, linkAnh='';
+      const pipeIdx=lyDo.indexOf(' | ');
+      if(pipeIdx>=0){lyDoTxt=lyDo.substring(0,pipeIdx).trim();linkAnh=lyDo.substring(pipeIdx+3).trim();}
+      const ham=d._isXinDoiLich?'duyetDoiLichById':'duyetDonNghiById';
+      const cho=d.trangThai==='CHO_DUYET' && quyen;
+      return _dycThe({
+        thuoc:`data-dnitem="${_dycEsc(d.id||d.maNV+'_'+d.ngay)}"`,
+        avatar:_renderAvatar(d.maNV, d.tenNV, 40), ten:_dycEsc(d.tenNV), phu:phu(d.maNV, d.tenCH||d.maCH, d.khuVuc), nhan:_dycNhanTT(d.trangThai),
+        hang:[
+          d._isXinDoiLich?['Yêu cầu','<b>Đổi lịch</b>'+(d._caMoi?' → '+_dycEsc(d._caMoi):'')]:null,
+          ['Lý do',_dycEsc(lyDoTxt)],
+          [d._isXinDoiLich?'Ngày đổi':'Ngày nghỉ',_dycNgay(d.ngay)],
+          ['Gửi đơn',_dycLuc(d.createdAt)],
+          ['Người duyệt',!cho&&d.nguoiDuyet?phu(d.nguoiDuyet,d.ghiChuQLNS):'']
+        ],
+        anh:linkAnh, anhChu:'Xem ảnh đơn đính kèm',
+        nut:cho?nut('nguy-phu',`${ham}('${d.id}','Từ chối')`,DYC_IC.x+'Từ chối')+nut('',`${ham}('${d.id}','Đã duyệt')`,DYC_IC.tick+'Duyệt'):''
+      });
     });
-    html += '</div>';
-    content.innerHTML = html;
   } else {
     // Giải trình cảnh báo
-    if(!ds.length){content.innerHTML='<div class="dnp-empty">Không có giải trình chờ duyệt.</div>';return;}
+    if(!ds.length){_dycVe(content,_dycTrong('Không có giải trình chờ duyệt.'));return;}
     // [v11.6 Item 4] Sort phụ: đã giải trình lên TRÊN, chưa giải trình xuống DƯỚI
     ngayList.forEach(k => {
       grouped[k].sort((a, b) => {
@@ -1608,35 +1588,28 @@ function _renderYC(filterQ){
         return (a.tenNV || '').localeCompare(b.tenNV || '', 'vi');
       });
     });
-    let html = '<div class="dnp-list">';
-    ngayList.forEach(k => {
-      html += `<div class="yc-day-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${fmtNgay(k)} <span class="yc-day-count">${grouped[k].length}</span></div>`;
-      html += grouped[k].map(d => {
-        const init=d.tenNV.split(' ').slice(-2).map(w=>w[0]||'').join('').toUpperCase();
-        const cbId = d.cbId || d.cbRowIdx || '';
-        const badgeCls = d.giaiTrinh ? 'dnpb-cho' : 'dnpb-tc';
-        const badgeTxt = d.giaiTrinh ? 'Đã giải trình' : 'Chưa giải trình';
-        return `<div class="dnp-item" data-gtitem="${cbId}">
-          <div class="dnp-item-top">
-            ${_renderAvatar(d.maNV, d.tenNV, 32)}
-            <div class="dnp-info" style="flex:1;margin-left:10px">
-              <div class="dnp-name">${d.tenNV} <span style="font-size:10px;font-weight:400;color:var(--text-m)">${d.maNV}</span></div>
-              <div class="dnp-sub">${d.gio} · ${d.loaiCB}${d.khuVuc?' · '+d.khuVuc:''}</div>
-            </div>
-            <span class="dnp-badge ${d.trangThai==='DA_DUYET'?'dnpb-dd':d.trangThai==='TU_CHOI'?'dnpb-tc':badgeCls}">${d.trangThai==='DA_DUYET'?'Đã duyệt':d.trangThai==='TU_CHOI'?'Từ chối':badgeTxt}</span>
-          </div>
-          <div class="dnp-lydo"><div class="dnp-lydo-lbl">Nội dung CB</div>${d.noiDung.replace(/\n/g,'<br>')}</div>
-          ${d.giaiTrinh?`<div class="dnp-lydo"><div class="dnp-lydo-lbl">Giải trình của NV</div>${d.giaiTrinh}</div>`:'<div class="dnp-lydo" style="color:var(--red)"><div class="dnp-lydo-lbl">NV chưa giải trình</div>Khuyến nghị: chờ NV giải trình trước khi duyệt</div>'}
-          ${(d.trangThai==='DA_GIAI_TRINH'||d.trangThai==='CHUA_GIAI_TRINH') && (typeof _canQuanLyNS==='function' && _canQuanLyNS())?`<div class="ns-duyet-wrap" style="margin-top:8px">
-            <button class="ns-btn-ok" onclick="duyetGiaiTrinhYC('${d.maNV}','${d.ngay}','Duyệt','${cbId}')">✓ Duyệt</button>
-            <button class="ns-btn-no" onclick="duyetGiaiTrinhYC('${d.maNV}','${d.ngay}','Không duyệt','${cbId}')">✗ Không duyệt</button>
-            ${(d.loaiCB==='BỔ SUNG CA')?`<button class="ns-btn-edit" onclick='moModalSuaCB(${JSON.stringify({cbId:d.cbId,maCh:d.maCh,cuaHang:d.cuaHang,gio:d.gio,ngay:d.ngay,noiDung:d.noiDung}).replace(/'/g,"&#39;")})'><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Sửa</button>`:''}
-          </div>`:(d.nguoiDuyet?`<div style="font-size:11px;color:var(--text-m);margin-top:6px">Duyệt bởi: ${d.nguoiDuyet}</div>`:'')}
-        </div>`;
-      }).join('');
+    ve(d=>{
+      const cbId = d.cbId || d.cbRowIdx || '';
+      const xong = d.trangThai==='DA_DUYET'||d.trangThai==='TU_CHOI';
+      const cho = (d.trangThai==='DA_GIAI_TRINH'||d.trangThai==='CHUA_GIAI_TRINH') && quyen;
+      const sua = _dycEsc(JSON.stringify({cbId:d.cbId,maCh:d.maCh,cuaHang:d.cuaHang,gio:d.gio,ngay:d.ngay,noiDung:d.noiDung}));
+      const goi = qd=>`duyetGiaiTrinhYC('${d.maNV}','${d.ngay}','${qd}','${cbId}')`;
+      return _dycThe({
+        thuoc:`data-gtitem="${_dycEsc(cbId)}"`,
+        avatar:_renderAvatar(d.maNV, d.tenNV, 40), ten:_dycEsc(d.tenNV), phu:phu(d.maNV, d.cuaHang, d.khuVuc),
+        nhan:xong?_dycNhanTT(d.trangThai):`<span class="dnp-badge nsh-nhan-tt ${d.giaiTrinh?'cho':'loi'}">${d.giaiTrinh?'Đã giải trình':'Chưa giải trình'}</span>`,
+        hang:[
+          ['Cảnh báo','<b>'+_dycEsc(d.loaiCB)+'</b>'],
+          ['Nội dung',_dycEsc(d.noiDung).replace(/\n/g,'<br>')],
+          d.giaiTrinh?['Giải trình',_dycEsc(d.giaiTrinh)]:['Giải trình','NV chưa giải trình. Khuyến nghị: chờ NV giải trình trước khi duyệt','loi'],
+          ['Thời gian',[_dycEsc(d.gio||''),_dycNgay(d.ngay)].filter(Boolean).join(' · ')],
+          ['Người duyệt',cho?'':_dycEsc(d.nguoiDuyet)]
+        ],
+        nut:cho?nut('nguy-phu',goi('Không duyệt'),DYC_IC.x+'Không duyệt')+
+          (d.loaiCB==='BỔ SUNG CA'?nut('phu',`moModalSuaCB(${sua})`,DYC_IC.but+'Sửa'):'')+
+          nut('',goi('Duyệt'),DYC_IC.tick+'Duyệt'):''
+      });
     });
-    html += '</div>';
-    content.innerHTML = html;
   }
 }
 
@@ -1662,7 +1635,7 @@ async function duyetTatCa(action){
   if(!ok) return;
   let ghiChuQLNS='';
   if(action==='no' && _ycTab==='donnghi'){
-    ghiChuQLNS=prompt('Lý do từ chối chung (áp dụng cho tất cả):');
+    ghiChuQLNS=await dycHoiLyDo('Lý do từ chối chung (áp dụng cho tất cả)','Từ chối tất cả');
     if(!ghiChuQLNS)return;
   }
   // Mờ toàn bộ list + bulk bar
@@ -1780,13 +1753,7 @@ function duyetGiaiTrinhYC(maNV,ngay,quyetDinh,cbId){
   if(typeof _canQuanLyNS==='function' && !_canQuanLyNS()){ if(typeof showToast==='function') showToast('Chỉ QLNS hoặc Admin mới được duyệt','warn'); return; }
   // Remove item từ UI ngay
   const itemEl=document.querySelector(`[data-gtitem="${cbId}"]`);
-  if(itemEl){
-    itemEl.style.transition='opacity .25s, max-height .25s, margin .25s';
-    itemEl.style.opacity='0';
-    itemEl.style.maxHeight='0';
-    itemEl.style.margin='0';
-    setTimeout(() => { try { itemEl.remove(); } catch(e){} }, 260);
-  }
+  _dycGoThe(itemEl);
   // Update _ycData state
   if(_ycData){
     _ycData.giaiTrinh = (_ycData.giaiTrinh||[]).filter(d => d.cbId !== cbId);

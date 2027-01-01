@@ -660,7 +660,7 @@ function _showEnrollDone() {
     </div>
   `;
   const lbl = document.getElementById('menu-face-status');
-  if (lbl) { lbl.textContent = '✓ Đã đăng ký'; lbl.style.color = '#0F6E56'; }
+  if (lbl) { lbl.textContent = 'Đã đăng ký'; lbl.className = 'chu-dat'; }
 }
 
 // ═════════════════════════════════════════════════════════════════════════

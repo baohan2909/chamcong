@@ -27,14 +27,14 @@
   var NGUONG_KE = 8;
   function demChu(t) { t = String(t || '').trim(); return t ? t.split(/\s+/).length : 0; }
   var NHOM_TOT = { cao_db: 1, gio_cong: 1, cao: 1 };
-  // nhãn hiển thị cho NHÂN VIÊN (nhóm thấp không gắn chữ "thấp" để không làm nản lòng)
+  // nhãn hiển thị cho NHÂN VIÊN: [v19] mọi nhóm dùng CHUNG một nhãn → không lộ cửa hàng thuộc nhóm nào
   var NHAN = {
-    cao_db: { chu: 'Bán cao nhất khu vực', lop: 'vang' },
-    gio_cong: { chu: 'Hiệu quả giờ công cao', lop: 'teal' },
-    cao: { chu: 'Giữ phong độ tốt', lop: 'teal' },
-    thap_db: { chu: 'Cửa hàng đặc biệt', lop: 'xanh' },
-    thap: { chu: 'Cửa hàng đặc biệt', lop: 'xanh' },
-    them: { chu: 'Cửa hàng đặc biệt', lop: 'xanh' },
+    cao_db: { chu: 'Cửa hàng đặc biệt', lop: 'teal' },
+    gio_cong: { chu: 'Cửa hàng đặc biệt', lop: 'teal' },
+    cao: { chu: 'Cửa hàng đặc biệt', lop: 'teal' },
+    thap_db: { chu: 'Cửa hàng đặc biệt', lop: 'teal' },
+    thap: { chu: 'Cửa hàng đặc biệt', lop: 'teal' },
+    them: { chu: 'Cửa hàng đặc biệt', lop: 'teal' },
     tu_do: { chu: 'Góp ý tự do', lop: 'teal' }   // [v18.263] bộ câu hỏi chuẩn, ai cũng gửi được
   };
   var YEU = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
@@ -474,7 +474,7 @@
   }
   function hienHop(dot, kieu) {
     dongHop();
-    var nh = nhan(dot.nhom), tot = laTot(dot.nhom), nhac = kieu === 'nhac';
+    var tot = laTot(dot.nhom), nhac = kieu === 'nhac';
     var them = chuaGui().length - 1;
     var noi = esc(dot.ten_ch) + ' là cửa hàng đặc biệt của ngày ' + esc(ddmm(dot.ngay)) + '. Em vào mục Chia sẻ bán hàng kể nhanh tình hình bán hàng hôm qua cho ban quản lý nhé. Em cứ nói chuyện bình thường, vui vẻ thoải mái, hệ thống tự ghi nhận và làm báo cáo hoàn chỉnh, không cần trau chuốt câu chữ.';
     var el = document.createElement('div');
@@ -487,13 +487,13 @@
           '<div class="cs-hop-nhan">' + (nhac ? 'Nhắc nhẹ sau khi vào ca' : 'Chia sẻ bán hàng') + '</div>' +
           '<div class="cs-hop-td">' + (nhac ? 'Em dành 2 phút chia sẻ giúp nhé' : 'Cửa hàng đặc biệt ngày ' + esc(ddmm(dot.ngay))) + '</div>' +
         '</div>' +
-        '<div class="cs-hop-ch"><span class="cs-hop-ch-ic">' + IC.cua + '</span><b>' + esc(dot.ten_ch) + '</b><span class="cs-chip cs-chip-' + nh.lop + '">' + esc(nh.chu) + '</span></div>' +
+        '<div class="cs-hop-ch"><span class="cs-hop-ch-ic">' + IC.cua + '</span><b>' + esc(dot.ten_ch) + '</b></div>' +
         (tot && dot.mo_dau ? '<div class="cs-hop-khen"><span>' + IC.sao + '</span><p>' + esc(dot.mo_dau) + '</p></div>' : '') +
         '<p class="cs-hop-noi">' + noi + '</p>' +
         (them > 0 ? '<p class="cs-hop-phu">Còn ' + them + ' cửa hàng khác đang chờ em chia sẻ.</p>' : '') +
         '<div class="cs-hop-nut">' +
-          '<button type="button" class="cs-nut cs-nut-chinh" data-cs="ngay">' + IC.mic + '<span>Chia sẻ ngay</span></button>' +
-          '<button type="button" class="cs-nut cs-nut-phu" data-cs="hieu">' + (nhac ? 'Để sau' : 'Đã hiểu') + '</button>' +
+          '<button type="button" class="nsh-nut full" data-cs="ngay">' + IC.mic + '<span>Chia sẻ ngay</span></button>' +
+          '<button type="button" class="nsh-nut phu full" data-cs="hieu">' + (nhac ? 'Để sau' : 'Đã hiểu') + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(el);
@@ -606,17 +606,20 @@
     } catch (e) { loiToast(loiChu(e)); }
     CS._dangMoTuDo = false;
   };
-  // thẻ lớn cùng kiểu với hộp thông báo khi mở app
+  // thẻ lượt chia sẻ
   function theLon(o) {
-    return '<article class="cs-hop-the cs-the-lon"' + (o.id ? ' data-dot="' + o.id + '"' : ' data-tudo="1"') + '>' +
-      '<div class="cs-hop-dinh"><div class="cs-hop-vong"><span>' + IC.mic + '</span></div>' +
-        '<div class="cs-hop-nhan">' + esc(o.nhan) + '</div><div class="cs-hop-td">' + esc(o.td) + '</div></div>' +
-      (o.ch ? '<div class="cs-hop-ch"><span class="cs-hop-ch-ic">' + IC.cua + '</span><b>' + esc(o.ch) + '</b><span class="cs-chip cs-chip-' + o.nh.lop + '">' + esc(o.nh.chu) + '</span></div>' : '') +
-      (o.khen ? '<div class="cs-hop-khen"><span>' + IC.sao + '</span><p>' + esc(o.khen) + '</p></div>' : '') +
-      '<p class="cs-hop-noi">' + esc(o.noi) + '</p>' + (o.phu || '') +
-      '<div class="cs-hop-nut"><button type="button" class="cs-nut ' + (o.xong ? 'cs-nut-phu' : 'cs-nut-chinh') + '">' + (o.xong ? '' : IC.mic) + '<span>' + esc(o.nut) + '</span></button></div>' +
+    return '<article class="nsh-the bam cs-the-lon' + (o.xong ? ' xong' : '') + '"' + (o.id ? ' data-dot="' + o.id + '"' : ' data-tudo="1"') + '>' +
+      '<div class="cs-the-dau"><span class="cs-the-ic">' + (o.xong ? IC.tich : IC.mic) + '</span>' +
+        '<div class="cs-the-ten"><h3>' + esc(o.td) + '</h3>' + (o.ch ? '<p>' + IC.cua + '<span>' + esc(o.ch) + '</span></p>' : '') + '</div></div>' +
+      (o.khen ? '<div class="nsh-bao">' + IC.sao + '<span>' + esc(o.khen) + '</span></div>' : '') +
+      '<p class="cs-the-noi">' + esc(o.noi) + '</p>' + (o.phu || '') +
+      '<button type="button" class="nsh-nut full' + (o.xong ? ' phu' : '') + '">' + (o.xong ? '' : IC.mic) + '<span>' + esc(o.nut) + '</span></button>' +
     '</article>';
   }
+  function dongQl(thuoc, ic, ten, mo) {
+    return '<button type="button" class="nsh-dong" ' + thuoc + '><span class="nsh-dong-ic">' + ic + '</span><span class="nsh-dong-chu"><b>' + ten + '</b>' + (mo ? '<span>' + mo + '</span>' : '') + '</span>' + MUI + '</button>';
+  }
+  var MUI = '<svg class="nsh-mui" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   // [v18.262] QUẢN LÝ TRẢ LỜI THỬ BỘ CÂU THẬT: mở lượt đang mở mới nhất ở chế độ xem thử — câu hỏi thật + AI thật,
   //   KHÔNG lưu nháp (luuMay/henLuu bỏ qua xemThu), KHÔNG tải ghi âm (luuGhi bỏ qua xemThu), KHÔNG gửi (gui bỏ qua xemThu).
   CS.traLoiThuThat = async function () {
@@ -640,14 +643,16 @@
   function veTrang(trangThai, loi) {
     var r = root(); if (!r) return;
     var ds = CS.ds || [];
-    var html = '<div class="cs-trang">' +
-      (laQuanLy() ? '<button type="button" class="cs-nut cs-nut-chinh cs-doc-bc" data-docbc="1">' + IC.ai + '<span>Đọc báo cáo tổng hợp</span></button>' : '') +
-      (laQuanLy() ? '<button type="button" class="cs-ql-the" data-ql="1"><span class="cs-ql-ic">' + IC.ai + '</span><span class="cs-ql-chu"><b>Quản lý chia sẻ</b><small>Lấy cửa hàng đặc biệt · gửi thông báo · xem báo cáo</small></span>' + IC.phai + '</button>' +
-        '<button type="button" class="cs-nut cs-nut-phu cs-thu-that" data-thu-that="1">' + IC.mic + '<span>Trả lời thử như nhân viên</span></button>' : '');
+    var ql = laQuanLy();
+    var html = '<div class="nsh-dau"><div class="nsh-dau-ten">Chia sẻ bán hàng</div><div class="nsh-dau-mo">Kể nhanh tình hình bán hàng</div></div>' +
+      '<div class="cs-trang' + (ql ? ' co-ql' : '') + '">' +
+      (ql ? '<div class="nsh-ds cs-ql">' + dongQl('data-ql="1"', IC.cua, 'Quản lý chia sẻ', 'Lấy cửa hàng đặc biệt · gửi thông báo · xem báo cáo') +
+        dongQl('data-docbc="1"', IC.ai, 'Đọc báo cáo tổng hợp', '') + dongQl('data-thu-that="1"', IC.mic, 'Trả lời thử như nhân viên', '') + '</div>' : '') +
+      '<div class="cs-ds">';
     if (trangThai === 'tai') {
-      html += '<div class="cs-ds"><div class="cs-the cs-the-cho"></div><div class="cs-the cs-the-cho"></div></div>';
+      html += '<div class="nsh-the cs-the-cho" role="status" aria-label="Đang tải"><i></i><i></i><i></i><i></i></div>';
     } else if (loi) {
-      html += (typeof nsLoiHtml === 'function') ? nsLoiHtml(loi, 'csInitPage()') : '<div class="cs-trong"><p>' + esc(loi) + '</p></div>';
+      html += (typeof nsLoiHtml === 'function') ? nsLoiHtml(loi, 'csInitPage()') : '<div class="nsh-trong">' + esc(loi) + '</div>';
     } else if (!ds.length) {
       html += theLon({ nhan: 'Chia sẻ bán hàng', td: 'Em muốn kể gì cho ban quản lý nè?',
         noi: 'Chuyện bán hàng, khách hàng, hàng hóa hay góp ý xây dựng, em cứ kể thoải mái như nói chuyện bình thường. Hệ thống tự ghi nhận và làm thành báo cáo hoàn chỉnh, không cần trau chuốt câu chữ.',
@@ -658,13 +663,13 @@
         var daTl = (d.tra_loi && Array.isArray(d.tra_loi.cau)) ? d.tra_loi.cau.filter(function (c) { return String(c.chu || '').trim().length > 1; }).length : 0;
         var phu = tt === 'da_gui' ? 'Đã gửi lúc ' + gioPhut(d.tra_loi && d.tra_loi.gui_luc) : (tt === 'nhap' && daTl ? 'Đang kể dở ' + daTl + '/' + soCau + ' câu' : soCau + ' câu · khoảng 2 phút') + ' · hạn hết ngày ' + ddmm(d.han);
         return theLon({ id: d.id, nhan: 'Chia sẻ bán hàng', td: tt === 'da_gui' ? 'Cảm ơn em, ban quản lý đã nhận' : 'Cửa hàng đặc biệt ngày ' + ddmm(d.ngay),
-          ch: d.ten_ch, nh: nhan(d.nhom), khen: laTot(d.nhom) && tt !== 'da_gui' ? d.mo_dau : '',
+          ch: d.ten_ch, khen: laTot(d.nhom) && tt !== 'da_gui' ? d.mo_dau : '',
           noi: tt === 'da_gui' ? 'Em có thể mở lại để xem bản báo cáo đã gửi.' : 'Em cứ nói chuyện bình thường, vui vẻ thoải mái, hệ thống tự ghi nhận và làm báo cáo hoàn chỉnh, không cần trau chuốt câu chữ.',
-          phu: '<p class="cs-hop-phu">' + esc(phu) + '</p>', xong: tt === 'da_gui', nut: tt === 'da_gui' ? 'Xem lại' : tt === 'nhap' && daTl ? 'Kể tiếp' : 'Chia sẻ ngay' });
+          phu: '<p class="cs-the-phu">' + IC.lich + '<span>' + esc(phu) + '</span></p>', xong: tt === 'da_gui', nut: tt === 'da_gui' ? 'Xem lại' : tt === 'nhap' && daTl ? 'Kể tiếp' : 'Chia sẻ ngay' });
       }).join('') +
-      '<button type="button" class="cs-nut cs-nut-phu cs-thu-nho" data-tudo="1">' + IC.mic + '<span>Góp ý thêm chuyện khác</span></button>';
+      '<button type="button" class="nsh-nut phu cs-thu-nho" data-tudo="1">' + IC.mic + '<span>Góp ý thêm chuyện khác</span></button>';
     }
-    html += '</div>';
+    html += '</div></div>';
     r.innerHTML = html;
   }
   window.csInitPage = async function () {
@@ -765,6 +770,22 @@
   // [v18.262] chu = chữ nhận dạng giọng nói (am, KHÔNG hiện cho nhân viên) + chữ nhân viên tự gõ (goChu, được hiện)
   function datChu(x) { x.chu = [String(x.am || '').trim(), String(x.goChu || '').trim()].filter(Boolean).join(' '); }
 
+  // [v19] bàn phím mở: khung thu về đúng vùng nhìn thấy → ô gõ và nút Xong không bị bàn phím che (iPhone không tự thu)
+  function canhBanPhim(el) {
+    var vv = window.visualViewport; if (!vv) return;
+    var truoc = false;
+    var canh = function () {
+      var mo = vv.scale < 1.05 && window.innerHeight - vv.height > 110;
+      if (mo) { el.style.setProperty('--cs-cao', Math.round(vv.height) + 'px'); el.style.setProperty('--cs-dinh', Math.round(vv.offsetTop) + 'px'); }
+      else { el.style.removeProperty('--cs-cao'); el.style.removeProperty('--cs-dinh'); }
+      el.classList.toggle('co-ban-phim', mo);
+      if (mo !== truoc) { truoc = mo; cuonCuoi(true); }
+    };
+    vv.addEventListener('resize', canh); vv.addEventListener('scroll', canh);
+    el._thoiCanh = function () { vv.removeEventListener('resize', canh); vv.removeEventListener('scroll', canh); };
+    canh();
+  }
+
   // ── Khung ─────────────────────────────────────────────────────────────
   CS.moTroChuyen = function (dot, opts) {
     opts = opts || {};
@@ -790,6 +811,7 @@
       '</div>';
     document.body.appendChild(el);
     requestAnimationFrame(function () { el.classList.add('hien'); xetKhoa(); });
+    canhBanPhim(el);
     el.addEventListener('click', bamTrongKhung);
     el.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !(ev.target && ev.target.id === 'cs-go')) xinDong(); });
     G.gan({
@@ -873,6 +895,7 @@
     }
     T = null;
     CS._capNhatAm = null;
+    if (el && el._thoiCanh) el._thoiCanh();
     if (el) { el.classList.remove('hien'); setTimeout(function () { try { el.remove(); } catch (e) {} xetKhoa(); }, imLang ? 0 : 220); }
     if (!imLang && currentPageLaChiaSe()) { try { veTrang(''); CS.taiDs().then(function () { veTrang(''); }).catch(function () {}); } catch (e) {} }
   };
@@ -1050,7 +1073,7 @@
     day.innerHTML =
       '<div class="cs-nhac" id="cs-nhac" hidden></div>' +
       '<div class="cs-tt-mic' + (noi ? ' ghi' : (T.dangChot || T.vuaChot === T.idx ? ' chot' : '')) + '" role="status"><i></i>' +
-        (noi ? 'ĐANG GHI ÂM CÂU ' + (T.idx + 1) + ' <b class="cs-dh" id="cs-dh">' + dongHo((Date.now() - T.noi.t0) / 1000) + '</b>'
+        (noi ? 'Đang ghi âm câu ' + (T.idx + 1) + ' <b class="cs-dh" id="cs-dh">' + dongHo((Date.now() - T.noi.t0) / 1000) + '</b>'
              : T.dangChot ? 'Đang lưu câu ' + (T.idx + 1) + '…'
              : T.vuaChot && T.vuaChot === T.idx ? 'Đã chốt câu ' + T.vuaChot + ' · micro đang tắt' : 'Micro đang tắt') + '</div>' +
       '<div class="cs-mic-vung">' +
@@ -1058,7 +1081,7 @@
                  : '<span class="cs-nut-nho cs-giu-cho" aria-hidden="true"></span>') +
         '<div class="cs-mic-o' + (noi ? ' dang' : '') + '">' +
           '<canvas class="cs-song" id="cs-song" width="176" height="176" aria-hidden="true"></canvas>' +
-          '<button type="button" class="cs-mic' + (noi ? ' dang' : (choKe ? ' moi' : '')) + '" data-v="mic" aria-label="' + (noi ? 'Xong câu này' : 'Bấm để nói') + '">' + (noi ? IC.tich : IC.mic) + '</button>' +
+          '<button type="button" class="cs-mic' + (noi ? ' dang' : (choKe ? ' moi' : '')) + '" data-v="mic" aria-label="' + (noi ? 'Xong câu này' : 'Bấm để nói') + '">' + (noi ? IC.dung : IC.mic) + '</button>' +
         '</div>' +
         '<button type="button" class="cs-nut-nho" data-v="noi_lai"' + (!noi && !coChu ? ' disabled' : '') + '>' + IC.lai + '<span>Nói lại</span></button>' +
       '</div>' +
@@ -1327,7 +1350,7 @@
       if (!T || !T.noi) { T && (T.raf = 0); return; }
       T.raf = requestAnimationFrame(ve);
       if (now - truoc < 33) return; truoc = now;
-      var cx = W, cy = H, r0 = 46;
+      var cx = W, cy = H, r0 = 54;
       ctx.clearRect(0, 0, W * 2, H * 2);
       if (buf) an.getByteFrequencyData(buf);
       for (var k = 0; k < N; k++) {
@@ -1335,9 +1358,9 @@
         if (buf) { var j = 2 + Math.floor((k < N / 2 ? k : N - k) * (buf.length * 0.42) / (N / 2)); v = buf[Math.min(buf.length - 1, j)] / 255; }
         else v = 0.25 + 0.2 * Math.sin((now - t0) / 260 + k * 0.7);
         muot[k] = muot[k] * 0.55 + v * 0.45;
-        var dai = 4 + muot[k] * 30, a = (k / N) * Math.PI * 2 - Math.PI / 2;
+        var dai = 3 + muot[k] * 22, a = (k / N) * Math.PI * 2 - Math.PI / 2;
         var x1 = cx + Math.cos(a) * r0, y1 = cy + Math.sin(a) * r0, x2 = cx + Math.cos(a) * (r0 + dai), y2 = cy + Math.sin(a) * (r0 + dai);
-        ctx.strokeStyle = 'rgba(' + (muot[k] > 0.55 ? '203,164,90' : '63,182,168') + ',' + (0.35 + muot[k] * 0.65).toFixed(2) + ')';
+        ctx.strokeStyle = 'rgba(' + (muot[k] > 0.55 ? '29,74,128' : '59,125,196') + ',' + (0.35 + muot[k] * 0.65).toFixed(2) + ')';
         ctx.lineWidth = 3; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       }

@@ -59,7 +59,6 @@ const PQ_GROUPS = [
   { id:'congcu', ten:'Công cụ & AI', quyen:[
     { id:'nvai.dung',       ten:'Nhân viên AI' },
     { id:'bando.xem',       ten:'Bản đồ cửa hàng' },
-    { id:'giaodien.dung',   ten:'Giao diện cá nhân hóa', gd:true },
     { id:'khuonmat.dangky', ten:'Đăng ký khuôn mặt', gd:true },
   ]},
   { id:'thunhap', ten:'Quản lý tài chính', quyen:[
@@ -97,10 +96,10 @@ const PQ_MAP = (function(){ const m={}; PQ_GROUPS.forEach(g=>g.quyen.forEach(q=>
 const PQ_ALL_IDS = Object.keys(PQ_MAP);
 const PQ_PRESETS = {
   full:   { ten:'Toàn quyền', ids: PQ_ALL_IDS.slice() },
-  xemall: { ten:'Chỉ xem', ids: PQ_ALL_IDS.filter(id => /\.(xem|xem_minh|xem_all)$/.test(id) || /tu_cham|giaodien\.dung|chuongtrinh\.xem/.test(id)) },
+  xemall: { ten:'Chỉ xem', ids: PQ_ALL_IDS.filter(id => /\.(xem|xem_minh|xem_all)$/.test(id) || /tu_cham|chuongtrinh\.xem/.test(id)) },
 };
 const PQ_DEF_NV = ['chamcong.tu_cham','giocong.xem_minh','bando.xem','lichca.xem_minh',
-                   'donnghi.tao','bangiao.ca','muanon.xem','chuongtrinh.xem','giaodien.dung',
+                   'donnghi.tao','bangiao.ca','muanon.xem','chuongtrinh.xem',
                    // [v18.153] cá nhân/thiết yếu NV-CTV đang thấy hôm nay
                    'phongdo.xem_minh','khuonmat.dangky','tn.xem_minh','tu.xem_minh','livestream.xem',
                    'huongdan.xem',    // [v18.170] hướng dẫn chấm công — bật mặc định mọi NV/CTV
@@ -224,8 +223,8 @@ function pqRender(){
   if (!wrap) return;
   wrap.innerHTML =
     `<div class="pq-head">
-       <div class="pq-head-title">Phân quyền</div>
-       <div class="pq-head-sub">Tạo nhóm, bỏ chức danh hoặc nhân sự vào nhóm. Tích chọn 1 hoặc nhiều mục rồi bấm “Phân quyền” để cấp quyền cùng lúc.</div>
+       <div class="pq-head-title nsh-muc-ten">Phân quyền</div>
+       <div class="pq-head-sub nsh-muc-phu">Tạo nhóm, bỏ chức danh hoặc nhân sự vào nhóm. Tích chọn 1 hoặc nhiều mục rồi bấm “Phân quyền” để cấp quyền cùng lúc.</div>
      </div>
      <div class="pq-layout">
        <div class="pq-tree">${pqRenderTree()}</div>
@@ -353,7 +352,7 @@ function pqRenderAddBox(nhom){
       <div class="pq-addbox-inp">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input id="pq-ac-inp" type="text" placeholder="Gõ tên chức danh hoặc nhân viên…" oninput="pqTimTV(this.value)" onkeydown="if(event.key==='Escape')pqDongThemTV()">
-        <button class="pq-addbox-close" onclick="pqDongThemTV()">×</button>
+        <button class="pq-addbox-close" onclick="pqDongThemTV()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
       ${goiY}
     </div>`;
@@ -366,9 +365,9 @@ function pqRenderCD(cd, nhom){
   const daCH = cd.da_cau_hinh || (Array.isArray(cd.quyen) && cd.quyen.length>0) || isAdmin;
   const checked = pqInGio('chuc_danh', ma);
   const open = !!pqExpCD[ma];
-  const badge = isAdmin ? '<span class="pq-badge pq-badge-admin">full</span>'
-                        : (daCH ? '<span class="pq-badge pq-badge-ok">✓</span>'
-                                : '<span class="pq-badge pq-badge-no">⚠</span>');
+  const badge = isAdmin ? '<span class="nsh-nhan-tt">Toàn quyền</span>'
+                        : (daCH ? '<span class="nsh-nhan-tt dat">Đã phân quyền</span>'
+                                : '<span class="nsh-nhan-tt cho">Chưa phân quyền</span>');
   let nvHtml = '';
   if (open){
     const list = pqNVCache[ma];
@@ -384,7 +383,7 @@ function pqRenderCD(cd, nhom){
           <span class="pq-cd-ma-big">${pqEsc(ma)}</span>
           <span class="pq-cd-sub">${cd.so_nguoi||0} người ${badge}</span>
         </span>
-        ${nhom ? `<button class="pq-icobtn pq-icobtn-x" title="Gỡ khỏi nhóm" onclick="event.stopPropagation(); pqGoTV('${pqEsc(nhom)}','chuc_danh','${pqEsc(ma)}')">×</button>` : ''}
+        ${nhom ? `<button class="pq-icobtn pq-icobtn-x" title="Gỡ khỏi nhóm" onclick="event.stopPropagation(); pqGoTV('${pqEsc(nhom)}','chuc_danh','${pqEsc(ma)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>` : ''}
       </div>
       <div class="pq-cd-body${open?' open':''}">${nvHtml}</div>
     </div>`;
@@ -402,7 +401,7 @@ function pqRenderCaNhanTV(c, nhom){
         <span class="pq-nv-ten">${pqEsc(c.ten_hien_thi||ma)}</span>
         <span class="pq-nv-ma">${pqEsc(ma)} ${rieng}</span>
       </span>
-      <button class="pq-icobtn pq-icobtn-x" title="Gỡ khỏi nhóm" onclick="event.stopPropagation(); pqGoTV('${pqEsc(nhom)}','ca_nhan','${pqEsc(ma)}')">×</button>
+      <button class="pq-icobtn pq-icobtn-x" title="Gỡ khỏi nhóm" onclick="event.stopPropagation(); pqGoTV('${pqEsc(nhom)}','ca_nhan','${pqEsc(ma)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>`;
 }
 
@@ -435,7 +434,7 @@ function pqRenderPanel(){
 
   const chips = pqGio.map(g => `<span class="pq-target-chip pq-target-${g.loai}">
       ${g.loai==='chuc_danh' ? '<b>'+pqEsc(g.ma)+'</b>' : pqEsc(g.ten||g.ma)}
-      <span class="pq-target-x" onclick="pqBoMuc('${g.loai}','${pqEsc(g.ma)}')">×</span>
+      <span class="pq-target-x" onclick="pqBoMuc('${g.loai}','${pqEsc(g.ma)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>
     </span>`).join('');
 
   const banner = `<div class="pq-banner${n>1?' multi':''}">
@@ -491,7 +490,7 @@ function pqRenderPanel(){
 
   return banner + tenEditUI + scopeUI + kvUI + quyenHead + toolbar
     + `<div class="pq-groups">${groups || '<div class="pq-noresult">Không có quyền khớp tìm kiếm.</div>'}</div>`
-    + '<div style="height:76px"></div>';
+;
 }
 
 function pqRenderGroup(g){
@@ -623,7 +622,7 @@ async function pqLuuDoiTen(tenCu, tenMoi){
 }
 
 async function pqXoaNhom(ten){
-  if (!confirm('Xóa nhóm "'+ten+'"? Các chức danh/nhân sự trong nhóm chỉ bị gỡ khỏi nhóm, KHÔNG mất quyền.')) return;
+  if (!(await appConfirm('Các chức danh/nhân sự trong nhóm chỉ bị gỡ khỏi nhóm, KHÔNG mất quyền.', { title:'Xóa nhóm "'+ten+'"?', okLabel:'Xóa nhóm', danger:true }))) return;
   try {
     const { data, error } = await supa.rpc('fn_nhom_xoa', { p_admin: pqAdminMa(), p_ten: ten });
     if (error || (data && data.success === false)) throw new Error((data&&data.error)||(error||{}).message);
@@ -766,7 +765,7 @@ async function pqSave(){
 async function pqResetCaNhan(){
   if (pqGio.length!==1 || pqGio[0].loai!=='ca_nhan') return;
   const g = pqGio[0];
-  if (!confirm('Gỡ quyền riêng của '+(g.ten||g.ma)+'? Người này về theo quyền chức danh.')) return;
+  if (!(await appConfirm('Người này về theo quyền chức danh.', { title:'Gỡ quyền riêng của '+(g.ten||g.ma)+'?', okLabel:'Gỡ quyền riêng', danger:true }))) return;
   try {
     const { data, error } = await supa.rpc('fn_save_quyen_ca_nhan', { p_admin: pqAdminMa(), p_ma_nv: g.ma, p_ten_nv: g.ten||'', p_quyen: [], p_reset: true });
     if (error || (data && data.success === false)) throw new Error((data&&data.error)||(error||{}).message);
