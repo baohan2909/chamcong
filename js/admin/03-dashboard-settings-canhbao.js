@@ -1503,7 +1503,7 @@ async function adm2LoadSuaLogBody() {
 
     const cbsHtml = cbs.length === 0 ? '' : `
       <div class="gcx-cb-ngay"><div class="nsh-muc-ten">Cảnh báo trong ngày:</div>
-        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(cb.loaiCB)}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
+        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(_nsHoa(cb.loaiCB))}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
       </div>`;
 
     body.classList.remove('gcx-dang-tai'); body.dataset.khoa = _khoa;
