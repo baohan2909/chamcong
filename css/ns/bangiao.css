@@ -23,7 +23,7 @@
 
 /* ═════ 1. THANH CÔNG CỤ — máy tính: một hàng · điện thoại: ô tìm, nút "Bộ lọc" xổ các ô còn lại ═════ */
 .bgn-cu{position:relative!important}
-.bgn-cu > .nsh-o.tim{flex:1 1 100%!important}
+.nsq-cu.bgn-cu > .nsh-o.tim{flex:1 1 100%!important}
 .bgn-cu .bgn-dt{flex:1 1 0!important}
 .bgn-cu > .nsh-nut{min-height:38px!important;height:38px!important}
 .bgn-cu > .nsh-nut.dang{border-color:var(--n-700)!important;background:var(--n-100)!important}
@@ -41,7 +41,7 @@
 .bgn-mo.open{border-color:var(--n-700)!important;box-shadow:0 0 0 1px var(--n-700)!important}
 .bgql-nhom-badge{flex:none!important;min-width:20px!important;height:20px!important;padding:0 6px!important;border-radius:10px!important;background:var(--n-800)!important;color:#fff!important;font-style:normal!important;font-size:12px!important;line-height:20px!important;font-weight:700!important;text-align:center!important}
 @media (min-width:900px){
-  .bgn-cu > .nsh-o.tim{flex:1 1 190px!important;max-width:330px!important}
+  .nsq-cu.bgn-cu > .nsh-o.tim{flex:1 1 190px!important;max-width:330px!important}
   .bgn-cu .bgn-dt{display:none!important}
   .bgn-loc-o,.bgn-loc-o.mo{display:contents!important}
   .bgn-loc-o > .nsh-o{flex:0 1 auto!important;width:auto!important;min-width:112px!important;max-width:176px!important;height:38px!important}.bgn-loc-o > input.nsh-o{width:142px!important}
@@ -51,11 +51,11 @@
   .bgn-o-ngay{flex:none!important;width:150px!important}
 }
 /* dải số: mỗi ô là một bộ lọc */
-@media (max-width:899px){
-.bgn-dai{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-.bgn-dai > *{padding:9px 12px!important}.bgn-dai > * > small{display:none!important}
-.bgn-dai > :nth-child(3n){border-right:0!important}.bgn-dai > :nth-last-child(-n+3){border-bottom:0!important}
-.bgn-dai.nam{grid-template-columns:repeat(6,minmax(0,1fr))!important}.bgn-dai.nam > *{grid-column:span 2!important}.bgn-dai.nam > :nth-last-child(-n+2){grid-column:span 3!important}.bgn-dai.nam > :nth-child(3){border-bottom:1px solid var(--vien)!important}
+@media (max-width:899px){   /* viết kèm .nsq-so-dai: luật chung cho lưới 2 cột ở tệp phân hệ khác không lấn vào đây */
+.nsq-so-dai.bgn-dai{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.nsq-so-dai.bgn-dai > *:nth-child(n){padding:9px 12px!important;border-right:1px solid var(--vien)!important;border-bottom:1px solid var(--vien)!important}.bgn-dai > * > small{display:none!important}
+.nsq-so-dai.bgn-dai > :nth-child(3n):nth-child(n){border-right:0!important}.nsq-so-dai.bgn-dai:not(.nam) > :nth-last-child(-n+3):nth-child(n),.nsq-so-dai.bgn-dai.nam > :nth-last-child(-n+2):nth-child(n){border-bottom:0!important}
+.nsq-so-dai.bgn-dai.nam{grid-template-columns:repeat(6,minmax(0,1fr))!important}.bgn-dai.nam > *{grid-column:span 2!important}.bgn-dai.nam > :nth-last-child(-n+2){grid-column:span 3!important}.nsq-so-dai.bgn-dai.nam > :last-child:nth-child(n){border-right:0!important}
 }
 .bgn-dai > .loi > b{color:var(--loi)!important}.bgn-dai > .cho > b{color:var(--cho)!important}
 .bgn-dai b i{font-style:normal!important;font-size:14px!important;font-weight:600!important;color:var(--chu-3)!important}
