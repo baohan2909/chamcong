@@ -9,6 +9,7 @@ let dhNhanCountdown = null;
 let dhNhanSeen      = {};      // dp_id đã thấy → phát hiện đơn mới
 let dhNhanMaCh      = null;    // mã CH của user (null = ADMIN xem tất cả)
 let dhNhanPopupDon  = null;    // đơn đang hiện popup
+let dhNhanLanDau    = false;   // [v19.5] quản trị xem tất cả: vào trang không bung hộp che bảng, chỉ bung khi có đơn MỚI tới sau đó
 
 // ─── Init ───────────────────────────────────────────────────────────────
 window.dhNhanInit = function(){
@@ -22,7 +23,7 @@ window.dhNhanInit = function(){
   dhNhanMaCh = (isCH && SESSION.cuaHangMa) ? SESSION.cuaHangMa : null;
 
   const scope = document.getElementById('dh-nhan-scope');
-  if (scope) scope.textContent = dhNhanMaCh ? ('Cửa hàng ' + dhNhanMaCh) : 'Chế độ xem tất cả (ADMIN)';
+  if (scope) scope.textContent = dhNhanMaCh ? ((SESSION.cuaHangTen || SESSION.ten || 'Cửa hàng') + ' · ' + dhNhanMaCh) : 'Đơn chờ của tất cả cửa hàng';
 
   const tag = document.getElementById('dh-nhan-demo-tag');
   if (tag) {
@@ -31,6 +32,9 @@ window.dhNhanInit = function(){
   }
 
   dhNhanSeen = {};
+  dhNhanLanDau = !dhNhanMaCh;
+  const box0 = document.getElementById('dh-nhan-list');
+  if (box0 && !box0.firstChild) _dhVeNeuDoi(box0, DH_CHO);
   dhNhanLoadNV();
   dhNhanPoll();
   if (dhNhanPollTimer) clearInterval(dhNhanPollTimer);
@@ -72,6 +76,7 @@ async function dhNhanPoll(){
     if (error) throw error;
     const list = Array.isArray(data) ? data : [];
     dhNhanRenderList(list);
+    if (dhNhanLanDau) { dhNhanLanDau = false; list.forEach(d => { dhNhanSeen[d.dp_id] = true; }); }
 
     // Phát hiện đơn mới (chưa từng thấy) → hiện popup cho đơn mới nhất
     const moi = list.filter(d => !dhNhanSeen[d.dp_id]);
@@ -90,18 +95,34 @@ async function dhNhanPoll(){
     });
     list.forEach(d => { dhNhanSeen[d.dp_id] = true; });
   } catch(e) {
-    // im lặng, thử lại lần poll sau
+    // im lặng, thử lại lần poll sau — riêng lần tải đầu (bảng còn trống) thì báo để người dùng biết
+    const box = document.getElementById('dh-nhan-list');
+    if (box && !box.querySelector('.nsq-dong')) _dhVeNeuDoi(box, nsLoiHtml(e.message || '', 'dhNhanPoll()'));
   }
 }
 
 function _dhTien(x){ return Number(x||0).toLocaleString('vi-VN'); }
 function _dhIsCK(d){ return d.phuong_thuc_tt === 'CK_TRUOC' || d.phuong_thuc_tt === 'SEPAY'; }
-function _dhPtBadge(d){
-  if (!_dhIsCK(d)) return '<span class="nsh-nhan-tt mo">COD</span>';
+// Hình thức trả tiền: [chữ, tình trạng, màu, chữ gộp cho màn hẹp] — dùng chung màn Đơn về CH và Quản lý
+function _dhPt(d){
   const da = d.tt_trang_thai === 'DA_TT';
-  return '<span class="nsh-nhan-tt">Chuyển khoản</span>' +
-         '<span class="nsh-nhan-tt ' + (da?'dat':'cho') + '">' + (da?'Đã thanh toán':'Chờ thanh toán') + '</span>';
+  if (!_dhIsCK(d)) return ['COD', da ? 'đã thu' : 'thu khi giao', da ? 'dat' : '', da ? 'COD · đã thu' : 'COD'];
+  return ['Chuyển khoản', da ? 'đã thanh toán' : 'chờ thanh toán', da ? 'dat' : 'cho', da ? 'Đã chuyển khoản' : 'Chờ chuyển khoản'];
 }
+function _dhO_Tien(d){ const p = _dhPt(d); return `<div class="dh-o-tien phai"><b>${_dhTien(d.gia_tri)}<i>đ</i></b><span class="dh-pt-phu ${p[2]}">${p[3]}</span></div>`; }
+function _dhO_Pt(d){ const p = _dhPt(d); return `<div class="dh-o-pt">${p[0]}<span class="${p[2]}">${p[1]}</span></div>`; }
+function _dhO_Sp(d){   // máy tính: số lượng có cột riêng; cỡ đã nằm trong tên thì không lặp lại
+  const ten = String(d.sp_ten||'--'), co = String(d.sp_size||'').trim(), sl = d.so_luong||1;
+  const them = co && !new RegExp('[-\\s]' + co.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '(?![\\wÀ-ỹ])', 'i').test(ten) ? ' · size ' + co : '';
+  return `<div class="dh-o-sp"><b title="${escHtml(ten + them)}">${escHtml(ten + them)}</b><span class="dh-sl-phu">SL ${sl}</span></div><div class="dh-o-sl giua${sl > 1 ? ' nhieu' : ''}">${sl}</div>`;
+}
+function _dhDiaChiGon(s){ return String(s||'').replace(/Thành phố\s+/gi,'TP.\u00a0').replace(/Phường\s+/gi,'P.\u00a0').replace(/Quận\s+/gi,'Q.\u00a0').replace(/Huyện\s+/gi,'H.\u00a0').replace(/TP\.\s*TP\./g,'TP.'); }
+function _dhGio(t){ const s = nsGioNhapVN(t); return s ? s.slice(11,16) : ''; }
+const _dhKm = d => d.km != null ? Number(d.km).toFixed(1).replace('.',',') + ' km' : '';
+// Khung chờ dạng hàng bảng. KHÔNG viết chữ "Đang tải" trong thẻ bảng: bộ khung chờ chung (12-shell-v18) sẽ thay cả thẻ, mất luôn dải lọc và chỗ vẽ.
+const DH_CHO = '<div class="dh-cho" aria-busy="true" aria-label="Đang lấy dữ liệu">' + '<div><i class="nsh-cho"></i><i class="nsh-cho"></i><i class="nsh-cho"></i></div>'.repeat(7) + '</div>';
+// Hàng của bảng bấm được bằng chuột và bằng phím Enter
+const DH_PHIM = `onkeydown="if(event.key==='Enter'&&event.target===this)this.click()"`;
 
 // [v13.88] Autocomplete nhân viên xử lý (nhập tên/mã, gợi ý như chấm công)
 let dhNhanNVList = null;
@@ -138,27 +159,31 @@ function _dhVeNeuDoi(box, html){ if (box._html === html && box.firstChild) retur
 
 function dhNhanRenderList(list){
   const koCho = document.getElementById('ko-stat-cho'); if (koCho) koCho.textContent = list.length;
+  const koGt = document.getElementById('ko-stat-gt'); if (koGt) koGt.textContent = _dhTien(list.reduce((t,d) => t + (Number(d.gia_tri)||0), 0)) + 'đ';
+  window._dhNhanData = {};
+  list.forEach(d => { window._dhNhanData[d.dp_id] = d; });   // để mở hộp theo mã
   const box = document.getElementById('dh-nhan-list');
   if (!box) return;
   if (!list.length) {
-    _dhVeNeuDoi(box, '<div class="nsh-ds nsh-trong"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.700-5M12 22V12"/></svg>Chưa có đơn nào đang chờ.</div>');
+    _dhVeNeuDoi(box, '<div class="nsh-trong">' + nsIc('hop') + '<b>Chưa có đơn nào đang chờ</b>Đơn mới sẽ tự hiện ở đây.</div>');
     return;
   }
-  _dhVeNeuDoi(box, '<div class="nsh-luoi">' + list.map(d => `
-    <div class="dh-don nsh-the bam" onclick='dhNhanShowPopupById(${d.dp_id})'>
-      <div class="dh-don-dau">
-        <span class="dh-don-ma">${escHtml(d.ma_don||'')}</span>
-        <span class="dh-don-km">${d.km!=null? Number(d.km).toFixed(1).replace('.',',')+' km':''}</span>
-      </div>
-      <div class="dh-don-sp">${escHtml(d.sp_ten||'')}${d.sp_size?(' · '+escHtml(d.sp_size)):''} · SL ${d.so_luong||1}</div>
-      <div class="dh-don-chan">
-        <span class="dh-don-nhan">${_dhPtBadge(d)}</span>
-        <b class="dh-don-gt">${_dhTien(d.gia_tri)}đ</b>
+  const tatCa = !dhNhanMaCh;   // quản trị xem mọi cửa hàng → thêm cột Cửa hàng
+  _dhVeNeuDoi(box, '<div class="dh-luoi-nhan' + (tatCa ? ' tat-ca' : '') + '"><div class="nsq-dau"><span>Mã đơn</span><span>Sản phẩm</span><span class="giua">SL</span><span>Địa chỉ giao</span>' +
+      (tatCa ? '<span>Cửa hàng</span>' : '') + '<span class="phai">Khoảng cách</span><span class="phai">Giá trị</span><span class="dh-cot-pt">Thanh toán</span><span class="phai">Việc</span></div>' + list.map(d => `
+    <div class="nsq-dong dh-hang dh-hang-nhan" role="button" tabindex="0" onclick="dhNhanShowPopupById(${Number(d.dp_id)})" ${DH_PHIM}>
+      <div class="dh-o-ma"><b>${escHtml(d.ma_don||'')}</b><span title="Người tạo: ${escHtml(d.tu_van_ten||'')}">${escHtml(d.tu_van_ten||'')}</span></div>
+      ${_dhO_Sp(d)}
+      <div class="dh-o-kh"><span title="${escHtml(d.dia_chi_full||'')}">${escHtml(_dhDiaChiGon(d.dia_chi_full)||'--')}</span></div>
+      ${tatCa ? `<div class="dh-o-ch">${escHtml(d.ten_ch||d.ma_ch||'--')}</div>` : ''}
+      <div class="dh-o-km phai">${_dhKm(d)||'--'}</div>
+      ${_dhO_Tien(d)}
+      ${_dhO_Pt(d)}
+      <div class="nsq-viec" onclick="event.stopPropagation()">
+        <button type="button" class="nsq-nut do" onclick="dhNhanShowPopupById(${Number(d.dp_id)});dhNhanOpenReject()">Từ chối</button>
+        <button type="button" class="nsq-nut chinh" onclick="dhNhanShowPopupById(${Number(d.dp_id)})">Nhận đơn</button>
       </div>
     </div>`).join('') + '</div>');
-  // lưu để mở popup theo id
-  window._dhNhanData = {};
-  list.forEach(d => { window._dhNhanData[d.dp_id] = d; });
 }
 
 window.dhNhanShowPopupById = function(dpId){
@@ -178,14 +203,13 @@ function dhNhanShowPopup(d){
   document.getElementById('dh-pop-sl').textContent = 'SL ' + (d.so_luong||1);
   document.getElementById('dh-pop-km').textContent = (d.km!=null? Number(d.km).toFixed(1).replace('.',',')+' km' : '--');
   document.getElementById('dh-pop-gt').textContent = _dhTien(d.gia_tri) + 'đ';
-  document.getElementById('dh-pop-pt').textContent = _dhIsCK(d) ? ('Chuyển khoản' + (d.tt_trang_thai==='DA_TT' ? ' · Đã thanh toán' : ' · Chờ thanh toán')) : 'COD - thu khi giao';
+  document.getElementById('dh-pop-pt').textContent = _dhPt(d).slice(0,2).join(', ');
   document.getElementById('dh-pop-diachi').textContent = d.dia_chi_full || '';
   const crEl = document.getElementById('dh-pop-creator'); if (crEl) crEl.textContent = d.tu_van_ten || '—';
   dhNhanNvSel = null;
   const nvInp = document.getElementById('dh-pop-nv-input'); if (nvInp) nvInp.value = '';
   const nvDd = document.getElementById('dh-pop-nv-dd'); if (nvDd) { nvDd.classList.remove('on'); nvDd.innerHTML=''; }
-  // ẩn modal lý do nếu đang mở
-  const lydo = document.getElementById('dh-pop-lydo'); if (lydo) lydo.style.display = 'none';
+  dhNhanCheDo(false);
 
   ov.style.display = 'flex';
 
@@ -244,16 +268,23 @@ window.dhNhanAccept = async function(){
   }
 };
 
-// ─── Từ chối: mở chọn lý do ─────────────────────────────────────────────
+// ─── Từ chối: hộp chuyển sang chế độ nhập lý do (chân hộp đổi nút, không hiện cùng lúc hai nút từ chối) ───
+window.dhNhanCheDo = function(tuChoi){
+  const ov = document.getElementById('dh-nhan-popup'), lydo = document.getElementById('dh-pop-lydo');
+  if (ov) ov.classList.toggle('tu-choi', !!tuChoi);
+  if (lydo) lydo.style.display = tuChoi ? 'flex' : 'none';
+};
 window.dhNhanOpenReject = function(){
   const lydo = document.getElementById('dh-pop-lydo');
   if (!lydo) return;
-  lydo.innerHTML = '<textarea id="dh-lydo-text" class="dh-lydo-ta nsh-o" aria-label="Lý do từ chối" placeholder="Nhập lý do từ chối..." rows="2"></textarea>'
-    + '<button class="nsh-nut nguy full" onclick="dhNhanRejectSubmit()">Gửi từ chối</button>';
-  lydo.style.display = 'flex';
-  const ta = document.getElementById('dh-lydo-text'); if (ta) ta.focus({ preventScroll: true });
-  lydo.scrollIntoView({ block: 'end' });   // [v19] thấy đủ cả ô lý do lẫn nút gửi
+  lydo.innerHTML = '<label for="dh-lydo-text">Lý do từ chối</label><div class="dh-lydo-mau">' +
+    ['Hết hàng','Hết size khách cần','Đông khách, không kịp giao','Quá xa'].map(x => '<button type="button" class="nsq-nut" onclick="dhNhanLyDo(this.textContent)">' + x + '</button>').join('') +
+    '</div><textarea id="dh-lydo-text" class="dh-lydo-ta nsh-o" placeholder="Chọn câu có sẵn hoặc tự nhập" rows="2"></textarea>';
+  dhNhanCheDo(true);
+  const ta = document.getElementById('dh-lydo-text'); if (ta && window.matchMedia('(min-width:900px)').matches) ta.focus({ preventScroll: true });   // điện thoại: chưa bật bàn phím để còn thấy câu có sẵn
+  lydo.scrollIntoView({ block: 'end' });
 };
+window.dhNhanLyDo = function(x){ const ta = document.getElementById('dh-lydo-text'); if (ta) ta.value = x; };
 
 window.dhNhanRejectSubmit = function(){
   const ta = document.getElementById('dh-lydo-text');

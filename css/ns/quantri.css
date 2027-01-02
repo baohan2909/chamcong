@@ -430,3 +430,6 @@ body.ns18-shell .page.ns18 .xkc-f-row input{display:block!important;width:100%!i
 :is(.xkc-ok,.xkc-err){margin-top:12px!important;padding:12px 14px!important;border:1px solid!important;border-radius:var(--bo-o)!important;font-size:13.5px!important;line-height:20px!important}.xkc-ok{background:var(--dat-nen)!important;border-color:var(--dat-vien)!important;color:var(--dat)!important}.xkc-err{background:var(--loi-nen)!important;border-color:var(--loi-vien)!important;color:var(--loi)!important}
 }
 @media (min-width:900px){@layer ns{.xkc-form{max-width:560px!important}.xkc-del-btn{width:auto!important}}}
+
+/* [v19.5] thẻ Có bản mới: gọn một hàng */
+@layer ns{#pwa-update-banner .pwa-sub{display:none!important}#pwa-update-banner .pwa-title{font-size:14.5px!important;line-height:20px!important}}
