@@ -13,72 +13,16 @@
 :is(#ns-pc,.page) .nsh-the .nsh-tabs.nsh-tabs{width:100%!important}:is(#ns-pc,.page) .nsh-the .nsh-tabs.nsh-tabs > .nsh-tab{flex:1 1 0!important;min-width:0!important;padding:0 10px!important}
 
 /* ───── 3. Ô LÙI/TỚI THÁNG, TUẦN: một khối liền như ô nhập ───── */
-.page.ns18 :is(.gc-header,.lc-tuan-nav,#lhd-content > .gcx-nav,#lhdql-content > .gcx-nav){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;height:46px!important;min-height:0!important;margin:0 0 var(--cach)!important;padding:0 4px!important;box-sizing:border-box!important;border:1px solid var(--vien-2)!important;border-radius:var(--bo-o)!important;background:var(--mat)!important;box-shadow:none!important}
-.page.ns18 :is(.gc-header,.lc-tuan-nav,.gcx-nav) .nsh-icon{width:36px!important;height:36px!important;border:0!important;border-radius:9px!important;background:transparent!important}
-.page.ns18 :is(.gc-header,.lc-tuan-nav,.gcx-nav) .nsh-icon:hover{background:var(--n-50)!important}
-.page.ns18 :is(.gc-header .thang-label,.lc-tuan-nav .lc-tuan-lbl){flex:1 1 0!important;min-width:0!important;margin:0!important;font-size:14.5px!important;line-height:20px!important;text-align:center!important;white-space:nowrap!important}
-#page-lichca .lc-tuan-nav .lc-tuan-lbl.lc-tuan-lbl{font-size:13.5px!important}
-.page.ns18 .gcx-nav > div{display:flex!important;align-items:baseline!important;justify-content:center!important;gap:8px!important;white-space:nowrap!important}
-.page.ns18 .gcx-nav > div > b{font-size:14.5px!important;line-height:20px!important}
+.page.ns18 .gc-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;height:46px!important;min-height:0!important;margin:0 0 var(--cach)!important;padding:0 4px!important;box-sizing:border-box!important;border:1px solid var(--vien-2)!important;border-radius:var(--bo-o)!important;background:var(--mat)!important;box-shadow:none!important}
+.page.ns18 .gc-header .nsh-icon{width:36px!important;height:36px!important;border:0!important;border-radius:9px!important;background:transparent!important}
+.page.ns18 .gc-header .nsh-icon:hover{background:var(--n-50)!important}
+.page.ns18 .gc-header .thang-label{flex:1 1 0!important;min-width:0!important;margin:0!important;font-size:14.5px!important;line-height:20px!important;text-align:center!important;white-space:nowrap!important}
 
 /* ───── 4. HÀNG CÔNG CỤ: các khối con của trang xếp ngang, khối nào cần cả hàng thì chiếm cả hàng ───── */
-:is(#page-giocong,#page-giocong-ql,#page-lichca-ql,#page-lichca,#page-duyetyc,#page-donnghi-acc).active{display:flex!important;flex-wrap:wrap!important;align-content:flex-start!important;align-items:flex-start!important;column-gap:var(--cach)!important}
-:is(#page-giocong,#page-giocong-ql,#page-lichca-ql,#page-lichca,#page-duyetyc,#page-donnghi-acc).active > *{flex:0 0 100%;min-width:0!important;order:9}
-:is(#page-giocong,#page-giocong-ql,#page-lichca-ql,#page-lichca,#page-duyetyc,#page-donnghi-acc).active > .cc-hero-page{order:0}
+:is(#page-giocong,#page-giocong-ql,#page-duyetyc,#page-donnghi-acc).active{display:flex!important;flex-wrap:wrap!important;align-content:flex-start!important;align-items:flex-start!important;column-gap:var(--cach)!important}
+:is(#page-giocong,#page-giocong-ql,#page-duyetyc,#page-donnghi-acc).active > *{flex:0 0 100%;min-width:0!important;order:9}
+:is(#page-giocong,#page-giocong-ql,#page-duyetyc,#page-donnghi-acc).active > .cc-hero-page{order:0}
 
-/* Giờ công cửa hàng: [Theo tháng|Khoảng ngày] [tháng] [tìm] */
-#page-giocong-ql > .gcql-mode-tabs{flex:0 0 auto!important;order:1!important}
-#page-giocong-ql > .gcql-mode-tabs > .nsh-tab{min-width:0!important}
-#page-giocong-ql > #gcql-nav-thang{flex:0 0 250px!important;order:2!important}
-#page-giocong-ql > :is(#gcql-nav-range,#gcql-filter-thang){display:none!important}
-#page-giocong-ql > #gcql-filter-range{flex:0 0 340px!important;order:2!important;margin:0 0 var(--cach)!important}
-#page-giocong-ql > .gcql-filter{flex:1 1 220px!important;order:3!important;margin:0 0 var(--cach)!important}
-#page-giocong-ql :is(.gcql-filter,#gcql-filter-range) .nsh-o{height:46px!important}
-/* Giờ công của tôi: [tháng] ........ [chú giải] */
-#page-giocong > .gc-header{flex:0 0 300px!important;order:1!important}
-#page-giocong > .gcx-chu-giai{flex:1 1 0!important;order:2!important;justify-content:flex-end!important;align-self:center!important;margin:0 0 var(--cach)!important}
-/* Lịch ca hệ thống: [Khu vực|Cửa hàng|Nhân sự] ... [tuần]; dưới số liệu: [tìm] [cập nhật lúc] */
-#page-lichca-ql > .lc-header{display:contents!important}
-#page-lichca-ql > .lcql-mode-tabs{flex:0 0 auto!important;order:1!important}
-#page-lichca-ql .lc-tuan-nav{flex:0 0 330px!important;order:2!important}
-#page-lichca-ql > .lcql-mode-stats{order:3!important}
-#page-lichca-ql > #lcql-search-wrap{flex:1 1 0!important;order:4!important;margin:0 0 var(--cach)!important}
-#page-lichca-ql .lc-meta{flex:0 0 auto!important;order:5!important;align-self:center!important;margin:0 0 var(--cach)!important}
-/* Lịch ca của tôi: trái là 7 ngày, phải là khung tuần + tiến độ + nút gửi */
-#page-lichca > .lcnv-subtabs{flex:0 0 auto!important;order:1!important}
-#page-lichca > #lt-lichca{flex:1 1 0!important;order:2!important;align-self:center!important;justify-content:flex-end!important;margin:0 0 var(--cach)!important}
-#page-lichca > #lcnv-sub-lich{display:grid!important;grid-template-columns:minmax(0,1fr) 332px!important;grid-template-rows:auto auto auto auto auto 1fr!important;column-gap:var(--cach-muc)!important;align-items:start!important}
-#page-lichca > #lcnv-sub-lich[style*="none"]:not(#_){display:none!important}
-#page-lichca > #lcnv-sub-lich > *{grid-column:2!important;min-width:0!important}
-#page-lichca > #lcnv-sub-lich > .lc-week{grid-column:1!important;grid-row:1/-1!important;margin:0!important}
-#page-lichca > #lcnv-sub-lich::before{content:"";grid-column:2;grid-row:1/5;align-self:stretch;border:1px solid var(--vien);border-radius:var(--bo-the);background:var(--mat);box-shadow:var(--bong)}
-#page-lichca > #lcnv-sub-lich > .lc-header{grid-row:1!important;margin:0!important;padding:16px 16px 0!important}
-#page-lichca .lc-header .lc-tuan-nav{margin:0!important}
-#page-lichca .lc-header .lc-meta{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:6px 10px!important;margin:12px 0 0!important}
-#page-lichca > #lcnv-sub-lich > .lc-progress{grid-row:2!important;margin:16px 16px 0!important}
-#page-lichca > #lcnv-sub-lich > .gcx-chu-giai{grid-row:3!important;margin:12px 16px 0!important;justify-content:center!important;gap:6px 14px!important}
-#page-lichca > #lcnv-sub-lich > .lc-footer{grid-row:4!important;display:block!important;margin:0!important;padding:16px!important}
-#page-lichca .lc-footer > .lc-btn-send.nsh-nut{width:100%!important;min-width:0!important}
-#page-lichca > #lcnv-sub-lich > #lc-xdl-banner{grid-row:5!important;margin:var(--cach) 0 0!important}
-/* Lịch hoạt động toàn hệ thống: [tuần] [tìm] [khu vực] [đã gửi / chưa gửi] */
-#lhdql-content{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
-#lhdql-content > *{flex:0 0 100%;min-width:0!important}
-#lhdql-content > .gcx-nav{flex:0 0 290px!important}
-#lhdql-content > .nsh-loc{flex:1 1 0!important;flex-wrap:nowrap!important}
-#lhdql-content > .nsh-loc > .full{flex:1 1 0!important;min-width:0!important}#lhdql-content > .nsh-loc > .gcx-kv{flex:0 1 210px!important}
-#lhdql-content > .nsh-loc > .nsh-o{height:46px!important}
-#lhdql-content > .gcx-dem{flex:0 0 auto!important;align-self:center!important;margin:0 0 var(--cach)!important}
-/* Cửa hàng đăng ký lịch: [tuần] ........ [đặt nhanh cả tuần]; 7 ngày; [tổng giờ] ........ [gửi] */
-#lhd-content{display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:var(--cach)!important}
-#lhd-content > *{flex:0 0 100%;min-width:0!important}
-#lhd-content > .gcx-nav{flex:0 0 290px!important}
-#lhd-content > .gcx-nhanh{flex:1 1 0!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;margin:0 0 var(--cach)!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-#lhd-content > .gcx-nhanh > .nsh-muc-ten{font-size:14px!important;font-weight:600!important;color:var(--chu-2)!important;white-space:nowrap!important}
-#lhd-content > .gcx-nhanh > .gcx-gio{flex:0 1 320px!important}#lhd-content > .gcx-nhanh .nsh-o{height:46px!important}#lhd-content > .gcx-nhanh > .nsh-nut{min-height:46px!important}
-#lhd-content > .gcx-tong{flex:1 1 0!important;justify-content:flex-start!important;margin:0!important}
-#lhd-content > #lhd-submit{flex:0 0 auto!important;width:auto!important;min-width:220px!important;margin:0!important}
-#lhd-content > .gcx-ghi-chu{margin-top:10px!important;text-align:left!important}
-#lhd-content > .gcx-tuan-cu{flex:0 0 calc(50% - var(--cach)/2)!important}
 /* Duyệt yêu cầu: [tab] ... [khoảng thời gian]; [trạng thái][sắp][tìm] ... [từ chối tất cả][duyệt tất cả] */
 #page-duyetyc > .nsh-tabs{flex:0 0 auto!important;order:1!important}
 #page-duyetyc > .nsh-tabs > .nsh-tab{min-width:0!important}
@@ -115,16 +59,6 @@
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]){flex:1 1 0!important;box-shadow:none!important;border-radius:var(--bo-o)!important;border-color:var(--vien-2)!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary{min-height:38px!important;padding:0 14px 0 6px!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic{width:28px!important;height:28px!important;border-radius:8px!important}:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic svg{width:16px!important;height:16px!important}
-/* Chia sẻ bán hàng: bộ câu hỏi xếp 2 cột, nhóm đang sửa chiếm cả hàng */
-#page-chiase-ql .csq-bo-th{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cach)!important;align-items:stretch!important}
-#page-chiase-ql .csq-bo-th > *{grid-column:1/-1;margin:0!important}
-#page-chiase-ql .csq-bo-th > .csq-bn:not(.mo){grid-column:auto!important}
-/* Nhân sự: [khu vực] ........ [cập nhật lúc][tải lại] cùng một hàng, trên các ô số */
-#ns-sub-nhansu{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
-#ns-sub-nhansu > *{flex:0 0 100%;min-width:0!important;order:1}
-#ns-sub-nhansu > #ns-kv-tabs{flex:1 1 0!important;order:2!important}
-#ns-sub-nhansu > .nsd-cap-nhat{flex:0 0 auto!important;order:3!important;margin:0 0 var(--cach)!important}
-#ns-sub-nhansu > :is(.nsd-so-luoi,.nsd-nv){order:4!important}
 /* Kiểm soát bổ sung: [tháng][làm mới] ........ [lọc trạng thái] */
 #bsk-root{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
 #bsk-root > *{flex:0 0 100%;min-width:0!important;order:3}
@@ -164,15 +98,5 @@
 #page-bandochidung .map-nearby-list{grid-template-columns:minmax(0,1fr)!important}
 #page-bandochidung .map-nearby-item.map-nearby-item{border-right:0!important;border-bottom:1px solid var(--vien)!important}#page-bandochidung .map-nearby-item.map-nearby-item:last-child{border-bottom:0!important}
 
-/* ───── 7. QUẢN TRỊ, ĐƠN HÀNG ───── */
-#dh-ql-body:has(> .dh-cd-warn){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cach)!important}
-#dh-ql-body:has(> .dh-cd-warn) > *{margin:0!important}
-#dh-ql-body > .dh-cd-warn{grid-column:1/-1!important;order:-2!important}#dh-ql-body > section:nth-of-type(1),#dh-ql-body > section:nth-of-type(3){order:-1!important}
-#dh-ql-body > section:nth-of-type(2){grid-column:1/-1!important;order:1!important}#dh-ql-body > section:nth-of-type(2) .dh-luoi2{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#dh-ql-body:has(> .dh-cd-warn) > .nsh-hang-nut{grid-column:1/-1!important;order:2!important}
-/* báo cáo đơn: số tiền là thẻ navy lớn bên phải, 6 số còn lại xếp 3 × 2 */
-#page-donhang-ql .nsh-so-luoi:has(> .dh-bc-tien){grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.35fr)!important}
-#page-donhang-ql .dh-bc-tien.dh-bc-tien{grid-column:4!important;grid-row:1/3!important;justify-content:flex-end!important;border:0!important;background:radial-gradient(90% 130% at 100% 0%,rgba(96,150,222,.5) 0%,transparent 62%),linear-gradient(135deg,#071330 0%,#12305A 100%)!important}
-#page-donhang-ql .dh-bc-tien > span{color:rgba(255,255,255,.8)!important}#page-donhang-ql .dh-bc-tien > b{color:#fff!important;font-size:27px!important;line-height:34px!important}
 }
 }

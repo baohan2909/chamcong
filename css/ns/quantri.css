@@ -422,3 +422,6 @@ body.ns18-shell .page.ns18 .pq-nhom-rename{grid-column:3/-1!important}.pq-nhom-h
 @media (min-width:900px){#xkc-root .qt-doi{display:grid!important;grid-template-columns:minmax(0,1fr) 380px!important;gap:16px!important;align-items:start!important}.qt-bang.xkc .nsq-dong{min-height:46px!important}.xkc-form{position:sticky!important;top:20px!important}}
 @media (max-width:899px){.xkc-o > .nsh-nut{width:100%!important}}
 }
+
+/* [v19.5] thẻ Có bản mới: gọn một hàng */
+@layer ns{#pwa-update-banner .pwa-sub{display:none!important}#pwa-update-banner .pwa-title{font-size:14.5px!important;line-height:20px!important}}
