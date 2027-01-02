@@ -23,13 +23,6 @@
 :is(#page-giocong,#page-giocong-ql,#page-duyetyc,#page-donnghi-acc).active > *{flex:0 0 100%;min-width:0!important;order:9}
 :is(#page-giocong,#page-giocong-ql,#page-duyetyc,#page-donnghi-acc).active > .cc-hero-page{order:0}
 
-/* TN / Tạm ứng / Hoa hồng quản lý: [kỳ][cấu hình] [đồng bộ] cùng hàng; mở phần đồng bộ thì nó chiếm cả hàng */
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body):has(> .tc-thanh){display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;column-gap:var(--cach)!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body):has(> .tc-thanh) > *{flex:0 0 100%;min-width:0!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-thanh{flex:0 0 auto!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]){flex:1 1 0!important;box-shadow:none!important;border-radius:var(--bo-o)!important;border-color:var(--vien-2)!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary{min-height:38px!important;padding:0 14px 0 6px!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic{width:28px!important;height:28px!important;border-radius:8px!important}:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic svg{width:16px!important;height:16px!important}
 
 /* ───── 6. BẢN ĐỒ: trái tìm + cửa hàng đang chọn, phải danh sách gần đây ───── */
 #page-bandochidung.active{display:grid!important;grid-template-columns:minmax(0,380px) minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important;column-gap:var(--cach-muc)!important;align-items:start!important}
