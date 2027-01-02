@@ -1642,36 +1642,35 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
     <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">ĐƠN NGHỈ PHÉP</div>
-      <div class="cc-hero-page-title" id="accdnp-ten">Tạo & xem đơn nghỉ</div>
-      <div class="cc-hero-page-sub" id="accdnp-mo">Quản lý nghỉ phép cá nhân</div>
+      <div class="cc-hero-page-title" id="accdnp-ten">Đơn nghỉ của tôi</div>
+      <div class="cc-hero-page-sub" id="accdnp-mo">Đơn đã gửi và kết quả duyệt</div>
     </div>
-    <div class="dyc-khoang nsh-chips">
-      <button type="button" class="ns-time-tab nsh-chip" data-accdnprange="thangnay" onclick="setACCDNPRange('thangnay')">Tháng này</button>
-      <button type="button" class="ns-time-tab nsh-chip" data-accdnprange="thangtruoc" onclick="setACCDNPRange('thangtruoc')">Tháng trước</button>
-      <button type="button" class="ns-time-tab nsh-chip" data-accdnprange="30ngay" onclick="setACCDNPRange('30ngay')">30 ngày</button>
-      <button type="button" class="ns-time-tab nsh-chip active" data-accdnprange="tatca" onclick="setACCDNPRange('tatca')">Tất cả</button>
-      <button type="button" class="ns-time-tab nsh-chip" data-accdnprange="tuy" onclick="setACCDNPRange('tuy')">Khoảng ngày</button>
-    </div>
-    <div class="dyc-tu-den" id="accdnp-daterange" style="display:none">
-      <input type="date" id="accdnp-tu" class="nsh-o" aria-label="Từ ngày" onchange="taiDonNghiACC()">
-      <span aria-hidden="true">–</span>
-      <input type="date" id="accdnp-den" class="nsh-o" aria-label="Đến ngày" onchange="taiDonNghiACC()">
-    </div>
-    <!-- Bộ lọc trạng thái + search (chỉ hiện cho QLNS) -->
-    <div id="accdnp-qlns-filter" style="display:none">
-      <div class="nsh-loc">
-        <select class="nsh-o dyc-loc-tt" id="accdnp-f-tt" aria-label="Trạng thái" onchange="taiDonNghiACC()">
-          <option value="" selected>Tất cả trạng thái</option>
-          <option value="Chờ duyệt">Chờ duyệt</option>
-          <option value="Đã duyệt">Đã duyệt</option>
-          <option value="Từ chối">Từ chối</option>
-        </select>
-        <input type="search" id="accdnp-f-search" class="nsh-o tim full"
-               placeholder="Tìm khu vực, cửa hàng, nhân viên..."
-               oninput="taiDonNghiACC()" autocomplete="off">
+    <!-- [v19.5] một hàng công cụ: tìm · trạng thái · thời gian · khu vực · số đơn (NV chỉ thấy ô thời gian) -->
+    <div class="nsq-cu">
+      <input type="search" id="accdnp-f-search" class="nsh-o tim" placeholder="Tìm tên, mã, cửa hàng" aria-label="Tìm nhân viên, cửa hàng, khu vực" oninput="timDonNghiACC()" autocomplete="off" hidden>
+      <select class="nsh-o" id="accdnp-f-tt" aria-label="Trạng thái" onchange="taiDonNghiACC()" hidden>
+        <option value="" selected>Mọi trạng thái</option>
+        <option value="Chờ duyệt">Chờ duyệt</option>
+        <option value="Đã duyệt">Đã duyệt</option>
+        <option value="Từ chối">Từ chối</option>
+      </select>
+      <select id="accdnp-khoang" class="nsh-o" aria-label="Thời gian" onchange="setACCDNPRange(this.value)">
+        <option value="tatca">Mọi ngày</option>
+        <option value="thangnay">Tháng này</option>
+        <option value="thangtruoc">Tháng trước</option>
+        <option value="30ngay">30 ngày</option>
+        <option value="tuy">Khoảng ngày…</option>
+      </select>
+      <div class="dyc-tu-den" id="accdnp-daterange" style="display:none">
+        <input type="date" id="accdnp-tu" class="nsh-o" aria-label="Từ ngày" onchange="taiDonNghiACC()">
+        <span aria-hidden="true">–</span>
+        <input type="date" id="accdnp-den" class="nsh-o" aria-label="Đến ngày" onchange="taiDonNghiACC()">
       </div>
+      <select class="nsh-o" id="accdnp-f-kv" aria-label="Khu vực" onchange="_renderACCDnp()" hidden></select>
+      <span class="nsq-dem" id="accdnp-dem"></span>
     </div>
     <div id="accdnp-list"><div class="nsh-trong">Đang tải đơn...</div></div>
+    <div class="nsq-loat" id="accdnp-loat" hidden></div>
   </div>
 
   <!-- PAGE: DUYỆT YÊU CẦU (QLNS/ADMIN) [v10 Yc #5] -->
@@ -1680,45 +1679,46 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
     <div class="cc-hero-page">
       <div class="cc-hero-page-label">DUYỆT YÊU CẦU</div>
       <div class="cc-hero-page-title">Duyệt đề nghị NV</div>
-      <div class="cc-hero-page-sub">Đổi lịch · bổ sung ca · cảnh báo</div>
+      <div class="cc-hero-page-sub">Nghỉ phép · đổi lịch · bổ sung ca · cảnh báo</div>
     </div>
     <!-- 2 tab loại yêu cầu -->
     <div class="nsh-tabs">
       <button type="button" class="nsh-tab active" id="yctab-donnghi" onclick="setYCTab('donnghi')">Đơn nghỉ phép<i id="yc-dn-badge" style="display:none"></i></button>
       <button type="button" class="nsh-tab" id="yctab-giaitrinh" onclick="setYCTab('giaitrinh')">Giải trình cảnh báo<i id="yc-gt-badge" style="display:none"></i></button>
     </div>
-    <div class="dyc-khoang nsh-chips">
-      <button type="button" class="ns-time-tab nsh-chip" data-ycrange="thangnay" onclick="setYCRange('thangnay')">Tháng này</button>
-      <button type="button" class="ns-time-tab nsh-chip" data-ycrange="thangtruoc" onclick="setYCRange('thangtruoc')">Tháng trước</button>
-      <button type="button" class="ns-time-tab nsh-chip" data-ycrange="30ngay" onclick="setYCRange('30ngay')">30 ngày</button>
-      <button type="button" class="ns-time-tab nsh-chip active" data-ycrange="tatca" onclick="setYCRange('tatca')">Tất cả</button>
-      <button type="button" class="ns-time-tab nsh-chip" data-ycrange="tuy" onclick="setYCRange('tuy')">Khoảng ngày</button>
-    </div>
-    <div class="dyc-tu-den" id="yc-daterange" style="display:none">
-      <input type="date" id="yc-tu" class="nsh-o" aria-label="Từ ngày" onchange="taiDuyetYC()">
-      <span aria-hidden="true">–</span>
-      <input type="date" id="yc-den" class="nsh-o" aria-label="Đến ngày" onchange="taiDuyetYC()">
-    </div>
-    <!-- [v12-FIX] Bộ lọc trạng thái -->
-    <div class="nsh-loc">
+    <!-- [v19.5] một hàng công cụ: tìm · trạng thái · thời gian · khu vực · loại · số kết quả · sắp xếp -->
+    <div class="nsq-cu">
+      <input type="search" id="yc-filter-q" class="nsh-o tim" placeholder="Tìm tên, mã, cửa hàng" aria-label="Tìm nhân viên, cửa hàng, khu vực" oninput="filterYCLocal()" autocomplete="off">
       <select id="yc-filter-tt" class="nsh-o" aria-label="Trạng thái" onchange="taiDuyetYC()">
         <option value="">Chờ duyệt</option>
         <option value="DA_DUYET">Đã duyệt</option>
         <option value="TU_CHOI">Đã từ chối</option>
-        <option value="TAT_CA">Tất cả</option>
+        <option value="TAT_CA">Mọi trạng thái</option>
       </select>
-      <select id="yc-filter-sort" class="nsh-o" onchange="setYCSort(this.value)" title="Sắp xếp theo ngày" aria-label="Sắp xếp theo ngày">
-        <option value="moi">Mới nhất trước</option>
-        <option value="cu">Cũ nhất trước</option>
+      <select id="yc-khoang" class="nsh-o" aria-label="Thời gian" onchange="setYCRange(this.value)">
+        <option value="tatca">Mọi ngày</option>
+        <option value="thangnay">Tháng này</option>
+        <option value="thangtruoc">Tháng trước</option>
+        <option value="30ngay">30 ngày</option>
+        <option value="tuy">Khoảng ngày…</option>
       </select>
-      <input type="text" id="yc-filter-q" class="nsh-o tim full" placeholder="Tìm NV..." oninput="filterYCLocal()" autocomplete="off">
+      <div class="dyc-tu-den" id="yc-daterange" style="display:none">
+        <input type="date" id="yc-tu" class="nsh-o" aria-label="Từ ngày" onchange="taiDuyetYC()">
+        <span aria-hidden="true">–</span>
+        <input type="date" id="yc-den" class="nsh-o" aria-label="Đến ngày" onchange="taiDuyetYC()">
+      </div>
+      <select id="yc-filter-kv" class="nsh-o" aria-label="Khu vực" onchange="filterYCLocal()" hidden></select>
+      <select id="yc-filter-loai" class="nsh-o" aria-label="Loại yêu cầu" onchange="filterYCLocal()" hidden></select>
+      <span class="nsq-dem" id="yc-dem"></span>
+      <button type="button" class="nsq-nut" id="yc-sap" onclick="setYCSort()" title="Đổi thứ tự ngày"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg><span>Mới nhất trước</span></button>
     </div>
-    <!-- [v10.85 Yc #1] Thanh hành động hàng loạt -->
+    <!-- [v10.85 Yc #1] Duyệt / từ chối đúng những yêu cầu đang hiện -->
     <div class="dyc-loat" id="yc-bulk-bar" style="display:none">
       <button type="button" class="nsh-nut nguy-phu" onclick="duyetTatCa('no')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Từ chối tất cả</span></button>
       <button type="button" class="nsh-nut" onclick="duyetTatCa('ok')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Duyệt tất cả (<span id="yc-bulk-count">0</span>)</span></button>
     </div>
     <div id="yc-content"><div class="nsh-trong">Đang tải...</div></div>
+    <div class="nsq-loat" id="yc-loat" hidden></div>
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════ -->

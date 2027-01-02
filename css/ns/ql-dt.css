@@ -56,11 +56,6 @@ body.ns18-shell .page.ns18.active{animation:none!important}
 }
 
 /* ───── 4. TỪNG MÀN ───── */
-/* Duyệt yêu cầu: khoảng ngày một hàng lướt ngang thay vì hai hàng */
-@media (max-width:899px){
-  #page-duyetyc .dyc-khoang,#page-donnghi-acc .dyc-khoang{display:flex!important;margin:0 calc(-1*var(--le)) var(--cach)!important;padding:1px var(--le)!important}
-  :is(#page-duyetyc,#page-donnghi-acc) .dyc-khoang > .nsh-chip{width:auto!important;padding:0 15px!important}
-}
 /* Danh sách nhân sự: giờ chấm gần nhất nằm dưới nhãn trạng thái, không đẩy tên cửa hàng xuống dòng */
 .nsn-phai{flex:none!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important}
 .nsn-phai > small{padding-right:11px!important;font-size:12.5px!important;line-height:16px!important;color:var(--chu-3)!important;font-variant-numeric:tabular-nums}
