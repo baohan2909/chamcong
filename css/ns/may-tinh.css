@@ -60,12 +60,6 @@
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]){flex:1 1 0!important;box-shadow:none!important;border-radius:var(--bo-o)!important;border-color:var(--vien-2)!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary{min-height:38px!important;padding:0 14px 0 6px!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic{width:28px!important;height:28px!important;border-radius:8px!important}:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic svg{width:16px!important;height:16px!important}
-/* Kiểm soát bổ sung: [tháng][làm mới] ........ [lọc trạng thái] */
-#bsk-root{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
-#bsk-root > *{flex:0 0 100%;min-width:0!important;order:3}
-#bsk-root > :is(.nsh-dau,.cc-hero-page){order:0!important}
-#bsk-root > .bsk-loc{flex:1 1 0!important;order:1!important}
-#bsk-root > #bsk-filter{flex:0 0 auto!important;order:2!important;margin:2px 0 var(--cach)!important;padding:0!important}
 /* Bàn giao ca: [tab] ........ [cửa hàng]; trái là các phần kiểm tra, phải là tiến độ + ghi chú + nút gửi (đi theo khi cuộn) */
 #page-bangiao > .bgn-khung{display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:var(--cach)!important}
 #page-bangiao > .bgn-khung > *{flex:0 0 100%;min-width:0!important;order:3}
