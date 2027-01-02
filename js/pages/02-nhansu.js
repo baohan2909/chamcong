@@ -17,13 +17,32 @@ function _nsdTrong(chu,ic){ return '<div class="nsh-trong">'+_nsdIc(ic||'lich')+
 function _nsdTai(el,chu){ if(el.dataset.co==='1') el.classList.add('nsd-dang-tai'); else el.innerHTML='<div class="nsh-trong">'+(chu||'Đang tải...')+'</div>'; }
 function _nsdXong(el){ el.classList.remove('nsd-dang-tai'); el.dataset.co='1'; }
 function nsdMoLoc(nut){ const mo=nut.closest('.nsd-loc').classList.toggle('mo'); nut.setAttribute('aria-expanded',mo?'true':'false'); }
-// Số ô lọc đang dùng trong phần thu gọn (điện thoại) — để không quên là đang lọc
+// Số ô lọc đang dùng trong phần thu gọn — để không quên là đang lọc
 function _nsdDemLoc(id){
   const the=document.getElementById(id); if(!the) return;
-  let n=0; the.querySelectorAll('.nsd-them .nsh-o').forEach(o=>{ if(o.value && o.id!=='lsd-sort') n++; });
+  let n=0; the.querySelectorAll(window.innerWidth<900?'.nsd-them,.nsd-them .nsh-o,.nsd-hang2 .nsh-o':'.nsd-hang2 .nsh-o').forEach(o=>{ if(o.value && o.id!=='lsd-sort') n++; });
   const i=the.querySelector('.nsd-nut-loc i'); if(i){ i.textContent=n; i.hidden=!n; }
 }
-function nsdDanhDauO(nut){ document.querySelectorAll('#nsd-o-loc > button').forEach(b=>b.classList.toggle('active',b===nut)); }
+// [v19.5] Trạng thái xác nhận của một lần chấm: mã máy → [chữ, màu]. KHÔNG bao giờ hiện mã máy (KHONG_HOP_LE…) ra màn.
+function nsXacNhan(x){
+  const u=String(x==null?'':x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/Đ/g,'D').replace(/[\s-]+/g,'_');
+  return {HOP_LE:['Hợp lệ','dat'],HOPLE:['Hợp lệ','dat'],OK:['Hợp lệ','dat'],DUYET:['Đã duyệt','dat'],DA_DUYET:['Đã duyệt','dat'],KHONG_HOP_LE:['Không hợp lệ','loi'],TU_CHOI:['Từ chối','loi'],KHONG_DUYET:['Từ chối','loi'],
+    CHO_DUYET:['Chờ duyệt','cho'],CHO_XAC_NHAN:['Chờ duyệt','cho'],CHUA_GIAI_TRINH:['Chờ duyệt','cho'],DA_GIAI_TRINH:['Chờ duyệt','cho'],'':['Chưa xác nhận','mo']}[u]||[_nsHoa(String(x).replace(/_/g,' ')),'mo'];
+}
+// [v19.5] Ô giờ trên máy tính: gõ 24 giờ (07:58), không phụ thuộc ngôn ngữ trình duyệt (trước: hiện 07:58 AM). Điện thoại giữ bộ cuộn giờ của máy.
+function nsdGio24(goc){
+  if(!window.matchMedia||!matchMedia('(min-width:900px) and (pointer:fine)').matches) return;
+  goc.querySelectorAll('input[type=time]').forEach(o=>{
+    o.type='text'; o.inputMode='numeric'; o.maxLength=5; o.placeholder='07:30'; o.autocomplete='off';
+    const sua=()=>{ const d=o.value.replace(/\D/g,''), m=/^\s*(\d{1,2})\D+(\d{1,2})\s*$/.exec(o.value); let g,p;
+      if(m){ g=+m[1]; p=+m[2]; } else if(d.length>2){ g=+d.slice(0,-2); p=+d.slice(-2); } else { g=d===''?NaN:+d; p=0; }
+      o.value=g<24&&p<60?pad(g)+':'+pad(p):(o._giuGio||''); o._giuGio=o.value; };
+    o._giuGio=o.value; o.addEventListener('blur',sua); o.addEventListener('keydown',e=>{ if(e.key==='Enter') sua(); }); o.addEventListener('focus',()=>o.select());
+  });
+}
+// Ngày của một nhóm: "Thứ bảy, 02/01/2027"
+function _nsdThu(ngay){ const d=new Date(String(ngay||'')+'T00:00:00'); return isNaN(d)?(ngay||''):['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][d.getDay()]+', '+_nsNgayVN(ngay); }
+function nsdDanhDauO(nut){ document.querySelectorAll('#nsd-o-loc > button').forEach(b=>b.classList.toggle('on',b===nut)); }
 // Hàng tab/chip dài hơn màn: mờ mép còn nội dung để biết là cuộn được
 function _nsdMep(el){ const d=el.scrollWidth-el.clientWidth;
   // lần đầu hiện: kéo mục đang chọn vào giữa tầm nhìn
@@ -61,6 +80,7 @@ function setNSSubTab(tab){
   // [v10.86] Panel Chuyển đổi mã
   const elCDMPanel = document.getElementById('ns-sub-chuyenma');
   if (elCDMPanel) elCDMPanel.style.display=tab==='chuyenma'?'':'none';
+  if(window.nsQuetThanhPhan) nsQuetThanhPhan(document.getElementById('ns-sub-'+tab));   // ô ngày hiện DD/MM/YYYY ngay
   const _tabOn=document.getElementById('nssub-'+tab);   // [v19] đưa tab đang chọn vào giữa hàng tab
   if(_tabOn) _nsdGiua(_tabOn);
   document.querySelectorAll('#ns-sub-'+tab+' .nsd-cuon > .active').forEach(_nsdGiua);
@@ -82,7 +102,7 @@ function _debLichSuCC(){
 function _ccIsHopLe(xn) {
   if (!xn) return false;
   const u = xn.toString().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return u === 'HOP_LE' || u === 'HOPLE' || u === 'OK';
+  return u === 'HOP_LE' || u === 'HOPLE' || u === 'OK' || u === 'DUYET' || u === 'DA_DUYET';   // [v19.5] quản lý đã duyệt = hợp lệ (trước: đếm nhầm vào Không hợp lệ)
 }
 // [v10.85] "Không hợp lệ" = MỌI thứ không phải Hợp lệ (null, enum khác đều gom vào)
 // Đảm bảo Tổng = Hợp lệ + Không hợp lệ (không thiếu dòng nào)
@@ -98,6 +118,8 @@ function _ccIsAuto(r) {
       || r.nguon === 'AUTO_CHUYEN_TC';
 }
 
+const _LSC_MAX = 50000, _LSC_TRANG = 1000;
+let _lsc = null;   // [v19.5] {khoa, all, tu, den} — kết quả tải gần nhất; đổi trạng thái / bấm ô số chỉ lọc lại tại máy
 async function taiLichSuCC(){
   const el = document.getElementById('lscc-list');
   if (!el) return;
@@ -112,9 +134,9 @@ async function taiLichSuCC(){
   let tu = document.getElementById('lscc-tu').value;
   let den = document.getElementById('lscc-den').value;
   const loai = document.getElementById('lscc-loai').value;
-  const xn = document.getElementById('lscc-xn').value; // '' | 'HL' | 'KHL'
-  const nv = document.getElementById('lscc-nv').value.trim();
-  const ch = document.getElementById('lscc-ch').value.trim();
+  const sach = s => s.trim().replace(/[,()%*\\]/g, ' ').trim();   // ký tự đặc biệt làm hỏng câu lọc của máy chủ
+  const nv = sach(document.getElementById('lscc-nv').value);
+  const ch = sach(document.getElementById('lscc-ch').value);
 
   if (!tu && !den) {
     const today = new Date();
@@ -125,13 +147,8 @@ async function taiLichSuCC(){
   }
 
   try {
-    // [v10.85] Fetch theo batch để vượt mặc định 1000 của Supabase
-    const PAGE = 1000;
-    const MAX = 50000;
-    let all = [];
-    let from = 0;
-    while (all.length < MAX) {
-      if (_mySeq !== _lscReqSeq) return;   // [v18.106] bị thay bởi lần tải mới → dừng sớm, khỏi tốn query
+    // [v10.85] Tải theo trang 1000 dòng. [v19.5] Sau trang đầu tải 3 trang một lượt; xếp thêm theo id để không trùng/sót dòng giữa hai trang.
+    const tai = async (from) => {
       let q = supa.from('cham_cong').select('id, ma_nv, ten_nv_snapshot, ma_ch, ten_ch_snapshot, loai, thoi_gian, ngay, xac_nhan, trang_thai_o, ghi_chu, device_info, nguon');
       if (tu) q = q.gte('ngay', tu);
       if (den) q = q.lte('ngay', den);
@@ -139,156 +156,100 @@ async function taiLichSuCC(){
       // [v10.85] Bỏ filter xac_nhan/nguon server-side để tránh lỗi enum casting → filter client-side
       if (nv) q = q.or(`ma_nv.ilike.%${nv}%,ten_nv_snapshot.ilike.%${nv}%`);
       if (ch) q = q.or(`ma_ch.ilike.%${ch}%,ten_ch_snapshot.ilike.%${ch}%`);
-      q = q.order('ngay', { ascending:false }).order('thoi_gian', { ascending:false }).range(from, from + PAGE - 1);
-      const { data, error } = await q;
+      const { data, error } = await q.order('ngay', { ascending:false }).order('thoi_gian', { ascending:false }).order('id').range(from, from + _LSC_TRANG - 1);
       if (error) throw error;
-      if (!data || !data.length) break;
-      all.push(...data);
-      if (data.length < PAGE) break;
-      from += PAGE;
-    }
-
-    // [v17.66] Ẩn dòng auto CHUYỂN TRƯỞNG CA khỏi lịch sử app (chỉ giữ trên Google Sheet)
-    all = all.filter(r => r.nguon !== 'AUTO_CHUYEN_TC');
-
-    // Client-side filter cho xac_nhan / nguon
-    let list = all;
-    if (xn === 'HL') list = all.filter(r => _ccIsHopLe(r.xac_nhan));
-    else if (xn === 'KHL') list = all.filter(r => _ccIsKhongHopLe(r.xac_nhan));
-    if (window._lscNguonFilter === 'AUTO') list = list.filter(_ccIsAuto);
-    else if (window._lscNguonFilter) list = list.filter(r => r.nguon === window._lscNguonFilter);
-
-    if (_mySeq !== _lscReqSeq) return;   // [v18.106] CHỐT: chỉ lần tải mới nhất mới được ghi kết quả (số liệu + danh sách)
-    // Stats luôn count trên `all` (full data theo ngày), không count trên list (đã filter xn/nguon)
-    document.getElementById('lscc-stat-tong').textContent = all.length + (all.length >= MAX ? '+' : '');
-    document.getElementById('lscc-stat-hl').textContent  = all.filter(r => _ccIsHopLe(r.xac_nhan)).length;
-    document.getElementById('lscc-stat-khl').textContent = all.filter(r => _ccIsKhongHopLe(r.xac_nhan)).length;
-    document.getElementById('lscc-stat-auto').textContent = all.filter(_ccIsAuto).length;
-    // [v18.250] TB/ngày theo khoảng ngày đang xem. Dữ liệu bị cắt ở MAX dòng → số tổng chưa đủ → không chia.
-    if (typeof nsDatTb === 'function') {
-      const _sn = (tu && den && all.length < MAX) ? nsSoNgayKy(tu, den) : 0;
-      const _v = (n) => _sn > 0 ? n : null;
-      nsDatTb(document.getElementById('lscc-stat-tong'), _v(all.length), _sn);
-      nsDatTb(document.getElementById('lscc-stat-hl'), _v(all.filter(r => _ccIsHopLe(r.xac_nhan)).length), _sn);
-      nsDatTb(document.getElementById('lscc-stat-khl'), _v(all.filter(r => _ccIsKhongHopLe(r.xac_nhan)).length), _sn);
-      nsDatTb(document.getElementById('lscc-stat-auto'), _v(all.filter(_ccIsAuto).length), _sn);
-    }
-
-    _nsdXong(el);
-    if (!list.length) {
-      el.innerHTML = _nsdTrong(all.length ? 'Không có dòng nào khớp bộ lọc' : 'Không có log nào trong khoảng thời gian này', 'dongHo');
-      if (typeof _lscUpdateActiveCard === 'function') _lscUpdateActiveCard();
-      return;
-    }
-    let warning = '';
-    if (all.length >= MAX) {
-      warning = '<div class="nsh-bao cho nsd-bao-trong">Đạt ngưỡng ' + MAX.toLocaleString() + ' dòng. Thu hẹp khoảng ngày để xem đầy đủ.</div>';
-    }
-
-    const nvMap = {};
-    (_lsdNVList || []).forEach(n => { nvMap[n.ma_nv] = n; });
-
-    // [v10.85] Build map đội sale từ list + sync window._doiSaleMap
-    const doiMap = _buildDoiSaleMap(all);
-    window._doiSaleMap = doiMap;
-
-    const loaiLabel = { VAO_CA:'Vào ca', RA_CA:'Ra ca', VAO_GIUA_CA:'Vào giữa ca', RA_GIUA_CA:'Ra giữa ca' };
-    // [#5] Tên đội SALE / cơ động của CHÍNH log này (per-log, KHÔNG gom theo NV-ngày)
-    // [v18.138] Dùng CHUNG _nhanDoiSaleLog (lấy nhãn MỚI NHẤT trong ghi_chu) — trước đây card Lịch sử
-    //   duyệt có bản sao riêng lấy nhãn ĐẦU nên vẫn hiện nhãn cũ (Cơ Động) dù đã sửa sang Đội SALE.
-    const _logSaleTeamName = (r) => (typeof _nhanDoiSaleLog === 'function') ? _nhanDoiSaleLog(r) : null;
-    // [v13.99] Item 1 lần chấm (gọn). allowLive=true CHỈ cho log mới nhất của HÔM NAY (#1/#2)
-    const _renderCCItem = (r, allowLive) => {
-      const gio = r.thoi_gian ? new Date(r.thoi_gian).toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}) : '--:--';
-      let xnBadge;
-      if (_ccIsHopLe(r.xac_nhan)) xnBadge = '<span class="nsh-nhan-tt dat">Hợp lệ</span>';
-      else {
-        const u = r.xac_nhan ? r.xac_nhan.toString().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
-        const extra = /KHONG_?HOP_?LE/.test(u) ? '' : `<span class="nsh-nhan-tt mo" title="Giá trị xac_nhan thật">${escHtml(r.xac_nhan || 'NULL')}</span>`;
-        xnBadge = `<span class="nsh-nhan-tt loi">Không hợp lệ</span>${extra}`;
-      }
-      const ttoBadge = !allowLive ? ''
-        : (r.trang_thai_o === 'DANG_LAM_VIEC' ? '<span class="nsh-nhan-tt">Đang làm việc</span>'
-          : (r.trang_thai_o === 'RA_GIUA_CA' ? '<span class="nsh-nhan-tt cho">Ra giữa ca</span>' : ''));
-      const autoTag = _ccIsAuto(r) ? ' <i class="nsd-the-nho">Tự động</i>' : '';
-      // [#5] Nhãn đội/cơ động theo CHÍNH log này — log thường tại CH chỉ hiện tên CH
-      const _teamName = _logSaleTeamName(r);
-      let tenCH;
-      if (/đội\s*sale/i.test(r.ten_ch_snapshot || '')) {
-        tenCH = `<span class="nsd-doi">${escHtml(r.ten_ch_snapshot || '')}</span>`;
-      } else if (_teamName && r.ten_ch_snapshot) {
-        tenCH = `<span class="nsd-doi">${escHtml(_teamName)}</span> - ${escHtml(r.ten_ch_snapshot)}`;
-      } else {
-        tenCH = escHtml(r.ten_ch_snapshot || '');
-      }
-      return `
-        <div class="nsd-muc">
-          <div class="nsd-muc-dau">
-            <div class="nsd-muc-chu"><div class="nsd-muc-ten"><b>${loaiLabel[r.loai] || r.loai} ${gio}</b>${autoTag} · ${tenCH}</div></div>
-            <div class="nsd-muc-tt">${xnBadge}${ttoBadge}</div>
-          </div>
-          ${r.ghi_chu ? `<div class="nsd-muc-nd">${escHtml(r.ghi_chu)}</div>` : ''}
-        </div>`;
+      return data || [];
     };
-
-    // [v13.99] Gộp lịch sử chấm công theo NV + ngày (1 dòng/nhóm, xổ ra xem từng lần chấm)
-    const _ccOrder = []; const _ccMap = {};
-    list.forEach(r => {
-      const k = (r.ma_nv || '?') + '|' + (r.ngay || '?');
-      if (!_ccMap[k]) { _ccMap[k] = []; _ccOrder.push(k); }
-      _ccMap[k].push(r);
-    });
-    const _isAdminCC = SESSION && (SESSION.vaiTro === 'QLNS' || SESSION.vaiTro === 'ADMIN');
-    const _todayStr = _toDateStr(new Date()); // [#1/#2] ngày hôm nay để giới hạn "đang làm việc"
-
-    el.innerHTML = warning + _ccOrder.map(k => {
-      const items = _ccMap[k];
-      const r0 = items[0];
-      const maNV = r0.ma_nv || '';
-      const tenNV = r0.ten_nv_snapshot || maNV;
-      const ngay = r0.ngay || '';
-      const ngayFmt = ngay ? ngay.split('-').reverse().join('/') : '';
-      const total = items.length;
-      const nKHL = items.filter(r => !_ccIsHopLe(r.xac_nhan)).length;
-      const loaiCount = {};
-      items.forEach(r => { const l = loaiLabel[r.loai] || r.loai || '—'; loaiCount[l] = (loaiCount[l] || 0) + 1; });
-      const chips = Object.keys(loaiCount).map(l =>
-        `<span class="nsd-chip-loai">${escHtml(l)}${loaiCount[l] > 1 ? ' ×' + loaiCount[l] : ''}</span>`).join('');
-      const gBadge = nKHL > 0
-        ? `<span class="nsh-nhan-tt loi">${nKHL} không hợp lệ</span>`
-        : `<span class="nsh-nhan-tt dat">Hợp lệ</span>`;
-      const nv2 = nvMap[maNV];
-      const avatarUrl = nv2 && nv2.avatar ? nv2.avatar : '';
-      const initial = (tenNV || maNV || '?').trim().charAt(0).toUpperCase();
-      const avatarHtml = (avatarUrl && !(window._avatarHong && window._avatarHong.has(avatarUrl)))
-        ? `<img src="${escHtml(avatarUrl)}" alt="" onerror="_avHong(this)"><div style="display:none">${escHtml(initial)}</div>`
-        : `<div>${escHtml(initial)}</div>`;
-      const gid = 'lscg_' + k.replace(/[^a-zA-Z0-9]/g, '_');
-      const gAction = _isAdminCC
-        ? `<div class="nsd-nhom-nut"><button type="button" class="nsh-nut nho phu" onclick="event.stopPropagation();adm2OpenSuaLog('${maNV}','${ngay}','')">${_nsdIc('but')}Sửa lịch ngày này</button></div>`
-        : '';
-      return `
-      <div class="nsd-nhom" id="${gid}_wrap">
-        <div class="nsd-nhom-dau" role="button" tabindex="0" aria-expanded="false" onclick="_lsdToggleGroup('${gid}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();_lsdToggleGroup('${gid}')}">
-          <div class="nsd-av">${avatarHtml}</div><div class="nsd-nhom-chu">
-            <div class="nsd-nhom-ten">${escHtml(tenNV)} <span>${escHtml(maNV)}</span></div>
-            <div class="nsd-nhom-phu">${ngayFmt} · ${total} lần chấm</div>
-          </div>
-          <div class="nsd-nhom-loai">${chips}</div>
-          ${gBadge}
-          <svg class="nsh-mui nsd-mui" id="${gid}_caret" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_NSD_IC.xuong}</svg>
-        </div>
-        ${gAction}
-        <div class="nsd-nhom-than" id="${gid}_body" style="display:none">
-          ${items.map((r, _i) => _renderCCItem(r, _i === 0 && ngay === _todayStr)).join('')}
-        </div>
-      </div>`;
-    }).join('');
-    if (typeof _lscUpdateActiveCard === 'function') _lscUpdateActiveCard();
+    let all = await tai(0), het = all.length < _LSC_TRANG;
+    while (!het && all.length < _LSC_MAX) {
+      if (_mySeq !== _lscReqSeq) return;   // [v18.106] bị thay bởi lần tải mới → dừng sớm, khỏi tốn query
+      const from = all.length, ds = await Promise.all([0, 1, 2].map(i => tai(from + i * _LSC_TRANG)));
+      for (const d of ds) { all.push(...d); if (d.length < _LSC_TRANG) { het = true; break; } }
+    }
+    if (_mySeq !== _lscReqSeq) return;   // [v18.106] CHỐT: chỉ lần tải mới nhất mới được ghi kết quả (số liệu + danh sách)
+    _lsc = { all, tu, den, du: het };
+    _nsdXong(el); _lscVe();
   } catch (e) {
     if (_mySeq !== _lscReqSeq) return;   // [v18.106] lỗi của lần tải cũ → không ghi đè kết quả mới
-    _nsdXong(el); el.innerHTML = nsLoiHtml(e.message, 'taiLichSuCC()');
+    _nsdXong(el); _nsVeDS(el, nsLoiHtml(e.message, 'taiLichSuCC()'));
   }
+}
+
+const _LSC_LOAI = { VAO_CA:'Vào ca', RA_GIUA_CA:'Ra giữa ca', VAO_GIUA_CA:'Vào giữa ca', RA_CA:'Ra ca' };
+const _lscGio = r => r.thoi_gian ? nsGioNhapVN(r.thoi_gian).slice(11, 16) : '--:--';
+// Tên đội SALE / cơ động theo CHÍNH log này (per-log, KHÔNG gom theo NV-ngày) — [v18.138] dùng chung _nhanDoiSaleLog
+const _lscTenCH = r => _fmtChPerLog(r.ten_ch_snapshot, _nhanDoiSaleLog(r));
+// Vẽ số liệu + bảng từ dữ liệu đã tải (không gọi máy chủ)
+function _lscVe(){
+  const el = document.getElementById('lscc-list'); if (!el || !_lsc) return;
+  // [v17.66] Ẩn dòng auto CHUYỂN TRƯỞNG CA khỏi lịch sử app (chỉ giữ trên Google Sheet)
+  const all = _lsc.all.filter(r => r.nguon !== 'AUTO_CHUYEN_TC');
+  const xn = document.getElementById('lscc-xn').value; // '' | 'HL' | 'KHL'
+  let list = xn === 'HL' ? all.filter(r => _ccIsHopLe(r.xac_nhan)) : xn === 'KHL' ? all.filter(r => _ccIsKhongHopLe(r.xac_nhan)) : all;
+  if (window._lscNguonFilter === 'AUTO') list = list.filter(_ccIsAuto);
+  else if (window._lscNguonFilter) list = list.filter(r => r.nguon === window._lscNguonFilter);
+
+  // Số liệu đếm trên `all` (đủ dữ liệu theo ngày), kèm TB/ngày. Dữ liệu bị cắt ở MAX dòng → không chia.
+  const sn = (_lsc.tu && _lsc.den && _lsc.du) ? nsSoNgayKy(_lsc.tu, _lsc.den) : 0;
+  const hl = all.filter(r => _ccIsHopLe(r.xac_nhan)).length;
+  [['tong', all.length], ['hl', hl], ['khl', all.length - hl], ['auto', all.filter(_ccIsAuto).length]].forEach(([k, n]) => {
+    const e = document.getElementById('lscc-stat-' + k); e.textContent = n.toLocaleString('vi-VN') + (k === 'tong' && !_lsc.du ? '+' : ''); nsDatTb(e, sn > 0 ? n : null, sn);
+  });
+  _lscUpdateActiveCard(); _nsdDemLoc('lscc-loc');
+  window._doiSaleMap = _buildDoiSaleMap(all);   // [v10.85] map đội sale cho các màn dùng chung
+
+  if (!list.length) { _nsVeDS(el, _nsdTrong(all.length ? 'Không có dòng nào khớp bộ lọc' : 'Không có lần chấm công nào trong khoảng ngày này', 'dongHo')); return; }
+
+  // [v13.99] Gộp theo NV + ngày: mỗi người mỗi ngày một dòng, mỗi loại chấm một cột giờ
+  const nhom = [], map = {}, soNgay = {};
+  list.forEach(r => {
+    const k = (r.ma_nv || '?') + '|' + (r.ngay || '?');
+    if (!map[k]) { map[k] = { k, maNV: r.ma_nv || '', ten: r.ten_nv_snapshot || r.ma_nv || '', ngay: r.ngay || '', items: [] }; nhom.push(map[k]); soNgay[r.ngay || ''] = (soNgay[r.ngay || ''] || 0) + 1; }
+    map[k].items.push(r);
+  });
+  const isQL = SESSION && (SESSION.vaiTro === 'QLNS' || SESSION.vaiTro === 'ADMIN'), homNay = nsHomNayVN();
+  const avatar = {}; (_lsdNVList || []).forEach(n => { if (n.avatar) avatar[n.ma_nv] = n.avatar; });
+  const dau = '<div class="nsq-dau"><span>Nhân viên</span><span>Cửa hàng</span>' + ['Vào ca', 'Ra giữa', 'Vào giữa', 'Ra ca'].map(t => '<span class="giua">' + t + '</span>').join('') + '<span class="giua">Trạng thái</span><span></span></div>'
+    + (_lsc.du ? '' : '<div class="nsq-nhom nsd-canh">Chỉ hiện ' + _LSC_MAX.toLocaleString('vi-VN') + ' lần chấm mới nhất. Thu hẹp khoảng ngày để xem đủ.</div>');
+  nsVeLo(el, nhom, (g, i, truoc) => {
+    const ngayMoi = !truoc || truoc.ngay !== g.ngay ? `<div class="nsq-nhom">${_nsdThu(g.ngay)}<span>${soNgay[g.ngay].toLocaleString('vi-VN')} người</span></div>` : '';
+    const sai = g.items.filter(r => !_ccIsHopLe(r.xac_nhan)).length, gid = 'lscg_' + g.k.replace(/[^a-zA-Z0-9]/g, '_');
+    const chs = [...new Set(g.items.map(_lscTenCH).filter(Boolean))];
+    const o = Object.keys(_LSC_LOAI).map(l => `<div class="nsd-o-gio giua" data-l="${_LSC_LOAI[l].replace('giữa ca', 'giữa')}">${g.items.filter(r => r.loai === l).reverse().map(r => `<b class="${_ccIsHopLe(r.xac_nhan) ? '' : 'loi'}" title="${escHtml(nsXacNhan(r.xac_nhan)[0])}">${_lscGio(r)}</b>${_ccIsAuto(r) ? '<small>tự đóng</small>' : ''}`).join('') || '<i>–</i>'}</div>`).join('');
+    const than = () => g.items.slice().reverse().map((r, j, ds) => _lscMuc(r, j === ds.length - 1 && g.ngay === homNay)).join('');
+    return ngayMoi + _nsdHang(gid, than, `<div class="nsq-nguoi">${_renderAvatar(g.maNV, g.ten, 34, avatar[g.maNV])}<div class="nsq-ten"><b>${escHtml(g.ten)}</b><span>${escHtml(g.maNV)}</span></div></div>
+      <div class="nsd-c-ch">${chs.join('<br>') || '–'}</div>${o}
+      <div class="nsd-c-tt giua"><span class="nsh-nhan-tt ${sai ? 'loi' : 'dat'}">${sai ? sai + ' không hợp lệ' : 'Hợp lệ'}</span></div>`,
+      isQL ? `<button type="button" class="nsq-nut hinh" title="Sửa lịch ngày này" aria-label="Sửa lịch ngày này" onclick="event.stopPropagation();adm2OpenSuaLog('${escHtml(g.maNV)}','${g.ngay}','')">${_nsdIc('but')}</button>` : '');
+  }, { dau, khoa: [_lsc.tu, _lsc.den, xn, window._lscNguonFilter || ''].join('|'), dv: 'dòng' });
+}
+// Một lần chấm trong phần mở rộng. conLam = lần chấm mới nhất của HÔM NAY (#1/#2) → hiện thêm "Đang làm việc"
+function _lscMuc(r, conLam){
+  const x = nsXacNhan(r.xac_nhan), tt = !conLam ? '' : r.trang_thai_o === 'DANG_LAM_VIEC' ? '<span class="nsh-nhan-tt">Đang làm việc</span>' : r.trang_thai_o === 'RA_GIUA_CA' ? '<span class="nsh-nhan-tt cho">Ra giữa ca</span>' : '';
+  return `<div class="nsd-muc"><div class="nsd-muc-ten"><b>${_lscGio(r)}</b> ${escHtml(_LSC_LOAI[r.loai] || _nsHoa(String(r.loai || '').replace(/_/g, ' ')))}${_ccIsAuto(r) ? '<i class="nsn-nho">Tự động</i>' : ''}</div><div class="nsd-muc-nd">${_lscTenCH(r)}${r.ghi_chu ? '<p>' + escHtml(r.ghi_chu) + '</p>' : ''}</div><div class="nsd-muc-tt"><span class="nsh-nhan-tt ${x[1]}">${escHtml(x[0])}</span>${tt}</div></div>`;
+}
+// Sửa xong lịch của một người một ngày → chỉ tải lại đúng người + ngày đó rồi thay vào bảng (không tải lại cả khoảng)
+async function _lscCapNhat(maNV, ngay){
+  if (!_lsc || !maNV || !ngay) { taiLichSuCC(); return; }
+  const lan = _lscReqSeq;
+  try {
+    const { data, error } = await supa.from('cham_cong').select('id, ma_nv, ten_nv_snapshot, ma_ch, ten_ch_snapshot, loai, thoi_gian, ngay, xac_nhan, trang_thai_o, ghi_chu, device_info, nguon').eq('ma_nv', maNV).eq('ngay', ngay);
+    if (error) throw error;
+    if (lan !== _lscReqSeq || !_lsc) return;
+    const loai = document.getElementById('lscc-loai').value;
+    const trong = (!_lsc.tu || ngay >= _lsc.tu) && (!_lsc.den || ngay <= _lsc.den);
+    _lsc.all = _lsc.all.filter(r => !(r.ma_nv === maNV && r.ngay === ngay)).concat(trong ? (data || []).filter(r => !loai || r.loai === loai) : [])
+      .sort((a, b) => String(b.ngay).localeCompare(String(a.ngay)) || String(b.thoi_gian).localeCompare(String(a.thoi_gian)));
+    _lscVe();
+  } catch (e) { taiLichSuCC(); }
+}
+
+// ─── [v19.5] DÒNG MỞ RỘNG ĐƯỢC của hai bảng lịch sử: phần chi tiết chỉ dựng khi bấm mở ───
+const _nsdThan = {}, _nsdMoSan = new Set();
+function _nsdHang(gid, than, cot, nut){
+  _nsdThan[gid] = than; const mo = _nsdMoSan.has(gid);
+  return `<div class="nsq-dong nsd-hang${mo ? ' mo' : ''}" id="${gid}_wrap" role="button" tabindex="0" aria-expanded="${mo}" onclick="_lsdToggleGroup('${gid}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();_lsdToggleGroup('${gid}')}">${cot}
+      <div class="nsq-viec">${nut || ''}<svg class="nsh-mui nsd-mui" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_NSD_IC.xuong}</svg></div></div>${mo ? `<div class="nsd-than" id="${gid}_body">${than()}</div>` : ''}`;
 }
 
 function lscResetFilter(){
@@ -309,15 +270,15 @@ function lscResetFilter(){
 function lscFilterByXN(xn) {
   document.getElementById('lscc-xn').value = xn;
   window._lscNguonFilter = '';
-  taiLichSuCC();
-  _lscUpdateActiveCard();
+  _lscLocLai();
 }
 function lscFilterByNguon(nguon) {
   document.getElementById('lscc-xn').value = '';
   window._lscNguonFilter = nguon;
-  taiLichSuCC();
-  _lscUpdateActiveCard();
+  _lscLocLai();
 }
+// [v19.5] Đã có dữ liệu thì lọc tại máy, không tải lại cả khoảng ngày
+function _lscLocLai(){ if (_lsc && !document.getElementById('lscc-list').classList.contains('nsd-dang-tai')) _lscVe(); else taiLichSuCC(); }
 function _lscUpdateActiveCard() {
   const xn = document.getElementById('lscc-xn').value;
   const nguon = window._lscNguonFilter || '';
@@ -329,10 +290,17 @@ function _lscUpdateActiveCard() {
   };
   Object.keys(map).forEach(k => {
     const card = document.getElementById('lscc-card-' + k);
-    if (card) card.classList.toggle('active', map[k]);
+    if (card) card.classList.toggle('on', map[k]);
   });
 }
 
+// [v19.5] Đóng hộp Sửa lịch sau khi có thay đổi → làm mới đúng màn đang đứng (trước: danh sách phía sau vẫn số cũ)
+function nsdSauSuaLich(maNV, ngay){
+  if (currentPage !== 'nhansu') return;
+  if (_nsSubTab === 'lichsu') taiLichSuDuyet();
+  else if (_nsSubTab === 'lichsucc') _lscCapNhat(maNV, ngay);
+  else if (_nsSubTab === 'nhansu') { taiNhanSu(true); _nsNganTai(); }
+}
 function lscThemCa(){
   // [v10.85.1] Mở modal có autocomplete (không dùng prompt)
   openAdminThemLog({ maNV: '', ngay: _toDateStr(new Date()), mode: 'add_full' });
@@ -370,9 +338,9 @@ async function openAdminThemLog(opts) {
   // Set context label
   const ctxEl = document.getElementById('atl-context');
   if (opts.mode === 'add_log') {
-    ctxEl.textContent = `Đang thêm log cho NV này, ngày này (mod sửa lịch). Chỉ chọn giờ + loại + CH.`;
+    ctxEl.textContent = 'Thêm lần chấm còn thiếu cho đúng nhân viên và ngày đang sửa.';
   } else {
-    ctxEl.textContent = `Thêm ca thủ công cho 1 NV (admin tổng kiểm).`;
+    ctxEl.textContent = 'Thêm một lần chấm công thủ công cho nhân viên.';
   }
 
   // Set NV
@@ -400,7 +368,11 @@ async function openAdminThemLog(opts) {
   document.getElementById('atl-lydo').value = opts.mode === 'add_log' ? 'Bổ sung log thiếu' : 'Thêm ca thủ công';
   document.getElementById('atl-err').style.display = 'none';
 
-  document.getElementById('admin-themlog-modal').style.display = 'flex';
+  document.getElementById('atl-chthuc-wrap').style.display = 'none';   // [v19.5] lần mở trước chọn Đội SALE thì ô "đang hỗ trợ" còn sót lại
+  document.getElementById('atl-chthuc-inp').value = ''; document.getElementById('atl-chthuc').value = '';
+  const _hop = document.getElementById('admin-themlog-modal');
+  _hop.style.display = 'flex'; nsdGio24(_hop);
+  if (window.nsQuetThanhPhan) nsQuetThanhPhan(_hop);   // ô ngày hiện DD/MM/YYYY ngay khi mở
 }
 
 function dongAdminThemLog() {
@@ -567,7 +539,8 @@ async function atlConfirm() {
     adm2Toast('✓ Đã thêm log chấm công', 'success');
     dongAdminThemLog();
     if (_atlState.onSuccess) _atlState.onSuccess();
-    if (_nsSubTab === 'lichsucc') taiLichSuCC();
+    if (_nsSubTab === 'lichsucc' && currentPage === 'nhansu') _lscCapNhat(maNV, ngay);
+    else if (_nsNgan && _nsNgan.ma === maNV) _nsNganTai();
   } catch (e) {
     errEl.textContent = e.message || 'Lỗi';
     errEl.style.display = 'block';
@@ -582,22 +555,24 @@ function _debLichSuDuyet(){
 }
 
 // [v10.85 YC#4] Click card stats để filter theo trạng thái
-function lsdFilterByStatus(status){
-  const sel = document.getElementById('lsd-trangthai');
+function lsdFilterByStatus(status, giuLoai){
+  const sel = document.getElementById('lsd-trangthai'), selLoai = document.getElementById('lsd-loaicb');
   if (sel) sel.value = status;
-  // Reset bộ lọc loại CB nếu đang lọc theo loại
-  const selLoai = document.getElementById('lsd-loaicb');
-  if (selLoai) selLoai.value = '';
+  const loaiCu = selLoai ? selLoai.value : '';
+  if (selLoai && !giuLoai) selLoai.value = '';   // bấm ô số: bỏ lọc loại
+  // [v19.5] đã có đủ dữ liệu của bộ lọc này → lọc tại máy, các ô số giữ nguyên (trước: bấm một ô thì các ô khác về 0)
+  if (_lsd && _lsd.du && loaiCu !== 'THIẾU CA') { _lsdVe(); return; }
   taiLichSuDuyet();
 }
 
-// [v10.85] Click thẻ "Bổ sung ca" → filter theo loaiCB
+// [v10.85] Bấm ô "Bổ sung ca" → lọc theo loaiCB
 function lsdFilterByLoai(loai){
-  const sel = document.getElementById('lsd-loaicb');
+  const sel = document.getElementById('lsd-loaicb'), loaiCu = sel ? sel.value : '';
   if (sel) sel.value = loai;
   // Reset trạng thái
   const selTT = document.getElementById('lsd-trangthai');
   if (selTT) selTT.value = '';
+  if (_lsd && _lsd.du && loaiCu !== 'THIẾU CA') { _lsdVe(); return; }
   taiLichSuDuyet();
 }
 
@@ -613,28 +588,27 @@ function _lsdUpdateActiveStat(currentStatus){
   };
   Object.values(ids).forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.classList.remove('active');
+    if (el) el.classList.remove('on');
   });
   const bsEl = document.getElementById('lsd-stat-card-bosung');
-  if (bsEl) bsEl.classList.remove('active');
+  if (bsEl) bsEl.classList.remove('on');
   if (isBoSung) {
-    if (bsEl) bsEl.classList.add('active');
+    if (bsEl) bsEl.classList.add('on');
   } else {
     const activeId = ids[currentStatus || ''];
     const activeEl = document.getElementById(activeId);
-    if (activeEl) activeEl.classList.add('active');
+    if (activeEl) activeEl.classList.add('on');
   }
 }
 
-// [v13.98] Xổ/thu nhóm cảnh báo (gộp theo NV+ngày)
+// [v13.98] Xổ/thu một dòng (gộp theo NV+ngày). [v19.5] chi tiết chỉ dựng khi mở
 function _lsdToggleGroup(gid){
-  const body = document.getElementById(gid + '_body');
-  const caret = document.getElementById(gid + '_caret');
-  if (!body) return;
-  const open = body.style.display !== 'none';
-  body.style.display = open ? 'none' : '';
-  if (caret) caret.style.transform = open ? '' : 'rotate(180deg)';
-  const wrap = document.getElementById(gid + '_wrap'); if (wrap) { wrap.classList.toggle('mo', !open); const h = wrap.firstElementChild; if (h) h.setAttribute('aria-expanded', open ? 'false' : 'true'); }
+  const h = document.getElementById(gid + '_wrap'), b = document.getElementById(gid + '_body');
+  if (!h) return;
+  const mo = !b;
+  if (b) { b.remove(); _nsdMoSan.delete(gid); }
+  else if (_nsdThan[gid]) { _nsdMoSan.add(gid); h.insertAdjacentHTML('afterend', `<div class="nsd-than" id="${gid}_body">${_nsdThan[gid]()}</div>`); }
+  h.classList.toggle('mo', mo); h.setAttribute('aria-expanded', mo ? 'true' : 'false');
 }
 
 // [v13.98] Duyệt cả nhóm (mọi cảnh báo chờ duyệt của 1 NV trong 1 ngày)
@@ -679,7 +653,7 @@ async function adm2DuyetNhom(maNV, ngay){
 // [#5 · 18/07] "Thiếu ca" = QUÊN RA CA (NV chưa bấm ra, hệ thống chưa ghi nhận ra ca).
 //   Nguồn: gio_cong_ngay_ch có ly_do_khong_hop_le='THIEU_RA' — KHÁC canh_bao (không có gì để duyệt),
 //   nên render danh sách riêng, chỉ đọc. RPC fn_get_thieu_ra_ca (SECURITY DEFINER + grant anon).
-async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
+async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl, lan){
   try {
     // Thiếu ra ca chỉ tính tới hôm qua (hôm nay ca chưa kết thúc)
     const _hqua = nsNgayVN(Date.now() - 86400000);
@@ -688,49 +662,40 @@ async function _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl){
       p_tu_ngay: tu, p_den_ngay: denCap, p_ma_nv: maNV || null, p_ma_ch: maCH || null, p_limit: 5000
     });
     if (error) throw error;
-    const list = Array.isArray(data) ? data : [];
-    window._lsdCachedList = list;
-    // Stats: chỉ tổng có nghĩa; các ô duyệt/từ chối/chờ = 0 (không áp dụng cho quên ra ca)
-    const setTxt = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
-    setTxt('lsd-stat-tong', list.length);
-    setTxt('lsd-stat-duyet', 0); setTxt('lsd-stat-tuchoi', 0); setTxt('lsd-stat-chodet', 0);
-    if (typeof nsDatTb === 'function') {   // [v18.250] chỉ ô Tổng có TB/ngày ở chế độ thiếu ra ca
-      nsDatTb(document.getElementById('lsd-stat-tong'), list.length, nsSoNgayKy(tu, denCap));
-      ['lsd-stat-bosung','lsd-stat-duyet','lsd-stat-tuchoi'].forEach(id => nsDatTb(document.getElementById(id), null));
-    }
+    if (lan !== _lsdLan) return;
+    const list = (Array.isArray(data) ? data : []).slice().sort((a, b) => String(b.ngay || '').localeCompare(String(a.ngay || '')));
+    _lsd = null; window._lsdCachedList = list;
+    // Chỉ ô Tất cả có nghĩa; quên ra ca không có duyệt / từ chối / chờ
+    const _sn = nsSoNgayKy(tu, denCap), _dat = (id, v, tb) => { const e = document.getElementById(id); if (e) { e.textContent = v; nsDatTb(e, tb ? list.length : null, _sn); } };
+    _dat('lsd-stat-tong', list.length.toLocaleString('vi-VN'), true);
+    ['lsd-stat-duyet', 'lsd-stat-tuchoi', 'lsd-stat-chodet', 'lsd-stat-bosung'].forEach(id => _dat(id, '–'));
+    _lsdUpdateActiveStat('');
     const badge = document.getElementById('lsd-badge'); if (badge) badge.style.display='none';
-
-    if (!list.length) {
-      listEl.innerHTML = _nsdTrong('Không có ca nào quên ra trong khoảng này', 'dongHo');
-      return;
-    }
-    const isAdmin = SESSION && (SESSION.vaiTro==='QLNS' || SESSION.vaiTro==='ADMIN');
-    listEl.innerHTML = list.map(r => {
-      const p = (r.ngay||'').split('-');
-      const ngayFmt = p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : (r.ngay||'');
-      const suaBtn = isAdmin
-        ? `<div class="nsd-nhom-nut"><button type="button" class="nsh-nut nho phu" onclick="adm2OpenSuaLog('${escHtml(r.ma_nv||'')}','${escHtml(r.ngay||'')}','')">${_nsdIc('but')}Sửa lịch (thêm giờ ra)</button></div>`
-        : '';
-      return `<div class="nsd-nhom">
-        <div class="nsd-nhom-dau tinh">
-          <div class="nsd-nhom-chu">
-            <div class="nsd-nhom-ten">${escHtml(r.ten_nv||r.ma_nv||'')} <span>${escHtml(r.ten_nv?(r.ma_nv||''):'')}</span></div>
-            <div class="nsd-nhom-phu">Quên ra ca · ${ngayFmt}${r.gio_vao?` · vào ${escHtml(r.gio_vao)}`:''} · ${escHtml(r.ten_ch||r.ma_ch||'')}</div>
-            <div class="nsd-nhom-phu">Nhân viên chưa bấm ra ca — hệ thống chưa ghi nhận giờ ra.</div>
-          </div>
-          <span class="nsh-nhan-tt loi">Thiếu ra</span>
-        </div>
-        ${suaBtn}
-      </div>`;
-    }).join('');
+    if (!list.length) { _nsVeDS(listEl, _nsdTrong('Không có ca nào quên ra trong khoảng này', 'dongHo')); return; }
+    const isAdmin = SESSION && (SESSION.vaiTro==='QLNS' || SESSION.vaiTro==='ADMIN'), soNgay = {};
+    list.forEach(r => { soNgay[r.ngay || ''] = (soNgay[r.ngay || ''] || 0) + 1; });
+    nsVeLo(listEl, list, (r, i, truoc) => `${!truoc || truoc.ngay !== r.ngay ? `<div class="nsq-nhom">${_nsdThu(r.ngay)}<span>${soNgay[r.ngay || '']} ca quên ra</span></div>` : ''}<div class="nsq-dong nsd-hang tinh">
+        <div class="nsq-nguoi">${_renderAvatar(r.ma_nv, r.ten_nv || r.ma_nv, 34)}<div class="nsq-ten"><b>${escHtml(r.ten_nv || r.ma_nv || '')}</b><span>${escHtml([r.ten_nv ? r.ma_nv : '', r.ten_ch || r.ma_ch].filter(Boolean).join(' · '))}</span></div></div>
+        <div class="nsd-c-gio nsq-so giua">${escHtml(String(r.gio_vao || '–').slice(0, 5))}</div>
+        <div class="nsd-c-loai"><span class="nsd-c-chu">Quên ra ca</span></div><div class="nsd-c-nd nsq-phu trong">–</div>
+        <div class="nsd-c-tt giua"><span class="nsh-nhan-tt loi">Thiếu ra ca</span></div>
+        <div class="nsq-viec">${isAdmin ? `<button type="button" class="nsq-nut" onclick="adm2OpenSuaLog('${escHtml(r.ma_nv||'')}','${escHtml(r.ngay||'')}','')">${_nsdIc('but')}Thêm giờ ra</button>` : ''}</div>
+      </div>`, { dau: _LSD_DAU.replace('Giờ chấm', 'Giờ vào'), khoa: 'thieu|' + tu + den, dv: 'ca' });
   } catch(e) {
-    listEl.innerHTML = nsLoiHtml((e&&e.message)||'', 'taiLichSuDuyet()');
+    if (lan === _lsdLan) _nsVeDS(listEl, nsLoiHtml((e&&e.message)||'', 'taiLichSuDuyet()'));
   }
 }
 
+let _lsd = null;      // [v19.5] {goc, du, tu, den, lan} — kết quả tải gần nhất (MỌI trạng thái, mọi loại); bấm ô số / đổi trạng thái chỉ lọc lại tại máy
+let _lsdLan = 0;      // chỉ lượt tải mới nhất được ghi kết quả (gõ tìm nhanh không bị kết quả cũ đè)
+const _LSD_MAX = 1000;
+const _LSD_DAU = '<div class="nsq-dau"><span>Nhân viên</span><span class="giua">Giờ chấm</span><span>Cảnh báo</span><span>Người duyệt</span><span class="giua">Trạng thái</span><span></span></div>';
+const _lsdCho = r => r.trangThai === 'CHO_DUYET' || r.trangThai === 'CHUA_GIAI_TRINH' || r.trangThai === 'DA_GIAI_TRINH';
+const _lsdMa = r => r.maNV || r.ma_nv || r.maNv || '';
 async function taiLichSuDuyet(){
   const listEl = document.getElementById('lsd-list');
   if (!listEl) return;
+  const lan = ++_lsdLan;
   _nsdTai(listEl); _nsdDemLoc('lsd-loc');   // [v19] tải lại giữ danh sách cũ
 
   const today = nsHomNayVN();
@@ -770,7 +735,7 @@ async function taiLichSuDuyet(){
 
   try {
     // [#5 · 18/07] "Thiếu ca" = quên ra ca — nguồn gio_cong_ngay_ch (THIEU_RA), render riêng, không qua canh_bao.
-    if (loai === 'THIẾU CA') { await _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl); return; }
+    if (loai === 'THIẾU CA') { await _lsdRenderThieuRaCa(tu, den, maNV, maCH, listEl, lan); return; }
     // [v10.85] Đảm bảo NV list đã load để biết đội sale
     if (!_lsdNVList) { await _lsdLoadNVList().catch(()=>{}); }
     // [v18.128] Gõ mã/tên NV nhưng CHƯA bấm chọn gợi ý → tự khớp để lọc (giống Lịch sử chấm công).
@@ -790,129 +755,54 @@ async function taiLichSuDuyet(){
       }
     }
     // [v13.05] Truyền p_ma_ch để RPC filter server-side — robust hơn client-side
-    const { data, error } = await supa.rpc('fn_get_lich_su_duyet', {
+    const goi = (tt1, loai1) => supa.rpc('fn_get_lich_su_duyet', {
       p_tu_ngay: tu, p_den_ngay: den, p_ma_nv: maNV,
-      p_nguoi_duyet: maND, p_loai_cb: loai, p_trang_thai: tt,
-      p_q: q || null, p_limit: 1000, p_ma_ch: maCH
+      p_nguoi_duyet: maND, p_loai_cb: loai1, p_trang_thai: tt1,
+      p_q: q || null, p_limit: _LSD_MAX, p_ma_ch: maCH
     });
+    // [v19.5] Tải MỌI trạng thái/loại một lần để các ô số luôn đủ; quá 1.000 dòng mới nhờ máy chủ lọc theo trạng thái/loại đang chọn
+    let { data, error } = await goi(null, null);
+    if (lan !== _lsdLan) return;
+    let du = !!data && (data.list || []).length < _LSD_MAX;
+    if (data && !du && (tt || loai)) { const r2 = await goi(tt, loai); if (lan !== _lsdLan) return; if (!r2.error && r2.data) data = r2.data; }
     if (error || !data) {
-      listEl.innerHTML = nsLoiHtml('Lỗi tải: ' + ((error?.message || 'không có dữ liệu')), 'taiLichSuDuyet()');
+      _nsVeDS(listEl, nsLoiHtml('Lỗi tải: ' + ((error?.message || 'không có dữ liệu')), 'taiLichSuDuyet()'));
       return;
     }
 
-    let list = data.list || [];
+    const tho = data.list || [];
+    let list = tho.slice();
     // [v18.139] Ẩn NV có phân quyền khỏi tài khoản CỬA HÀNG (cửa hàng chỉ thấy NV thường)
     if (typeof _laCuaHang === 'function' && _laCuaHang()){
       try { if (typeof _loadMaPhanQuyenSet === 'function') await _loadMaPhanQuyenSet(); } catch(e){}
-      if (typeof _locPhanQuyenCH === 'function') list = _locPhanQuyenCH(list, r => r.maNV || r.ma_nv || r.maNv);
+      if (typeof _locPhanQuyenCH === 'function') list = _locPhanQuyenCH(list, _lsdMa);
     }
-
-    // [v10.85] Debug: log keys của 1 record để xác định field name
-    if (list.length > 0 && !window._lsdDebugged){
-      console.log('[LSD DEBUG] Sample record keys:', Object.keys(list[0]), list[0]);
-      window._lsdDebugged = true;
-    }
-
     // [v10.85 YC#1] Filter CH client-side — thử nhiều variant field
-    if (maCH){
-      list = list.filter(r => {
-        const ch = r.maCh || r.maCH || r.ma_ch || r.maCuaHang || '';
-        return ch === maCH;
-      });
-    }
+    if (maCH) list = list.filter(r => (r.maCh || r.maCH || r.ma_ch || r.maCuaHang || '') === maCH);
     // [v10.85 YC#1+3] Filter Q (giải trình + tên) client-side
-    if (q){
-      const qLower = q.toLowerCase();
-      list = list.filter(r => {
-        return (r.giaiTrinh || r.giai_trinh || '').nsCo(qLower)
-            || (r.noiDung || r.noi_dung || '').nsCo(qLower)
-            || (r.tenNV || r.ten_nv || r.tenNv || '').nsCo(qLower)
-            || (r.maNV || r.ma_nv || r.maNv || '').nsCo(qLower)
-            || (r.ghiChuDuyet || r.ghi_chu_duyet || '').nsCo(qLower)
-            || (r.tenCH || r.tenCh || r.ten_ch || '').nsCo(qLower);
-      });
-    }
+    if (q) list = list.filter(r => [r.giaiTrinh || r.giai_trinh, r.noiDung || r.noi_dung, r.tenNV || r.ten_nv || r.tenNv, _lsdMa(r), r.ghiChuDuyet || r.ghi_chu_duyet, r.tenCH || r.tenCh || r.ten_ch].some(x => (x || '').nsCo(q)));
     // [v18.226] Lọc theo CHỨC VỤ (NV/TC/CĐ/CTV) — nguồn nhan_vien.chuc_vu (cột G sheet)
-    const _lsdChucVu = ((document.getElementById('lsd-chucvu') || {}).value || '').trim();
+    const _lsdChucVu = ((document.getElementById('lsd-chucvu') || {}).value || '').trim().toUpperCase();
     if (_lsdChucVu && _lsdNVList && _lsdNVList.length) {
-      const _cvWant = _lsdChucVu.toUpperCase();
       const _cvMap = {};
       _lsdNVList.forEach(n => { _cvMap[n.ma_nv] = (n.chuc_vu || '').trim().toUpperCase(); });
-      list = list.filter(r => (_cvMap[r.maNV || r.ma_nv || r.maNv] || '') === _cvWant);
+      list = list.filter(r => (_cvMap[_lsdMa(r)] || '') === _lsdChucVu);
     }
     // [v10.85 YC#1] Sort client-side: mới → cũ.
     // [v18.225] 2 kiểu: 'ngay' (mặc định, theo NGÀY CA + giờ chấm) |
     //   'phatsinh' (theo THỜI ĐIỂM PHÁT SINH lỗi = canh_bao.created_at — bổ sung ca
     //   xin cho ngày cũ sẽ nổi lên đầu theo lúc xin). Fallback 'ngay' nếu thiếu field.
-    const _lsdSortMode = ((document.getElementById('lsd-sort') || {}).value) || 'ngay';
-    list.sort((a, b) => {
-      if (_lsdSortMode === 'phatsinh') {
-        const pA = a.thoiGianPhatSinh || ((a.ngay || '') + 'T' + (a.gioCham || '00:00'));
-        const pB = b.thoiGianPhatSinh || ((b.ngay || '') + 'T' + (b.gioCham || '00:00'));
-        if (pA === pB) return String(b.id || '').localeCompare(String(a.id || ''));
-        return String(pB).localeCompare(String(pA));
-      }
-      const dA = (a.ngay || '') + 'T' + (a.gioCham || '00:00');
-      const dB = (b.ngay || '') + 'T' + (b.gioCham || '00:00');
-      if (dA === dB){
-        return String(b.id || '').localeCompare(String(a.id || ''));
-      }
-      return dB.localeCompare(dA);
-    });
+    const xep = ((document.getElementById('lsd-sort') || {}).value) || 'ngay';
+    const _moc = r => (xep === 'phatsinh' && r.thoiGianPhatSinh) || ((r.ngay || '') + 'T' + (r.gioCham || '00:00'));
+    list.sort((a, b) => String(_moc(b)).localeCompare(String(_moc(a))) || String(b.id || '').localeCompare(String(a.id || '')));
 
-    // Cache để xuất Excel
-    window._lsdCachedList = list;
-    // [v10.85] Build map đội sale từ cham_cong supplement (vì RPC LSD không trả device_info)
+    // [v10.85] Map đội sale từ cham_cong (vì RPC không trả device_info)
     window._doiSaleMap = await _loadDoiSaleMapForRecords(list);
 
-    const stats = data.stats || {};
-    document.getElementById('lsd-stat-tong').textContent   = list.length;
-    document.getElementById('lsd-stat-duyet').textContent  = list.filter(r => r.trangThai === 'DA_DUYET').length;
-    document.getElementById('lsd-stat-tuchoi').textContent = list.filter(r => r.trangThai === 'TU_CHOI').length;
-    const choEl = document.getElementById('lsd-stat-chodet');
-    let choCount = 0;
-    if (choEl) {
-      choCount = list.filter(r => r.trangThai === 'CHO_DUYET' || r.trangThai === 'CHUA_GIAI_TRINH' || r.trangThai === 'DA_GIAI_TRINH').length;
-      choEl.textContent = choCount;
-    }
-    // [v10.85] Số bổ sung ca + cập nhật badge nav
-    const bosungEl = document.getElementById('lsd-stat-bosung');
-    let bosungCount = 0;
-    let bosungChoCount = 0;
-    if (bosungEl) {
-      bosungCount = list.filter(r => r.loaiCB === 'BỔ SUNG CA').length;
-      bosungChoCount = list.filter(r => r.loaiCB === 'BỔ SUNG CA' &&
-        (r.trangThai === 'CHO_DUYET' || r.trangThai === 'CHUA_GIAI_TRINH' || r.trangThai === 'DA_GIAI_TRINH')).length;
-      bosungEl.textContent = bosungCount;
-    }
-    // [v18.250] TB/ngày cho số TỔNG trong khoảng ngày (Tổng, Bổ sung ca, Đã duyệt, Từ chối). Chờ duyệt = tồn → không chia.
-    if (typeof nsDatTb === 'function') {
-      const _sn = nsSoNgayKy(tu, den);
-      nsDatTb(document.getElementById('lsd-stat-tong'), list.length, _sn);
-      nsDatTb(document.getElementById('lsd-stat-bosung'), bosungCount, _sn);
-      nsDatTb(document.getElementById('lsd-stat-duyet'), list.filter(r => r.trangThai === 'DA_DUYET').length, _sn);
-      nsDatTb(document.getElementById('lsd-stat-tuchoi'), list.filter(r => r.trangThai === 'TU_CHOI').length, _sn);
-    }
-    // Badge trên tab nav (số chờ duyệt tổng)
-    const lsdBadge = document.getElementById('lsd-badge');
-    if (lsdBadge) {
-      if (choCount > 0) { lsdBadge.textContent = choCount; lsdBadge.style.display = ''; }
-      else lsdBadge.style.display = 'none';
-    }
-    // [v10.85 YC#4] Highlight card đang được filter
-    _lsdUpdateActiveStat(tt);
-
-    if (!list.length) {
-      listEl.innerHTML = _nsdTrong('Không có lịch sử duyệt phù hợp', 'dongHo');
-      return;
-    }
-
-    const _isPendCB = (r) => (r.trangThai === 'CHO_DUYET' || r.trangThai === 'CHUA_GIAI_TRINH' || r.trangThai === 'DA_GIAI_TRINH');
     // [v18.76 C1] Đánh số "Bổ sung ca lần N" theo thứ tự trong tháng cho mỗi NV
-    // [v18.81] Nguồn đánh số = dữ liệu ĐẦY ĐỦ mọi trạng thái → số Lần GIỮ NGUYÊN dù lọc
-    //   trạng thái (chờ duyệt / đã duyệt...). Chỉ nạp thêm khi đang lọc trạng thái.
-    let _lanSource = list;
-    if (tt) {
+    // [v18.81] Nguồn đánh số = dữ liệu ĐẦY ĐỦ mọi trạng thái → số Lần GIỮ NGUYÊN dù lọc trạng thái. Chỉ nạp thêm khi bản tải chưa đủ.
+    let _lanSource = tho;
+    if (maND || q || (!du && (tt || loai))) {
       try {
         const _r2 = await supa.rpc('fn_get_lich_su_duyet', {
           p_tu_ngay: tu, p_den_ngay: den, p_ma_nv: maNV,
@@ -925,8 +815,8 @@ async function taiLichSuDuyet(){
     // [v18.97] Đánh số bổ sung theo THỜI ĐIỂM XIN (created_at log BO_SUNG_NV) — khớp Sửa lịch / Theo dõi phong độ / Kiểm soát bổ sung.
     const _bosungLan = {};
     try {
-      const _bsCb = _lanSource.filter(r => r.loaiCB === 'BỔ SUNG CA' && (r.maNV||r.ma_nv) && r.ngay);
-      const _mas = Array.from(new Set(_bsCb.map(r => r.maNV||r.ma_nv)));
+      const _bsCb = _lanSource.filter(r => r.loaiCB === 'BỔ SUNG CA' && _lsdMa(r) && r.ngay);
+      const _mas = Array.from(new Set(_bsCb.map(_lsdMa)));
       const _ngays = _bsCb.map(r => String(r.ngay).slice(0,10)).sort();
       const _timeByKey = {};
       if (_mas.length && _ngays.length) {
@@ -939,113 +829,82 @@ async function taiLichSuDuyet(){
           if (!(k in _timeByKey) || t < _timeByKey[k]) _timeByKey[k] = t;
         });
       }
-      const _ord = (r) => { const t = _timeByKey[(r.maNV||r.ma_nv) + '|' + String(r.ngay||'').slice(0,10)]; return t ? Date.parse(t) : Infinity; };
+      const _ord = (r) => { const t = _timeByKey[_lsdMa(r) + '|' + String(r.ngay||'').slice(0,10)]; return t ? Date.parse(t) : Infinity; };
       const grp = {};
-      _bsCb.forEach(r => { const mk = (r.maNV||r.ma_nv) + '|' + String(r.ngay||'').slice(0,7); (grp[mk] = grp[mk] || []).push(r); });
+      _bsCb.forEach(r => { const mk = _lsdMa(r) + '|' + String(r.ngay||'').slice(0,7); (grp[mk] = grp[mk] || []).push(r); });
       Object.keys(grp).forEach(mk => {
         grp[mk].sort((a,b) => (_ord(a)-_ord(b)) || String(a.ngay||'').localeCompare(String(b.ngay||'')) || String(a.id||'').localeCompare(String(b.id||'')));
         grp[mk].forEach((r,i) => { if (r.id!=null) _bosungLan[r.id] = i+1; });
       });
     } catch(e) {}
-    const _renderCBItem = (r) => {
-      const _loaiTxt = (r.loaiCB === 'BỔ SUNG CA' && _bosungLan[r.id]) ? ('Bổ sung ca · Lần ' + _bosungLan[r.id]) : (r.loaiCB||'');
-      const ngayParts = (r.ngay||'').split('-');
-      const ngayFmt = ngayParts.length===3 ? ngayParts[2]+'/'+ngayParts[1]+'/'+ngayParts[0] : r.ngay;
-      const dtDuyet = r.thoiGianDuyet ? new Date(r.thoiGianDuyet) : null;
-      const gioDuyet = dtDuyet ? (pad(dtDuyet.getDate())+'/'+pad(dtDuyet.getMonth()+1)+' '+pad(dtDuyet.getHours())+':'+pad(dtDuyet.getMinutes())) : '';
-
-      const ttBadge = r.trangThai === 'DA_DUYET' ? '<span class="nsh-nhan-tt dat">Đã duyệt</span>'
-        : r.trangThai === 'TU_CHOI' ? '<span class="nsh-nhan-tt loi">Từ chối</span>' : '<span class="nsh-nhan-tt cho">Chờ duyệt</span>';
-      const isRequireFix = (r.loaiCB === 'SAI CA' || r.loaiCB === 'THIẾU CA');
-      const badgeFix = isRequireFix ? '<i class="nsd-the-nho cho">Cần sửa giờ</i>' : '';
-      const isPending = (r.trangThai === 'CHO_DUYET' || r.trangThai === 'CHUA_GIAI_TRINH' || r.trangThai === 'DA_GIAI_TRINH');
-      const isDuyetRoi = (r.trangThai === 'DA_DUYET' || r.trangThai === 'TU_CHOI');
-      const isAdmin = SESSION && (SESSION.vaiTro==='QLNS' || SESSION.vaiTro==='ADMIN');
-      // [v10.85 V#1] Cho phép sửa lịch CHO MỌI loại + MỌI trạng thái (sau duyệt vẫn sửa được)
-      const suaLichBtn = isAdmin ? `<button type="button" class="nsh-nut nho phu" onclick="adm2OpenSuaLog('${r.maNV||r.ma_nv||''}','${r.ngay||''}','${r.id||''}')">${_nsdIc('but')}Sửa lịch</button>` : '';
-      const datLaiBtn = (isAdmin && isDuyetRoi) ? `<button type="button" class="nsh-nut nho phu" onclick="adm2RevertCanhBao('${r.id}')">${_nsdIc('lui')}Đặt lại</button>` : '';
-      const actionBtn = isAdmin
-        ? `<div class="nsd-nhom-nut trong">${suaLichBtn}${isPending ? `<button type="button" class="nsh-nut nho nguy-phu" onclick="adm2TuChoiCanhBao('${r.id}')">${_nsdIc('x')}Từ chối</button><button type="button" class="nsh-nut nho " onclick="adm2DuyetCanhBao('${r.id}','${r.loaiCB||''}')">${_nsdIc('chon')}Duyệt</button>` : ''}${datLaiBtn}</div>`
-        : '';
-      const nguoi = [r.nguoiDuyet ? 'Người duyệt: <b>' + escHtml(r.nguoiDuyet) + '</b>' : '', gioDuyet].filter(Boolean).join(' · ');
-
-      return `
-      <div class="nsd-muc">
-        <div class="nsd-muc-dau">
-          <div class="nsd-muc-chu">
-            <div class="nsd-muc-ten"><b class="nsd-hoa">${escHtml(_loaiTxt)}</b>${badgeFix}</div>
-            <div class="nsd-nhom-phu">${ngayFmt} ${r.gioCham||''} · ${_fmtChVoiDoiSale(r.maNV||r.ma_nv, r.tenCH, r.ngay)}</div>
-          </div>
-          <div class="nsd-muc-tt">${ttBadge}</div>
-        </div>
-        ${r.noiDung ? `<div class="nsd-muc-nd">${escHtml(r.noiDung)}</div>` : ''}
-        ${r.giaiTrinh ? `<div class="nsd-muc-nd"><b>Giải trình:</b> ${escHtml(r.giaiTrinh)}</div>` : ''}
-        ${r.ghiChuDuyet ? `<div class="nsd-muc-nd"><b>Ghi chú QLNS:</b> ${escHtml(r.ghiChuDuyet)}</div>` : ''}
-        ${nguoi ? `<div class="nsd-nhom-phu">${nguoi}</div>` : ''}
-        ${actionBtn}
-      </div>`;
-    };
-
-    // [v13.98] GỘP cảnh báo theo NV + ngày: 1 dòng/nhóm, xổ ra xem chi tiết.
-    // Giữ thứ tự list (đã sort mới→cũ) → nhóm có cảnh báo mới nhất nằm trên đầu.
-    const _grpOrder = []; const _grpMap = {};
-    list.forEach(r => {
-      const k = (r.maNV || r.ma_nv || '?') + '|' + (r.ngay || '?');
-      if (!_grpMap[k]) { _grpMap[k] = []; _grpOrder.push(k); }
-      _grpMap[k].push(r);
-    });
-    const _isAdminG = SESSION && (SESSION.vaiTro === 'QLNS' || SESSION.vaiTro === 'ADMIN');
-
-    listEl.innerHTML = _grpOrder.map(k => {
-      const items = _grpMap[k];
-      const r0 = items[0];
-      const maNV = r0.maNV || r0.ma_nv || '';
-      const tenNV = r0.tenNV || maNV;
-      const ngay = r0.ngay || '';
-      const ngP = ngay.split('-');
-      const ngayFmt = ngP.length === 3 ? ngP[2] + '/' + ngP[1] + '/' + ngP[0] : ngay;
-      // Đếm theo loại lỗi → chip
-      const loaiCount = {};
-      items.forEach(r => { const l = r.loaiCB || '—'; loaiCount[l] = (loaiCount[l] || 0) + 1; });
-      const chips = Object.keys(loaiCount).map(l =>
-        `<span class="nsd-chip-loai">${escHtml(l)}${loaiCount[l] > 1 ? ' ×' + loaiCount[l] : ''}</span>`).join('');
-      // Trạng thái tổng của nhóm
-      const nPend = items.filter(_isPendCB).length;
-      const nDuyet = items.filter(r => r.trangThai === 'DA_DUYET').length;
-      const nTuChoi = items.filter(r => r.trangThai === 'TU_CHOI').length;
-      const total = items.length;
-      let gBadge;
-      if (nPend > 0) gBadge = `<span class="nsh-nhan-tt cho">${nPend} chờ duyệt</span>`;
-      else if (nTuChoi === total) gBadge = `<span class="nsh-nhan-tt loi">Đã từ chối</span>`;
-      else if (nTuChoi > 0) gBadge = `<span class="nsh-nhan-tt dat">Đã xử lý</span>`;
-      else gBadge = `<span class="nsh-nhan-tt dat">Đã duyệt</span>`;
-      const gid = 'lsdg_' + k.replace(/[^a-zA-Z0-9]/g, '_');
-      // Nút cấp nhóm (chỉ khi còn cảnh báo chờ duyệt)
-      const gActions = (_isAdminG && nPend > 0) ? `
-        <div class="nsd-nhom-nut"><button type="button" class="nsh-nut nho phu" onclick="event.stopPropagation();adm2OpenSuaLog('${maNV}','${ngay}','${r0.id}')">${_nsdIc('but')}Sửa lịch</button><button type="button" class="nsh-nut nho " onclick="event.stopPropagation();adm2DuyetNhom('${maNV}','${ngay}')">${_nsdIc('chon')}Duyệt nhóm</button></div>` : '';
-      return `
-      <div class="nsd-nhom" id="${gid}_wrap">
-        <div class="nsd-nhom-dau" role="button" tabindex="0" aria-expanded="false" onclick="_lsdToggleGroup('${gid}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();_lsdToggleGroup('${gid}')}">
-          <div class="nsd-nhom-chu">
-            <div class="nsd-nhom-ten">${escHtml(tenNV)} <span>${escHtml(maNV)}</span></div>
-            <div class="nsd-nhom-phu">${ngayFmt} · ${total} cảnh báo</div>
-          </div>
-          <div class="nsd-nhom-loai">${chips}</div>
-          ${gBadge}
-          <svg class="nsh-mui nsd-mui" id="${gid}_caret" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_NSD_IC.xuong}</svg>
-        </div>
-        ${gActions}
-        <div class="nsd-nhom-than" id="${gid}_body" style="display:none">
-          ${items.map(_renderCBItem).join('')}
-        </div>
-      </div>`;
-    }).join('');
+    if (lan !== _lsdLan) return;
+    _lsd = { goc: list, du, tu, den, xep, lan: _bosungLan };
+    _lsdVe();
   } catch(e) {
-    listEl.innerHTML = nsLoiHtml(e.message, 'taiLichSuDuyet()');
+    if (lan === _lsdLan) _nsVeDS(listEl, nsLoiHtml(e.message, 'taiLichSuDuyet()'));
   } finally {
-    if (listEl.dataset.co !== '1' && _nsSubTab === 'lichsu') { const _t = document.getElementById('nssub-lichsu'); if (_t) _nsdGiua(_t); }   // số đếm vừa hiện làm tab dài ra
-    _nsdXong(listEl);
+    if (lan === _lsdLan) {
+      if (listEl.dataset.co !== '1' && _nsSubTab === 'lichsu') { const _t = document.getElementById('nssub-lichsu'); if (_t) _nsdGiua(_t); }   // số đếm vừa hiện làm tab dài ra
+      _nsdXong(listEl);
+    }
   }
+}
+
+// [v19.5] Vẽ ô số + bảng Lịch sử duyệt từ dữ liệu đã tải (không gọi máy chủ)
+function _lsdVe(){
+  const el = document.getElementById('lsd-list'); if (!el || !_lsd) return;
+  const tt = document.getElementById('lsd-trangthai').value, loai = document.getElementById('lsd-loaicb').value;
+  _nsdDemLoc('lsd-loc'); _lsdUpdateActiveStat(tt);
+  const laBS = r => r.loaiCB === 'BỔ SUNG CA', khopLoai = r => !loai || r.loaiCB === loai;
+  const nen = loai && loai !== 'BỔ SUNG CA' ? _lsd.goc.filter(khopLoai) : _lsd.goc;
+  const list = _lsd.goc.filter(r => khopLoai(r) && (!tt || (tt === 'CHO_DUYET' ? _lsdCho(r) : r.trangThai === tt)));
+  window._lsdCachedList = list;   // để xuất Excel, duyệt nhóm
+  // [v18.250] TB/ngày cho số TỔNG trong khoảng ngày. Chờ duyệt = tồn → không chia. Dữ liệu bị cắt → không chia.
+  const sn = _lsd.du ? nsSoNgayKy(_lsd.tu, _lsd.den) : 0, soCho = nen.filter(_lsdCho).length;
+  [['tong', nen.length, 1], ['duyet', nen.filter(r => r.trangThai === 'DA_DUYET').length, 1], ['tuchoi', nen.filter(r => r.trangThai === 'TU_CHOI').length, 1], ['chodet', soCho, 0], ['bosung', nen.filter(laBS).length, 1]].forEach(([k, n, tb]) => {
+    const e = document.getElementById('lsd-stat-' + k); if (!e) return;
+    e.textContent = n.toLocaleString('vi-VN') + (k === 'tong' && !_lsd.du ? '+' : ''); nsDatTb(e, tb && sn > 0 ? n : null, sn);
+  });
+  const badge = document.getElementById('lsd-badge');   // số chờ duyệt trên tab
+  if (badge) { badge.textContent = soCho || ''; badge.style.display = soCho ? '' : 'none'; }
+  if (!list.length) { _nsVeDS(el, _nsdTrong('Không có lịch sử duyệt phù hợp', 'dongHo')); return; }
+
+  // [v13.98] GỘP cảnh báo theo NV + ngày. Giữ thứ tự list (mới → cũ).
+  const nhom = [], map = {}, soNgay = {};
+  list.forEach(r => {
+    const k = (_lsdMa(r) || '?') + '|' + (r.ngay || '?');
+    if (!map[k]) { map[k] = { k, maNV: _lsdMa(r), ten: r.tenNV || _lsdMa(r), ngay: r.ngay || '', ch: r.tenCH || '', items: [] }; nhom.push(map[k]); }
+    map[k].items.push(r); soNgay[r.ngay || ''] = (soNgay[r.ngay || ''] || 0) + 1;
+  });
+  const isQL = SESSION && (SESSION.vaiTro === 'QLNS' || SESSION.vaiTro === 'ADMIN'), theoNgay = _lsd.xep !== 'phatsinh';
+  const dau = _LSD_DAU + (_lsd.du ? '' : '<div class="nsq-nhom nsd-canh">Chỉ hiện ' + _LSD_MAX.toLocaleString('vi-VN') + ' cảnh báo mới nhất. Thu hẹp khoảng ngày để xem đủ.</div>');
+  nsVeLo(el, nhom, (g, i, truoc) => {
+    const n = g.items.length, cho = g.items.filter(_lsdCho), tuChoi = g.items.filter(r => r.trangThai === 'TU_CHOI').length, gid = 'lsdg_' + g.k.replace(/[^a-zA-Z0-9]/g, '_');
+    const ngayMoi = theoNgay && (!truoc || truoc.ngay !== g.ngay) ? `<div class="nsq-nhom">${_nsdThu(g.ngay)}<span>${soNgay[g.ngay]} cảnh báo</span></div>` : '';
+    const nhan = cho.length ? ['cho', (n > 1 ? cho.length + ' chờ duyệt' : 'Chờ duyệt')] : tuChoi === n ? ['loi', 'Từ chối'] : tuChoi ? ['mo', 'Đã xử lý'] : ['dat', 'Đã duyệt'];
+    const dem = {}; g.items.forEach(r => { const l = r.loaiCB || '—'; dem[l] = (dem[l] || 0) + 1; });
+    const nguoi = [...new Set(g.items.filter(r => r.nguoiDuyet && !_lsdCho(r)).map(r => r.nguoiDuyet))], luc = g.items.map(r => r.thoiGianDuyet).filter(Boolean).sort().pop();
+    const gio = [...new Set(g.items.map(r => String(r.gioCham || '').slice(0, 5)).filter(Boolean))].sort();
+    const nut = !isQL ? '' : `<button type="button" class="nsq-nut hinh" title="Sửa lịch" aria-label="Sửa lịch" onclick="event.stopPropagation();adm2OpenSuaLog('${escHtml(g.maNV)}','${g.ngay}','${escHtml((cho[0] || g.items[0]).id || '')}')">${_nsdIc('but')}</button>`
+      + (cho.length === 1 ? `<button type="button" class="nsq-nut do" onclick="event.stopPropagation();adm2TuChoiCanhBao('${escHtml(cho[0].id)}')">Từ chối</button>` : '')
+      + (cho.length ? `<button type="button" class="nsq-nut chinh" title="Duyệt ${cho.length > 1 ? 'cả ' + cho.length + ' cảnh báo' : 'cảnh báo này'}" onclick="event.stopPropagation();adm2DuyetNhom('${escHtml(g.maNV)}','${g.ngay}')">${cho.length > 1 ? 'Duyệt nhóm' : 'Duyệt'}</button>` : '');
+    return ngayMoi + _nsdHang(gid, () => g.items.map(r => _lsdMuc(r, isQL)).join(''), `<div class="nsq-nguoi">${_renderAvatar(g.maNV, g.ten, 34)}<div class="nsq-ten"><b>${escHtml(g.ten)}</b><span>${escHtml([g.maNV, g.ch].filter(Boolean).join(' · '))}</span></div></div>
+      <div class="nsd-c-gio nsq-so giua">${theoNgay ? '' : `<small>${_nsNgayVN(g.ngay)}</small>`}${gio.slice(0, 2).join('<br>') || '–'}${gio.length > 2 ? '<small>+' + (gio.length - 2) + ' lần</small>' : ''}</div>
+      <div class="nsd-c-loai">${Object.keys(dem).map(l => `<span class="nsd-c-chu">${escHtml(_nsHoa(l))}${dem[l] > 1 ? ' ×' + dem[l] : ''}</span>`).join('')}</div>
+      <div class="nsd-c-nd nsq-phu${nguoi.length ? '' : ' trong'}">${nguoi.length ? escHtml(nguoi.join(', ')) + (luc ? '<small class="nsd-luc">' + _lsdLuc(luc) + '</small>' : '') : '–'}</div>
+      <div class="nsd-c-tt giua"><span class="nsh-nhan-tt ${nhan[0]}">${nhan[1]}</span></div>`, nut);
+  }, { dau, khoa: [_lsd.tu, _lsd.den, _lsd.xep, tt, loai].join('|'), dv: 'dòng' });
+}
+function _lsdLuc(t){ const v = nsGioNhapVN(t); return v ? v.slice(8, 10) + '/' + v.slice(5, 7) + ' ' + v.slice(11, 16) : ''; }
+// Một cảnh báo trong phần mở rộng
+function _lsdMuc(r, isQL){
+  const cho = _lsdCho(r), lan = r.loaiCB === 'BỔ SUNG CA' && _lsd && _lsd.lan[r.id], id = escHtml(r.id || '');
+  const tt = r.trangThai === 'DA_DUYET' ? ['dat', 'Đã duyệt'] : r.trangThai === 'TU_CHOI' ? ['loi', 'Từ chối'] : ['cho', 'Chờ duyệt'];
+  const p = (nhan, chu) => chu ? `<p>${nhan ? '<b>' + nhan + '</b> ' : ''}${escHtml(chu)}</p>` : '';
+  return `<div class="nsd-muc"><div class="nsd-muc-ten"><b>${escHtml(_nsHoa(r.loaiCB || ''))}</b>${lan ? `<i class="nsn-nho">Lần ${lan}</i>` : ''}${r.loaiCB === 'SAI CA' || r.loaiCB === 'THIẾU CA' ? '<i class="nsn-nho cho">Cần sửa giờ</i>' : ''}<small>${[_nsNgayVN(r.ngay), escHtml(String(r.gioCham || '').slice(0, 5))].filter(Boolean).join(' · ')}</small><small>${_fmtChVoiDoiSale(_lsdMa(r), r.tenCH, r.ngay)}</small></div>
+    <div class="nsd-muc-nd">${p('', r.noiDung)}${p('Giải trình:', r.giaiTrinh)}${p('Ghi chú duyệt:', r.ghiChuDuyet)}${r.nguoiDuyet ? `<small>${escHtml(r.nguoiDuyet)}${r.thoiGianDuyet ? ' · ' + _lsdLuc(r.thoiGianDuyet) : ''}</small>` : ''}</div>
+    <div class="nsd-muc-tt"><span class="nsh-nhan-tt ${tt[0]}">${tt[1]}</span></div>
+    ${isQL ? `<div class="nsq-viec"><button type="button" class="nsq-nut hinh" title="Sửa lịch" aria-label="Sửa lịch" onclick="adm2OpenSuaLog('${escHtml(_lsdMa(r))}','${r.ngay || ''}','${id}')">${_nsdIc('but')}</button>${cho ? `<button type="button" class="nsq-nut do" onclick="adm2TuChoiCanhBao('${id}')">Từ chối</button><button type="button" class="nsq-nut chinh" onclick="adm2DuyetCanhBao('${id}','${escHtml(r.loaiCB || '')}')">Duyệt</button>` : `<button type="button" class="nsq-nut" onclick="adm2RevertCanhBao('${id}')">${_nsdIc('lui')}Đặt lại</button>`}</div>` : ''}</div>`;
 }
 
 // [v10.85] Lookup đội sale của NV: trả về tên đội nếu NV mặc định thuộc đội sale, null nếu không
@@ -1395,18 +1254,20 @@ function lsdExportExcel(){
     showToast('Không có dữ liệu để xuất.', 'err');
     return;
   }
-  const headers = ['Ngày','Mã NV','Tên NV','CH chấm','Tên CH','Loại CB','Trạng thái','Giải trình','Người duyệt','Thời gian duyệt'];
+  const headers = ['Ngày','Giờ chấm','Mã NV','Tên NV','CH chấm','Tên CH','Loại CB','Trạng thái','Giải trình','Người duyệt','Thời gian duyệt'];   // [v19.5] ngày DD/MM/YYYY, trạng thái bằng chữ
+  const _tt = t => ({ DA_DUYET:'Đã duyệt', TU_CHOI:'Từ chối', CHO_DUYET:'Chờ duyệt', CHUA_GIAI_TRINH:'Chờ duyệt', DA_GIAI_TRINH:'Chờ duyệt' })[t] || (t ? _nsHoa(String(t).replace(/_/g, ' ')) : 'Thiếu ra ca');
   const rows = list.map(r => [
-    r.ngay || '',
+    _nsNgayVN(r.ngay),
+    String(r.gioCham || r.gio_vao || '').slice(0, 5),
     r.maNV || r.ma_nv || r.maNv || '',            // [v19] đúng tên trường máy chủ trả (trước: 4 cột bị trống)
     r.tenNV || r.ten_nv || r.tenNv || '',
     r.maCH || r.ma_ch || r.maCh || '',
     r.tenCH || r.ten_ch || r.tenCh || '',
-    r.loaiCB || r.loaiCb || r.loai || (r.ma_nv ? 'THIẾU CA' : ''),   // danh sách quên ra ca không kèm loại
-    r.trangThai || '',
-    (r.giaiTrinh || '').replace(/\n/g,' ').replace(/"/g,'""'),
+    _nsHoa(r.loaiCB || r.loaiCb || r.loai || (r.ma_nv ? 'THIẾU CA' : '')),   // danh sách quên ra ca không kèm loại
+    _tt(r.trangThai),
+    (r.giaiTrinh || '').replace(/\n/g,' '),
     r.nguoiDuyet || r.maNguoiDuyet || r.tenNguoiDuyet || '',
-    r.thoiGianDuyet || ''
+    r.thoiGianDuyet ? _nsNgayVN(nsNgayVN(r.thoiGianDuyet)) + ' ' + nsGioNhapVN(r.thoiGianDuyet).slice(11, 16) : ''
   ]);
   const csv = [headers, ...rows].map(row =>
     row.map(cell => '"' + String(cell).replace(/"/g,'""') + '"').join(',')
@@ -1423,6 +1284,8 @@ function lsdExportExcel(){
   showToast('✓ Đã xuất ' + list.length + ' dòng.', 'ok');
 }
 
+let _dnpHen;
+function _debDonNghiPhep(){ clearTimeout(_dnpHen); _dnpHen = setTimeout(taiDonNghiPhep, 350); }   // [v19.5] gõ xong mới tìm (trước: gọi máy chủ theo từng chữ)
 // Nạp danh sách đơn nghỉ phép
 function taiDonNghiPhep(keepScroll){
   const listEl=document.getElementById('dnp-list');
@@ -1612,12 +1475,13 @@ function renderDonNghiPhep(){
 
 // [v10.8] Duyệt tất cả cảnh báo giải trình đang hiển thị trong page Nhân sự
 // Chỉ duyệt các CB ĐÃ GIẢI TRÌNH (eligible) — backend chấp nhận dạng CB_DUYET/CB_KHONG_DUYET
-async function duyetTatCaCBNS(action){
+async function duyetTatCaCBNS(action, chon){   // [v19.5] chon: mảng cbRowIdx đang đánh dấu (không có → mọi cảnh báo đã giải trình đang hiện)
   // Lọc CB đã giải trình trong danh sách đang hiển thị (áp filter NS hiện tại)
   const q = (nsSearchQ||'').toLowerCase().trim();
   const kv = nsKhuVucFilter;
   const daGT = nsCBList.filter(cb=>{
     if(!cb.giaiTrinh) return false;
+    if(chon) return chon.includes(String(cb.cbRowIdx));
     if(kv){
       const nv = nsData.find(n=>n.ma===cb.maNV);
       if(!nv || nv.khuVuc!==kv) return false;
@@ -1638,7 +1502,7 @@ async function duyetTatCaCBNS(action){
   const verb = action==='ok' ? 'duyệt' : 'từ chối';
   // [v11.4 NS-03b] Thay confirm() native bằng appConfirm app-style
   const ok = await appConfirm(
-    `${verb==='duyệt'?'Duyệt':'Từ chối'} tất cả ${daGT.length} cảnh báo đã giải trình đang hiện?`,
+    chon ? `${verb==='duyệt'?'Duyệt':'Từ chối'} ${daGT.length} cảnh báo đang chọn?` : `${verb==='duyệt'?'Duyệt':'Từ chối'} tất cả ${daGT.length} cảnh báo đã giải trình đang hiện?`,
     { title: `${qd} hàng loạt`, okLabel: qd, danger: action!=='ok' }
   );
   if(!ok) return;
@@ -1689,6 +1553,7 @@ async function duyetTatCaCBNS(action){
         toastType = 'err';
       }
       showToast(msg, toastType);
+      _nsChon.clear(); _nsLoatVe();
       if(typeof taiNhanSu==='function') taiNhanSu(true); // force refresh
       _silentUpdateAccBadges();
     } else {

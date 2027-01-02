@@ -60,12 +60,6 @@
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]){flex:1 1 0!important;box-shadow:none!important;border-radius:var(--bo-o)!important;border-color:var(--vien-2)!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary{min-height:38px!important;padding:0 14px 0 6px!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic{width:28px!important;height:28px!important;border-radius:8px!important}:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic svg{width:16px!important;height:16px!important}
-/* Nhân sự: [khu vực] ........ [cập nhật lúc][tải lại] cùng một hàng, trên các ô số */
-#ns-sub-nhansu{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
-#ns-sub-nhansu > *{flex:0 0 100%;min-width:0!important;order:1}
-#ns-sub-nhansu > #ns-kv-tabs{flex:1 1 0!important;order:2!important}
-#ns-sub-nhansu > .nsd-cap-nhat{flex:0 0 auto!important;order:3!important;margin:0 0 var(--cach)!important}
-#ns-sub-nhansu > :is(.nsd-so-luoi,.nsd-nv){order:4!important}
 /* Kiểm soát bổ sung: [tháng][làm mới] ........ [lọc trạng thái] */
 #bsk-root{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
 #bsk-root > *{flex:0 0 100%;min-width:0!important;order:3}
