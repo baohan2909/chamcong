@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 //  CẤU HÌNH MỤC BÀN GIAO (admin/QLNS) — editor trực quan GIỐNG biên bản bàn giao
-//  Hiện các nhóm + mục như lúc bàn giao. Thêm mục trong nhóm · tạo nhóm mới · xóa
-//  mục/nhóm TỰ THÊM. 45 mục lõi + 3 nhóm gốc KHÓA (không xóa được).
+//  Mỗi nhóm một bảng gọn: kéo-thả đổi chỗ · bật ô số lượng · sửa · xóa · thêm mục ngay cuối bảng.
+//  Nhóm gốc không xóa được; mục đã dùng trong biên bản cũ khi xóa chỉ bị ẩn.
 //  Mục lưu ở danh_muc_tai_san_chuan (la_tuy_chinh), nhóm ở bg_nhom_taisan.
 //  RPC: fn_bg_cauhinh / fn_bg_muc_them / fn_bg_muc_xoa / fn_bg_nhom_them / fn_bg_nhom_xoa.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -25,54 +25,42 @@ async function mucBGLoad() {
   }
 }
 
+let _mucBGTim = '';
 function mucBGRender() {
   const body = document.getElementById('mucbg-body'); if (!body) return;
-  const nhom = _mucBGCfg.nhom.slice();
-  const muc = _mucBGCfg.muc || [];
+  const nhom = _mucBGCfg.nhom.slice(), muc = _mucBGCfg.muc || [];
+  const nut = (ten, ham, ic, lop, khoa) => `<button type="button" class="nsq-nut hinh${lop||''}" onclick="${ham}"${khoa?' disabled':''} aria-label="${ten}" title="${ten}">${ic}</button>`;
 
-  const groupHtml = nhom.map((nh, gi) => {
-    const items = muc.filter(m => m.khu_vuc === nh.khu_vuc);
-    const laGoc = !nh.la_tuy_chinh;
-    const rows = items.length ? items.map(m => {
-      const custom = m.la_tuy_chinh;
-      return `<div class="mucbg-item" data-stt="${m.stt}" data-kv="${nh.khu_vuc}">
-        <span class="mucbg-handle" title="Kéo để di chuyển">${BG_IC.keo}</span>
-        <div class="bgn-mk-ten">${escHtml(m.ten)}${m.don_vi ? ' <small>('+escHtml(m.don_vi)+')</small>' : ''}${!custom ? ' <small>gốc</small>' : ''}</div>
-        <button class="bgn-mk-sl${m.can_so_luong ? ' on' : ''}" aria-pressed="${!!m.can_so_luong}" onclick="mucBGToggleSL(${m.stt}, ${m.can_so_luong ? 'false' : 'true'})" title="Bật/tắt ô nhập số lượng ở biên bản">SL</button>
-        <button class="nsh-icon" onclick="mucBGSuaMuc(${m.stt})" aria-label="Sửa" title="Sửa">${BG_IC.but}</button>
-        <button class="nsh-icon nguy" onclick="mucBGXoaMuc(${m.stt})" aria-label="Xóa" title="Xóa">${BG_IC.thung}</button>
-      </div>`;
-    }).join('') : '<div class="bgn-chu-nho">Chưa có mục nào trong nhóm này</div>';
-
-    return `<div class="nsh-the bgn-mk">
-      <div class="bgn-mk-dau">
-        <h3>${escHtml(nh.ten)}${laGoc ? ' <small>Nhóm gốc</small>' : ''}</h3>
-        <button class="nsh-icon" onclick="mucBGNhomMove(${nh.khu_vuc},-1)" ${gi === 0 ? 'disabled' : ''} aria-label="Đưa nhóm lên" title="Đưa nhóm lên">${BG_IC.len}</button>
-        <button class="nsh-icon" onclick="mucBGNhomMove(${nh.khu_vuc},1)" ${gi === nhom.length - 1 ? 'disabled' : ''} aria-label="Đưa nhóm xuống" title="Đưa nhóm xuống">${BG_IC.haxuong}</button>
-        <button class="nsh-icon" onclick="mucBGSuaNhom(${nh.khu_vuc})" aria-label="Đổi tên" title="Đổi tên">${BG_IC.but}</button>
-        ${!laGoc ? `<button class="nsh-icon nguy" onclick="mucBGXoaNhom(${nh.khu_vuc})" aria-label="Xóa" title="Xóa">${BG_IC.thung}</button>` : ''}
-      </div>
-      <div class="mucbg-list" data-kv="${nh.khu_vuc}">${rows}</div>
-      <div class="bgn-them">
-        <input id="mucbg-add-${nh.khu_vuc}" class="nsh-o" type="text" placeholder="Thêm mục vào nhóm này..." autocomplete="off"
-          onkeydown="if(event.key==='Enter')mucBGThemMuc(${nh.khu_vuc})">
-        <button class="nsh-nut phu" onclick="mucBGThemMuc(${nh.khu_vuc})">Thêm</button>
-      </div>
-    </div>`;
+  const nhomHtml = nhom.map((nh, gi) => {
+    const items = muc.filter(m => m.khu_vuc === nh.khu_vuc), laGoc = !nh.la_tuy_chinh;
+    return `<section class="nsq-ds bgn-mk">
+      <div class="nsq-nhom"><b>${escHtml(nh.ten)}</b><small>${items.length} mục${laGoc ? '' : ' · nhóm tự thêm'}</small><span class="nsq-viec">
+        ${nut('Đưa nhóm lên', `mucBGNhomMove(${nh.khu_vuc},-1)`, BG_IC.len, '', gi === 0)}${nut('Đưa nhóm xuống', `mucBGNhomMove(${nh.khu_vuc},1)`, BG_IC.haxuong, '', gi === nhom.length - 1)}${nut('Đổi tên nhóm', `mucBGSuaNhom(${nh.khu_vuc})`, BG_IC.but)}${laGoc ? '' : nut('Xóa nhóm', `mucBGXoaNhom(${nh.khu_vuc})`, BG_IC.thung, ' do')}</span></div>
+      <div class="mucbg-list" data-kv="${nh.khu_vuc}">${items.length ? items.map(m => `<div class="mucbg-item" data-stt="${m.stt}" data-kv="${nh.khu_vuc}">
+        <span class="mucbg-handle" title="Kéo để đổi chỗ">${BG_IC.keo}</span>
+        <div class="bgn-mk-ten">${escHtml(m.ten)}${m.don_vi ? ' <small>('+escHtml(m.don_vi)+')</small>' : ''}${m.la_tuy_chinh ? ' <small class="moi">tự thêm</small>' : ''}</div>
+        <button type="button" class="bgn-mk-sl${m.can_so_luong ? ' on' : ''}" role="switch" aria-checked="${!!m.can_so_luong}" onclick="mucBGToggleSL(${m.stt}, ${m.can_so_luong ? 'false' : 'true'})" title="Bật: biên bản hỏi số lượng thay vì tình trạng"><i></i><span>Số lượng</span></button>
+        ${nut('Sửa tên', `mucBGSuaMuc(${m.stt})`, BG_IC.but)}${nut('Xóa', `mucBGXoaMuc(${m.stt})`, BG_IC.thung, ' do')}
+      </div>`).join('') : '<div class="bgn-mk-trong">Chưa có mục nào. Kéo mục khác vào đây hoặc thêm bên dưới</div>'}</div>
+      <div class="bgn-them"><input id="mucbg-add-${nh.khu_vuc}" class="nsh-o" type="text" placeholder="Thêm mục vào nhóm này…" aria-label="Thêm mục vào ${escHtml(nh.ten)}" autocomplete="off" onkeydown="if(event.key==='Enter')mucBGThemMuc(${nh.khu_vuc})"><button class="nsq-nut" onclick="mucBGThemMuc(${nh.khu_vuc})">Thêm</button></div>
+    </section>`;
   }).join('');
 
-  const taoNhom = `<div class="nsh-the bgn-mk">
-    <div class="bgn-mk-dau"><h3>Tạo nhóm mới</h3></div>
-    <div class="bgn-them">
-      <input id="mucbg-nhom-ten" class="nsh-o" type="text" placeholder="Tên nhóm (vd: PCCC)" autocomplete="off"
-        onkeydown="if(event.key==='Enter')mucBGThemNhom()">
-      <button class="nsh-nut" onclick="mucBGThemNhom()">Tạo</button>
+  body.innerHTML = `<div class="nsq-cu bgn-cu bgn-mk-cu">
+      <input type="search" class="nsh-o tim" aria-label="Tìm mục kiểm tra" placeholder="Tìm mục kiểm tra…" value="${escHtml(_mucBGTim)}" oninput="mucBGLoc(this.value)">
+      <span class="nsq-dem"><b>${muc.length}</b> mục · <b>${nhom.length}</b> nhóm</span>
+      <div class="bgn-them day"><input id="mucbg-nhom-ten" class="nsh-o" type="text" placeholder="Tên nhóm mới (vd: PCCC)" aria-label="Tên nhóm mới" autocomplete="off" onkeydown="if(event.key==='Enter')mucBGThemNhom()"><button class="nsh-nut nho" onclick="mucBGThemNhom()">Tạo nhóm</button></div>
     </div>
-  </div>`;
-
-  body.innerHTML = '<div class="nsh-bao"><span>Kéo tay cầm ở đầu dòng để đổi thứ tự hoặc chuyển mục sang nhóm khác. Mục "Có vấn đề" khi bàn giao sẽ tự tạo sự vụ. Chỉ nhóm/mục tự thêm mới xóa được.</span></div>'
-    + '<div class="bgn-mk-luoi">' + groupHtml + taoNhom + '</div>';
+    <p class="bgn-mk-ghi">Kéo tay cầm ở đầu dòng để đổi thứ tự hoặc chuyển nhóm. Mục báo "Có sự cố" khi bàn giao sẽ tự tạo sự vụ. Mục đã dùng trong biên bản cũ khi xóa chỉ bị ẩn, lịch sử giữ nguyên.</p>
+    <div class="bgn-mk-luoi">${nhomHtml}</div>`;
   body.onpointerdown = _mucbgPointerDown;   // [18/07] kéo-thả di chuyển mục (pointer-events → chạy iPhone)
+  if (_mucBGTim) mucBGLoc(_mucBGTim);
+}
+// Lọc tại chỗ theo tên mục
+function mucBGLoc(v) {
+  _mucBGTim = v; const q = (v || '').trim();
+  document.querySelectorAll('#mucbg-body .mucbg-item').forEach(d => { d.hidden = !!q && !d.querySelector('.bgn-mk-ten').textContent.nsCo(q); });
+  document.querySelectorAll('#mucbg-body .bgn-mk').forEach(g => { g.hidden = !!q && !g.querySelector('.mucbg-item:not([hidden])'); });
 }
 
 // ═══════════════ KÉO-THẢ DI CHUYỂN MỤC (pointer-events, hợp iPhone) ═══════════════
@@ -292,3 +280,4 @@ window.mucBGXoaNhom = mucBGXoaNhom;
 window.mucBGSuaNhom = mucBGSuaNhom;
 window.mucBGNhomMove = mucBGNhomMove;
 window.mucBGToggleSL = mucBGToggleSL;
+window.mucBGLoc = mucBGLoc;

@@ -2249,21 +2249,28 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
       </div>
 
       <div id="bgql-sub-suvu">
+        <div id="bgql-sv-so"></div>
         <div id="bgql-suvu-filters"></div>
-        <div id="bgql-inner-suvu">
+        <div id="bgql-sv-khung">
           <div id="bgql-suvu-list"><div class="ns-empty">Đang tải...</div></div>
+          <aside class="ct bgn-ct" id="bgql-sv-ct" aria-label="Chi tiết sự vụ" style="display:none"></aside>
         </div>
+        <div id="bgql-sv-loat"></div>
       </div>
       <div id="bgql-sub-timeline" style="display:none">
+        <div id="bgql-tl-cu"></div>
         <div id="bgql-timeline-list"><div class="ns-empty">Đang tải...</div></div>
+        <div id="bgql-tl-loat"></div>
       </div>
       <div id="bgql-sub-stats" style="display:none">
+        <div id="bgql-tk-cu"></div>
         <div id="bgql-stats-content"><div class="ns-empty">Đang tải...</div></div>
       </div>
       <div id="bgql-sub-aibc" style="display:none">
         <div id="bgql-aibc-content"></div>
       </div>
       <div id="bgql-sub-print" style="display:none">
+        <div id="bgql-in-cu"></div>
         <div id="bgql-print-content"><div class="ns-empty">Đang tải...</div></div>
       </div>
       <div id="bgql-sub-muc" style="display:none">
@@ -2322,7 +2329,7 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
     </svg>
   </button>
   <div class="nsh-nen" id="bgql-svd-modal" style="display:none" onclick="if(event.target===this)bgqlCloseSuVuDetail()">
-    <div class="nsh-hop">
+    <div class="nsh-hop ngan">
       <div class="nsh-hop-dau">
         <h3 id="bgql-svd-title">Chi tiết sự vụ</h3>
         <button class="nsh-icon" onclick="bgqlCloseSuVuDetail()" aria-label="Đóng">
@@ -2330,6 +2337,7 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
         </button>
       </div>
       <div class="nsh-hop-than" id="bgql-svd-body"></div>
+      <div class="nsh-hop-chan" id="bgql-svd-chan" style="display:none"></div>
     </div>
   </div>
 
