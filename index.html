@@ -480,8 +480,8 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       </div>
       <div class="cc-hero-page-label">LỊCH LÀM VIỆC</div>
-      <div class="cc-hero-page-title">Lịch ca tuần này</div>
-      <div class="cc-hero-page-sub">Quản lý lịch làm việc & đơn nghỉ phép</div>
+      <div class="cc-hero-page-title">Lịch ca của tôi</div>
+      <div class="cc-hero-page-sub">Đăng ký ca làm, xin nghỉ, đổi lịch theo tuần</div>
     </div>
     <!-- [FIX v9 #5] TAB CON: Lịch / Đơn nghỉ phép -->
     <div class="lcnv-subtabs nsh-tabs">
@@ -500,35 +500,25 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
 
     <!-- SUB: LỊCH LÀM VIỆC -->
     <div id="lcnv-sub-lich">
-      <div class="lc-header">
-        <div class="lc-tuan-nav">
-          <button class="thang-btn nsh-icon" aria-label="Tuần trước" onclick="doiTuanLC(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <div class="lc-tuan-lbl" id="lc-tuan-lbl">--</div>
-          <button class="thang-btn nsh-icon" aria-label="Tuần sau" onclick="doiTuanLC(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        </div>
-        <div class="lc-meta">
-          <span id="lc-han-badge" class="lc-han-badge lc-han-ok">--</span>
-          <span id="lc-meta-txt"></span>
-        </div>
+      <!-- [v19.5] một hàng: tuần · hạn gửi; rồi số liệu tuần, lịch 7 ngày, gửi -->
+      <div class="nsq-cu lcx-cu">
+        <div class="lcx-tuan-cho" id="lc-tuan"></div>
+        <div class="lcx-han"><span id="lc-han-badge" class="nsh-nhan-tt mo"></span><span id="lc-meta-txt" class="nsh-muc-phu"></span></div>
       </div>
-      <!-- [v9.45] Banner "XIN ĐỔI LỊCH" — thay banner đơn nghỉ phép đột xuất cũ -->
-      <div id="lc-xdl-banner" class="nsh-the gcx-doi" style="display:none">
-        <div class="gcx-doi-dau">
-          <span class="nsh-dong-ic"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
-          <div class="nsh-dong-chu"><b>Xin đổi lịch</b><span>Đổi ca, điều động, xin nghỉ đột xuất — đề nghị sẽ chờ QLNS duyệt.</span></div>
-        </div>
-        <div id="lc-xdl-pending-info" class="nsh-bao cho gcx-doi-cho" style="display:none"></div>
-        <div class="nsh-hang-nut">
-          <button onclick="huyDeNghiDoiLich()" id="lc-xdl-cancel-btn" class="nsh-nut nguy-phu" style="display:none">Hủy đề nghị</button>
-          <button onclick="openXinDoiLichModal()" id="lc-xdl-btn" class="nsh-nut">Gửi yêu cầu đổi lịch</button>
-        </div>
-      </div>
-      <div class="lc-progress" id="lc-progress"></div>
-      <div class="gcx-chu-giai"><span><i class="lam"></i>Đi làm</span><span><i class="nghi"></i>Nghỉ phép</span><span><i></i>Chưa đăng ký</span></div>
+      <div class="nsq-so-dai lcx-so bon" id="lc-so"></div>
       <div class="lc-week" id="lc-week">
         <div class="nsh-trong">Đang tải lịch...</div>
       </div>
+      <!-- [v9.45] XIN ĐỔI LỊCH — lịch đã chốt thì đổi qua đề nghị, QLNS duyệt -->
+      <div id="lc-xdl-banner" class="lcx-doi" style="display:none">
+        <div class="lcx-doi-chu"><b>Cần đổi lịch đã chốt?</b><span>Đổi ca, điều động, xin nghỉ đột xuất — đề nghị sẽ chờ QLNS duyệt.</span><span id="lc-xdl-pending-info" class="lcx-doi-cho" style="display:none"></span></div>
+        <div class="lcx-doi-nut">
+          <button onclick="huyDeNghiDoiLich()" id="lc-xdl-cancel-btn" class="nsh-nut nguy-phu nho" style="display:none">Hủy đề nghị</button>
+          <button onclick="openXinDoiLichModal()" id="lc-xdl-btn" class="nsh-nut nho">Gửi yêu cầu đổi lịch</button>
+        </div>
+      </div>
       <div class="lc-footer">
+        <span id="lc-sua-txt" class="nsh-muc-phu"></span>
         <button class="lc-btn-send nsh-nut full" id="lc-btn-send" onclick="guiLichCa()" disabled>
           Gửi lịch tuần
         </button>
@@ -553,53 +543,30 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
           <input type="date" id="lcnv-den" class="gcql-date-inp nsh-o" onchange="renderDonNghiCuaToi()">
         </div>
       </div>
-      <div id="lcnv-nghi-list" class="dnp-list"><div class="dnp-empty">Đang tải đơn...</div></div>
+      <div id="lcnv-nghi-list"><div class="nsh-trong">Đang tải đơn...</div></div>
     </div>
   </div>
 
-  <!-- PAGE: LỊCH CA HỆ THỐNG (QLNS) [SỬA HOÀN TOÀN v8] -->
+  <!-- PAGE: LỊCH CA HỆ THỐNG (QLNS) — [v19.5] lưới tuần: cột đầu ghim + 7 ngày + tổng (js/pages/01-lichca.js, css/ns/lichca.css) -->
   <div class="page ns18" id="page-lichca-ql">
-    <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
-      <div class="cc-hero-page-label">LỊCH CA QUẢN LÝ</div>
       <div class="cc-hero-page-title">Phân lịch ca</div>
-      <div class="cc-hero-page-sub">Sắp xếp lịch làm việc theo NV/CH</div>
+      <div class="cc-hero-page-sub">Ca làm, nghỉ phép cả tuần · bấm vào ô để xem chi tiết</div>
     </div>
-    <!-- Header tuần -->
-    <div class="lc-header">
-      <div class="lc-tuan-nav">
-        <button class="thang-btn nsh-icon" aria-label="Tuần trước" onclick="doiTuanLCQL(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <div class="lc-tuan-lbl" id="lcql-tuan-lbl">--</div>
-        <button class="thang-btn nsh-icon" aria-label="Tuần sau" onclick="doiTuanLCQL(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="nsq-cu lcx-cu">
+      <div class="lcql-mode-tabs nsh-tabs">
+        <button class="lcql-mode-tab nsh-tab active" id="lcqlm-kv" onclick="setLCQLMode('kv')">Khu vực</button>
+        <button class="lcql-mode-tab nsh-tab" id="lcqlm-ch" onclick="setLCQLMode('ch')">Cửa hàng</button>
+        <button class="lcql-mode-tab nsh-tab" id="lcqlm-nv" onclick="setLCQLMode('nv')">Nhân sự</button>
       </div>
-      <div class="lc-meta"><span id="lcql-updated"></span></div>
+      <div class="lcx-tuan-cho" id="lcql-tuan"></div>
+      <select id="lcql-kv" class="nsh-o" aria-label="Khu vực" onchange="lcqlChonKV()"><option value="">Tất cả khu vực</option></select>
+      <select id="lcql-ch" class="nsh-o" aria-label="Cửa hàng" onchange="lcqlChonCH()"><option value="">Tất cả cửa hàng</option></select>
+      <input type="search" id="lcql-search" placeholder="Tìm tên, mã" aria-label="Tìm" class="nsh-o tim" oninput="onLCQLSearch()">
     </div>
-    <!-- 3 thẻ mode -->
-    <div class="lcql-mode-tabs nsh-tabs">
-      <button class="lcql-mode-tab nsh-tab active" id="lcqlm-kv" onclick="setLCQLMode('kv')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Khu vực
-      </button>
-      <button class="lcql-mode-tab nsh-tab" id="lcqlm-ch" onclick="setLCQLMode('ch')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v11h16V9"/><path d="M3 9l2-6h14l2 6a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0z"/><path d="M10 20v-5h4v5"/></svg>Cửa hàng
-      </button>
-      <button class="lcql-mode-tab nsh-tab" id="lcqlm-nv" onclick="setLCQLMode('nv')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Nhân sự
-      </button>
-    </div>
-    <!-- 4 thẻ thống kê -->
-    <div class="lcql-mode-stats">
-      <div class="lcql-mstat" id="lcql-ms1-wrap"><div class="lcql-mstat-val" id="lcql-ms1">--</div><div class="lcql-mstat-lbl" id="lcql-ms1-lbl">Khu vực</div></div>
-      <div class="lcql-mstat" id="lcql-ms2-wrap"><div class="lcql-mstat-val" id="lcql-ms2">--</div><div class="lcql-mstat-lbl" id="lcql-ms2-lbl">Đã gửi</div></div>
-      <div class="lcql-mstat" id="lcql-ms3-wrap"><div class="lcql-mstat-val" id="lcql-ms3">--</div><div class="lcql-mstat-lbl" id="lcql-ms3-lbl">Chưa gửi</div></div>
-      <div class="lcql-mstat" id="lcql-ms4-wrap"><div class="lcql-mstat-val" id="lcql-ms4">--</div><div class="lcql-mstat-lbl" id="lcql-ms4-lbl">Tổng giờ</div></div>
-    </div>
-    <!-- Tìm kiếm thông minh — hiện ở tất cả mode [FIX v9] -->
-    <div id="lcql-search-wrap">
-      <input type="search" id="lcql-search" placeholder="Tìm khu vực, cửa hàng, nhân viên..." class="nsh-o tim" oninput="onLCQLSearch()">
-    </div>
-    <!-- Danh sách accordion -->
+    <div class="nsq-so-dai lcx-so" id="lcql-so"></div>
     <div id="lcql-list">
-      <div class="ns-empty">Đang tải...</div>
+      <div class="nsh-trong">Đang tải...</div>
     </div>
   </div>
 
@@ -625,9 +592,17 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
       </div>
       <div class="cc-hero-page-label">LỊCH HOẠT ĐỘNG · HỆ THỐNG</div>
       <div class="cc-hero-page-title">Quản lý lịch cửa hàng</div>
-      <div class="cc-hero-page-sub">Theo dõi giờ hoạt động toàn hệ thống theo tuần</div>
+      <div class="cc-hero-page-sub">Giờ mở, đóng từng cửa hàng trong tuần</div>
     </div>
-    <div id="lhdql-content"></div>
+    <div id="lhdql-content">
+      <div class="nsq-cu lcx-cu">
+        <div class="lcx-tuan-cho" id="lhdql-tuan"></div>
+        <select id="lhdql-kv" class="nsh-o" aria-label="Khu vực" onchange="lhdqlSetKV(this.value)"><option value="">Tất cả khu vực</option></select>
+        <input type="search" id="lhdql-q" class="nsh-o tim" aria-label="Tìm cửa hàng" placeholder="Tìm cửa hàng" oninput="lhdqlTim(this.value)">
+      </div>
+      <div class="nsq-so-dai lcx-so bon" id="lhdql-so"></div>
+      <div id="lhdql-bang"><div class="nsh-trong">Đang tải...</div></div>
+    </div>
   </div>
 
 <!-- APP CHÍNH -->
@@ -2472,6 +2447,7 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
 <link rel="stylesheet" href="css/ns/khung.css?v=19.5">
 <link rel="stylesheet" href="css/ns/chamcong.css?v=19.5">
 <link rel="stylesheet" href="css/ns/giocong.css?v=19.5">
+<link rel="stylesheet" href="css/ns/lichca.css?v=19.5">
 <link rel="stylesheet" href="css/ns/nhansu.css?v=19.5">
 <link rel="stylesheet" href="css/ns/hop-sua.css?v=19.5">
 <link rel="stylesheet" href="css/ns/duyet.css?v=19.5">
