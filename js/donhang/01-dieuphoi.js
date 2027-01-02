@@ -186,22 +186,22 @@ function dhRenderCHList(list){
 function dhPaintCHList(list){
   const banKinh = parseFloat(_getSetting('donhang.ban_kinh_km', 2)) || 2;
   const nguong  = list[0].km_sort + banKinh;
-  let html = '';
+  let html = '', nhomTruoc = null;
   list.forEach((ch) => {
     const gan    = ch.km_sort <= nguong + 0.001;
+    if (gan !== nhomTruoc) { nhomTruoc = gan; html += '<div class="dh-ch-nhom">' + (gan ? 'Gần nhất, đã chọn sẵn' : 'Xa hơn, chọn thêm nếu cần') + '</div>'; }
     const checked= dhCHChecked.has(ch.ma);
     const kmTxt  = ch.di_chuyen != null ? ch.di_chuyen.toFixed(1).replace('.', ',') + ' km' : '~' + ch.chim_bay.toFixed(1).replace('.', ',') + ' km';
-    const loai   = ch.di_chuyen != null ? 'di chuyển' : 'đường thẳng';
+    const loai   = ch.di_chuyen != null ? '' : ' · đo đường thẳng';
     html += `
       <div class="dh-ch-card nsh-dong bam ${checked ? 'dh-ch-on' : ''}" role="checkbox" aria-checked="${checked}" onclick="dhToggleCH('${escHtml(ch.ma)}')">
         <div class="dh-ch-chk ${checked?'on':''}">${checked?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
         <div class="nsh-dong-chu">
           <b>${escHtml(ch.ten || ch.ma)}</b>
-          <span>${escHtml(ch.ma)} · ${loai}${ch.ton!=null?(' · còn '+ch.ton):''}</span>
+          <span>${escHtml(ch.ma)}${ch.ton!=null?(' · còn '+ch.ton+' cái'):''}${loai}</span>
         </div>
         <div class="dh-ch-km">
           <div class="dh-ch-km-num">${kmTxt}</div>
-          ${gan ? '<span class="nsh-nhan-tt">gần</span>' : '<span class="nsh-nhan-tt mo">xa hơn</span>'}
         </div>
       </div>`;
   });
@@ -217,7 +217,7 @@ function dhUpdateSendBtn(){
   const gb = document.getElementById('dh-btn-gui');
   const n = dhCHChecked.size;
   if (sw) sw.style.display = 'block';
-  if (gb) { gb.disabled = (n === 0); gb.textContent = n > 0 ? ('Gửi yêu cầu đến ' + n + ' cửa hàng') : 'Chọn ít nhất 1 cửa hàng'; }
+  if (gb) { gb.disabled = (n === 0); gb.textContent = n > 0 ? ('Gửi đến ' + n + ' cửa hàng') : 'Chọn ít nhất 1 cửa hàng'; }
 }
 
 // ─── Gửi yêu cầu: tạo đơn + điều phối đợt 1 ─────────────────────────────
@@ -235,7 +235,7 @@ window.dhGuiYeuCau = async function(){
   const spSku    = dhSelectedSp.sku || '';
   const gia      = dhGiaSp(dhSelectedSp);
   const soLuong  = parseInt(document.getElementById('dh-sp-sl').value || '1') || 1;
-  const chietKhau= parseFloat((document.getElementById('dh-sp-ck').value || '0').replace(/[^\d.]/g,'')) || 0;
+  const chietKhau= dhCk();
   const giaTri   = Math.max(0, gia*soLuong - chietKhau);
   const pttt     = document.getElementById('dh-pttt').value || 'COD';
   const addrTinh = dhAddrText('dh-addr-tinh');
@@ -279,7 +279,7 @@ window.dhGuiYeuCau = async function(){
     if (_ttWait) dhShowSepayWait(_ttWait.id, _ttWait.amt, _ttWait.sdt, _ttWait.ma);
   } catch(e) {
     showToast && showToast('Lỗi: ' + (e.message || e), 'error');
-    if (btn) btn.disabled = false;
+    dhUpdateSendBtn();   // [v19.5] lỗi thì nút trở lại đúng chữ, trước đây kẹt ở "Đang gửi..."
   }
 };
 
@@ -294,6 +294,9 @@ let dhXaList     = [];     // [v13.79] xã của huyện đang chọn
 let dhSelTinh = null, dhSelHuyen = null, dhSelXa = null; // [v13.79] {code,name} đã chọn
 
 function dhFmtTien(n){ n = Math.round(n||0); return n.toLocaleString('vi-VN') + 'đ'; }
+// [v19.5] chiết khấu là tiền đồng: bỏ mọi dấu chấm/phẩy khi đọc ("50.000" trước đây bị hiểu thành 50đ), gõ tới đâu chấm nghìn tới đó
+function dhCk(){ return parseInt(String((document.getElementById('dh-sp-ck')||{}).value||'').replace(/\D/g,''),10) || 0; }
+window.dhCkGo = function(o){ const n = dhCk(); o.value = n ? n.toLocaleString('vi-VN') : ''; dhCalcTien(); };
 function dhGiaSp(sp){ return (sp && sp.giaSale>0) ? sp.giaSale : (sp ? sp.giaNY : 0); }
 
 // ─── Sản phẩm: nạp danh sách (tái dùng engine phiên bán hàng) ───
@@ -356,7 +359,7 @@ window.dhCalcTien = function(){
   if (!dhSelectedSp){ if (box) box.style.display='none'; if (typeof dhUpdateQR==='function') dhUpdateQR(); return; }
   const gia = dhGiaSp(dhSelectedSp);
   const sl = parseInt(document.getElementById('dh-sp-sl').value||'1')||1;
-  const ck = parseFloat((document.getElementById('dh-sp-ck').value||'0').replace(/[^\d.]/g,''))||0;
+  const ck = dhCk();
   const total = Math.max(0, gia*sl - ck);
   document.getElementById('dh-m-gia').textContent = dhFmtTien(gia);
   document.getElementById('dh-m-sl').textContent = '×'+sl;
@@ -372,7 +375,7 @@ function _dhAddrShowDD(ddId, items, pickFn){
   const dd = document.getElementById(ddId);
   if (!dd) return;
   if (!items.length) { dd.classList.remove('on'); dd.innerHTML=''; return; }
-  dd.innerHTML = items.slice(0,3).map(it=>`<div class="dh-addr-dd-it" onclick="${pickFn}(${it.code})">${escHtml(it.name)}</div>`).join('');
+  dd.innerHTML = items.slice(0,100).map(it=>`<div class="dh-addr-dd-it" onclick="${pickFn}(${it.code})">${escHtml(it.name)}</div>`).join('');
   dd.classList.add('on');
 }
 async function dhLoadTinh(){
@@ -510,7 +513,7 @@ function dhDonAmount(){
   if (!dhSelectedSp) return 0;
   const gia = dhGiaSp(dhSelectedSp);
   const sl = parseInt((document.getElementById('dh-sp-sl')||{}).value||'1')||1;
-  const ck = parseFloat(((document.getElementById('dh-sp-ck')||{}).value||'0').replace(/[^\d.]/g,''))||0;
+  const ck = dhCk();
   return Math.max(0, gia*sl - ck);
 }
 
@@ -550,12 +553,12 @@ function dhUpdateQR(){
     if (!dhPayCode) dhPayCode = 'NS' + Math.random().toString(36).slice(2,10).toUpperCase();
     const des = 'NONSON ' + dhPayCode + (sdt ? ' ' + sdt : '');
     url = `https://qr.sepay.vn/img?acc=${acc.stk}&bank=${acc.bank}&amount=${amt}&des=${encodeURIComponent(des)}`;
-    note = 'Nội dung CK: ' + des + ' — hệ thống tự xác nhận khi nhận đúng tiền.';
+    note = 'Nội dung chuyển khoản: ' + des + '. Hệ thống tự xác nhận khi nhận đúng tiền.';
   } else {
     acc = dhAccVietQR();
     const info = encodeURIComponent(('NonSon ' + sdt).trim());
     url = `https://img.vietqr.io/image/${acc.bank}-${acc.stk}-compact2.png?amount=${amt}&addInfo=${info}&accountName=${encodeURIComponent(acc.owner)}`;
-    note = 'Mã QR gắn sẵn số tiền + nội dung. Khách quét app ngân hàng để chuyển; anh tự kiểm tra biến động số dư.';
+    note = 'Mã QR gắn sẵn số tiền và nội dung. Kiểm tra tiền đã vào tài khoản trước khi giao hàng.';
   }
   const img = document.getElementById('dh-pqr-img'); if (img) img.src = url;
   const amtEl = document.getElementById('dh-pqr-amt'); if (amtEl) amtEl.textContent = dhFmtTien(amt);
@@ -567,7 +570,7 @@ function dhUpdateQR(){
   const _ct = document.getElementById('dh-qr-content'); if (_ct) _ct.style.display = 'block';
   const _sc = document.getElementById('dh-qr-success'); if (_sc) _sc.style.display = 'none';
   dhStartQRCountdown('dh-pqr-count', () => {
-    const c = document.getElementById('dh-pqr-count'); if (c) c.textContent = 'Mã vẫn dùng được — khách có thể chuyển bất cứ lúc nào.';
+    const c = document.getElementById('dh-pqr-count'); if (c) c.textContent = 'Mã vẫn dùng được, khách chuyển lúc nào cũng nhận';
   });
   const stEl = document.getElementById('dh-pqr-status');
   if (pttt === 'SEPAY') { dhStartSepayCheck(dhPayCode, amt); }
@@ -646,7 +649,7 @@ window.dhShowSepayWait = async function(donId, amt, sdt, maDon){
     </div>`;
   ov.style.display = 'flex';
   dhStartQRCountdown('dh-sepay-count', () => {
-    const cnt = document.getElementById('dh-sepay-count'); if (cnt) cnt.textContent = 'Mã vẫn dùng được — khách chuyển lúc nào cũng nhận.';
+    const cnt = document.getElementById('dh-sepay-count'); if (cnt) cnt.textContent = 'Mã vẫn dùng được, khách chuyển lúc nào cũng nhận';
   });
   clearInterval(dhTTPollTimer);
   let tries = 0;
