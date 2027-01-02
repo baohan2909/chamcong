@@ -1,8 +1,13 @@
 // ════════════════════════════════════════════════════════════════════════════
-//  MODULE: MẪU NÓN HÀNG TUẦN — ADMIN side (Phase 4)
+//  MODULE: MẪU NÓN HÀNG TUẦN — QUẢN LÝ (page-muanon-admin)
 //  Path: js/admin/04-muanon-admin.js
-//  4 tabs: Tổng quan · Gallery · Chưa gửi · Compliance
+//  6 tab: Tổng quan · Timeline · Gallery · Nhóm AI · Chưa gửi · Tuân thủ
+//  [v19.5] Máy tính = khung quản trị (.nsq-*): dải số, một hàng công cụ, danh sách = bảng, chọn nhiều + thanh .nsq-loat.
+//          Cùng một HTML: điện thoại xếp lại thành thẻ/dòng bằng css/ns/mau-non.css (.mn-mt chỉ máy tính · .mn-dt chỉ điện thoại).
 // ════════════════════════════════════════════════════════════════════════════
+
+function _mnaNho(khoa, macDinh) { try { const v = JSON.parse(localStorage.getItem(khoa)); return v == null ? macDinh : v; } catch (e) { return macDinh; } }
+function _mnaPc() { return window.matchMedia('(min-width:900px)').matches; }
 
 const MUANON_ADMIN = {
   tuanId: null,
@@ -10,17 +15,14 @@ const MUANON_ADMIN = {
   currentTab: 'tongquan',
   filters: { kv: null, ch: null, nv: null, tag: null, trang_thai: null },
   timeRange: { mode: 'all', from: null, to: null, from_date: null, to_date: null },
-  // [v11.5] Tổng quan: drill-down + sort 2-cấp
   tqGroup: localStorage.getItem('muanon_tq_group') || 'kv',
-  tqExpand: null,  // null | 'dagui' | 'chuagui' | 'bai' | 'anh'
-  tqSortStack: (function() {
-    try { return JSON.parse(localStorage.getItem('muanon_tq_sortstack') || '[]') || []; }
-    catch (e) { return []; }
-  })(),
-  // [v11.5] Tuân thủ filter
+  tqTim: '', tqM: {}, tqDs: [],
+  sap: Object.assign({ tq: { k: 'so_anh', giam: true }, cpl: { k: 'pct', giam: false } }, _mnaNho('muanon_sap', {})),   // [v19.5] sắp xếp bằng cách bấm đầu cột
   cplFilter: 'all',  // 'all' | 'good' | 'mid' | 'low' | 'never'
-  cplData: [],
-  gridCols: parseInt(localStorage.getItem('muanon_grid_cols') || '3', 10),
+  cplData: [], cplTim: '', cplKv: '',
+  cgData: [], cgTong: 0, cgLoc: 'all',   // [v19.5] all | chua | it | nhieu (số lần BQL đã nhắc)
+  gridCols: Math.min(5, Math.max(2, _mnaNho('muanon_grid_cols', 3))),
+  gridColsPc: _mnaNho('muanon_grid_cols_pc', 0) || (window.innerWidth >= 1700 ? 8 : window.innerWidth >= 1340 ? 7 : 6),
   selectedNV: new Set(),
   galleryData: [],
   galleryTotal: 0,
@@ -28,7 +30,6 @@ const MUANON_ADMIN = {
   galleryLimit: 100,
   selectedTuanIds: [],   // [v16.93] chọn nhiều tuần cho gallery
   facets: { stores: [], employees: [], regions: [] },   // [v16.96] nguồn gợi ý lọc
-  _facetsKey: null,
   galleryOnlyFav: false,
   // [v11.9] Album + multi-select
   albums: [],
@@ -40,29 +41,19 @@ const MUANON_ADMIN = {
   timelineTotal: 0,
   timelineOffset: 0,
   timelineLimit: 20,
+  xemDs: [],            // [v19.5] danh sách ảnh đang xem trong khung ảnh lớn (không đè dữ liệu Gallery)
   lightboxIdx: -1,
-  lightboxSource: 'gallery',
-  lightboxTimelineRef: null,
-  filterSheetOpen: false,
   _loaded: false
 };
 
-// Default sort stack nếu chưa có
-if (!MUANON_ADMIN.tqSortStack || MUANON_ADMIN.tqSortStack.length === 0) {
-  MUANON_ADMIN.tqSortStack = [
-    { field: 'count', dir: 'desc' },
-    { field: 'name',  dir: 'asc'  }
-  ];
-}
-
 const MUANON_TAGS_ADMIN = [
-  { code: 'MUBAOHIEM',    label: 'Mũ bảo hiểm',   color: '#12305A' },
-  { code: 'NONKETTHUONG', label: 'Nón kết',       color: '#2A629F' },
-  { code: 'NONSNAPBACK',  label: 'Snapback',      color: '#3B7DC4' },
-  { code: 'NONVANH',      label: 'Nón vành',      color: '#1D4A80' },
-  { code: 'NONDACBIET',   label: 'Đặc biệt',      color: '#62748F' },
-  { code: 'NONTREEM',     label: 'Trẻ em',        color: '#5A93CF' },
-  { code: 'KHAC',         label: 'Khác',          color: '#8397B2' }
+  { code: 'MUBAOHIEM',    label: 'Mũ bảo hiểm' },
+  { code: 'NONKETTHUONG', label: 'Nón kết' },
+  { code: 'NONSNAPBACK',  label: 'Snapback' },
+  { code: 'NONVANH',      label: 'Nón vành' },
+  { code: 'NONDACBIET',   label: 'Đặc biệt' },
+  { code: 'NONTREEM',     label: 'Trẻ em' },
+  { code: 'KHAC',         label: 'Khác' }
 ];
 
 function mnaTagLabel(code) {
@@ -70,16 +61,25 @@ function mnaTagLabel(code) {
   return t ? t.label : code;
 }
 
-function _mnaEscAttr(s) { return String(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function _mnaEscAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;'); }
+function _mnaSo(n) { return Number(n || 0).toLocaleString('vi-VN'); }
+function _mnaLe(n) { return Number(n || 0).toLocaleString('vi-VN', { maximumFractionDigits: 1 }); }
+function _mnaKvNgan(kv) { return String(kv || '').replace(/^Khu vực\s+/i, ''); }
 
-// ─── [v19] Vẽ nội dung: giữ nội dung cũ tới khi có mới, giữ con trỏ trong ô tìm, bỏ kết quả về muộn của tab khác ───
-let _mnaTabDaVe = null;
+// ─── [v19] Vẽ nội dung: giữ nội dung cũ tới khi có mới, giữ con trỏ trong ô tìm, bỏ kết quả về muộn ───
+let _mnaTabDaVe = null, _mnaLan = 0;
+function _mnaBatDau(tab) {          // mỗi lần tải một số thứ tự: kết quả của lần trước về muộn thì bỏ
+  const el = document.getElementById('muanon-admin-content');
+  if (el && _mnaTabDaVe === tab) el.classList.add('mn-mo');
+  return ++_mnaLan;
+}
 function _mnaDatNoiDung(html, tab) {
   const el = document.getElementById('muanon-admin-content');
   if (!el || (tab && MUANON_ADMIN.currentTab !== tab)) return false;
   const o = document.activeElement;
   const giu = o && o.dataset && o.dataset.giu && el.contains(o) ? { k: o.dataset.giu, v: o.value, i: o.selectionStart } : null;
   el.innerHTML = html;
+  el.classList.remove('mn-mo');
   _mnaTabDaVe = tab || null;
   if (giu) {
     const n = el.querySelector('[data-giu="' + giu.k + '"]');
@@ -93,61 +93,106 @@ function _mnaBaoLoi(err, tab, lenh) {
 function _mnaChuDau(ten) {
   return escHtml(String(ten || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase());
 }
-function _mnaNutLoc() {
-  return '<button type="button" class="nsh-nut phu mn-cong" onclick="mnaOpenFilterSheet()" title="Bộ lọc" aria-label="Bộ lọc">' + mnIc('loc') + '<span>Bộ lọc</span>' + _mnaFilterBadge() + '</button>';
+function _mnaNguoi(ten, phu) {
+  return `<div class="nsq-nguoi"><span class="nsq-chu">${_mnaChuDau(ten)}</span><div class="nsq-ten"><b>${escHtml(ten || '')}</b><span>${phu || ''}</span></div></div>`;
 }
-function _mnaHangTim() {
-  return `<div class="mn-hang-tim">
-      <input type="search" class="nsh-o tim" data-giu="tim" placeholder="Tìm tên NV, mã NV, cửa hàng, khu vực..."
-        value="${_mnaEscAttr(MUANON_ADMIN.filters.nv || '')}" oninput="mnaDebounceSearch(this.value)"/>
-      ${_mnaNutLoc()}
-    </div>`;
+function _mnaChiTen(ten, phu) { return `<div class="nsq-ten"><b>${escHtml(ten || '')}</b>${phu ? '<span>' + phu + '</span>' : ''}</div>`; }
+function _mnaThanhTyLe(pct, mau) { return `<span class="mn-ty"><i class="mn-thanh-so ${mau || ''}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></i><b>${_mnaLe(pct)}%</b></span>`; }
+
+// ─── [v19.5] Sắp xếp: máy tính bấm đầu cột, điện thoại chọn trong ô "Sắp xếp" ───
+function _mnaCot(bang, k, ten, lop) {
+  const s = MUANON_ADMIN.sap[bang], on = s.k === k;
+  return `<button type="button" class="mn-cot-sap ${lop || ''}${on ? ' on' + (s.giam ? '' : ' tang') : ''}" onclick="mnaSap('${bang}','${k}')" title="Bấm để sắp xếp">${ten}${mnIc('xuong')}</button>`;
 }
-function _mnaHangCot(lenh) {
-  return `<label class="mn-cot">${mnIc('luoi')}<input type="range" min="2" max="5" step="1" value="${MUANON_ADMIN.gridCols}" oninput="${lenh}(this.value)" aria-label="Số cột"/><span class="mn-cot-so">${MUANON_ADMIN.gridCols} cột</span></label>`;
+function _mnaOSap(bang, ds) {
+  const s = MUANON_ADMIN.sap[bang];
+  return `<select class="nsh-o mn-dt" aria-label="Sắp xếp" onchange="mnaSapChon('${bang}', this.value)">${ds.map(([k, giam, ten]) =>
+    `<option value="${k}|${giam ? 1 : 0}"${s.k === k && !!s.giam === !!giam ? ' selected' : ''}>${ten}</option>`).join('')}</select>`;
 }
-// Một ô ảnh trong lưới (Gallery + Nhóm AI)
-function _mnaOAnh(a, idx, lenh, isSel) {
-  return `
-      <div class="mn-the bam ${isSel ? 'selected' : ''}" data-anh-id="${a.anh_id}" data-idx="${idx}" onclick="${lenh}">
-        <div class="mn-khung"><img src="${_mnaEscAttr(a.url || '')}" alt="${_mnaEscAttr(a.ten_nv || '')}" loading="lazy"/>
-          <button type="button" class="mn-nut-anh mn-tim ${a.is_fav ? 'on' : ''}" onclick="mnaToggleFav(${a.anh_id}, event)" aria-label="Yêu thích">${mnIc('tim')}</button>
-          <span class="mn-tich">${mnIc('tich')}</span>
-        </div>
-        <div class="mn-chu">${a.tag ? '<em>' + escHtml(mnaTagLabel(a.tag)) + '</em>' : ''}<b>${escHtml(a.ten_nv || a.ma_nv || '')}</b><span>${escHtml(a.ten_ch || a.ma_ch || '')}${a.khu_vuc ? '<i> · ' + escHtml(a.khu_vuc) + '</i>' : ''}</span></div>
-      </div>`;
+function _mnaVeLai(bang) { if (bang === 'tq') _mnaVeTongQuan(); else mnaRenderCompliance(); }
+function mnaSap(bang, k) {
+  const s = MUANON_ADMIN.sap[bang], chu = k === 'ten' || k === 'kv' || k === 'ch';
+  MUANON_ADMIN.sap[bang] = s.k === k ? { k, giam: !s.giam } : { k, giam: !chu };
+  localStorage.setItem('muanon_sap', JSON.stringify(MUANON_ADMIN.sap));
+  _mnaVeLai(bang);
 }
-// Thanh công cụ Gallery (một bản duy nhất cho vẽ cả trang và vẽ lại riêng thanh)
-function _mnaThanhCongCu() {
-  const A = MUANON_ADMIN, onlyFav = !!A.galleryOnlyFav, inAlbum = !!A.currentAlbumId;
-  if (A.selectMode) {
-    return `<div class="mn-thanh chon">
-        <button type="button" class="nsh-nut phu" onclick="mnaToggleSelectMode()">Hủy chọn</button>
-        <div class="mn-da-chon">Đã chọn <b>${A.selectedAnh.size}</b></div>
-        <button type="button" class="nsh-nut phu" onclick="mnaSelectAllGallery()">Chọn tất cả</button>
-      </div>`;
-  }
-  const nut = (lenh, ic, ten, them) => `<button type="button" class="nsh-nut phu mn-cong ${them || ''}" onclick="${lenh}" aria-label="${ten}" title="${ten}" ${them === 'khoa' ? 'disabled' : ''}>${mnIc(ic)}<span>${ten}</span></button>`;
-  return '<div class="mn-thanh">' +
-    nut('mnaToggleOnlyFav()', 'tim', onlyFav ? 'Xem tất cả' : 'Chỉ yêu thích', inAlbum ? 'khoa' : (onlyFav ? 'on' : '')) +
-    nut('mnaOpenAlbumSheet()', 'thumuc', 'Bộ sưu tập') +
-    nut('mnaToggleSelectMode()', 'chon', 'Chọn nhiều') +
-    (!inAlbum && !onlyFav ? _mnaNutLoc() : '') +
-    `<button type="button" class="nsh-nut phu mn-tai" onclick="mnaDownloadAll()">${mnIc('tai')}<span>${inAlbum ? 'Tải bộ sưu tập' : 'Tải tất cả'}</span></button></div>`;
+function mnaSapChon(bang, v) {
+  const [k, g] = String(v).split('|');
+  MUANON_ADMIN.sap[bang] = { k, giam: g === '1' };
+  localStorage.setItem('muanon_sap', JSON.stringify(MUANON_ADMIN.sap));
+  _mnaVeLai(bang);
+}
+function _mnaXep(ds, lay, giam, ten) {
+  return [...ds].sort((a, b) => {
+    const x = lay(a), y = lay(b);
+    const c = typeof x === 'string' || typeof y === 'string' ? String(x || '').localeCompare(String(y || ''), 'vi') : (x || 0) - (y || 0);
+    return (giam ? -c : c) || String(ten(a)).localeCompare(String(ten(b)), 'vi');
+  });
 }
 
-// [v11.2] Render strip các filter đang active (dismissible)
-function _mnaRenderActiveFilters() {
-  const f = MUANON_ADMIN.filters || {};
-  const parts = [];
-  if (f.kv) parts.push({ key: 'kv', label: 'Khu vực: ' + f.kv });
-  if (f.ch) parts.push({ key: 'ch', label: 'Cửa hàng: ' + _mnaStoreLabel(f.ch) });
-  if (f.nv) parts.push({ key: 'nv', label: 'NV: ' + f.nv });
-  if (f.tag) parts.push({ key: 'tag', label: 'Loại: ' + mnaTagLabel(f.tag) });
-  if (parts.length === 0) return '';
-  return '<div class="mn-dang-loc">' + parts.map(p =>
-    `<button type="button" class="nsh-nhan-tt" onclick="mnaSetFilter('${p.key}', '')" title="Bỏ lọc">${escHtml(p.label)}${mnIc('x')}</button>`).join('') +
-    '<button type="button" class="mn-xoa-loc" onclick="mnaClearAllFilters()">Xóa tất cả</button></div>';
+// ─── [v19.5] MỘT HÀNG CÔNG CỤ: ô tìm + lọc (máy tính bày sẵn, điện thoại gom vào nút Bộ lọc) + số kết quả ───
+//   Mỗi tab chỉ hiện đúng bộ lọc mà dữ liệu của tab đó nhận được.
+const MNA_LOC = { timeline: ['tt', 'tg', 'kv', 'tag'], gallery: ['kv', 'tag'], nhom: ['kv', 'tag'], chuagui: ['kv'] };
+function _mnaOKv() {
+  const cur = MUANON_ADMIN.filters.kv || '';
+  const ds = [...new Set((MUANON_ADMIN.facets.regions || []).concat(cur || []))].sort((a, b) => a.localeCompare(b, 'vi'));
+  return '<option value="">Mọi khu vực</option>' + ds.map(k => `<option value="${_mnaEscAttr(k)}"${k === cur ? ' selected' : ''}>${escHtml(_mnaKvNgan(k))}</option>`).join('');
+}
+function _mnaChonLoc(tab) {
+  const f = MUANON_ADMIN.filters, tr = MUANON_ADMIN.timeRange, co = MNA_LOC[tab] || [];
+  const o = (v, ten, cur) => `<option value="${v}"${(cur || '') === v ? ' selected' : ''}>${ten}</option>`;
+  let h = '';
+  if (co.includes('kv')) h += `<select class="nsh-o mn-mt${f.kv ? ' on' : ''}" data-mna-kv aria-label="Khu vực" onchange="mnaLocKv(this.value)">${_mnaOKv()}</select>`;
+  if (co.includes('tag')) h += `<select class="nsh-o mn-mt${f.tag ? ' on' : ''}" aria-label="Loại nón" onchange="mnaSetFilter('tag', this.value)">${o('', 'Mọi loại nón', f.tag)}${MUANON_TAGS_ADMIN.map(t => o(t.code, t.label, f.tag)).join('')}</select>`;
+  if (co.includes('tt')) h += `<select class="nsh-o mn-mt${f.trang_thai ? ' on' : ''}" aria-label="Trạng thái gửi" onchange="mnaSetFilter('trang_thai', this.value)">${o('', 'Mọi tình trạng', f.trang_thai)}${o('DUNG_HAN', 'Đúng hạn', f.trang_thai)}${o('TRE', 'Trễ', f.trang_thai)}</select>`;
+  if (co.includes('tg')) {
+    h += `<select class="nsh-o mn-mt${tr.mode !== 'all' ? ' on' : ''}" aria-label="Thời gian gửi" onchange="mnaSetTimeRange(this.value, true)">${o('all', 'Mọi ngày gửi', tr.mode)}${o('today', 'Hôm nay', tr.mode)}${o('week', 'Tuần này', tr.mode)}${o('month', 'Tháng này', tr.mode)}${o('custom', 'Chọn ngày…', tr.mode)}</select>`;
+    if (tr.mode === 'custom') h += `<span class="mn-mt mn-ngay"><input type="date" class="nsh-o" aria-label="Từ ngày" value="${tr.from_date || ''}" onchange="mnaSetCustomDate('from', this.value)"/><span>–</span><input type="date" class="nsh-o" aria-label="Đến ngày" value="${tr.to_date || ''}" onchange="mnaSetCustomDate('to', this.value)"/></span>`;
+  }
+  const n = _mnaDemLoc(tab);
+  if (n) h += `<button type="button" class="nsq-nut mn-mt" onclick="mnaClearAllFilters()">${mnIc('x')}Xóa lọc</button>`;
+  return h + `<button type="button" class="nsh-nut phu mn-dt mn-cong" onclick="mnaOpenFilterSheet()" aria-label="Bộ lọc">${mnIc('loc')}${_mnaDemLoc(tab, true) ? '<em>' + _mnaDemLoc(tab, true) + '</em>' : ''}</button>`;
+}
+function _mnaDemLoc(tab, boTim) {
+  const f = MUANON_ADMIN.filters, co = MNA_LOC[tab] || [];
+  return (co.includes('kv') && f.kv ? 1 : 0) + (co.includes('tag') && f.tag ? 1 : 0) + (co.includes('tt') && f.trang_thai ? 1 : 0) +
+    (co.includes('tg') && MUANON_ADMIN.timeRange.mode !== 'all' ? 1 : 0) + (!boTim && f.nv ? 1 : 0) + (!boTim && f.ch && tab !== 'timeline' ? 1 : 0);
+}
+function _mnaOTim(goiY) {
+  return `<input type="search" class="nsh-o tim" data-giu="tim" aria-label="Tìm" placeholder="${goiY}" value="${_mnaEscAttr(MUANON_ADMIN.filters.nv || '')}" oninput="mnaDebounceSearch(this.value)"/>`;
+}
+function mnaLocKv(v) { MUANON_ADMIN.filters.ch = null; mnaSetFilter('kv', v); }
+
+// Một ô ảnh trong lưới (Gallery + Nhóm AI): góc trái = ô chọn, góc phải = yêu thích
+function _mnaOAnh(a, idx) {
+  const ten = a.ten_nv || a.ma_nv || '', ch = a.ten_ch || a.ma_ch || '';
+  return `
+      <div class="mn-the bam ${MUANON_ADMIN.selectedAnh.has(a.anh_id) ? 'selected' : ''}" data-anh-id="${a.anh_id}" data-idx="${idx}" onclick="mnaItemClick(${idx}, ${a.anh_id}, event)">
+        <div class="mn-khung"><img src="${_mnaEscAttr(a.url || '')}" alt="${_mnaEscAttr(ten)}" loading="lazy" draggable="false"/>
+          ${a.tag ? '<em class="mn-loai">' + escHtml(mnaTagLabel(a.tag)) + '</em>' : ''}
+          <button type="button" class="mn-tich" onclick="mnaTichAnh(${idx}, ${a.anh_id}, event)" aria-label="Chọn ảnh">${mnIc('tich')}</button>
+          <button type="button" class="mn-nut-anh mn-tim ${a.is_fav ? 'on' : ''}" onclick="mnaToggleFav(${a.anh_id}, event)" aria-label="Yêu thích">${mnIc('tim')}</button>
+        </div>
+        <div class="mn-chu"><b title="${_mnaEscAttr(ten)}">${escHtml(ten)}</b><span title="${_mnaEscAttr(ch)}">${escHtml(ch)}</span></div>
+      </div>`;
+}
+// Cỡ ảnh: điện thoại 2–5 cột, máy tính 5–10 cột (nhớ riêng từng loại máy)
+function _mnaCoAnh() {
+  const A = MUANON_ADMIN, pc = _mnaPc();
+  return `<label class="mn-cot" title="Cỡ ảnh">${mnIc('luoi')}<input type="range" min="${pc ? 5 : 2}" max="${pc ? 10 : 5}" step="1" value="${pc ? A.gridColsPc : A.gridCols}" oninput="mnaSetZoom(this.value)" aria-label="Số cột ảnh"/><span class="mn-cot-so">${pc ? A.gridColsPc : A.gridCols} cột</span></label>`;
+}
+function _mnaLuoiStyle() { return `style="--mn-cot:${MUANON_ADMIN.gridCols};--mn-cot-pc:${MUANON_ADMIN.gridColsPc}" data-cot="${MUANON_ADMIN.gridCols}"`; }
+
+// Điện thoại: nhắc đang lọc gì (máy tính thấy ngay trên các ô lọc)
+function _mnaRenderActiveFilters(tab) {
+  const f = MUANON_ADMIN.filters, co = MNA_LOC[tab] || [], p = [];
+  if (co.includes('kv') && f.kv) p.push(['kv', f.kv, '']);
+  if (f.ch && tab !== 'timeline') p.push(['ch', _mnaStoreLabel(f.ch), ' pc']);
+  if (co.includes('tag') && f.tag) p.push(['tag', mnaTagLabel(f.tag), '']);
+  if (co.includes('tt') && f.trang_thai) p.push(['trang_thai', f.trang_thai === 'TRE' ? 'Trễ' : 'Đúng hạn', '']);
+  if (!p.length) return '';
+  return '<div class="mn-dang-loc mn-dt">' + p.map(([k, ten]) =>
+    `<button type="button" class="nsh-nhan-tt" onclick="mnaSetFilter('${k}', '')" title="Bỏ lọc">${escHtml(ten)}${mnIc('x')}</button>`).join('') + '</div>';
 }
 
 // ─── ENTRY ──────────────────────────────────────────────────────────────────
@@ -155,6 +200,7 @@ async function moPageMuanonAdmin() {
   window._mnDaMo = Object.assign(window._mnDaMo || {}, { 'muanon-admin': 1 });
   goToPage('muanon-admin');
   if (!MUANON_ADMIN._loaded) {
+    mnaRenderHeader();   // [v19.5] hiện dải tab ngay, không đợi danh sách tuần
     await mnaLoadTuanList();
     MUANON_ADMIN._loaded = true;
   }
@@ -164,29 +210,19 @@ async function moPageMuanonAdmin() {
 // ─── LOAD TUẦN LIST ─────────────────────────────────────────────────────────
 async function mnaLoadTuanList() {
   try {
-    const { data, error } = await supa
-      .from('muanon_tuan')
-      .select('id, tuan_code, tuan_so, nam, ngay_bat_dau, ngay_ket_thuc, trang_thai, tong_nv_da_gui, tong_anh, ti_le_tuan_thu')
-      .order('id', { ascending: false });
-
+    // [v19.5] Hai câu hỏi chạy song song; chỉ lấy MỘT dòng bài gửi mới nhất thay vì tải cả bảng
+    const [{ data, error }, moiNhat] = await Promise.all([
+      supa.from('muanon_tuan')
+        .select('id, tuan_code, tuan_so, nam, ngay_bat_dau, ngay_ket_thuc, trang_thai, tong_nv_da_gui, tong_anh, ti_le_tuan_thu')
+        .order('id', { ascending: false }),
+      supa.from('muanon_baigui').select('tuan_id').eq('trang_thai', 'SUBMITTED').order('tuan_id', { ascending: false }).limit(1)
+    ]);
     if (error) throw error;
     MUANON_ADMIN.tuanList = data || [];
 
-    // [v16.94] Mặc định chọn tuần MỚI NHẤT CÓ bài đã gửi (tránh nhảy vào tuần hiện tại còn rỗng)
-    let defaultTuanId = null;
-    try {
-      const { data: bgRows } = await supa
-        .from('muanon_baigui')
-        .select('tuan_id')
-        .eq('trang_thai', 'SUBMITTED')
-        .order('tuan_id', { ascending: false });
-      if (bgRows && bgRows.length) {
-        const idsCoNoiDung = new Set(bgRows.map(r => r.tuan_id));
-        const hit = MUANON_ADMIN.tuanList.find(t => idsCoNoiDung.has(t.id)); // tuanList đã id desc → tuần mới nhất có nội dung
-        if (hit) defaultTuanId = hit.id;
-      }
-    } catch (e) { /* dùng fallback bên dưới */ }
-
+    // [v16.94] Mặc định tuần MỚI NHẤT CÓ bài đã gửi (tuần hiện tại còn rỗng thì lùi về tuần trước)
+    const coBai = moiNhat.data && moiNhat.data[0] && moiNhat.data[0].tuan_id;
+    let defaultTuanId = MUANON_ADMIN.tuanList.some(t => t.id === coBai) ? coBai : null;
     if (!defaultTuanId) {
       const openTuan = MUANON_ADMIN.tuanList.find(t => t.trang_thai === 'OPEN');
       defaultTuanId = openTuan ? openTuan.id : (MUANON_ADMIN.tuanList[0] && MUANON_ADMIN.tuanList[0].id);
@@ -201,19 +237,36 @@ async function mnaLoadTuanList() {
   }
 }
 
-// [v16.96] Khối chọn nhiều tuần (dùng chung cho header + toolbar gallery)
+// ─── TUẦN: Gallery + Nhóm AI gộp được nhiều tuần; các tab còn lại xem đúng MỘT tuần ───
+function _mnaTuanTen(t, boNam) {
+  const m = /(\d{4})-W(\d+)/.exec(t.tuan_code || '');
+  const so = t.tuan_so || (m && +m[2]), nam = t.nam || (m && m[1]);
+  return so ? 'Tuần ' + so + (nam && !boNam ? '/' + nam : '') : (t.tuan_code || 'Tuần');
+}
+function _mnaTuanNgay(t) {
+  const d = s => { const x = String(s || '').split('T')[0].split('-'); return x.length === 3 ? x[2] + '/' + x[1] : ''; };
+  return d(t.ngay_bat_dau) && d(t.ngay_ket_thuc) ? d(t.ngay_bat_dau) + ' – ' + d(t.ngay_ket_thuc) : '';
+}
+function _mnaNhieuTuan() { return MUANON_ADMIN.currentTab === 'gallery' || MUANON_ADMIN.currentTab === 'nhom'; }
+function _mnaTuanSummary() {
+  const A = MUANON_ADMIN, sel = A.selectedTuanIds || [], tong = A.tuanList.length;
+  if (_mnaNhieuTuan() && sel.length !== 1) return !sel.length ? 'Chọn tuần' : sel.length === tong ? 'Tất cả ' + tong + ' tuần' : sel.length + ' tuần';
+  const t = A.tuanList.find(x => x.id === (_mnaNhieuTuan() ? sel[0] : A.tuanId));
+  return t ? _mnaTuanTen(t, !!_mnaTuanNgay(t)) + (_mnaTuanNgay(t) ? ' · ' + _mnaTuanNgay(t) : '') : 'Chọn tuần';
+}
 function _mnaWeekSelectHtml() {
-  const _selTuan = MUANON_ADMIN.selectedTuanIds || [];
-  const _allTuanChecked = MUANON_ADMIN.tuanList.length > 0 && _selTuan.length === MUANON_ADMIN.tuanList.length;
-  const tuanRows = MUANON_ADMIN.tuanList.map(t => `
-          <label class="mn-tuan-dong"><input type="checkbox" class="mn-tuan-cb" data-tid="${t.id}"${_selTuan.indexOf(t.id) > -1 ? ' checked' : ''} onchange="mnaToggleTuan(${t.id}, this.checked)"/><span>${escHtml(t.tuan_code)}</span>${t.trang_thai === 'OPEN' ? '<span class="nsh-nhan-tt dat">Đang mở</span>' : ''}</label>`).join('');
+  const A = MUANON_ADMIN, nhieu = _mnaNhieuTuan(), sel = A.selectedTuanIds || [];
+  const chu = t => `<span><b>${escHtml(_mnaTuanTen(t))}</b>${_mnaTuanNgay(t) ? '<small>' + _mnaTuanNgay(t) + '</small>' : ''}</span>${t.trang_thai === 'OPEN' ? '<em class="nsh-nhan-tt dat">Đang mở</em>' : ''}`;
+  const dong = A.tuanList.map(t => nhieu
+    ? `<label class="mn-tuan-dong"><input type="checkbox" class="mn-tuan-cb" data-tid="${t.id}"${sel.indexOf(t.id) > -1 ? ' checked' : ''} onchange="mnaToggleTuan(${t.id}, this.checked)"/>${chu(t)}</label>`
+    : `<button type="button" class="mn-tuan-dong${t.id === A.tuanId ? ' on' : ''}" onclick="mnaChonTuan(${t.id})">${chu(t)}</button>`).join('');
   return `
       <div class="mn-tuan">
-        <button type="button" class="nsh-o mn-tuan-nut" onclick="mnaToggleTuanPanel()">${mnIc('lich')}<span id="mna-tuan-summary">${escHtml(_mnaTuanSummary())}</span>${mnIc('xuong')}</button>
+        <button type="button" class="nsh-o mn-tuan-nut" onclick="mnaToggleTuanPanel()" aria-label="Chọn tuần">${mnIc('lich')}<span id="mna-tuan-summary">${escHtml(_mnaTuanSummary())}</span>${mnIc('xuong')}</button>
         <div id="mna-tuan-panel" class="mn-tha" style="display:none">
-          <label class="mn-tuan-dong tat"><input type="checkbox" id="mna-tuan-all"${_allTuanChecked ? ' checked' : ''} onchange="mnaToggleAllTuan(this.checked)"/><span>Tất cả tuần</span></label>
-          <div class="mn-tha-ds">${tuanRows}</div>
-          <div class="mn-tha-chan"><button type="button" class="nsh-nut nho full" onclick="mnaApplyTuan()">Áp dụng</button></div>
+          ${nhieu ? `<label class="mn-tuan-dong tat"><input type="checkbox" id="mna-tuan-all"${A.tuanList.length && sel.length === A.tuanList.length ? ' checked' : ''} onchange="mnaToggleAllTuan(this.checked)"/><span><b>Tất cả tuần</b></span></label>` : ''}
+          <div class="mn-tha-ds">${dong}</div>
+          ${nhieu ? '<div class="mn-tha-chan"><button type="button" class="nsh-nut nho" onclick="mnaApplyTuan()">Áp dụng</button></div>' : ''}
         </div>
       </div>`;
 }
@@ -221,40 +274,18 @@ function _mnaWeekSelectHtml() {
 function mnaRenderHeader() {
   const headerEl = document.getElementById('muanon-admin-header');
   if (!headerEl) return;
-
-  const tabs = [
-    { id: 'tongquan',   label: 'Tổng quan' },
-    { id: 'timeline',   label: 'Timeline' },
-    { id: 'gallery',    label: 'Gallery' },
-    { id: 'nhom',       label: 'Nhóm AI' },
-    { id: 'chuagui',    label: 'Chưa gửi' },
-    { id: 'compliance', label: 'Tuân thủ' }
-  ];
-  const tabsHtml = tabs.map(t =>
-    '<button type="button" class="nsh-tab' + (MUANON_ADMIN.currentTab === t.id ? ' active' : '') + '" onclick="mnaSwitchTab(\'' + t.id + '\')">' + t.label + '</button>'
-  ).join('');
-
-  // [v16.96] Gallery + Nhóm AI có khối chọn tuần riêng trong nội dung → header ẩn để khỏi trùng id
-  const weekHtml = (MUANON_ADMIN.currentTab === 'gallery' || MUANON_ADMIN.currentTab === 'nhom') ? '' : _mnaWeekSelectHtml();
+  const A = MUANON_ADMIN;
+  const tabsHtml = [['tongquan', 'Tổng quan'], ['timeline', 'Timeline'], ['gallery', 'Gallery'], ['nhom', 'Nhóm AI'], ['chuagui', 'Chưa gửi'], ['compliance', 'Tuân thủ']].map(([id, ten]) =>
+    `<button type="button" class="nsh-tab${A.currentTab === id ? ' active' : ''}" onclick="mnaSwitchTab('${id}')">${ten}</button>`).join('');
+  // Tuân thủ, ảnh yêu thích và bộ sưu tập không theo tuần đang chọn → nói rõ thay vì bày ô chọn không có tác dụng
+  const phai = A.currentTab === 'compliance' ? '<span class="nsq-dem mn-tuan-chu">12 tuần gần nhất</span>'
+    : A.currentTab === 'gallery' && (A.galleryOnlyFav || A.currentAlbumId) ? '<span class="nsq-dem mn-tuan-chu">Ảnh của mọi tuần</span>' : _mnaWeekSelectHtml();
 
   const cu = headerEl.querySelector('.nsh-tabs'), cuon = cu ? cu.scrollLeft : 0;   // [v19] giữ vị trí cuộn dải tab
-  headerEl.innerHTML = '<div class="nsh-tabs">' + tabsHtml + '</div>' + weekHtml;
+  headerEl.innerHTML = '<div class="nsh-tabs">' + tabsHtml + '</div>' + phai;
   const dai = headerEl.querySelector('.nsh-tabs'), on = dai.querySelector('.active');
   dai.scrollLeft = cuon;
   if (on && (on.offsetLeft < dai.scrollLeft || on.offsetLeft + on.offsetWidth > dai.scrollLeft + dai.clientWidth)) dai.scrollLeft = on.offsetLeft - (dai.clientWidth - on.offsetWidth) / 2;
-}
-
-// [v16.93] ─── Multi-select tuần (gallery gộp nhiều tuần) ───
-function _mnaTuanSummary() {
-  const sel = MUANON_ADMIN.selectedTuanIds || [];
-  const total = MUANON_ADMIN.tuanList.length;
-  if (sel.length === 0) return 'Chọn tuần';
-  if (total > 0 && sel.length === total) return 'Tất cả tuần (' + total + ')';
-  if (sel.length === 1) {
-    const t = MUANON_ADMIN.tuanList.find(x => x.id === sel[0]);
-    return t ? (t.tuan_code + (t.trang_thai === 'OPEN' ? ' · Đang mở' : '')) : '1 tuần';
-  }
-  return sel.length + ' tuần';
 }
 
 function _mnaSyncTuanUI() {
@@ -269,6 +300,7 @@ function mnaToggleTuanPanel() {
   const p = document.getElementById('mna-tuan-panel');
   if (!p) return;
   p.style.display = (p.style.display === 'none' || !p.style.display) ? 'block' : 'none';
+  const on = p.style.display === 'block' && p.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
 
 // [v19] Bấm ra ngoài thì khép bảng chọn tuần
@@ -276,6 +308,12 @@ document.addEventListener('click', e => {
   const p = document.getElementById('mna-tuan-panel');
   if (p && p.style.display === 'block' && !(e.target.closest && e.target.closest('.mn-tuan'))) p.style.display = 'none';
 });
+
+// [v19.5] Tab một tuần: bấm là đổi ngay
+function mnaChonTuan(id) {
+  MUANON_ADMIN.selectedTuanIds = [id];
+  mnaApplyTuan();
+}
 
 function mnaToggleTuan(id, checked) {
   id = parseInt(id, 10);
@@ -292,23 +330,32 @@ function mnaToggleAllTuan(checked) {
 }
 
 function mnaApplyTuan() {
-  if (!(MUANON_ADMIN.selectedTuanIds || []).length) {
-    MUANON_ADMIN.selectedTuanIds = MUANON_ADMIN.tuanId ? [MUANON_ADMIN.tuanId] : [];
-  }
-  MUANON_ADMIN.tuanId = MUANON_ADMIN.selectedTuanIds[0];   // primary cho tab đơn-tuần
-  MUANON_ADMIN.filters = { kv: null, ch: null, nv: null, tag: null };
-  MUANON_ADMIN.selectedNV.clear();
-  MUANON_ADMIN.galleryOffset = 0;
+  const A = MUANON_ADMIN;
+  if (!(A.selectedTuanIds || []).length) A.selectedTuanIds = A.tuanId ? [A.tuanId] : [];
+  A.selectedTuanIds.sort((a, b) => b - a);
+  A.tuanId = A.selectedTuanIds[0];   // tab một tuần dùng tuần MỚI NHẤT trong các tuần đã chọn
+  A.filters = { kv: null, ch: null, nv: null, tag: null, trang_thai: null };
+  A.selectedNV.clear();
+  A.galleryOffset = 0; A.timelineOffset = 0;
   const p = document.getElementById('mna-tuan-panel');
   if (p) p.style.display = 'none';
-  mnaRenderHeader();
-  mnaSwitchTab(MUANON_ADMIN.currentTab);
+  mnaSwitchTab(A.currentTab);
 }
 
 async function mnaReload() {
   MUANON_ADMIN._loaded = false;
   await mnaLoadTuanList();
+  MUANON_ADMIN._loaded = true;
   mnaSwitchTab(MUANON_ADMIN.currentTab);
+}
+
+function _mnaTaiTab(tab) {
+  if (tab === 'tongquan') return mnaLoadTongQuan();
+  if (tab === 'timeline') return mnaLoadTimeline();
+  if (tab === 'gallery') return mnaLoadGallery();
+  if (tab === 'nhom') return mnaLoadCluster();
+  if (tab === 'chuagui') return mnaLoadChuaGui();
+  return mnaLoadCompliance();
 }
 
 function mnaSwitchTab(tab) {
@@ -316,291 +363,124 @@ function mnaSwitchTab(tab) {
   mnaRenderHeader();
   const el = document.getElementById('muanon-admin-content');
   if (!el) return;
-  // [v19] Rời Gallery → thoát chế độ chọn nhiều, không để thanh thao tác lơ lửng trên tab khác
-  if (tab !== 'gallery' && MUANON_ADMIN.selectMode) {
-    MUANON_ADMIN.selectMode = false;
-    MUANON_ADMIN.selectedAnh.clear();
-    _mnaSyncMultiBar();
-  }
+  _mnaThoatChon();
   el.classList.remove('mn-mo');
   if (_mnaTabDaVe !== tab) el.innerHTML = '<div class="nsh-trong">Đang tải...</div>';
-
-  if (tab === 'tongquan') mnaLoadTongQuan();
-  else if (tab === 'timeline') mnaLoadTimeline();
-  else if (tab === 'gallery') mnaLoadGallery();
-  else if (tab === 'nhom') mnaLoadCluster();
-  else if (tab === 'chuagui') mnaLoadChuaGui();
-  else if (tab === 'compliance') mnaLoadCompliance();
+  _mnaTaiTab(tab);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// TAB 1: TỔNG QUAN
+// TAB 1: TỔNG QUAN — dải số + một bảng đổi theo Khu vực / Cửa hàng / Nhân viên / Loại nón
 // ════════════════════════════════════════════════════════════════════════════
 async function mnaLoadTongQuan() {
+  const lan = _mnaBatDau('tongquan');
   try {
-    // 1. Metrics
-    const dashP = supa.rpc('fn_muanon_admin_dashboard', {
-      p_ma_admin: SESSION.ma, p_tuan_id: MUANON_ADMIN.tuanId
-    });
-
-    // 2. Drill-down data hoặc group data
-    const exp = MUANON_ADMIN.tqExpand;
-    let drillP;
-    if (exp === 'dagui') {
-      drillP = supa.rpc('fn_muanon_admin_groupby', {
-        p_ma_admin: SESSION.ma, p_tuan_id: MUANON_ADMIN.tuanId,
-        p_group: 'nv', p_sort: 'count_desc'
-      });
-    } else if (exp === 'chuagui') {
-      drillP = supa.rpc('fn_muanon_admin_chua_gui', {
-        p_ma_admin: SESSION.ma, p_tuan_id: MUANON_ADMIN.tuanId
-      });
-    } else if (exp === 'bai') {
-      drillP = supa.rpc('fn_muanon_admin_timeline', {
-        p_ma_admin: SESSION.ma, p_tuan_id: MUANON_ADMIN.tuanId,
-        p_limit: 30, p_offset: 0
-      });
-    } else if (exp === 'anh') {
-      drillP = supa.rpc('fn_muanon_admin_list_anh', {
-        p_ma_admin: SESSION.ma, p_tuan_id: MUANON_ADMIN.tuanId,
-        p_limit: 30, p_offset: 0
-      });
-    } else {
-      drillP = supa.rpc('fn_muanon_admin_groupby', {
-        p_ma_admin: SESSION.ma, p_tuan_id: MUANON_ADMIN.tuanId,
-        p_group: MUANON_ADMIN.tqGroup, p_sort: 'count_desc'
-      });
-    }
-
-    const [dashRes, drillRes] = await Promise.all([dashP, drillP]);
+    const [dashRes, res] = await Promise.all([
+      supa.rpc('fn_muanon_admin_dashboard', { p_ma_admin: SESSION.ma, p_tuan_id: MUANON_ADMIN.tuanId }),
+      supa.rpc('fn_muanon_admin_groupby', { p_ma_admin: SESSION.ma, p_tuan_id: MUANON_ADMIN.tuanId, p_group: MUANON_ADMIN.tqGroup, p_sort: 'count_desc' })
+    ]);
+    if (lan !== _mnaLan) return;
     if (dashRes.error) throw dashRes.error;
-    if (drillRes.error) throw drillRes.error;
-
-    const metrics = (dashRes.data && dashRes.data.metrics) || {};
-    const drillData = drillRes.data || {};
-    mnaRenderTongQuan(metrics, drillData);
+    if (res.error) throw res.error;
+    MUANON_ADMIN.tqM = (dashRes.data && dashRes.data.metrics) || {};
+    MUANON_ADMIN.tqDs = (res.data && res.data.data) || [];
+    _mnaVeTongQuan();
   } catch (err) {
-    _mnaBaoLoi(err, 'tongquan', 'mnaLoadTongQuan()');
+    if (lan === _mnaLan) _mnaBaoLoi(err, 'tongquan', 'mnaLoadTongQuan()');
   }
 }
 
-// Client-side multi-level sort
-function _mnaApplySort(arr, sortStack) {
-  return [...arr].sort((a, b) => {
-    for (const s of sortStack) {
-      let av, bv;
-      if (s.field === 'count') { av = a.so_anh || 0; bv = b.so_anh || 0; }
-      else { av = String(a.label || a.ten_nv || a.key || '').toLowerCase();
-             bv = String(b.label || b.ten_nv || b.key || '').toLowerCase(); }
-      let cmp = av < bv ? -1 : (av > bv ? 1 : 0);
-      if (s.dir === 'desc') cmp = -cmp;
-      if (cmp !== 0) return cmp;
-    }
-    return 0;
-  });
+// Số ngày đã qua của tuần đang xem (tuần đang mở chỉ tính tới hôm nay) → trung bình / ngày
+function _mnaSoNgay() {
+  const t = MUANON_ADMIN.tuanList.find(x => x.id === MUANON_ADMIN.tuanId);
+  const d0 = t && t.ngay_bat_dau ? new Date(String(t.ngay_bat_dau).split('T')[0] + 'T00:00:00') : null;
+  if (!d0 || isNaN(d0)) return 7;
+  return Math.min(7, Math.max(1, Math.floor((Date.now() - d0.getTime()) / 86400000) + 1));
 }
 
-function mnaRenderTongQuan(m, drillRes) {
-  const tongNv = m.tong_nv || 0;
-  const daGui  = m.so_nv_da_gui || 0;
-  const chuaGui = m.so_nv_chua_gui || 0;
-  const soBai = m.so_bai || 0;
-  const soAnh = m.so_anh || 0;
-  const dungHan = m.so_dung_han || 0;
-  const tre = m.so_tre || 0;
-  const avg = m.avg_anh_per_bai || 0;
-  const exp = MUANON_ADMIN.tqExpand;
+function _mnaVeTongQuan() {
+  const A = MUANON_ADMIN, m = A.tqM || {}, grp = A.tqGroup, ngay = _mnaSoNgay();
+  const pt = (a, b) => b ? _mnaLe(a * 100 / b) + '%' : '0%';
+  const o = (nhan, so, phu, lenh, mau) => `<button type="button" onclick="${lenh}"><span>${nhan}</span><b class="${mau || ''}">${_mnaSo(so)}</b><small>${phu}</small></button>`;
+  let html = '<div class="nsq-so-dai">' +
+    o('Nhân viên đã gửi', m.so_nv_da_gui, pt(m.so_nv_da_gui, m.tong_nv) + ' của ' + _mnaSo(m.tong_nv) + ' người', "mnaSetGroup('nv')") +
+    o('Chưa gửi', m.so_nv_chua_gui, pt(m.so_nv_chua_gui, m.tong_nv) + ' · xem danh sách', "mnaSwitchTab('chuagui')", m.so_nv_chua_gui > 0 ? 'mn-cam' : '') +
+    o('Bài đã gửi', m.so_bai, 'TB ' + _mnaLe((m.so_bai || 0) / ngay) + ' / ngày · ' + _mnaSo(m.so_tre) + ' trễ', "mnaSwitchTab('timeline')") +
+    o('Ảnh đã gửi', m.so_anh, 'TB ' + _mnaLe((m.so_anh || 0) / ngay) + ' / ngày · ' + _mnaLe(m.avg_anh_per_bai) + ' / bài', "mnaSwitchTab('gallery')") + '</div>';
 
-  // ─── 4 THẺ SỐ (bấm để xem chi tiết) ───
-  const the = [
-    { id: 'dagui',   label: 'Đã gửi',   big: daGui,   sub: '/ ' + tongNv + ' NV', mau: 'dat', ic: 'tich' },
-    { id: 'chuagui', label: 'Chưa gửi', big: chuaGui, sub: 'NV', mau: 'cho', ic: 'cam' },
-    { id: 'bai',     label: 'Tổng bài', big: soBai,   sub: dungHan + ' đúng · ' + tre + ' trễ', mau: '', ic: 'baidang' },
-    { id: 'anh',     label: 'Tổng ảnh', big: soAnh,   sub: 'TB ' + String(avg).replace('.', ',') + '/bài', mau: '', ic: 'anh' }
-  ];
-  let html = '<div class="nsh-so-luoi">' + the.map(c => `
-      <button type="button" class="nsh-so mn-so ${c.mau} ${exp === c.id ? 'on' : ''}" onclick="mnaTqExpand('${c.id}')" aria-pressed="${exp === c.id}">
-        <span>${c.label}</span><b>${Number(c.big).toLocaleString('vi-VN')}</b><small>${c.sub}</small>${mnIc(c.ic)}
-      </button>`).join('') + '</div>';
+  const ten = x => grp === 'tag' ? (x.key || x.label ? mnaTagLabel(x.label || x.key) : 'Chưa gắn loại') : (x.label || x.key || '');
+  const co = k => A.tqDs.some(x => x[k] != null);
+  const q = grp === 'kv' || grp === 'tag' ? '' : A.tqTim.trim();
+  let ds = q ? A.tqDs.filter(x => [ten(x), x.key, x.ten_ch, x.ma_ch, x.khu_vuc].join(' ').nsCo(q)) : A.tqDs;
+  const tong = ds.reduce((s, x) => s + (x.so_anh || 0), 0), lon = Math.max(1, ...ds.map(x => x.so_anh || 0));
+  const tb = x => grp === 'nv' ? (x.so_bai ? (x.so_anh || 0) / x.so_bai : 0) : (x.so_nv ? (x.so_anh || 0) / x.so_nv : 0);
+  const gt = { ten, kv: x => _mnaKvNgan(x.khu_vuc), ch: x => x.ten_ch || x.ma_ch || '', so_nv: x => x.so_nv, so_bai: x => x.so_bai, so_anh: x => x.so_anh, tb };
+  const s = gt[A.sap.tq.k] ? A.sap.tq : { k: 'so_anh', giam: true };
+  ds = _mnaXep(ds, gt[s.k], s.giam, ten);
 
-  // ─── DRILL-DOWN PANEL ───
-  if (exp) {
-    html += `<div class="nsh-muc"><span class="nsh-muc-ten">${({
-        dagui: 'Nhân viên đã gửi',
-        chuagui: 'Nhân viên chưa gửi',
-        bai: 'Bài gửi gần nhất',
-        anh: 'Ảnh gửi gần nhất'
-      })[exp]}</span><button type="button" class="nsh-nut phu nho" onclick="mnaTqExpand(null)">Đóng</button></div>`;
-    html += mnaRenderDrillContent(exp, drillRes);
-    _mnaDatNoiDung(html, 'tongquan');
-    return;
+  const nhan = { kv: 'Khu vực', ch: 'Cửa hàng', nv: 'Nhân viên', tag: 'Loại nón' };
+  html += `<div class="nsq-cu mn-cu-tq">
+      <div class="nsh-doan mn-doan">${['kv', 'ch', 'nv', 'tag'].map(g => `<button type="button" class="${grp === g ? 'on' : ''}" onclick="mnaSetGroup('${g}')">${nhan[g]}</button>`).join('')}</div>
+      ${grp === 'ch' || grp === 'nv' ? `<input type="search" class="nsh-o tim" data-giu="tq" aria-label="Tìm" placeholder="${grp === 'ch' ? 'Cửa hàng' : 'Tên, cửa hàng'}" value="${_mnaEscAttr(A.tqTim)}" oninput="mnaTqTim(this.value)"/>` : ''}
+      ${_mnaOSap('tq', [['so_anh', 1, 'Nhiều ảnh nhất'], ['so_anh', 0, 'Ít ảnh nhất'], ['ten', 0, 'Tên A → Z'], ['tb', 1, 'Trung bình cao nhất']])}
+      <span class="nsq-dem"><b>${_mnaSo(ds.length)}</b> ${nhan[grp].toLowerCase()}</span>
+    </div>`;
+
+  if (!ds.length) { _mnaDatNoiDung(html + mnTrong('danhsach', q ? 'Không có kết quả phù hợp' : 'Chưa có ảnh nào trong tuần này'), 'tongquan'); return; }
+
+  // cột theo từng nhóm: [đầu cột, lưới, ô]
+  const so = v => `<span class="nsq-so giua mn-mt">${v}</span>`, cot = [];
+  cot.push([_mnaCot('tq', 'ten', nhan[grp]), grp === 'nv' ? 'minmax(0,1.9fr)' : 'minmax(0,1.5fr)', null]);
+  if (grp === 'nv') cot.push([_mnaCot('tq', 'ch', 'Cửa hàng'), 'minmax(0,1.4fr)', x => `<span class="mn-mt">${escHtml(x.ten_ch || x.ma_ch || '')}</span>`]);
+  if (grp === 'nv' || grp === 'ch') cot.push([_mnaCot('tq', 'kv', 'Khu vực'), 'minmax(0,1fr)', x => `<span class="mn-mt">${escHtml(_mnaKvNgan(x.khu_vuc))}</span>`]);
+  if (grp !== 'nv') cot.push([_mnaCot('tq', 'so_nv', 'Người gửi', 'giua'), '104px', x => so(_mnaSo(x.so_nv))]);
+  if (co('so_bai')) cot.push([_mnaCot('tq', 'so_bai', 'Số bài', 'giua'), '92px', x => so(_mnaSo(x.so_bai))]);
+  cot.push([_mnaCot('tq', 'so_anh', 'Số ảnh', 'giua'), '92px', x => `<span class="nsq-so giua mn-c-so">${_mnaSo(x.so_anh)}<small class="mn-dt"> ảnh</small></span>`]);
+  if (grp === 'kv' || grp === 'tag') cot.push(['<span class="giua">TB ảnh / ngày</span>', '108px', x => so(_mnaLe((x.so_anh || 0) / ngay))]);
+  cot.push([_mnaCot('tq', 'tb', grp === 'nv' ? 'TB ảnh / bài' : 'TB ảnh / người', 'giua'), '138px', x => so(_mnaLe(tb(x)))]);
+  cot.push(['<span>Tỷ trọng ảnh</span>', 'minmax(120px,1fr)', x => `<span class="mn-ty mn-c-ty"><i class="mn-thanh-so"><i style="width:${Math.round(100 * (x.so_anh || 0) / lon)}%"></i></i><b>${tong ? _mnaLe((x.so_anh || 0) * 100 / tong) : 0}%</b></span>`]);
+
+  html += `<div class="nsq-ds mn-bang-tq" style="--cot:${cot.map(c => c[1]).join(' ')} 18px"><div class="nsq-dau">${cot.map(c => c[0]).join('')}<span></span></div>`;
+  for (const x of ds) {
+    const t = ten(x), ma = x.key && String(x.key) !== String(t) && grp !== 'tag' ? escHtml(x.key) : '';
+    const phuDt = grp === 'nv' ? escHtml(x.ten_ch || x.ma_ch || '') + ' · ' + _mnaSo(x.so_bai) + ' bài'
+      : (grp === 'ch' && x.khu_vuc ? escHtml(_mnaKvNgan(x.khu_vuc)) + ' · ' : '') + _mnaSo(x.so_nv) + ' người · TB ' + _mnaLe(tb(x)) + ' / người';
+    const dau = grp === 'nv' ? `<div class="nsq-nguoi mn-c-ten"><span class="nsq-chu">${_mnaChuDau(t)}</span><div class="nsq-ten"><b>${escHtml(t)}</b><span class="mn-mt">${ma}</span><span class="mn-dt">${phuDt}</span></div></div>`
+      : `<div class="nsq-ten mn-c-ten"><b>${escHtml(grp === 'kv' ? _mnaKvNgan(t) : t)}</b>${ma ? '<span class="mn-mt">' + ma + '</span>' : ''}<span class="mn-dt">${phuDt}</span></div>`;
+    html += `<button type="button" class="nsq-dong mn-dong-nut" data-k="${_mnaEscAttr(x.key)}" onclick="mnaTqDrillDown('${grp}', this.dataset.k)" title="Xem ảnh">${dau}${cot.slice(1).map(c => c[2](x)).join('')}${mnIc('phai')}</button>`;
   }
-
-  // ─── GROUP SELECTOR + SORT 2-CẤP (default view) ───
-  const groupLabels = { kv: 'Khu vực', ch: 'Cửa hàng', nv: 'Nhân viên', tag: 'Loại nón' };
-  html += `
-    <div class="mn-xem">
-      <div class="mn-xem-o"><span class="nsh-nhan">Xem theo</span>
-        <div class="nsh-doan mn-doan">${['kv','ch','nv','tag'].map(g =>
-          `<button type="button" class="${MUANON_ADMIN.tqGroup === g ? 'on' : ''}" onclick="mnaSetGroup('${g}')">${groupLabels[g]}</button>`).join('')}</div>
-      </div>
-      <div class="mn-xem-o"><span class="nsh-nhan">Sắp xếp</span>
-        <div class="mn-sap-ds">${MUANON_ADMIN.tqSortStack.map((s, i) => {
-          const isCount = s.field === 'count';
-          const dirLbl = isCount ? (s.dir === 'desc' ? 'nhiều → ít' : 'ít → nhiều') : (s.dir === 'asc' ? 'A → Z' : 'Z → A');
-          return `<div class="mn-sap">
-              <button type="button" class="hang" onclick="mnaTqSortPromote(${i})" title="Đổi thứ tự ưu tiên">${i + 1}</button>
-              <button type="button" onclick="mnaTqSortToggleField(${i})">${isCount ? 'Số lượng' : 'Tên'}</button>
-              <button type="button" onclick="mnaTqSortToggleDir(${i})">${dirLbl}</button>
-            </div>`;
-        }).join('')}</div>
-      </div>
-    </div>
-  `;
-
-  // ─── GROUP LIST ───
-  const groupData = (drillRes && drillRes.data) || [];
-  const sorted = _mnaApplySort(groupData, MUANON_ADMIN.tqSortStack);
-
-  if (sorted.length === 0) {
-    html += mnTrong('danhsach', 'Chưa có dữ liệu');
-  } else {
-    const maxAnh = Math.max(...sorted.map(g => g.so_anh || 0), 1);
-    const grp = MUANON_ADMIN.tqGroup;
-    html += '<div class="nsh-ds">';
-    for (const item of sorted) {
-      const w = Math.round(100 * (item.so_anh || 0) / maxAnh);
-      let sub;
-      if (grp === 'kv')      sub = (item.so_nv || 0) + ' NV · ' + (item.so_bai || 0) + ' bài';
-      else if (grp === 'ch') sub = (item.khu_vuc ? item.khu_vuc + ' · ' : '') + (item.so_nv || 0) + ' NV';
-      else if (grp === 'nv') sub = (item.ten_ch || item.ma_ch || '') + (item.khu_vuc ? ' · ' + item.khu_vuc : '');
-      else                   sub = (item.so_nv || 0) + ' NV';
-
-      const label = grp === 'tag' ? mnaTagLabel(item.label) : (item.label || item.key);
-      const filterVal = escHtml(String(item.key || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
-      html += `
-        <button type="button" class="nsh-dong mn-nhom" onclick="mnaTqDrillDown('${grp}', '${filterVal}')">
-          <span class="nsh-dong-chu"><b>${escHtml(label)}</b><span>${escHtml(sub)}</span></span>
-          <span class="mn-thanh-so"><i style="width:${w}%"></i></span>
-          <span class="mn-nhom-so"><b>${item.so_anh || 0}</b> ảnh</span>
-          ${mnIc('phai')}
-        </button>`;
-    }
-    html += '</div>';
+  if (ds.length > 1) {
+    const cong = k => ds.reduce((a, x) => a + (x[k] || 0), 0), g = { khu_vuc: '', ten_ch: '', so_nv: cong('so_nv'), so_bai: cong('so_bai'), so_anh: tong };
+    html += `<div class="nsq-dong mn-tong"><div class="nsq-ten mn-c-ten"><b>Tổng</b></div>${cot.slice(1, -1).map(c => c[2](g)).join('')}<span class="mn-mt"></span><span class="mn-mt"></span></div>`;
   }
-
-  _mnaDatNoiDung(html, 'tongquan');
+  _mnaDatNoiDung(html + '</div>', 'tongquan');
 }
 
-// Render drill-down content (4 modes)
-function mnaRenderDrillContent(mode, drillRes) {
-  const arr = (drillRes && drillRes.data) || [];
-  const noiLam = x => escHtml(x.ten_ch || x.ma_ch || '') + (x.khu_vuc ? ' · ' + escHtml(x.khu_vuc) : '');
-
-  if (mode === 'dagui') {
-    if (arr.length === 0) return mnTrong('nguoi', 'Chưa có nhân viên nào gửi');
-    return '<div class="nsh-ds mn-ds-2">' + arr.map(nv => `
-        <button type="button" class="nsh-dong" onclick="mnaTqDrillDown('nv', '${(nv.key || '').replace(/'/g, "\\'")}')">
-          <span class="nsh-dong-ic mn-ten">${_mnaChuDau(nv.label || nv.key)}</span>
-          <span class="nsh-dong-chu"><b>${escHtml(nv.label || nv.key)}</b><span>${escHtml(nv.key || '')} · ${noiLam(nv)}</span></span>
-          <span class="mn-2so"><span><b>${nv.so_bai || 0}</b> bài</span><span><b>${nv.so_anh || 0}</b> ảnh</span></span>
-        </button>`).join('') + '</div>';
-  }
-
-  if (mode === 'chuagui') {
-    if (arr.length === 0) return mnTrong('tich', 'Tất cả nhân viên đều đã gửi!');
-    return '<div class="nsh-ds mn-ds-2">' + arr.map(nv => `
-        <div class="nsh-dong">
-          <span class="nsh-dong-ic mn-ten">${_mnaChuDau(nv.ten_nv || nv.ma_nv)}</span>
-          <span class="nsh-dong-chu"><b>${escHtml(nv.ten_nv || '')}</b><span>${escHtml(nv.ma_nv || '')} · ${noiLam(nv)}</span></span>
-          ${nv.so_lan_nhac > 0 ? '<span class="nsh-nhan-tt cho">Đã nhắc ' + nv.so_lan_nhac + 'x</span>' : ''}
-        </div>`).join('') + '</div>';
-  }
-
-  if (mode === 'bai') {
-    if (arr.length === 0) return mnTrong('baidang', 'Chưa có bài gửi');
-    return '<div class="nsh-luoi mn-bai-luoi">' + arr.map(bg => `
-        <div class="nsh-the mn-bai">
-          <div class="mn-bai-dau">
-            <span class="nsh-dong-ic mn-ten">${_mnaChuDau(bg.ten_nv || bg.ma_nv)}</span>
-            <div class="nsh-dong-chu"><b>${escHtml(bg.ten_nv || '')}</b><span>${escHtml(bg.ten_ch || bg.ma_ch || '')}${bg.ngay_gui ? ' · ' + _mnaRelativeTime(bg.ngay_gui) : ''}</span></div>
-            <span class="nsh-nhan-tt ${bg.dung_han ? 'dat' : 'cho'}">${bg.dung_han ? 'Đúng hạn' : 'Trễ'}</span>
-          </div>
-          ${mnDaiAnh(bg.anh_list || [])}
-        </div>`).join('') + '</div>';
-  }
-
-  if (mode === 'anh') {
-    if (arr.length === 0) return mnTrong('anh', 'Chưa có ảnh');
-    return '<div class="mn-luoi tu-dong">' + arr.map(a => `
-        <div class="mn-the">
-          <div class="mn-khung"><img src="${_mnaEscAttr(a.url || '')}" alt="" loading="lazy"/></div>
-          <div class="mn-chu">${a.tag ? '<em>' + escHtml(mnaTagLabel(a.tag)) + '</em>' : ''}<b>${escHtml(a.ten_nv || a.ma_nv || '')}</b><span>${escHtml(a.ten_ch || a.ma_ch || '')}</span></div>
-        </div>`).join('') + '</div>';
-  }
-
-  return mnTrong('danhsach', 'Không có dữ liệu');
-}
-
-// Toggle drill-down
-function mnaTqExpand(type) {
-  MUANON_ADMIN.tqExpand = (MUANON_ADMIN.tqExpand === type) ? null : type;
-  mnaLoadTongQuan();
-}
+function mnaTqTim(v) { MUANON_ADMIN.tqTim = v || ''; clearTimeout(_mnaSearchTimer); _mnaSearchTimer = setTimeout(_mnaVeTongQuan, 180); }
 
 function mnaSetGroup(g) {
+  if (MUANON_ADMIN.tqGroup === g) return;
   MUANON_ADMIN.tqGroup = g;
+  MUANON_ADMIN.tqTim = '';
   localStorage.setItem('muanon_tq_group', g);
   mnaLoadTongQuan();
 }
 
-// Sort stack manipulations
-function mnaTqSortPromote(idx) {
-  // Đưa item idx lên primary (swap với item 0)
-  const stack = MUANON_ADMIN.tqSortStack;
-  if (idx === 0 || idx >= stack.length) return;
-  const tmp = stack[0]; stack[0] = stack[idx]; stack[idx] = tmp;
-  localStorage.setItem('muanon_tq_sortstack', JSON.stringify(stack));
-  mnaLoadTongQuan();
-}
-function mnaTqSortToggleField(idx) {
-  // Đổi field count <-> name
-  const stack = MUANON_ADMIN.tqSortStack;
-  if (idx >= stack.length) return;
-  const cur = stack[idx];
-  cur.field = (cur.field === 'count') ? 'name' : 'count';
-  cur.dir = (cur.field === 'count') ? 'desc' : 'asc';
-  // Đảm bảo secondary có field khác primary
-  if (idx === 0 && stack.length > 1) {
-    if (stack[1].field === cur.field) {
-      stack[1].field = (cur.field === 'count') ? 'name' : 'count';
-      stack[1].dir = (stack[1].field === 'count') ? 'desc' : 'asc';
-    }
-  }
-  localStorage.setItem('muanon_tq_sortstack', JSON.stringify(stack));
-  mnaLoadTongQuan();
-}
-function mnaTqSortToggleDir(idx) {
-  const stack = MUANON_ADMIN.tqSortStack;
-  if (idx >= stack.length) return;
-  stack[idx].dir = (stack[idx].dir === 'asc') ? 'desc' : 'asc';
-  localStorage.setItem('muanon_tq_sortstack', JSON.stringify(stack));
-  mnaLoadTongQuan();
-}
-
-// Tap item → set filter + chuyển Gallery
+// Bấm một dòng → mở Gallery đã lọc sẵn (chỉ lọc đúng mục vừa bấm)
 function mnaTqDrillDown(key, val) {
+  MUANON_ADMIN.filters = { kv: null, ch: null, nv: null, tag: null, trang_thai: null };
   MUANON_ADMIN.filters[key] = val;
+  MUANON_ADMIN.galleryOnlyFav = false; MUANON_ADMIN.currentAlbumId = null; MUANON_ADMIN.currentAlbumName = null;
+  MUANON_ADMIN.selectedTuanIds = MUANON_ADMIN.tuanId ? [MUANON_ADMIN.tuanId] : [];   // đúng tuần đang xem ở bảng
   MUANON_ADMIN.galleryOffset = 0;
   mnaSwitchTab('gallery');
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// TAB 2: GALLERY
+// TAB: GALLERY — lưới ảnh dày, lọc một hàng, chọn nhiều bằng ô ở góc ảnh
 // ════════════════════════════════════════════════════════════════════════════
 async function mnaLoadGallery() {
-  const el = document.getElementById('muanon-admin-content');
-  if (el && _mnaTabDaVe === 'gallery') el.classList.add('mn-mo');
+  const lan = _mnaBatDau('gallery');
 
   try {
     let res;
@@ -664,82 +544,62 @@ async function mnaLoadGallery() {
         });
       }
     }
+    if (lan !== _mnaLan) return;   // [v19] kết quả về muộn (đã đổi bộ lọc hoặc sang tab khác)
     const { data, error } = res;
     if (error) throw error;
     if (!data || !data.ok) throw new Error((data && data.message) || 'Lỗi');
 
-    if (MUANON_ADMIN.currentTab !== 'gallery') return;   // [v19] kết quả về muộn khi đã sang tab khác
     MUANON_ADMIN.galleryData = data.data || [];
     MUANON_ADMIN.galleryTotal = data.total || 0;
     _mnaLoadFacets();   // [v16.96] nạp gợi ý lọc (gộp ảnh đang hiển thị + query bổ sung)
     mnaRenderGallery();
-    if (el) requestAnimationFrame(() => el.classList.remove('mn-mo'));
   } catch (err) {
-    if (el) el.classList.remove('mn-mo');
-    _mnaBaoLoi(err, 'gallery', 'mnaLoadGallery()');
+    if (lan === _mnaLan) _mnaBaoLoi(err, 'gallery', 'mnaLoadGallery()');
   }
 }
 
-function mnaToggleOnlyFav() {
-  MUANON_ADMIN.galleryOnlyFav = !MUANON_ADMIN.galleryOnlyFav;
-  MUANON_ADMIN.galleryOffset = 0;
-  // Exit album if any
-  if (MUANON_ADMIN.galleryOnlyFav && MUANON_ADMIN.currentAlbumId) {
-    MUANON_ADMIN.currentAlbumId = null;
-    MUANON_ADMIN.currentAlbumName = null;
-  }
+function mnaNguon(k) {   // [v19.5] ba nguồn ảnh: tất cả theo tuần · yêu thích · bộ sưu tập
+  const A = MUANON_ADMIN;
+  if (k === 'album') { mnaOpenAlbumSheet(); return; }
+  if ((k === 'fav') === !!A.galleryOnlyFav && !A.currentAlbumId) return;
+  A.galleryOnlyFav = k === 'fav';
+  A.currentAlbumId = null; A.currentAlbumName = null;
+  A.galleryOffset = 0;
+  _mnaThoatChon();
+  mnaRenderHeader();
   mnaLoadGallery();
 }
+function mnaToggleOnlyFav() { mnaNguon(MUANON_ADMIN.galleryOnlyFav ? 'all' : 'fav'); }
 
 function mnaRenderGallery() {
-  const A = MUANON_ADMIN;
-  const data = A.galleryData;
-  const onlyFav = !!A.galleryOnlyFav;
-  const inAlbum = !!A.currentAlbumId;
-  const selMode = A.selectMode;
+  const A = MUANON_ADMIN, data = A.galleryData, onlyFav = !!A.galleryOnlyFav, inAlbum = !!A.currentAlbumId, thuong = !onlyFav && !inAlbum;
+  const nguon = (k, ten, on) => `<button type="button" class="${on ? 'on' : ''}" onclick="mnaNguon('${k}')">${ten}</button>`;
+  let html = `<div class="nsq-cu mn-cu-anh">
+      <div class="nsh-doan mn-nguon">${nguon('all', 'Theo tuần', thuong)}${nguon('fav', 'Yêu thích', onlyFav)}${nguon('album', 'Bộ sưu tập', inAlbum)}</div>
+      ${thuong ? _mnaFacetFilterInputHtml() + _mnaChonLoc('gallery') : ''}
+      ${inAlbum ? `<b class="mn-album-ten">${escHtml(A.currentAlbumName || '')}</b><button type="button" class="nsq-nut hinh" onclick="mnaRenameCurrentAlbum()" title="Đổi tên bộ sưu tập" aria-label="Đổi tên bộ sưu tập">${mnIc('sua')}</button><button type="button" class="nsq-nut hinh do" onclick="mnaDeleteCurrentAlbum()" title="Xóa bộ sưu tập" aria-label="Xóa bộ sưu tập">${mnIc('xoa')}</button>` : ''}
+      <div class="mn-cu-phai day"><span class="nsq-dem"><b>${_mnaSo(A.galleryTotal)}</b> ảnh</span>${_mnaCoAnh()}
+        <button type="button" class="nsq-nut mn-dt" onclick="mnaToggleSelectMode()">${mnIc('chon')}Chọn</button>
+        <button type="button" class="nsq-nut" onclick="mnaDownloadAll()" title="Tải tất cả ảnh đang lọc" ${data.length ? '' : 'disabled'}>${mnIc('tai')}Tải hết</button></div>
+    </div>` + (thuong ? _mnaRenderActiveFilters('gallery') : '');
 
-  let html = '';
-
-  // [v11.9] Album header (khi đang xem album)
-  if (inAlbum) {
-    html += `
-      <div class="nsh-ds"><div class="nsh-dong">
-        <button type="button" class="nsh-icon" onclick="mnaExitAlbum()" aria-label="Quay lại">${mnIc('trai')}</button>
-        <div class="nsh-dong-chu"><b>${escHtml(A.currentAlbumName || '')}</b><span>${A.galleryTotal} ảnh</span></div>
-        <button type="button" class="nsh-icon" onclick="mnaRenameCurrentAlbum()" title="Đổi tên" aria-label="Đổi tên">${mnIc('sua')}</button>
-        <button type="button" class="nsh-icon mn-do" onclick="mnaDeleteCurrentAlbum()" title="Xóa" aria-label="Xóa">${mnIc('xoa')}</button>
-      </div></div>
-    `;
-  }
-
-  // [v16.96] Hàng: chọn tuần + lọc CH/NV/KV có gợi ý
-  html += '<div class="mn-cong-cu">';
-  if (!onlyFav && !inAlbum) {
-    html += `<div class="mn-hang-loc" ${selMode ? 'style="display:none"' : ''}>${_mnaWeekSelectHtml()}${_mnaFacetFilterInputHtml()}</div>`;
-  }
-  html += _mnaThanhCongCu() + _mnaRenderActiveFilters();
-  html += `<div class="mn-thong-tin">
-        <span>Hiển thị <b>${data.length}</b>/${A.galleryTotal} ảnh</span>
-        <div class="nsh-doan">${[[100, '100'], [500, '500'], [100000, 'Tất cả']].map(([v, lbl]) =>
-          `<button type="button" class="${(v >= 100000 ? A.galleryLimit >= 100000 : A.galleryLimit === v) ? 'on' : ''}" onclick="mnaSetGalleryLimit(${v})">${lbl}</button>`).join('')}</div>
-        ${_mnaHangCot('mnaSetZoom')}
-      </div>
-    </div>`;
-
-  if (data.length === 0) {
-    html += inAlbum ? mnTrong('thumuc', 'Bộ sưu tập trống.', 'Vào Gallery chọn ảnh và "Thêm vào bộ sưu tập".') : mnTrong('anh', 'Chưa có ảnh nào');
+  if (!data.length) {
+    html += inAlbum ? mnTrong('thumuc', 'Bộ sưu tập trống', 'Chọn ảnh ở mục Theo tuần rồi bấm "Thêm vào bộ sưu tập".')
+      : onlyFav ? mnTrong('tim', 'Chưa có ảnh yêu thích', 'Bấm hình trái tim trên ảnh để lưu vào đây.')
+      : mnTrong('anh', _mnaDemLoc('gallery') ? 'Không có ảnh phù hợp bộ lọc' : 'Chưa có ảnh nào trong tuần này');
     _mnaDatNoiDung(html, 'gallery');
     _mnaSyncMultiBar();
     return;
   }
 
-  // [v11.10] Mỗi ô có sẵn cả tim lẫn ô tích — đổi chế độ chọn chỉ cần đổi lớp .sel-mode trên lưới, không vẽ lại
-  html += `<div class="mn-luoi mn-gallery ${selMode ? 'sel-mode' : ''}" style="--mn-cot:${A.gridCols}" data-cot="${A.gridCols}">` +
-    data.map((a, idx) => _mnaOAnh(a, idx, `mnaItemClick(${idx}, ${a.anh_id}, event)`, A.selectedAnh.has(a.anh_id))).join('') + '</div>';
-
+  html += `<div class="mn-luoi mn-gallery" ${_mnaLuoiStyle()}>` + data.map((a, idx) => _mnaOAnh(a, idx)).join('') + '</div>';
+  if (data.length < A.galleryTotal) {
+    html += `<div class="mn-chan"><span>Đang hiện <b>${_mnaSo(data.length)}</b> / ${_mnaSo(A.galleryTotal)} ảnh</span>` +
+      (A.galleryTotal > 500 && data.length < 500 ? '<button type="button" class="nsq-nut" onclick="mnaSetGalleryLimit(500)">Hiện 500 ảnh</button>' : '') +
+      '<button type="button" class="nsq-nut" onclick="mnaSetGalleryLimit(100000)">Hiện tất cả</button></div>';
+  }
   if (!_mnaDatNoiDung(html, 'gallery')) return;
   _mnaSyncMultiBar();
-  // [v11.11] Setup drag-to-select touch handlers (iPhone Photos style)
   _mnaSetupDragSelect();
 }
 
@@ -755,7 +615,7 @@ const _MNA_DRAG = {
 const _MNA_DRAG_THRESHOLD = 10;
 
 function _mnaSetupDragSelect() {
-  const grid = document.querySelector('.mn-gallery');
+  const grid = document.getElementById('muanon-admin-content');   // gắn một lần cho cả vùng nội dung (Gallery + Nhóm AI)
   if (!grid || grid.dataset.dragBound === '1') return;
   grid.dataset.dragBound = '1';
 
@@ -784,12 +644,13 @@ function _mnaSetupDragSelect() {
     // Chưa di chuyển đủ → không drag (giữ scroll bình thường)
     if (!_MNA_DRAG.active) {
       if (Math.max(dx, dy) < _MNA_DRAG_THRESHOLD) return;
+      if (dy >= dx) { _MNA_DRAG.startId = null; return; }   // [v19.5] kéo dọc = cuộn trang; chỉ quẹt ngang mới chọn hàng loạt
       // Bắt đầu drag-select
       _MNA_DRAG.active = true;
       _MNA_DRAG.lastId = _MNA_DRAG.startId;
       _MNA_DRAG.action = MUANON_ADMIN.selectedAnh.has(_MNA_DRAG.startId)
         ? 'remove' : 'add';
-      _mnaApplyDragSel(_MNA_DRAG.startId);  // toggle item đầu vì click sẽ suppress
+      _mnaApplyDragSel(_MNA_DRAG.startId);  // ảnh đầu tiên (cú chạm sau đó bị bỏ qua)
     }
 
     // Đang drag — check item dưới ngón
@@ -826,50 +687,53 @@ function _mnaSetupDragSelect() {
 
 function _mnaApplyDragSel(anhId) {
   const set = MUANON_ADMIN.selectedAnh;
-  const wasSel = set.has(anhId);
-  if (_MNA_DRAG.action === 'add') {
-    if (wasSel) return;
-    set.add(anhId);
-  } else {
-    if (!wasSel) return;
-    set.delete(anhId);
-  }
-  const el = document.querySelector('.mn-gallery .mn-the[data-anh-id="' + anhId + '"]');
-  if (el) el.classList.toggle('selected', set.has(anhId));
+  if ((_MNA_DRAG.action === 'add') === set.has(anhId)) return;
+  if (_MNA_DRAG.action === 'add') set.add(anhId); else set.delete(anhId);
+  _mnaVeTich(anhId);
   _mnaSyncMultiBar();
 }
+function _mnaVeTich(anhId) {
+  const el = document.querySelector('#muanon-admin-content .mn-the[data-anh-id="' + anhId + '"]');
+  if (el) el.classList.toggle('selected', MUANON_ADMIN.selectedAnh.has(anhId));
+}
 
-// Click handler thống nhất cho gallery item
+// Bấm vào ảnh: đang chọn nhiều → đánh dấu; bình thường → xem ảnh lớn
 function mnaItemClick(idx, anhId, ev) {
-  // Nếu vừa drag xong → suppress click (touchend.preventDefault chưa đủ trên 1 số browser)
-  if (_MNA_DRAG.active) {
-    if (ev && ev.preventDefault) ev.preventDefault();
-    return;
-  }
-  if (MUANON_ADMIN.selectMode) {
-    mnaToggleAnhSelect(anhId, ev);
+  if (_MNA_DRAG.active) { if (ev && ev.preventDefault) ev.preventDefault(); return; }   // vừa quẹt chọn xong
+  if (MUANON_ADMIN.selectMode) mnaTichAnh(idx, anhId, ev); else mnaOpenLightbox(idx);
+}
+
+// [v19.5] Ô chọn ở góc ảnh (máy tính luôn thấy): bấm là vào chế độ chọn; giữ Shift để chọn cả đoạn; bỏ hết thì tự thoát
+let _mnaTichCuoi = -1;
+function mnaTichAnh(idx, anhId, ev) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  if (_MNA_DRAG.active) return;
+  const A = MUANON_ADMIN, set = A.selectedAnh, them = !set.has(anhId);
+  if (ev && ev.shiftKey && _mnaTichCuoi >= 0 && _mnaTichCuoi !== idx) {
+    const a = Math.min(_mnaTichCuoi, idx), b = Math.max(_mnaTichCuoi, idx);
+    A.galleryData.slice(a, b + 1).forEach(x => { if (them) set.add(x.anh_id); else set.delete(x.anh_id); _mnaVeTich(x.anh_id); });
   } else {
-    mnaOpenLightbox(idx);
+    if (them) set.add(anhId); else set.delete(anhId);
+    _mnaVeTich(anhId);
   }
+  _mnaTichCuoi = idx;
+  A.selectMode = set.size > 0;
+  _mnaSyncMultiBar();
 }
 
 function mnaSetFilter(key, val) {
   MUANON_ADMIN.filters[key] = val || null;
   MUANON_ADMIN.galleryOffset = 0;
   MUANON_ADMIN.timelineOffset = 0;
-  if (MUANON_ADMIN.currentTab === 'gallery') mnaLoadGallery();
-  else if (MUANON_ADMIN.currentTab === 'chuagui') mnaLoadChuaGui();
-  else if (MUANON_ADMIN.currentTab === 'timeline') mnaLoadTimeline();
-  else if (MUANON_ADMIN.currentTab === 'nhom') mnaLoadCluster();
+  if (MUANON_ADMIN.currentTab === 'chuagui' && key === 'nv') _mnaVeChuaGui();   // tìm ngay trên danh sách đã tải
+  else if (MNA_LOC[MUANON_ADMIN.currentTab]) _mnaTaiTab(MUANON_ADMIN.currentTab);
 }
 
-// [v11.2] Debounce search NV
+// [v11.2] Gõ xong mới tìm
 let _mnaSearchTimer = null;
 function mnaDebounceSearch(val) {
   clearTimeout(_mnaSearchTimer);
-  _mnaSearchTimer = setTimeout(() => {
-    mnaSetFilter('nv', val.trim() || null);
-  }, 350);
+  _mnaSearchTimer = setTimeout(() => mnaSetFilter('nv', val.trim() || null), MUANON_ADMIN.currentTab === 'chuagui' ? 180 : 350);
 }
 
 // [v16.96] ─── Lọc cửa hàng / nhân viên / khu vực có gợi ý (autocomplete) ───
@@ -892,6 +756,9 @@ function _mnaMergeFacetsFromRows(rows) {
   fc.regions.sort((a, b) => String(a).localeCompare(String(b), 'vi'));
 }
 
+// Ô chọn khu vực đã vẽ rồi mới có danh sách → thêm lựa chọn tại chỗ
+function _mnaDoKv() { document.querySelectorAll('#muanon-admin-content [data-mna-kv]').forEach(s => { if (s !== document.activeElement) s.innerHTML = _mnaOKv(); }); }
+
 async function _mnaLoadFacets() {
   // Nguồn 1 (chắc chắn có khi gallery có ảnh): gộp từ ảnh đang hiển thị
   _mnaMergeFacetsFromRows(MUANON_ADMIN.galleryData);
@@ -906,8 +773,7 @@ async function _mnaLoadFacets() {
       .limit(100000);
     if (error) { console.warn('[muanon] facets query lỗi:', error.message); MUANON_ADMIN._facetsLoaded = false; return; }
     _mnaMergeFacetsFromRows(data || []);
-    const fc = MUANON_ADMIN.facets || { stores: [], employees: [], regions: [] };
-    console.log('[muanon] facets:', fc.stores.length, 'CH ·', fc.employees.length, 'NV ·', fc.regions.length, 'KV');
+    _mnaDoKv();
   } catch (e) { console.warn('[muanon] facets exception:', e); MUANON_ADMIN._facetsLoaded = false; }
 }
 
@@ -918,24 +784,18 @@ function _mnaStoreLabel(ma) {
 }
 
 function _mnaFacetFilterInputHtml() {
-  const f = MUANON_ADMIN.filters || {};
-  let cur = '';
-  if (f.ch) cur = _mnaStoreLabel(f.ch);
-  else if (f.kv) cur = f.kv;
-  else if (f.nv) cur = f.nv;
-  return '<div class="mn-goi-y">' +
-    '<input type="search" id="mna-facet-input" class="nsh-o tim" autocomplete="off" ' +
-    'placeholder="Lọc cửa hàng, nhân viên, khu vực…" value="' + _mnaEscAttr(cur) + '" ' +
-    'oninput="mnaFacetInput(this.value)" onfocus="mnaFacetInput(this.value)" ' +
-    'onkeydown="if(event.key===\'Enter\'){mnaFacetEnter(this.value)}" ' +
-    'onblur="setTimeout(function(){var d=document.getElementById(\'mna-facet-dropdown\');if(d)d.style.display=\'none\';},200)"/>' +
-    '<div id="mna-facet-dropdown" class="mn-tha" style="display:none"></div>' +
-    '</div>';
+  const f = MUANON_ADMIN.filters || {}, cur = f.ch ? _mnaStoreLabel(f.ch) : (f.nv || '');
+  return `<div class="mn-goi-y"><input type="search" id="mna-facet-input" data-giu="facet" class="nsh-o tim" autocomplete="off" aria-label="Tìm cửa hàng, nhân viên"
+      placeholder="Cửa hàng, nhân viên" value="${_mnaEscAttr(cur)}" oninput="mnaFacetInput(this.value)" onfocus="mnaFacetInput(this.value)"
+      onkeydown="if(event.key==='Enter')mnaFacetEnter(this.value)" onblur="setTimeout(function(){var d=document.getElementById('mna-facet-dropdown');if(d)d.style.display='none';},200)"/>
+    <div id="mna-facet-dropdown" class="mn-tha" style="display:none"></div></div>`;
 }
 
 let _mnaFacetTimer = null;
 function mnaFacetInput(val) {
   clearTimeout(_mnaFacetTimer);
+  const loc = MUANON_ADMIN.filters;
+  if (!val && (loc.ch || loc.nv)) { loc.ch = null; loc.nv = null; MUANON_ADMIN.galleryOffset = 0; _mnaTaiTab(MUANON_ADMIN.currentTab); return; }   // [v19.5] xóa chữ trong ô = bỏ lọc
   _mnaFacetTimer = setTimeout(function () { _mnaRenderFacetSuggestions(val); }, 150);
 }
 
@@ -945,6 +805,7 @@ function _mnaRenderFacetSuggestions(val) {
   const q = (val || '').trim().toLowerCase();
   const fc = MUANON_ADMIN.facets || { stores: [], employees: [], regions: [] };
   const m = (s) => (s || '').nsCo(q);
+  const kvNgan = _mnaKvNgan;
   let regions, stores, emps;
   if (!q) {
     // Focus/rỗng → duyệt nhanh: các khu vực + vài cửa hàng đầu
@@ -962,7 +823,7 @@ function _mnaRenderFacetSuggestions(val) {
     '<span class="nsh-dong-chu"><b>' + escHtml(label) + '</b>' + (sub ? '<span>' + escHtml(sub) + '</span>' : '') + '</span>' +
     '<span class="nsh-nhan-tt">' + typeLbl[type] + '</span></div>';
   let html = '';
-  regions.forEach(kv => { html += row('kv', kv, kv, ''); });
+  regions.forEach(kv => { html += row('kv', kv, kvNgan(kv), ''); });
   stores.forEach(s => { html += row('ch', s.ma, s.ten, s.ma); });
   emps.forEach(e => { html += row('nv', e.ten, e.ten, e.ma); });
   if (!html) {
@@ -990,7 +851,7 @@ function mnaFacetPick(type, value) {
   const dd = document.getElementById('mna-facet-dropdown');
   if (dd) dd.style.display = 'none';
   MUANON_ADMIN.galleryOffset = 0;
-  if (MUANON_ADMIN.currentTab === 'nhom') mnaLoadCluster(); else mnaLoadGallery();
+  _mnaTaiTab(MUANON_ADMIN.currentTab);
 }
 
 function mnaFacetEnter(val) {
@@ -1000,141 +861,97 @@ function mnaFacetEnter(val) {
   MUANON_ADMIN.filters.kv = null;
   MUANON_ADMIN.filters.nv = (val || '').trim() || null;
   MUANON_ADMIN.galleryOffset = 0;
-  if (MUANON_ADMIN.currentTab === 'nhom') mnaLoadCluster(); else mnaLoadGallery();
+  _mnaTaiTab(MUANON_ADMIN.currentTab);
 }
 
 function mnaSetZoom(val) {
-  MUANON_ADMIN.gridCols = parseInt(val, 10);
-  localStorage.setItem('muanon_grid_cols', val);
-  const grid = document.querySelector('.mn-gallery');
-  if (grid) { grid.style.setProperty('--mn-cot', val); grid.dataset.cot = val; }
-  const lbl = document.querySelector('.mn-cot-so');
+  const A = MUANON_ADMIN, pc = _mnaPc(); val = parseInt(val, 10);
+  A[pc ? 'gridColsPc' : 'gridCols'] = val;
+  localStorage.setItem(pc ? 'muanon_grid_cols_pc' : 'muanon_grid_cols', val);
+  document.querySelectorAll('#muanon-admin-content .mn-luoi').forEach(g => { g.style.setProperty(pc ? '--mn-cot-pc' : '--mn-cot', val); if (!pc) g.dataset.cot = val; });
+  const lbl = document.querySelector('#muanon-admin-content .mn-cot-so');
   if (lbl) lbl.textContent = val + ' cột';
 }
 
-// [v16.92] Chọn nhanh số ảnh hiển thị: 100 / 500 / Tất cả
-window.mnaSetGalleryLimit = function(n) {
+// [v16.92] Số ảnh hiển thị: 100 / 500 / Tất cả
+function mnaSetGalleryLimit(n) {
   MUANON_ADMIN.galleryLimit = n;
   MUANON_ADMIN.galleryOffset = 0;
   mnaLoadGallery();
-};
+}
 
-function mnaOpenLightbox(idx) {
+// ─── XEM ẢNH LỚN — máy tính: ảnh bên trái, thông tin bên phải, phím ← → Esc · điện thoại: vuốt ngang đổi ảnh, vuốt lên đóng ───
+function mnaOpenLightbox(idx, ds) {
+  MUANON_ADMIN.xemDs = ds || MUANON_ADMIN.galleryData;
   MUANON_ADMIN.lightboxIdx = idx;
-  // [v11.8] Lưu scroll position
-  MUANON_ADMIN._scrollY = window.scrollY;
-  // [v11.12] Lock body scroll khi lightbox mở → grid sau lưng không giật
-  document.body.style.overflow = 'hidden';
-  document.body.style.position = 'fixed';
-  document.body.style.top = '-' + MUANON_ADMIN._scrollY + 'px';
-  document.body.style.left = '0';
-  document.body.style.right = '0';
+  MUANON_ADMIN._xaDoi = false;
+  document.addEventListener('keydown', _mnaPhimXa);
   mnaRenderLightbox();
+  if (window.nsXetKhoaCuon) setTimeout(window.nsXetKhoaCuon, 60);
+}
+function _mnaPhimXa(e) {
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const hoi = document.getElementById('app-confirm');
+  if ((hoi && hoi.classList.contains('show')) || document.getElementById('mna-album-sheet')) return;   // đang mở hộp khác phía trên
+  if (e.key === 'Escape') mnaCloseLightbox();
+  else if (e.key === 'ArrowLeft') mnaLightboxNav(-1);
+  else if (e.key === 'ArrowRight') mnaLightboxNav(1);
 }
 
 function mnaCloseLightbox() {
-  const idx = MUANON_ADMIN.lightboxIdx;
-  MUANON_ADMIN.lightboxIdx = -1;
+  const A = MUANON_ADMIN, a = A.xemDs[A.lightboxIdx];
+  A.lightboxIdx = -1;
+  document.removeEventListener('keydown', _mnaPhimXa);
   const lb = document.getElementById('mna-lightbox');
-  if (lb) { lb.classList.remove('open'); setTimeout(() => lb.remove(), 250); }
-
-  // [v11.12] Unlock body scroll
-  const sy = MUANON_ADMIN._scrollY || 0;
-  document.body.style.overflow = '';
-  document.body.style.position = '';
-  document.body.style.top = '';
-  document.body.style.left = '';
-  document.body.style.right = '';
-  window.scrollTo(0, sy);
-
-  // Restore scroll target item into view
-  const items = MUANON_ADMIN.galleryData;
-  if (idx >= 0 && items && items[idx]) {
-    const anhId = items[idx].anh_id;
-    requestAnimationFrame(() => {
-      const targetEl = document.querySelector('[data-anh-id="' + anhId + '"]');
-      if (targetEl) {
-        targetEl.scrollIntoView({ block: 'center', behavior: 'instant' });
-      }
-    });
-  }
+  if (lb) { lb.id = ''; lb.classList.remove('open'); setTimeout(() => lb.remove(), 220); }
+  if (A._xaDoi) { _mnaTaiTab(A.currentTab); return; }   // vừa xóa ảnh → tải lại danh sách cho khớp
+  // ảnh vừa xem nằm ngoài màn thì cuộn nhẹ tới, còn đang thấy thì giữ nguyên chỗ
+  const o = a && document.querySelector('#muanon-admin-content [data-anh-id="' + a.anh_id + '"]');
+  if (o) o.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
 
 function mnaLightboxNav(dir) {
-  const len = MUANON_ADMIN.galleryData.length;
-  if (len === 0) return;
-  let next = MUANON_ADMIN.lightboxIdx + dir;
-  if (next < 0) next = len - 1;
-  if (next >= len) next = 0;
-  MUANON_ADMIN.lightboxIdx = next;
+  const len = MUANON_ADMIN.xemDs.length;
+  if (len < 2) return;
+  MUANON_ADMIN.lightboxIdx = (MUANON_ADMIN.lightboxIdx + dir + len) % len;
   mnaRenderLightbox();
 }
+function mnaXaToi(i) { MUANON_ADMIN.lightboxIdx = i; mnaRenderLightbox(); }
 
-// [v11.8] Toggle yêu thích cho ảnh đang xem trong lightbox
+// [v11.8] Yêu thích: một chỗ xử lý cho lưới ảnh, khung ảnh lớn và chọn nhiều
+async function _mnaDoiTim(anhId) {
+  const A = MUANON_ADMIN;
+  const { data, error } = await supa.rpc('fn_muanon_admin_toggle_fav', { p_ma_admin: SESSION.ma, p_anh_id: anhId });
+  if (error) throw error;
+  if (!data || !data.ok) throw new Error(data && data.message || 'Lỗi');
+  const dat = ds => (ds || []).forEach(x => { if (x.anh_id === anhId) x.is_fav = data.is_fav; });
+  dat(A.galleryData); dat(A.xemDs); A.timelineData.forEach(bg => dat(bg.anh_list));
+  if (A._favIdSet) { if (data.is_fav) A._favIdSet.add(anhId); else A._favIdSet.delete(anhId); }
+  document.querySelectorAll('[data-anh-id="' + anhId + '"] .mn-tim').forEach(b => b.classList.toggle('on', data.is_fav));
+  return data.is_fav;
+}
 async function mnaLightboxToggleFav() {
-  const idx = MUANON_ADMIN.lightboxIdx;
-  if (idx < 0) return;
-  const a = MUANON_ADMIN.galleryData[idx];
+  const A = MUANON_ADMIN, a = A.xemDs[A.lightboxIdx];
   if (!a || !a.anh_id) return;
   try {
-    const { data, error } = await supa.rpc('fn_muanon_admin_toggle_fav', {
-      p_ma_admin: SESSION.ma, p_anh_id: a.anh_id
-    });
-    if (error) throw error;
-    if (!data || !data.ok) throw new Error(data && data.message || 'Lỗi');
-    a.is_fav = data.is_fav;
-    // Update tất cả item cùng anh_id trong data hiện tại (Gallery + Timeline)
-    MUANON_ADMIN.galleryData.forEach(x => { if (x.anh_id === a.anh_id) x.is_fav = data.is_fav; });
-    if (Array.isArray(MUANON_ADMIN.timelineData)) {
-      MUANON_ADMIN.timelineData.forEach(bg => {
-        (bg.anh_list || []).forEach(x => { if (x.anh_id === a.anh_id) x.is_fav = data.is_fav; });
-      });
-    }
-    mnaRenderLightbox();
-    // Cập nhật heart icon ngoài grid (Gallery)
-    document.querySelectorAll('[data-anh-id="' + a.anh_id + '"] .mn-tim').forEach(btn => {
-      btn.classList.toggle('on', data.is_fav);
-    });
-  } catch (err) {
-    showToast('Lỗi: ' + (err.message || 'network'), 'err');
-  }
+    const co = await _mnaDoiTim(a.anh_id);
+    if (A.currentTab === 'gallery' && A.galleryOnlyFav && !co) A._xaDoi = true;
+    if (A.lightboxIdx >= 0) mnaRenderLightbox(true);
+  } catch (err) { showToast('Lỗi: ' + (err.message || 'network'), 'err'); }
 }
-
-// [v11.8] Toggle fav từ grid (không cần mở lightbox)
 async function mnaToggleFav(anhId, ev) {
   if (ev) { ev.stopPropagation(); ev.preventDefault(); }
   if (!anhId) return;
   try {
-    const { data, error } = await supa.rpc('fn_muanon_admin_toggle_fav', {
-      p_ma_admin: SESSION.ma, p_anh_id: anhId
-    });
-    if (error) throw error;
-    if (!data || !data.ok) throw new Error(data && data.message || 'Lỗi');
-
-    // Cập nhật trạng thái ở mọi nơi (gallery, timeline, fav data)
-    const update = (arr) => { if (Array.isArray(arr)) arr.forEach(x => { if (x.anh_id === anhId) x.is_fav = data.is_fav; }); };
-    update(MUANON_ADMIN.galleryData);
-    if (Array.isArray(MUANON_ADMIN.timelineData)) {
-      MUANON_ADMIN.timelineData.forEach(bg => update(bg.anh_list));
-    }
-    // Update heart icon DOM
-    document.querySelectorAll('[data-anh-id="' + anhId + '"] .mn-tim').forEach(btn => {
-      btn.classList.toggle('on', data.is_fav);
-    });
-
-    // Nếu đang xem mode "Chỉ yêu thích" và unfav → remove item khỏi grid
-    if (MUANON_ADMIN.galleryOnlyFav && !data.is_fav) {
-      mnaLoadGallery();
-    }
-  } catch (err) {
-    showToast('Lỗi: ' + (err.message || 'network'), 'err');
-  }
+    const co = await _mnaDoiTim(anhId);
+    if (MUANON_ADMIN.currentTab === 'gallery' && MUANON_ADMIN.galleryOnlyFav && !co) mnaLoadGallery();
+  } catch (err) { showToast('Lỗi: ' + (err.message || 'network'), 'err'); }
 }
 
-function mnaRenderLightbox() {
+function mnaRenderLightbox(giuAnh) {
   const idx = MUANON_ADMIN.lightboxIdx;
   if (idx < 0) return;
-  const a = MUANON_ADMIN.galleryData[idx];
+  const ds = MUANON_ADMIN.xemDs, a = ds[idx];
   if (!a) return;
 
   let lb = document.getElementById('mna-lightbox');
@@ -1142,6 +959,7 @@ function mnaRenderLightbox() {
     lb = document.createElement('div');
     lb.id = 'mna-lightbox';
     lb.className = 'mn-xem-anh';
+    lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
     lb.onclick = e => { if (e.target === lb || e.target.classList.contains('mn-xa-san')) mnaCloseLightbox(); };
     document.body.appendChild(lb);
     requestAnimationFrame(() => lb.classList.add('open'));
@@ -1216,32 +1034,37 @@ function mnaRenderLightbox() {
     });
   }
 
-  const isFav = !!a.is_fav;
   const nut = (lop, lenh, ic, ten) => `<button type="button" class="mn-xa-nut ${lop}" onclick="${lenh}" title="${ten}" aria-label="${ten}">${mnIc(ic)}</button>`;
-  lb.innerHTML = `
-    <div class="mn-xa-dau"><span>${idx + 1} / ${MUANON_ADMIN.galleryData.length}</span>
-      ${nut('tim' + (isFav ? ' on' : ''), 'mnaLightboxToggleFav()', 'tim', 'Yêu thích')}
+  const dong = (ten, gt) => gt ? `<div><dt>${ten}</dt><dd>${escHtml(gt)}</dd></div>` : '';
+  const cung = ds.map((x, i) => [x, i]).filter(([x]) => x.ma_nv && x.ma_nv === a.ma_nv);
+  const vt = Math.max(0, Math.min(cung.findIndex(([, i]) => i === idx) - 3, cung.length - 8));   // 8 ảnh quanh ảnh đang xem
+  const dau = `<div class="mn-xa-dau"><span>${idx + 1} / ${ds.length}</span>
+      ${nut('tim' + (a.is_fav ? ' on' : ''), 'mnaLightboxToggleFav()', 'tim', a.is_fav ? 'Bỏ yêu thích' : 'Yêu thích')}
       ${nut('', 'mnaLightboxDownload()', 'tai', 'Tải về máy')}
       ${nut('xoa', 'mnaLightboxDelete()', 'xoa', 'Xóa ảnh')}
       ${nut('', 'mnaCloseLightbox()', 'x', 'Đóng')}
-    </div>
-    <div class="mn-xa-san"><img src="${_mnaEscAttr(a.url || '')}" class="mn-xa-anh" alt="" style="transform: translateX(0); opacity: 0; transition: opacity .2s"/></div>
-    ${nut('truoc', 'mnaLightboxNav(-1)', 'trai', 'Ảnh trước')}
-    <div class="mn-xa-chu"><b>${escHtml(a.ten_nv || '')} · ${escHtml(a.ma_nv || '')}</b>
-      <span>${escHtml(a.ten_ch || a.ma_ch || '')}${a.khu_vuc ? ' · ' + escHtml(a.khu_vuc) : ''}${a.tag ? ' · ' + escHtml(mnaTagLabel(a.tag)) : ''}</span></div>
-    ${nut('sau', 'mnaLightboxNav(1)', 'phai', 'Ảnh sau')}
-  `;
-  // [v11.12] Fade in ảnh mới sau khi đã set src
-  requestAnimationFrame(() => {
-    const img = lb.querySelector('.mn-xa-anh');
-    if (img) { img.style.opacity = '1'; }
-  });
+    </div>`;
+  const cu = lb.querySelector('.mn-xa-dau');
+  if (giuAnh && cu) { cu.outerHTML = dau; return; }   // chỉ đổi trái tim, ảnh không chớp
+  lb.innerHTML = dau + `
+    <div class="mn-xa-san"><img src="${_mnaEscAttr(a.url || '')}" class="mn-xa-anh" alt="" draggable="false" style="transform: translateX(0); opacity: 0; transition: opacity .2s"/></div>
+    ${ds.length > 1 ? nut('truoc', 'mnaLightboxNav(-1)', 'trai', 'Ảnh trước (phím ←)') + nut('sau', 'mnaLightboxNav(1)', 'phai', 'Ảnh sau (phím →)') : ''}
+    <div class="mn-xa-tin">
+      <div class="mn-xa-chu"><b>${escHtml(a.ten_nv || a.ma_nv || '')}</b><span>${escHtml([a.ten_ch || a.ma_ch, _mnaKvNgan(a.khu_vuc), a.tag ? mnaTagLabel(a.tag) : ''].filter(Boolean).join(' · '))}</span></div>
+      <dl>${dong('Mã nhân viên', a.ma_nv)}${dong('Cửa hàng', a.ten_ch || a.ma_ch)}${dong('Khu vực', _mnaKvNgan(a.khu_vuc))}${dong('Loại nón', a.tag ? mnaTagLabel(a.tag) : 'Chưa gắn loại')}${dong('Gửi lúc', a.ngay_gui ? _mnaFmtDateTime(a.ngay_gui) : '')}${dong('Tuần', a.tuan_code ? _mnaTuanTen(a) : '')}</dl>
+      ${cung.length > 1 ? `<div class="mn-xa-cung"><span>Cùng người gửi · ${cung.length} ảnh</span><div>${cung.slice(vt, vt + 8).map(([x, i]) => `<button type="button" class="${i === idx ? 'on' : ''}" onclick="mnaXaToi(${i})" aria-label="Xem ảnh ${i + 1}"><img src="${_mnaEscAttr(x.url || '')}" alt="" loading="lazy"/></button>`).join('')}</div></div>` : ''}
+    </div>`;
+  // [v11.12] Ảnh mới hiện êm; tải sẵn ảnh kế bên để bấm là có ngay
+  requestAnimationFrame(() => { const img = lb.querySelector('.mn-xa-anh'); if (img) img.style.opacity = '1'; });
+  [1, -1].forEach(d => { const k = ds[(idx + d + ds.length) % ds.length]; if (k && k.url) new Image().src = k.url; });
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// TAB 3: CHƯA GỬI
+// TAB: CHƯA GỬI — bảng theo khu vực, chọn nhiều để gửi cảnh báo
 // ════════════════════════════════════════════════════════════════════════════
 async function mnaLoadChuaGui() {
+  const lan = _mnaBatDau('chuagui');
+  _mnaLoadFacets();
   try {
     const { data, error } = await supa.rpc('fn_muanon_admin_chua_gui', {
       p_ma_admin: SESSION.ma,
@@ -1249,109 +1072,92 @@ async function mnaLoadChuaGui() {
       p_kv: MUANON_ADMIN.filters.kv,
       p_ch: MUANON_ADMIN.filters.ch
     });
+    if (lan !== _mnaLan) return;
     if (error) throw error;
     if (!data || !data.ok) throw new Error((data && data.message) || 'Lỗi');
-
-    mnaRenderChuaGui(data.data || [], data.total || 0);
+    MUANON_ADMIN.cgData = data.data || [];
+    MUANON_ADMIN.cgTong = data.total || MUANON_ADMIN.cgData.length;
+    _mnaVeChuaGui();
   } catch (err) {
-    _mnaBaoLoi(err, 'chuagui', 'mnaLoadChuaGui()');
+    if (lan === _mnaLan) _mnaBaoLoi(err, 'chuagui', 'mnaLoadChuaGui()');
   }
 }
 
-function mnaRenderChuaGui(list, total) {
-  const selected = MUANON_ADMIN.selectedNV;
+function _mnaVeChuaGui() {
+  const A = MUANON_ADMIN, selected = A.selectedNV, q = String(A.filters.nv || '').trim();
+  const nhac = nv => nv.so_lan_nhac_admin || 0;
+  const nhom = { all: () => true, chua: nv => nhac(nv) === 0, it: nv => nhac(nv) > 0 && nhac(nv) < 3, nhieu: nv => nhac(nv) >= 3 };
+  // [v19] Máy chủ không nhận tham số tìm → lọc ngay trên danh sách đã tải
+  const tim = q ? A.cgData.filter(nv => [nv.ten_nv, nv.ma_nv, nv.ten_ch, nv.ma_ch, nv.khu_vuc].join(' ').nsCo(q)) : A.cgData;
+  const ds = _mnaXep(tim.filter(nhom[A.cgLoc]), nv => _mnaKvNgan(nv.khu_vuc) || 'zz', false, nv => (nv.ten_ch || nv.ma_ch || '') + ' ' + (nv.ten_nv || ''));
 
-  // [v19] Ô tìm trước đây không lọc được gì (máy chủ không nhận tham số tìm) → lọc ngay trên danh sách đã tải
-  const q = String(MUANON_ADMIN.filters.nv || '').trim();
-  if (q) { list = list.filter(nv => [nv.ten_nv, nv.ma_nv, nv.ten_ch, nv.ma_ch, nv.khu_vuc].join(' ').nsCo(q)); total = list.length; }
+  const o = (k, ten, phu, mau) => { const n = tim.filter(nhom[k]).length; return `<button type="button" class="${A.cgLoc === k ? 'on' : ''}" aria-pressed="${A.cgLoc === k}" onclick="mnaLocNhac('${k}')"><span>${ten}</span><b class="${n ? mau : ''}">${_mnaSo(k === 'all' && !q ? A.cgTong : n)}</b><small>${phu}</small></button>`; };
+  let html = '<div class="nsq-so-dai">' + o('all', 'Chưa gửi', 'nhân viên', '') + o('chua', 'Chưa nhắc lần nào', 'BQL chưa cảnh báo', '') +
+    o('it', 'Đã nhắc 1–2 lần', 'BQL đã cảnh báo', 'mn-cam') + o('nhieu', 'Nhắc từ 3 lần', 'vẫn chưa gửi', 'mn-do') + '</div>';
+  html += `<div class="nsq-cu mn-cu-cg">${_mnaOTim('Tên, cửa hàng')}${_mnaChonLoc('chuagui')}<span class="nsq-dem"><b>${_mnaSo(ds.length)}</b> người</span>
+      <button type="button" class="nsq-nut day" onclick="mnaSelectAll()" ${ds.length ? '' : 'disabled'}>${mnIc('chon')}Chọn hết</button></div>` + _mnaRenderActiveFilters('chuagui');
 
-  let html = _mnaHangTim() + _mnaRenderActiveFilters();
-  html += `
-    <div class="mn-thong-tin">
-      <span>${total} người chưa gửi · Đã chọn <b id="mna-cg-count">${selected.size}</b></span>
-      <div class="nsh-hang">
-        <button type="button" class="nsh-nut phu nho" onclick="mnaClearSelect()">Bỏ chọn</button>
-        <button type="button" class="nsh-nut phu nho" onclick="mnaSelectAll()">Chọn tất cả</button>
-      </div>
-    </div>
-  `;
-
-  if (list.length === 0) {
-    html += q ? mnTrong('nguoi', 'Không có nhân viên phù hợp') : mnTrong('tich', 'Tất cả NV đã gửi!');
-    _mnaDatNoiDung(html, 'chuagui');
+  if (!ds.length) {
+    html += A.cgData.length ? mnTrong('nguoi', 'Không có nhân viên phù hợp') : mnTrong('tich', _mnaDemLoc('chuagui', true) ? 'Khu vực này đã gửi đủ' : 'Tất cả nhân viên đã gửi');
+    _mnaDatNoiDung(html, 'chuagui'); mnaUpdateSelectUI();
     return;
   }
 
-  html += '<div class="nsh-ds mn-ds-2">';
-  for (const nv of list) {
-    const isSelected = selected.has(nv.ma_nv);
+  html += `<div class="nsq-ds mn-bang-cg" style="--cot:22px minmax(0,1.3fr) minmax(0,1.5fr) 120px 120px 104px"><div class="nsq-dau"><span></span><span>Nhân viên</span><span>Cửa hàng</span><span class="giua">BQL đã nhắc</span><span class="giua">Tự động nhắc</span><span></span></div>`;
+  let kv = null;
+  const demKv = {}; ds.forEach(nv => { demKv[nv.khu_vuc || ''] = (demKv[nv.khu_vuc || ''] || 0) + 1; });
+  for (const nv of ds) {
+    const k = nv.khu_vuc || '';
+    if (k !== kv) { kv = k; html += `<div class="nsq-nhom bam mn-nhom-chon" data-kv="${_mnaEscAttr(k)}" onclick="mnaChonNhom(this.dataset.kv)" title="Chọn cả khu vực"><i class="mn-o-tich">${mnIc('tich')}</i>${escHtml(_mnaKvNgan(k) || 'Chưa rõ khu vực')}<span>${_mnaSo(demKv[k])} người</span></div>`; }
+    const ma = _mnaEscAttr(nv.ma_nv), a = nhac(nv), t = nv.so_lan_nhac_auto || 0, ch = nv.ten_ch || nv.ma_ch || '';
     html += `
-      <div class="nsh-dong bam mn-nguoi ${isSelected ? 'selected' : ''}" data-ma-nv="${_mnaEscAttr(nv.ma_nv)}" onclick="mnaToggleSelect('${_mnaEscAttr(nv.ma_nv)}')">
-        <span class="mn-o-tich">${mnIc('tich')}</span>
-        <div class="nsh-dong-chu"><b>${escHtml(nv.ten_nv || '')}</b><span>${escHtml(nv.ma_nv)} · ${escHtml(nv.ma_ch || '')} · ${escHtml(nv.khu_vuc || '')}</span></div>
-        ${nv.so_lan_nhac_admin > 0
-          ? `<span class="nsh-nhan-tt ${nv.so_lan_nhac_admin >= 3 ? 'loi' : 'cho'}">BQL cảnh báo lần ${nv.so_lan_nhac_admin}</span>`
-          : (nv.so_lan_nhac_auto > 0 ? `<span class="nsh-nhan-tt mo">Tự động nhắc ${nv.so_lan_nhac_auto}x</span>` : '')}
+      <div class="nsq-dong bam mn-nguoi ${selected.has(nv.ma_nv) ? 'selected' : ''}" data-ma-nv="${ma}" data-kv="${_mnaEscAttr(k)}" onclick="mnaToggleSelect('${ma}')">
+        <i class="mn-o-tich">${mnIc('tich')}</i>
+        ${_mnaNguoi(nv.ten_nv || nv.ma_nv, escHtml(nv.ma_nv) + '<span class="mn-dt"> · ' + escHtml(ch) + '</span>')}
+        <span class="mn-mt">${escHtml(ch)}</span>
+        <span class="giua mn-c-bql">${a > 0 ? `<em class="nsh-nhan-tt ${a >= 3 ? 'loi' : 'cho'}"><i class="mn-dt">Nhắc</i>${a} lần</em>` : '<em class="nsq-phu mn-mt">–</em>'}</span>
+        <span class="giua mn-mt nsq-phu">${t > 0 ? t + ' lần' : '–'}</span>
+        <div class="nsq-viec mn-mt"><button type="button" class="nsq-nut" onclick="event.stopPropagation();mnaNhacBulk(['${ma}'])">${mnIc('chuong')}Nhắc</button></div>
       </div>`;
   }
-  html += '</div>';
-
-  html += `
-    <div class="mn-noi" id="mna-cg-fab" style="display:${selected.size > 0 ? 'flex' : 'none'}">
-      <button type="button" class="nsh-nut" id="mna-cg-gui" onclick="mnaNhacBulk()">${mnIc('chuong')}<span>Gửi cảnh báo cho <b id="mna-cg-fab-count">${selected.size}</b> người</span></button>
-    </div>
-  `;
-
+  html += `</div>
+    <div class="nsq-loat mn-loat" id="mna-cg-fab" style="display:none"><span>Đã chọn <b id="mna-cg-count">0</b><i class="mn-mt"> người</i></span>
+      <button type="button" class="nsq-nut" onclick="mnaClearSelect()">Bỏ chọn</button>
+      <button type="button" class="nsq-nut" id="mna-cg-gui" onclick="mnaNhacBulk()">${mnIc('chuong')}Gửi cảnh báo</button></div>`;
   _mnaDatNoiDung(html, 'chuagui');
+  mnaUpdateSelectUI();
 }
-
-function _mnaUpdateItemVisual(el, isSel) {
-  if (el) el.classList.toggle('selected', isSel);
-}
+function mnaLocNhac(k) { MUANON_ADMIN.cgLoc = MUANON_ADMIN.cgLoc === k ? 'all' : k; _mnaVeChuaGui(); }
 
 function mnaToggleSelect(maNv) {
   const set = MUANON_ADMIN.selectedNV;
   if (set.has(maNv)) set.delete(maNv); else set.add(maNv);
-  // Update DOM của item này (không reload)
-  const el = document.querySelector('.mn-nguoi[data-ma-nv="' + CSS.escape(maNv) + '"]');
-  _mnaUpdateItemVisual(el, set.has(maNv));
   mnaUpdateSelectUI();
 }
-
-function mnaSelectAll() {
-  document.querySelectorAll('.mn-nguoi[data-ma-nv]').forEach(el => {
-    const ma = el.getAttribute('data-ma-nv');
-    MUANON_ADMIN.selectedNV.add(ma);
-    _mnaUpdateItemVisual(el, true);
-  });
+function _mnaDongNv(kv) { return [].filter.call(document.querySelectorAll('.mn-nguoi[data-ma-nv]'), el => kv == null || el.dataset.kv === kv); }
+function mnaSelectAll() { _mnaDongNv().forEach(el => MUANON_ADMIN.selectedNV.add(el.dataset.maNv)); mnaUpdateSelectUI(); }
+function mnaChonNhom(kv) {   // [v19.5] bấm tên khu vực = chọn / bỏ cả khu vực
+  const ds = _mnaDongNv(kv).map(el => el.dataset.maNv), set = MUANON_ADMIN.selectedNV, het = ds.every(m => set.has(m));
+  ds.forEach(m => { if (het) set.delete(m); else set.add(m); });
   mnaUpdateSelectUI();
 }
-
-function mnaClearSelect() {
-  MUANON_ADMIN.selectedNV.clear();
-  document.querySelectorAll('.mn-nguoi').forEach(el => _mnaUpdateItemVisual(el, false));
-  mnaUpdateSelectUI();
-}
+function mnaClearSelect() { MUANON_ADMIN.selectedNV.clear(); mnaUpdateSelectUI(); }
 
 function mnaUpdateSelectUI() {
-  const n = MUANON_ADMIN.selectedNV.size;
-  const c1 = document.getElementById('mna-cg-count');
-  if (c1) c1.textContent = n;
-  const c2 = document.getElementById('mna-cg-fab-count');
-  if (c2) c2.textContent = n;
-  const fab = document.getElementById('mna-cg-fab');
-  if (fab) fab.style.display = n > 0 ? 'flex' : 'none';
+  const set = MUANON_ADMIN.selectedNV, n = set.size;
+  _mnaDongNv().forEach(el => el.classList.toggle('selected', set.has(el.dataset.maNv)));
+  document.querySelectorAll('.mn-nhom-chon').forEach(g => g.classList.toggle('selected', _mnaDongNv(g.dataset.kv).every(el => set.has(el.dataset.maNv))));
+  const c = document.getElementById('mna-cg-count'); if (c) c.textContent = _mnaSo(n);
+  const fab = document.getElementById('mna-cg-fab'); if (fab) fab.style.display = n > 0 ? '' : 'none';
 }
 
-async function mnaNhacBulk() {
-  const list = [...MUANON_ADMIN.selectedNV];
+async function mnaNhacBulk(ds) {
+  const list = ds || [...MUANON_ADMIN.selectedNV];
   if (list.length === 0) return;
-  if (!await appConfirm('Gửi cảnh báo cho ' + list.length + ' nhân viên chưa gửi mẫu nón tuần này?\n\nMỗi nhân viên sẽ nhận thông báo trong app + tăng số lần BQL cảnh báo.', { title:'Gửi cảnh báo', okLabel:'Gửi' })) return;
+  if (!await appConfirm('Gửi cảnh báo cho ' + list.length + ' nhân viên chưa gửi mẫu nón?\n\nMỗi người nhận một thông báo trong app và số lần BQL nhắc tăng thêm 1.', { title:'Gửi cảnh báo', okLabel:'Gửi' })) return;
 
-  const fab = document.getElementById('mna-cg-gui');
-  const chuCu = fab ? fab.innerHTML : '';
-  if (fab) { fab.disabled = true; fab.innerHTML = '<span>Đang gửi...</span>'; }
-
+  const nut = document.getElementById('mna-cg-gui'), chuCu = nut ? nut.innerHTML : '';
+  if (nut) { nut.disabled = true; nut.textContent = 'Đang gửi...'; }
   try {
     const { data, error } = await supa.rpc('fn_muanon_admin_nhac_hangloat', {
       p_ma_admin: SESSION.ma,
@@ -1359,129 +1165,78 @@ async function mnaNhacBulk() {
       p_ma_nv_list: list
     });
     if (error) throw error;
-    if (!data || !data.ok) throw new Error(data.message || 'Lỗi');
-
-    showToast('✓ Đã nhắc ' + data.so_nguoi_nhac + ' người', 'ok');
-    MUANON_ADMIN.selectedNV.clear();
+    if (!data || !data.ok) throw new Error((data && data.message) || 'Lỗi');
+    nsToast('Đã nhắc ' + (data.so_nguoi_nhac != null ? data.so_nguoi_nhac : list.length) + ' người', 'ok');
+    list.forEach(m => MUANON_ADMIN.selectedNV.delete(m));
     mnaLoadChuaGui();
   } catch (err) {
     showToast('Lỗi: ' + err.message, 'err');
-    if (fab) { fab.disabled = false; fab.innerHTML = chuCu; mnaUpdateSelectUI(); }   // [v19] trả lại chữ trên nút khi lỗi
+    if (nut) { nut.disabled = false; nut.innerHTML = chuCu; }   // [v19] trả lại chữ trên nút khi lỗi
   }
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// TAB 4: COMPLIANCE
+// TAB: TUÂN THỦ — 12 tuần gần nhất, mỗi nhân viên một dòng
 // ════════════════════════════════════════════════════════════════════════════
 async function mnaLoadCompliance() {
+  const lan = _mnaBatDau('compliance');
   try {
-    const { data, error } = await supa.rpc('fn_muanon_admin_compliance', {
-      p_ma_admin: SESSION.ma, p_so_tuan: 12
-    });
+    const { data, error } = await supa.rpc('fn_muanon_admin_compliance', { p_ma_admin: SESSION.ma, p_so_tuan: 12 });
+    if (lan !== _mnaLan) return;
     if (error) throw error;
     if (!data || !data.ok) throw new Error((data && data.message) || 'Lỗi');
-
     MUANON_ADMIN.cplData = data.data || [];
     mnaRenderCompliance();
   } catch (err) {
-    _mnaBaoLoi(err, 'compliance', 'mnaLoadCompliance()');
+    if (lan === _mnaLan) _mnaBaoLoi(err, 'compliance', 'mnaLoadCompliance()');
   }
 }
 
 function mnaRenderCompliance() {
-  const all = MUANON_ADMIN.cplData || [];
-  const filterMode = MUANON_ADMIN.cplFilter || 'all';
+  const A = MUANON_ADMIN, q = A.cplTim.trim();
+  const pct = c => c.ti_le_co_gui_pct || 0, chua = c => c.so_tuan_khong_gui === c.tong_tuan;
+  const nhom = { all: () => true, good: c => !chua(c) && pct(c) >= 80, mid: c => !chua(c) && pct(c) >= 40 && pct(c) < 80, low: c => !chua(c) && pct(c) < 40, never: chua };
+  const loc = A.cplData.filter(c => (!A.cplKv || c.khu_vuc === A.cplKv) && (!q || [c.ma_nv, c.ten_nv, c.ma_ch, c.ten_ch, c.khu_vuc].join(' ').nsCo(q)));
+  const gt = { ten: c => c.ten_nv || '', ch: c => c.ten_ch || c.ma_ch || '', kv: c => _mnaKvNgan(c.khu_vuc), dung: c => c.so_tuan_dung_han, tre: c => c.so_tuan_tre, khong: c => c.so_tuan_khong_gui, pct };
+  const s = gt[A.sap.cpl.k] ? A.sap.cpl : { k: 'pct', giam: false };
+  const list = _mnaXep(loc.filter(nhom[A.cplFilter] || nhom.all), gt[s.k], s.giam, gt.ten);
 
-  // Tính counts cho 4 cards
-  const stats = { good: 0, mid: 0, low: 0, never: 0 };
-  for (const c of all) {
-    const pct = c.ti_le_co_gui_pct || 0;
-    if (c.so_tuan_khong_gui === c.tong_tuan) stats.never++;
-    else if (pct >= 80) stats.good++;
-    else if (pct >= 40) stats.mid++;
-    else stats.low++;
-  }
+  const o = (k, ten, phu, mau) => { const n = loc.filter(nhom[k]).length; return `<button type="button" class="${A.cplFilter === k ? 'on' : ''}" aria-pressed="${A.cplFilter === k}" onclick="mnaSetCplFilter('${k}')"><span>${ten}</span><b class="${n ? mau : ''}">${_mnaSo(n)}</b><small>${phu}${k !== 'all' && loc.length ? ' · ' + _mnaLe(n * 100 / loc.length) + '%' : ''}</small></button>`; };
+  let html = '<div class="nsq-so-dai mn-so-5">' + o('all', 'Nhân viên', '12 tuần gần nhất', '') + o('good', 'Gửi đều', 'từ 80%', 'mn-xanh') + o('mid', 'Gửi vừa', '40–79%', 'mn-cam') +
+    o('low', 'Gửi ít', 'dưới 40%', 'mn-do') + o('never', 'Chưa từng gửi', '0 tuần', 'mn-do') + '</div>';
 
-  // Filter list theo card đang chọn
-  let list = all;
-  if (filterMode !== 'all') {
-    list = all.filter(c => {
-      const pct = c.ti_le_co_gui_pct || 0;
-      if (filterMode === 'never') return c.so_tuan_khong_gui === c.tong_tuan;
-      if (filterMode === 'good')  return c.so_tuan_khong_gui !== c.tong_tuan && pct >= 80;
-      if (filterMode === 'mid')   return c.so_tuan_khong_gui !== c.tong_tuan && pct >= 40 && pct < 80;
-      if (filterMode === 'low')   return c.so_tuan_khong_gui !== c.tong_tuan && pct < 40;
-      return true;
-    });
-  }
+  const kvs = [...new Set(A.cplData.map(c => c.khu_vuc).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  html += `<div class="nsq-cu mn-cu-tt">
+      <input type="search" class="nsh-o tim" data-giu="cpl" aria-label="Tìm" placeholder="Tên, cửa hàng" value="${_mnaEscAttr(A.cplTim)}" oninput="mnaFilterCompliance(this.value)"/>
+      ${kvs.length > 1 ? `<select class="nsh-o${A.cplKv ? ' on' : ''}" aria-label="Khu vực" onchange="mnaCplKv(this.value)"><option value="">Mọi khu vực</option>${kvs.map(k => `<option value="${_mnaEscAttr(k)}"${k === A.cplKv ? ' selected' : ''}>${escHtml(_mnaKvNgan(k))}</option>`).join('')}</select>` : ''}
+      ${_mnaOSap('cpl', [['pct', 0, 'Gửi ít nhất trước'], ['pct', 1, 'Gửi đều nhất trước'], ['tre', 1, 'Trễ nhiều nhất'], ['ten', 0, 'Tên A → Z']])}
+      <span class="nsq-dem"><b>${_mnaSo(list.length)}</b> nhân viên</span></div>`;
 
-  const cards = [
-    { id: 'all',   label: 'Tất cả',        value: all.length,  mau: '',    sub: 'nhân viên' },
-    { id: 'good',  label: 'Tuân thủ tốt',  value: stats.good,  mau: 'dat', sub: '≥ 80%' },
-    { id: 'mid',   label: 'Trung bình',    value: stats.mid,   mau: 'cho', sub: '40–79%' },
-    { id: 'low',   label: 'Kém',           value: stats.low,   mau: 'loi', sub: '< 40%' },
-    { id: 'never', label: 'Chưa từng gửi', value: stats.never, mau: '',    sub: '0 tuần' }
-  ];
+  if (!list.length) { _mnaDatNoiDung(html + mnTrong('nguoi', 'Không có nhân viên phù hợp'), 'compliance'); return; }
 
-  let html = '<div class="nsh-so-luoi mn-so-5">' + cards.map(c => `
-      <button type="button" class="nsh-so mn-so ${c.mau} ${filterMode === c.id ? 'on' : ''}" onclick="mnaSetCplFilter('${c.id}')" aria-pressed="${filterMode === c.id}">
-        <span>${c.label}</span><b>${c.value}</b><small>${c.sub}</small>
-      </button>`).join('') + '</div>';
-
-  html += `
-    <div class="mn-hang-tim">
-      <input type="search" class="nsh-o tim" placeholder="Tìm theo tên, mã NV, cửa hàng..." oninput="mnaFilterCompliance(this.value)"/>
-      <span class="mn-dem">${list.length} nhân viên</span>
-    </div>
-  `;
-
-  if (list.length === 0) {
-    html += mnTrong('nguoi', 'Không có nhân viên phù hợp');
-    _mnaDatNoiDung(html, 'compliance');
-    return;
-  }
-
-  html += '<div class="nsh-luoi mn-tt-luoi" id="mna-comp-list">';
+  html += `<div class="nsq-ds mn-bang-tt" style="--cot:minmax(0,1.7fr) minmax(0,1.4fr) minmax(0,.8fr) 88px 66px 94px 176px"><div class="nsq-dau">${_mnaCot('cpl', 'ten', 'Nhân viên')}${_mnaCot('cpl', 'ch', 'Cửa hàng')}${_mnaCot('cpl', 'kv', 'Khu vực')}${_mnaCot('cpl', 'dung', 'Đúng hạn', 'giua')}${_mnaCot('cpl', 'tre', 'Trễ', 'giua')}${_mnaCot('cpl', 'khong', 'Không gửi', 'giua')}${_mnaCot('cpl', 'pct', 'Tuần có gửi')}</div>`;
   for (const c of list) {
-    const pctGui = c.ti_le_co_gui_pct || 0;
-    const cls = pctGui >= 80 ? 'dat' : (pctGui >= 40 ? 'cho' : 'loi');
-    const search = _mnaEscAttr((c.ma_nv + ' ' + (c.ten_nv || '') + ' ' + (c.ma_ch || '')).toLowerCase());
-    html += `
-      <div class="nsh-the mn-tt" data-search="${search}">
-        <div class="mn-bai-dau">
-          <div class="nsh-dong-chu"><b>${escHtml(c.ten_nv || '')}</b><span>${escHtml(c.ma_nv)} · ${escHtml(c.ma_ch || '')}${c.khu_vuc ? ' · ' + escHtml(c.khu_vuc) : ''}</span></div>
-          <span class="nsh-nhan-tt ${cls}">${pctGui}%</span>
-        </div>
-        <div class="mn-thanh-so ${cls}"><i style="width:${pctGui}%"></i></div>
-        <div class="mn-tt-so">
-          <span><b>${c.tong_tuan}</b>tuần</span><span><b>${c.so_tuan_dung_han}</b>đúng hạn</span><span><b>${c.so_tuan_tre}</b>trễ</span><span><b>${c.so_tuan_khong_gui}</b>không gửi</span>
-        </div>
-      </div>`;
+    const p = pct(c), ch = c.ten_ch || c.ma_ch || '';
+    const so = (v, ten, mau) => `<span class="nsq-so giua mn-c-tt ${v ? mau : 'mn-mo-so'}">${v || 0}<small class="mn-dt"> ${ten}</small></span>`;
+    html += `<div class="nsq-dong">${_mnaNguoi(c.ten_nv || c.ma_nv, escHtml(c.ma_nv) + '<span class="mn-dt"> · ' + escHtml(ch) + '</span>')}
+        <span class="mn-mt">${escHtml(ch)}</span><span class="mn-mt">${escHtml(_mnaKvNgan(c.khu_vuc))}</span>
+        ${so(c.so_tuan_dung_han, 'đúng hạn', '')}${so(c.so_tuan_tre, 'trễ', 'mn-cam')}${so(c.so_tuan_khong_gui, 'không gửi', '')}
+        ${_mnaThanhTyLe(p, p >= 80 ? 'dat' : p >= 40 ? 'cho' : 'loi')}</div>`;
   }
-  html += '</div>';
-  _mnaDatNoiDung(html, 'compliance');
+  _mnaDatNoiDung(html + '</div>', 'compliance');
 }
 
-function mnaSetCplFilter(mode) {
-  MUANON_ADMIN.cplFilter = mode;
-  mnaRenderCompliance();
-}
-
-function mnaFilterCompliance(q) {
-  q = (q || '').trim().toLowerCase();
-  document.querySelectorAll('#mna-comp-list .mn-tt').forEach(el => {
-    const m = el.getAttribute('data-search') || '';
-    el.style.display = (!q || m.includes(q)) ? '' : 'none';
-  });
-}
+function mnaSetCplFilter(mode) { MUANON_ADMIN.cplFilter = MUANON_ADMIN.cplFilter === mode ? 'all' : mode; mnaRenderCompliance(); }
+function mnaCplKv(v) { MUANON_ADMIN.cplKv = v || ''; mnaRenderCompliance(); }
+function mnaFilterCompliance(q) { MUANON_ADMIN.cplTim = q || ''; clearTimeout(_mnaSearchTimer); _mnaSearchTimer = setTimeout(mnaRenderCompliance, 180); }
 
 // ════════════════════════════════════════════════════════════════════════════
-// [v11.3] TAB TIMELINE — sort theo thời gian DESC, filter phong phú
+// [v11.3] TAB TIMELINE — bài gửi mới nhất trước, gom theo ngày
 // ════════════════════════════════════════════════════════════════════════════
 async function mnaLoadTimeline() {
   if (!SESSION || !SESSION.ma) return;
-  const tr = _mnaGetTimeRange();
-
+  const tr = _mnaGetTimeRange(), lan = _mnaBatDau('timeline');
+  _mnaLoadFacets();
   try {
     const { data, error } = await supa.rpc('fn_muanon_admin_timeline', {
       p_ma_admin: SESSION.ma,
@@ -1495,101 +1250,71 @@ async function mnaLoadTimeline() {
       p_limit: MUANON_ADMIN.timelineLimit,
       p_offset: MUANON_ADMIN.timelineOffset
     });
-
+    if (lan !== _mnaLan) return;
     if (error) throw error;
     if (!data || !data.ok) throw new Error((data && data.message) || 'Lỗi tải timeline');
-
     MUANON_ADMIN.timelineData = data.data || [];
     MUANON_ADMIN.timelineTotal = data.total || 0;
     mnaRenderTimeline();
   } catch (err) {
-    _mnaBaoLoi(err, 'timeline', 'mnaLoadTimeline()');
+    if (lan === _mnaLan) _mnaBaoLoi(err, 'timeline', 'mnaLoadTimeline()');
   }
+}
+
+function _mnaNgayChu(iso) {
+  const d = new Date(iso); if (isNaN(d)) return 'Chưa rõ ngày';
+  const p = n => String(n).padStart(2, '0');
+  return ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][d.getDay()] + ', ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
 }
 
 function mnaRenderTimeline() {
-  const data = MUANON_ADMIN.timelineData;
-  const total = MUANON_ADMIN.timelineTotal;
+  const A = MUANON_ADMIN, data = A.timelineData, total = A.timelineTotal;
+  let html = `<div class="nsq-cu">${_mnaOTim('Tên, cửa hàng')}${_mnaChonLoc('timeline')}<span class="nsq-dem"><b>${_mnaSo(total)}</b> bài gửi</span></div>` + _mnaRenderActiveFilters('timeline');
 
-  let html = _mnaHangTim() + _mnaRenderTimeRangeChips() + _mnaRenderActiveFilters() + `<div class="mn-thong-tin"><span><b>${total}</b> bài gửi</span></div>`;
-
-  if (data.length === 0) {
-    html += mnTrong('baidang', 'Không có bài gửi nào phù hợp');
-    _mnaDatNoiDung(html, 'timeline');
+  if (!data.length) {
+    _mnaDatNoiDung(html + mnTrong('baidang', _mnaDemLoc('timeline') ? 'Không có bài gửi phù hợp bộ lọc' : 'Chưa có bài gửi nào trong tuần này'), 'timeline');
     return;
   }
 
-  html += '<div class="nsh-luoi mn-bai-luoi">';
+  html += `<div class="nsq-ds mn-bang-bai" style="--cot:minmax(0,1fr) minmax(0,1fr) 262px minmax(0,1.25fr) 56px 88px"><div class="nsq-dau"><span>Nhân viên</span><span>Cửa hàng</span><span>Ảnh</span><span>Ghi chú</span><span class="giua">Giờ gửi</span><span class="giua">Tình trạng</span></div>`;
+  let ngay = null;
+  const dem = {}; data.forEach(bg => { const k = _mnaNgayChu(bg.ngay_gui); dem[k] = (dem[k] || 0) + 1; });
   data.forEach((bg, idx) => {
-    const ts = bg.ngay_gui ? _mnaRelativeTime(bg.ngay_gui) : '';
-    const tsAbs = bg.ngay_gui ? _mnaFmtDateTime(bg.ngay_gui) : '';
-    const anhList = bg.anh_list || [];
-    html += `
-      <div class="nsh-the mn-bai">
-        <div class="mn-bai-dau">
-          <span class="nsh-dong-ic mn-ten">${_mnaChuDau(bg.ten_nv || bg.ma_nv)}</span>
-          <div class="nsh-dong-chu"><b>${escHtml(bg.ten_nv || bg.ma_nv || '')}</b><span>${escHtml(bg.ma_nv || '')} · ${escHtml(bg.ten_ch || bg.ma_ch || '?')}${bg.khu_vuc ? ' · ' + escHtml(bg.khu_vuc) : ''}</span><span title="${escHtml(tsAbs)}">${ts} · ${escHtml(bg.tuan_code || '')}</span></div>
-          <span class="nsh-nhan-tt ${bg.dung_han ? 'dat' : 'cho'}">${bg.dung_han ? 'Đúng hạn' : 'Trễ'}</span>
-        </div>
-        ${bg.mo_ta ? '<p class="mn-bai-mota">' + escHtml(bg.mo_ta) + '</p>' : ''}
-        ${mnDaiAnh(anhList, ai => `mnaOpenTimelineLightbox(${idx}, ${ai})`)}
-        ${mnDemLoai(anhList, mnaTagLabel)}
-      </div>`;
+    const k = _mnaNgayChu(bg.ngay_gui), ds = bg.anh_list || [], gio = bg.ngay_gui ? _mnaFmtDateTime(bg.ngay_gui).slice(-5) : '';
+    if (k !== ngay) { ngay = k; html += `<div class="nsq-nhom">${k}<span>${dem[k]} bài</span></div>`; }
+    html += mnDongBai({
+      ten: bg.ten_nv || bg.ma_nv || '', ma: bg.ma_nv || '', ch: bg.ten_ch || bg.ma_ch || '', kv: _mnaKvNgan(bg.khu_vuc), gio, gioDu: bg.ngay_gui ? _mnaFmtDateTime(bg.ngay_gui) : '',
+      moTa: bg.mo_ta, loai: mnDemLoai(ds, mnaTagLabel), anh: mnDaiAnh(ds, ai => `mnaOpenTimelineLightbox(${idx}, ${ai})`), dung: bg.dung_han
+    });
   });
   html += '</div>';
 
-  // Pagination
-  if (total > MUANON_ADMIN.timelineLimit) {
-    const cur = Math.floor(MUANON_ADMIN.timelineOffset / MUANON_ADMIN.timelineLimit) + 1;
-    const maxP = Math.ceil(total / MUANON_ADMIN.timelineLimit);
-    html += `
-      <div class="mn-trang">
-        <button type="button" class="nsh-nut phu nho" ${MUANON_ADMIN.timelineOffset === 0 ? 'disabled' : ''} onclick="mnaTimelinePage(-1)">${mnIc('trai')}Trước</button>
-        <span>Trang ${cur} / ${maxP}</span>
-        <button type="button" class="nsh-nut phu nho" ${cur >= maxP ? 'disabled' : ''} onclick="mnaTimelinePage(1)">Tiếp${mnIc('phai')}</button>
-      </div>
-    `;
+  if (total > A.timelineLimit) {
+    const cur = Math.floor(A.timelineOffset / A.timelineLimit) + 1, maxP = Math.ceil(total / A.timelineLimit);
+    html += `<div class="mn-chan"><button type="button" class="nsq-nut" ${cur === 1 ? 'disabled' : ''} onclick="mnaTimelinePage(-1)">${mnIc('trai')}Trước</button><span>Trang <b>${cur}</b> / ${maxP}</span><button type="button" class="nsq-nut" ${cur >= maxP ? 'disabled' : ''} onclick="mnaTimelinePage(1)">Tiếp${mnIc('phai')}</button></div>`;
   }
-
   _mnaDatNoiDung(html, 'timeline');
 }
 
-function mnaTimelinePage(dir) {
+async function mnaTimelinePage(dir) {
   MUANON_ADMIN.timelineOffset = Math.max(0, MUANON_ADMIN.timelineOffset + dir * MUANON_ADMIN.timelineLimit);
-  mnaLoadTimeline();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  await mnaLoadTimeline();
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function mnaOpenTimelineLightbox(bgIdx, anhIdx) {
-  // [v11.8] Flatten TOÀN BỘ ảnh trong timeline (giữ thứ tự) để swipe liên tục
-  // qua bài đăng kế tiếp (cross-baigui swipe)
-  const items = [];
-  let startIdx = 0;
-  MUANON_ADMIN.timelineData.forEach((bg, bi) => {
-    (bg.anh_list || []).forEach((a, ai) => {
-      if (bi === bgIdx && ai === anhIdx) startIdx = items.length;
-      items.push({
-        anh_id: a.anh_id,
-        baigui_id: bg.baigui_id,
-        url: a.url, url_full: a.url_full || a.url,
-        tag: a.tag,
-        is_fav: !!a.is_fav,
-        ten_nv: bg.ten_nv, ma_nv: bg.ma_nv,
-        ma_ch: bg.ma_ch, ten_ch: bg.ten_ch, khu_vuc: bg.khu_vuc,
-        ngay_gui: bg.ngay_gui, tuan_code: bg.tuan_code
-      });
-    });
-  });
-  MUANON_ADMIN.lightboxSource = 'timeline';
-  MUANON_ADMIN.galleryData = items;  // reuse lightbox renderer
-  // [v11.8] Lưu scroll position của Timeline để restore
-  MUANON_ADMIN._scrollY = window.scrollY;
-  MUANON_ADMIN.lightboxIdx = startIdx;
-  mnaRenderLightbox();
+  // [v11.8] Nối toàn bộ ảnh đang hiện để vuốt liền sang bài kế tiếp
+  const items = []; let bd = 0;
+  MUANON_ADMIN.timelineData.forEach((bg, bi) => (bg.anh_list || []).forEach((a, ai) => {
+    if (bi === bgIdx && ai === anhIdx) bd = items.length;
+    items.push({ anh_id: a.anh_id, url: a.url, url_full: a.url_full || a.url, tag: a.tag, is_fav: !!a.is_fav,
+      ten_nv: bg.ten_nv, ma_nv: bg.ma_nv, ma_ch: bg.ma_ch, ten_ch: bg.ten_ch, khu_vuc: bg.khu_vuc, ngay_gui: bg.ngay_gui, tuan_code: bg.tuan_code });
+  }));
+  mnaOpenLightbox(bd, items);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// [v11.3] FILTER SHEET (bottom sheet) — bộ lọc đầy đủ
+// [v11.3] HỘP BỘ LỌC (điện thoại) — [v19.5] chỉ bày nhóm lọc mà tab đang mở dùng được
 // ════════════════════════════════════════════════════════════════════════════
 function mnaOpenFilterSheet() {
   const old = document.getElementById('mna-filter-sheet');
@@ -1601,12 +1326,8 @@ function mnaOpenFilterSheet() {
   const chipTg = (ma, ten) => `<button type="button" class="nsh-chip ${tr.mode === ma ? 'active' : ''}" data-fs-tg="${ma}" onclick="mnaSetTimeRange('${ma}')">${ten}</button>`;
   const nhom = (ten, chips, them) => `<div class="mn-loc-nhom"><span class="nsh-nhan">${ten}</span><div class="mn-chip-xuong">${chips}</div>${them || ''}</div>`;
 
-  // KV options từ data hiện có (không hardcoded)
-  const kvSet = new Set();
-  (MUANON_ADMIN.galleryData || []).forEach(d => { if (d.khu_vuc) kvSet.add(d.khu_vuc); });
-  (MUANON_ADMIN.timelineData || []).forEach(d => { if (d.khu_vuc) kvSet.add(d.khu_vuc); });
-  (MUANON_ADMIN.facets && MUANON_ADMIN.facets.regions || []).forEach(kv => kvSet.add(kv));
-  const dsKv = [...kvSet].sort();
+  const co = MNA_LOC[MUANON_ADMIN.currentTab] || [];
+  const dsKv = [...new Set((MUANON_ADMIN.facets.regions || []).concat(f.kv || []))].sort((a, b) => a.localeCompare(b, 'vi'));
 
   const overlay = document.createElement('div');
   overlay.id = 'mna-filter-sheet';
@@ -1616,18 +1337,18 @@ function mnaOpenFilterSheet() {
     <div class="nsh-hop" role="dialog" aria-modal="true">
       <div class="nsh-hop-dau"><h3>Bộ lọc</h3><button type="button" class="nsh-icon" onclick="mnaCloseFilterSheet()" aria-label="Đóng">${mnIc('x')}</button></div>
       <div class="nsh-hop-than">
-        ${nhom('Trạng thái gửi', chip('trang_thai', null, 'Tất cả') + chip('trang_thai', 'DUNG_HAN', 'Đúng hạn') + chip('trang_thai', 'TRE', 'Trễ'))}
-        ${nhom('Khoảng thời gian gửi', chipTg('all', 'Tất cả') + chipTg('today', 'Hôm nay') + chipTg('week', 'Tuần này') + chipTg('month', 'Tháng này') + chipTg('custom', 'Tuỳ chọn'), `
+        ${!co.includes('tt') ? '' : nhom('Trạng thái gửi', chip('trang_thai', null, 'Tất cả') + chip('trang_thai', 'DUNG_HAN', 'Đúng hạn') + chip('trang_thai', 'TRE', 'Trễ'))}
+        ${!co.includes('tg') ? '' : nhom('Khoảng thời gian gửi', chipTg('all', 'Tất cả') + chipTg('today', 'Hôm nay') + chipTg('week', 'Tuần này') + chipTg('month', 'Tháng này') + chipTg('custom', 'Tuỳ chọn'), `
           <div class="mn-2o" id="mna-fs-date-row" style="${tr.mode === 'custom' ? '' : 'display:none'}">
             <div class="nsh-truong"><label>Từ ngày</label><input type="date" class="nsh-o" value="${tr.from_date || ''}" onchange="mnaSetCustomDate('from', this.value)"/></div>
             <div class="nsh-truong"><label>Đến ngày</label><input type="date" class="nsh-o" value="${tr.to_date || ''}" onchange="mnaSetCustomDate('to', this.value)"/></div>
           </div>`)}
-        ${dsKv.length ? nhom('Khu vực', chip('kv', null, 'Tất cả') + dsKv.map(kv => chip('kv', kv, kv)).join('')) : ''}
-        ${nhom('Loại nón', chip('tag', null, 'Tất cả') + MUANON_TAGS_ADMIN.map(t => chip('tag', t.code, t.label)).join(''))}
+        ${co.includes('kv') && dsKv.length ? nhom('Khu vực', chip('kv', null, 'Tất cả') + dsKv.map(kv => chip('kv', kv, _mnaKvNgan(kv))).join('')) : ''}
+        ${!co.includes('tag') ? '' : nhom('Loại nón', chip('tag', null, 'Tất cả') + MUANON_TAGS_ADMIN.map(t => chip('tag', t.code, t.label)).join(''))}
       </div>
       <div class="nsh-hop-chan">
-        <button type="button" class="nsh-nut phu" onclick="mnaClearAllFilters()">Xóa tất cả</button>
-        <button type="button" class="nsh-nut" onclick="mnaCloseFilterSheet()">Đóng</button>
+        <button type="button" class="nsh-nut phu" onclick="mnaClearAllFilters()">Xóa lọc</button>
+        <button type="button" class="nsh-nut" onclick="mnaCloseFilterSheet()">Xem kết quả</button>
       </div>
     </div>
   `;
@@ -1644,14 +1365,12 @@ function mnaFilterSheetSet(key, val) {
   // Click chip lần 2 trên giá trị đang active = bỏ
   if (MUANON_ADMIN.filters[key] === val) val = null;
   MUANON_ADMIN.filters[key] = val;
+  if (key === 'kv') MUANON_ADMIN.filters.ch = null;
   MUANON_ADMIN.galleryOffset = 0;
   MUANON_ADMIN.timelineOffset = 0;
   // Update active state trong sheet (KHÔNG destroy+rebuild → tránh giật)
   _mnaUpdateFilterSheetActive();
-  // Reload underlying tab data (sheet vẫn open)
-  if (MUANON_ADMIN.currentTab === 'gallery') mnaLoadGallery();
-  else if (MUANON_ADMIN.currentTab === 'chuagui') mnaLoadChuaGui();
-  else if (MUANON_ADMIN.currentTab === 'timeline') mnaLoadTimeline();
+  _mnaTaiTab(MUANON_ADMIN.currentTab);   // tải lại phía dưới, hộp lọc vẫn mở
 }
 
 function _mnaUpdateFilterSheetActive() {
@@ -1666,8 +1385,8 @@ function _mnaUpdateFilterSheetActive() {
   });
 }
 
-function mnaSetTimeRange(mode) {
-  if (MUANON_ADMIN.timeRange.mode === mode) mode = 'all';
+function mnaSetTimeRange(mode, tuO) {
+  if (!tuO && MUANON_ADMIN.timeRange.mode === mode) mode = 'all';
   MUANON_ADMIN.timeRange.mode = mode;
   MUANON_ADMIN.galleryOffset = 0;
   MUANON_ADMIN.timelineOffset = 0;
@@ -1676,10 +1395,9 @@ function mnaSetTimeRange(mode) {
   if (dateRow) dateRow.style.display = (mode === 'custom') ? '' : 'none';
   _mnaDongBoChipTg();
   if (MUANON_ADMIN.currentTab === 'timeline') mnaLoadTimeline();
-  else if (MUANON_ADMIN.currentTab === 'gallery') mnaLoadGallery();
 }
 
-// [v19] Chip khoảng thời gian (trong hộp lọc + dải trên Timeline) luôn khớp giá trị đang chọn
+// [v19] Chip khoảng thời gian trong hộp lọc luôn khớp giá trị đang chọn
 function _mnaDongBoChipTg() {
   document.querySelectorAll('[data-fs-tg]').forEach(b => b.classList.toggle('active', b.dataset.fsTg === MUANON_ADMIN.timeRange.mode));
 }
@@ -1694,10 +1412,7 @@ function mnaClearAllFilters() {
   _mnaDongBoChipTg();
   const dateRow = document.getElementById('mna-fs-date-row');
   if (dateRow) dateRow.style.display = 'none';
-  if (MUANON_ADMIN.currentTab === 'gallery') mnaLoadGallery();
-  else if (MUANON_ADMIN.currentTab === 'chuagui') mnaLoadChuaGui();
-  else if (MUANON_ADMIN.currentTab === 'timeline') mnaLoadTimeline();
-  else if (MUANON_ADMIN.currentTab === 'tongquan') mnaLoadTongQuan();
+  _mnaTaiTab(MUANON_ADMIN.currentTab);
 }
 
 function _mnaGetTimeRange() {
@@ -1730,43 +1445,6 @@ function mnaSetCustomDate(which, val) {
   MUANON_ADMIN.galleryOffset = 0;
   MUANON_ADMIN.timelineOffset = 0;
   if (MUANON_ADMIN.currentTab === 'timeline') mnaLoadTimeline();
-  else if (MUANON_ADMIN.currentTab === 'gallery') mnaLoadGallery();
-}
-
-function _mnaRenderTimeRangeChips() {
-  const m = MUANON_ADMIN.timeRange.mode;
-  const opts = [
-    { id: 'all', label: 'Tất cả' },
-    { id: 'today', label: 'Hôm nay' },
-    { id: 'week', label: 'Tuần này' },
-    { id: 'month', label: 'Tháng này' }
-  ];
-  return '<div class="nsh-chips">' + opts.map(o =>
-    `<button type="button" class="nsh-chip ${m === o.id ? 'active' : ''}" data-fs-tg="${o.id}" onclick="mnaSetTimeRange('${o.id}')">${o.label}</button>`
-  ).join('') + '</div>';
-}
-
-function _mnaFilterBadge() {
-  const f = MUANON_ADMIN.filters;
-  let n = 0;
-  if (f.kv) n++;
-  if (f.tag) n++;
-  if (f.trang_thai) n++;
-  if (MUANON_ADMIN.timeRange.mode !== 'all') n++;
-  return n > 0 ? '<em>' + n + '</em>' : '';
-}
-
-function _mnaRelativeTime(iso) {
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return '';
-  const diff = (Date.now() - d.getTime()) / 1000;
-  if (diff < 60) return 'Vừa xong';
-  if (diff < 3600) return Math.floor(diff / 60) + ' phút trước';
-  if (diff < 86400) return Math.floor(diff / 3600) + ' giờ trước';
-  if (diff < 604800) return Math.floor(diff / 86400) + ' ngày trước';
-  // Trên 1 tuần: hiện date
-  const pad = n => String(n).padStart(2, '0');
-  return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
 }
 
 function _mnaFmtDateTime(iso) {
@@ -1781,98 +1459,68 @@ function _mnaFmtDateTime(iso) {
 // [v11.9] MULTI-SELECT + BỘ SƯU TẬP (ALBUM)
 // ════════════════════════════════════════════════════════════════════════════
 
-// [v11.10] Toggle select mode CHỈ TOGGLE CSS CLASS — không re-render → mượt 100%
+// Chọn ảnh chỉ đổi lớp trên vùng nội dung, không vẽ lại lưới. Thanh .nsq-loat nằm TRONG trang → rời trang là ẩn theo.
 function mnaToggleSelectMode() {
-  MUANON_ADMIN.selectMode = !MUANON_ADMIN.selectMode;
-  if (!MUANON_ADMIN.selectMode) MUANON_ADMIN.selectedAnh.clear();
-
-  // Toggle class trên container Gallery
-  const grid = document.querySelector('.mn-gallery');
-  if (grid) grid.classList.toggle('sel-mode', MUANON_ADMIN.selectMode);
-
-  // Toggle toolbar UI (in-place, không re-render)
-  _mnaRenderToolbarOnly();
-  // Toggle multi-bar
+  if (MUANON_ADMIN.selectMode) { _mnaThoatChon(); return; }
+  MUANON_ADMIN.selectMode = true;
+  _mnaSyncMultiBar();
+}
+function _mnaThoatChon() {
+  MUANON_ADMIN.selectMode = false;
+  MUANON_ADMIN.selectedAnh.clear();
+  _mnaTichCuoi = -1;
+  document.querySelectorAll('#muanon-admin-content .mn-the.selected').forEach(el => el.classList.remove('selected'));
   _mnaSyncMultiBar();
 }
 
-// Re-render CHỈ toolbar (không động đến grid)
-function _mnaRenderToolbarOnly() {
-  const cu = document.querySelector('.mn-cong-cu .mn-thanh');
-  if (!cu) return;
-  cu.outerHTML = _mnaThanhCongCu();
-  // [v16.96] Ẩn hàng chọn tuần + lọc khi đang chọn nhiều / xem yêu thích / xem album
-  const hang = document.querySelector('.mn-cong-cu .mn-hang-loc');
-  if (hang) hang.style.display = (MUANON_ADMIN.selectMode || MUANON_ADMIN.galleryOnlyFav || MUANON_ADMIN.currentAlbumId) ? 'none' : '';
-}
-
-// Hiện/ẩn multi-bar bottom + update count
 function _mnaSyncMultiBar() {
+  const A = MUANON_ADMIN, n = A.selectedAnh.size, vung = document.getElementById('muanon-admin-content');
+  if (vung) vung.classList.toggle('sel-mode', A.selectMode);
   let bar = document.getElementById('mna-multi-bar');
-  const selMode = MUANON_ADMIN.selectMode;
-  const selCount = MUANON_ADMIN.selectedAnh.size;
-  const inAlbum = !!MUANON_ADMIN.currentAlbumId;
-
-  const dem = document.querySelector('.mn-da-chon b');
-  if (dem) dem.textContent = selCount;
-  if (!selMode || selCount === 0) {
-    if (bar) bar.style.display = 'none';
-    return;
-  }
+  if (!A.selectMode) { if (bar) bar.style.display = 'none'; return; }
   if (!bar) {
-    // Tạo mới (1 lần) — [v19] đặt TRONG trang để rời trang là ẩn theo, không đè lên trang khác
     bar = document.createElement('div');
     bar.id = 'mna-multi-bar';
-    bar.className = 'mn-noi mn-nhieu';
+    bar.className = 'nsq-loat mn-loat anh';
     (document.getElementById('page-muanon-admin') || document.body).appendChild(bar);
   }
-  bar.style.display = 'flex';
-  const nut = (lenh, ic, ten, lop) => `<button type="button" class="nsh-icon ${lop || ''}" onclick="${lenh}" title="${ten}" aria-label="${ten}">${mnIc(ic)}</button>`;
-  bar.innerHTML = '<div class="mn-nhieu-hop"><span>Đã chọn <b>' + selCount + '</b></span>' +
-    nut('mnaBulkFav()', 'tim', 'Yêu thích') +
-    nut('mnaOpenAlbumSheet()', 'thumuc', 'Thêm vào bộ sưu tập') +
-    nut('mnaBulkDownload()', 'tai', 'Tải xuống') +
-    nut('mnaBulkShare()', 'chia', 'Chia sẻ') +
-    (inAlbum ? nut('mnaBulkRemoveFromAlbum()', 'x', 'Xóa khỏi bộ sưu tập', 'mn-do') : '') +
-    nut('mnaBulkDelete()', 'xoa', 'Xóa vĩnh viễn', 'mn-do') + '</div>';
-}
-
-function mnaToggleAnhSelect(anhId, ev) {
-  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
-  if (!MUANON_ADMIN.selectMode) return;
-  const set = MUANON_ADMIN.selectedAnh;
-  if (set.has(anhId)) set.delete(anhId); else set.add(anhId);
-  // Update DOM của item này (NO re-render)
-  const el = document.querySelector('.mn-gallery .mn-the[data-anh-id="' + anhId + '"]');
-  if (el) el.classList.toggle('selected', set.has(anhId));
-  _mnaSyncMultiBar();
+  const ky = (n ? 1 : 0) + '|' + (A.currentAlbumId || '') + '|' + _mnaPc();
+  if (bar.dataset.ky !== ky) {   // chỉ dựng lại khi đổi kiểu thanh; thường chỉ đổi con số
+    bar.dataset.ky = ky;
+    const nut = (lenh, ic, ten, lop) => `<button type="button" class="nsq-nut ${lop || ''}" onclick="${lenh}" title="${ten}" aria-label="${ten}"${n ? '' : ' disabled'}>${mnIc(ic)}<span>${ten}</span></button>`;
+    bar.innerHTML = `<span class="mn-loat-so"></span>
+      <button type="button" class="nsq-nut mn-loat-het" onclick="mnaSelectAllGallery()">Chọn hết</button>
+      <div class="mn-loat-viec">` +
+      nut('mnaBulkFav()', 'tim', 'Yêu thích') +
+      nut('mnaOpenAlbumSheet()', 'thumuc', 'Bộ sưu tập') +
+      nut('mnaBulkDownload()', 'tai', 'Tải về') +
+      nut('mnaBulkShare()', 'chia', _mnaPc() ? 'Chép link' : 'Chia sẻ') +
+      (A.currentAlbumId ? nut('mnaBulkRemoveFromAlbum()', 'x', 'Bỏ khỏi bộ') : '') +
+      nut('mnaBulkDelete()', 'xoa', 'Xóa', 'do') +
+      `</div><button type="button" class="nsq-nut hinh mn-loat-x" onclick="mnaToggleSelectMode()" title="Thoát chọn" aria-label="Thoát chọn">${mnIc('x')}</button>`;
+  }
+  bar.querySelector('.mn-loat-so').innerHTML = n ? 'Đã chọn <b>' + _mnaSo(n) + '</b> ảnh' : 'Chạm vào ảnh để chọn';
+  bar.style.display = '';
 }
 
 function mnaSelectAllGallery() {
   MUANON_ADMIN.galleryData.forEach(a => MUANON_ADMIN.selectedAnh.add(a.anh_id));
-  document.querySelectorAll('.mn-gallery .mn-the').forEach(el => el.classList.add('selected'));
-  _mnaRenderToolbarOnly();
+  document.querySelectorAll('#muanon-admin-content .mn-gallery .mn-the').forEach(el => el.classList.add('selected'));
   _mnaSyncMultiBar();
 }
 
 // ─── Bulk actions ───────────────────────────────────────────────────────────
 async function mnaBulkFav() {
-  const ids = [...MUANON_ADMIN.selectedAnh];
-  if (ids.length === 0) return;
-  if (!await appConfirm('Đánh dấu yêu thích ' + ids.length + ' ảnh đã chọn?', { title:'Yêu thích', okLabel:'Đánh dấu' })) return;
+  // [v19.5] Máy chủ chỉ có lệnh ĐẢO trạng thái → bỏ qua ảnh đã yêu thích sẵn, nếu không sẽ bị bỏ tim
+  const chon = MUANON_ADMIN.galleryData.filter(a => MUANON_ADMIN.selectedAnh.has(a.anh_id)), ids = chon.filter(a => !a.is_fav).map(a => a.anh_id);
+  if (!chon.length) return;
+  if (!ids.length) { nsToast(chon.length + ' ảnh này đã có trong mục Yêu thích', 'info'); return; }
+  _mnaThoatChon();   // cất thanh ngay → không bấm trúng lần hai làm bỏ tim
   let ok = 0;
-  for (const id of ids) {
-    try {
-      const { data } = await supa.rpc('fn_muanon_admin_toggle_fav', {
-        p_ma_admin: SESSION.ma, p_anh_id: id
-      });
-      if (data && data.ok && data.is_fav) ok++;
-    } catch (e) {}
+  for (let i = 0; i < ids.length; i += 5) {
+    await Promise.all(ids.slice(i, i + 5).map(id => _mnaDoiTim(id).then(co => { if (co) ok++; }).catch(() => {})));
   }
-  showToast('✓ Đã yêu thích ' + ok + ' ảnh', 'ok');
-  MUANON_ADMIN.selectMode = false;
-  MUANON_ADMIN.selectedAnh.clear();
-  mnaLoadGallery();
+  nsToast(ok < ids.length ? 'Đã yêu thích ' + ok + '/' + ids.length + ' ảnh, phần còn lại bị lỗi' : 'Đã thêm ' + ok + ' ảnh vào Yêu thích', ok < ids.length ? 'warn' : 'ok');
 }
 
 // [v11.10] Force download file qua blob (KHÔNG mở link Supabase)
@@ -1909,13 +1557,13 @@ async function mnaBulkDownload() {
 async function mnaLightboxDownload() {
   const idx = MUANON_ADMIN.lightboxIdx;
   if (idx < 0) return;
-  const a = MUANON_ADMIN.galleryData[idx];
+  const a = MUANON_ADMIN.xemDs[idx];
   if (!a) return;
   const url = a.url_full || a.url;
   if (!url) return;
   const filename = 'NS_' + (a.ma_nv || '') + '_' + (a.anh_id || '') + '.jpg';
   const ok = await _mnaDownloadFile(url, filename);
-  showToast(ok ? '✓ Đã tải về máy' : 'Mở link mới (CORS)', ok ? 'ok' : 'err');
+  nsToast(ok ? 'Đã tải ảnh về máy' : 'Đã mở ảnh ở thẻ mới, bấm giữ để lưu', ok ? 'ok' : 'info');
 }
 
 // [v16.96] ════════ TẢI ẢNH HÀNG LOẠT (nén ZIP 1 file) ════════
@@ -2059,10 +1707,9 @@ async function mnaBulkDelete() {
     });
     if (error) throw error;
     if (!data || !data.ok) throw new Error(data && data.message || 'Lỗi');
-    showToast('✓ Đã xóa ' + (data.so_xoa || 0) + ' ảnh', 'ok');
-    MUANON_ADMIN.selectMode = false;
-    MUANON_ADMIN.selectedAnh.clear();
-    mnaLoadGallery();
+    nsToast('Đã xóa ' + (data.so_xoa || ids.length) + ' ảnh', 'ok');
+    _mnaThoatChon();
+    _mnaTaiTab(MUANON_ADMIN.currentTab);
   } catch (err) {
     showToast('Lỗi: ' + (err.message || 'network'), 'err');
   }
@@ -2072,7 +1719,7 @@ async function mnaBulkDelete() {
 async function mnaLightboxDelete() {
   const idx = MUANON_ADMIN.lightboxIdx;
   if (idx < 0) return;
-  const a = MUANON_ADMIN.galleryData[idx];
+  const a = MUANON_ADMIN.xemDs[idx];
   if (!a || !a.anh_id) return;
   if (!await appConfirm('Xóa ảnh này?\n\nẢnh sẽ bị xóa vĩnh viễn khỏi hệ thống.', { title:'Xóa ảnh', okLabel:'Xóa', danger:true })) return;
   try {
@@ -2081,15 +1728,12 @@ async function mnaLightboxDelete() {
     });
     if (error) throw error;
     if (!data || !data.ok) throw new Error(data && data.message || 'Lỗi');
-    showToast('✓ Đã xóa', 'ok');
-    // Remove khỏi galleryData + đóng/chuyển ảnh
-    MUANON_ADMIN.galleryData.splice(idx, 1);
-    if (MUANON_ADMIN.galleryData.length === 0) {
-      mnaCloseLightbox();
-    } else {
-      MUANON_ADMIN.lightboxIdx = Math.min(idx, MUANON_ADMIN.galleryData.length - 1);
-      mnaRenderLightbox();
-    }
+    nsToast('Đã xóa ảnh', 'ok');
+    const A = MUANON_ADMIN, ds = A.xemDs;
+    ds.splice(idx, 1);
+    A._xaDoi = true;   // đóng khung ảnh → tải lại danh sách phía sau
+    A.lightboxIdx = Math.min(idx, ds.length - 1);
+    if (!ds.length) mnaCloseLightbox(); else mnaRenderLightbox();
   } catch (err) {
     showToast('Lỗi: ' + (err.message || 'network'), 'err');
   }
@@ -2102,13 +1746,12 @@ async function mnaBulkShare() {
   const urls = items.map(a => a.url_full || a.url).filter(Boolean);
   if (urls.length === 0) return;
 
-  // Web Share API nếu hỗ trợ (mobile)
-  if (navigator.share) {
+  // Điện thoại: bảng chia sẻ của máy · máy tính: chép liên kết
+  if (navigator.share && !_mnaPc()) {
     try {
       await navigator.share({
         title: 'Ảnh mẫu nón Nón Sơn',
-        text: 'Chia sẻ ' + items.length + ' ảnh mẫu nón',
-        url: urls[0]
+        text: items.length + ' ảnh mẫu nón\n' + urls.join('\n')   // [v19.5] đủ liên kết của mọi ảnh đã chọn, trước chỉ gửi ảnh đầu
       });
       return;
     } catch (e) {
@@ -2119,7 +1762,7 @@ async function mnaBulkShare() {
   // Fallback: copy URLs vào clipboard
   try {
     await navigator.clipboard.writeText(urls.join('\n'));
-    showToast('✓ Đã copy ' + urls.length + ' URL vào clipboard', 'ok');
+    nsToast('Đã chép ' + urls.length + ' liên kết ảnh', 'ok');
   } catch (e) {
     showToast('Trình duyệt không hỗ trợ chia sẻ', 'err');
   }
@@ -2138,6 +1781,7 @@ async function mnaOpenAlbumSheet() {
     return;
   }
 
+  if (!document.getElementById('page-muanon-admin').classList.contains('active')) return;   // [v19.5] đã rời trang trong lúc tải → không bật hộp ở trang khác
   const old = document.getElementById('mna-album-sheet');
   if (old) old.remove();
 
@@ -2149,7 +1793,7 @@ async function mnaOpenAlbumSheet() {
   const isMulti = MUANON_ADMIN.selectMode && MUANON_ADMIN.selectedAnh.size > 0;
   const albumsHtml = MUANON_ADMIN.albums.length > 0
     ? '<div class="mn-luoi mn-album">' + MUANON_ADMIN.albums.map(al => `
-        <div class="mn-the bam" onclick="${isMulti ? 'mnaAddSelToAlbum(' + al.id + ')' : 'mnaOpenAlbum(' + al.id + ', ' + escHtml(JSON.stringify(al.ten)) + ')'}">
+        <div class="mn-the bam" onclick="${isMulti ? 'mnaAddSelToAlbum(' + al.id + ')' : 'mnaOpenAlbum(' + al.id + ', ' + _mnaEscAttr(JSON.stringify(al.ten)) + ')'}">
           <div class="mn-khung">${al.cover_url ? '<img src="' + _mnaEscAttr(al.cover_url) + '" alt="" loading="lazy"/>' : mnIc('thumuc')}</div>
           <div class="mn-chu"><b>${escHtml(al.ten)}</b><span>${al.so_anh} ảnh</span></div>
         </div>
@@ -2201,11 +1845,9 @@ async function mnaAddSelToAlbum(albumId) {
     });
     if (error) throw error;
     if (!data || !data.ok) throw new Error(data && data.message || 'Lỗi');
-    showToast('✓ Đã thêm ' + (data.so_anh_them || ids.length) + ' ảnh', 'ok');
+    nsToast('Đã thêm ' + (data.so_anh_them || ids.length) + ' ảnh vào bộ sưu tập', 'ok');
     mnaCloseAlbumSheet();
-    MUANON_ADMIN.selectMode = false;
-    MUANON_ADMIN.selectedAnh.clear();
-    mnaRenderGallery();
+    _mnaThoatChon();
   } catch (err) {
     showToast('Lỗi: ' + err.message, 'err');
   }
@@ -2217,18 +1859,14 @@ async function mnaOpenAlbum(albumId, albumName) {
   MUANON_ADMIN.galleryOnlyFav = false;
   MUANON_ADMIN.galleryOffset = 0;
   mnaCloseAlbumSheet();
-  if (MUANON_ADMIN.currentTab !== 'gallery') {
-    mnaSwitchTab('gallery');
-  } else {
-    mnaLoadGallery();
-  }
+  mnaSwitchTab('gallery');
 }
 
 function mnaExitAlbum() {
   MUANON_ADMIN.currentAlbumId = null;
   MUANON_ADMIN.currentAlbumName = null;
   MUANON_ADMIN.galleryOffset = 0;
-  mnaLoadGallery();
+  mnaSwitchTab('gallery');
 }
 
 async function mnaRenameCurrentAlbum() {
@@ -2250,7 +1888,7 @@ async function mnaRenameCurrentAlbum() {
 async function mnaDeleteCurrentAlbum() {
   const id = MUANON_ADMIN.currentAlbumId;
   if (!id) return;
-  if (!await appConfirm('Xóa bộ sưu tập "' + MUANON_ADMIN.currentAlbumName + '"?\n\nẢnh gốc vẫn còn, chỉ xóa liên kết album.', { title:'Xóa bộ sưu tập', okLabel:'Xóa', danger:true })) return;
+  if (!await appConfirm('Xóa bộ sưu tập "' + MUANON_ADMIN.currentAlbumName + '"?\n\nẢnh gốc vẫn còn.', { title:'Xóa bộ sưu tập', okLabel:'Xóa', danger:true })) return;
   try {
     const { data } = await supa.rpc('fn_muanon_admin_album_delete', {
       p_ma_admin: SESSION.ma, p_album_id: id
@@ -2273,9 +1911,8 @@ async function mnaBulkRemoveFromAlbum() {
       p_ma_admin: SESSION.ma, p_album_id: id, p_anh_ids: ids
     });
     if (!data || !data.ok) throw new Error(data && data.message || 'Lỗi');
-    showToast('✓ Đã xóa ' + (data.so_anh_xoa || 0), 'ok');
-    MUANON_ADMIN.selectMode = false;
-    MUANON_ADMIN.selectedAnh.clear();
+    nsToast('Đã bỏ ' + (data.so_anh_xoa || ids.length) + ' ảnh khỏi bộ sưu tập', 'ok');
+    _mnaThoatChon();
     mnaLoadGallery();
   } catch (err) { showToast('Lỗi: ' + err.message, 'err'); }
 }
@@ -2292,8 +1929,7 @@ function _mnaTagLabelSafe(tag) { return tag ? mnaTagLabel(tag) : 'Chưa gắn th
 
 // ─── Tải tab Nhóm AI (stats + ảnh đã sắp xếp theo cụm) ───────────────────────
 async function mnaLoadCluster() {
-  const el = document.getElementById('muanon-admin-content');
-  if (el && !MUANON_ADMIN.aiAnalyzing && _mnaTabDaVe !== 'nhom') el.innerHTML = '<div class="nsh-trong">Đang tải nhóm AI...</div>';
+  const lan = _mnaBatDau('nhom');
 
   _mnaLoadFacets();   // nạp gợi ý CH/NV/KV cho ô lọc
   const f = MUANON_ADMIN.filters || {};
@@ -2306,92 +1942,69 @@ async function mnaLoadCluster() {
       supa.rpc('fn_muanon_ai_sorted', { p_ma_admin: SESSION.ma, p_tuan_ids: tuanIds,
         p_kv: f.kv || null, p_ch: f.ch || null, p_nv: f.nv || null, p_tag: f.tag || null })
     ]);
+    if (lan !== _mnaLan) return;   // [v19] đã sang tab khác hoặc đổi bộ lọc
     if (stRes.error) throw stRes.error;
     if (imRes.error) throw imRes.error;
     MUANON_ADMIN.aiStats = (stRes.data && stRes.data.ok) ? stRes.data : { tong: 0, da_phan_tich: 0, con_lai: 0 };
     const imgs = (imRes.data && imRes.data.ok) ? (imRes.data.data || []) : [];
     const favSet = await _mnaEnsureFavSet();
     imgs.forEach(a => { a.is_fav = favSet.has(a.anh_id); });
+    if (lan !== _mnaLan) return;
     MUANON_ADMIN.aiImages = imgs;
-    if (MUANON_ADMIN.currentTab !== 'nhom') return;   // [v19] đã sang tab khác → không đè dữ liệu ảnh của tab đó
-    MUANON_ADMIN.galleryData = imgs;   // tái dùng lightbox + điều hướng
+    MUANON_ADMIN.galleryData = imgs;   // dùng chung xem ảnh lớn, chọn nhiều
+    MUANON_ADMIN.galleryTotal = imgs.length;
     mnaRenderCluster();
   } catch (err) {
-    _mnaBaoLoi(err, 'nhom', 'mnaLoadCluster()');
+    if (lan === _mnaLan) _mnaBaoLoi(err, 'nhom', 'mnaLoadCluster()');
   }
 }
 
-// Đổi cỡ ảnh (số cột) cho mọi nhóm — không render lại
-function mnaSetZoomAI(val) {
-  MUANON_ADMIN.gridCols = parseInt(val, 10);
-  localStorage.setItem('muanon_grid_cols', val);
-  document.querySelectorAll('.mn-ai').forEach(g => { g.style.setProperty('--mn-cot', val); g.dataset.cot = val; });
-  const lbl = document.querySelector('.mn-cot-so');
-  if (lbl) lbl.textContent = val + ' cột';
-}
-
-// ─── Render tab: thẻ tiến độ + thanh zoom + các section theo tag ──────────────
+// ─── Một hàng công cụ + dải tiến độ AI + các nhóm theo loại nón ───
 function mnaRenderCluster() {
-  const stats = MUANON_ADMIN.aiStats || { tong: 0, da_phan_tich: 0, con_lai: 0 };
-  const imgs = MUANON_ADMIN.aiImages || [];
-  const f = MUANON_ADMIN.filters || {};
-  const analyzing = !!MUANON_ADMIN.aiAnalyzing;
+  const A = MUANON_ADMIN, stats = A.aiStats || { tong: 0, da_phan_tich: 0, con_lai: 0 }, imgs = A.aiImages || [];
   const pct = stats.tong > 0 ? Math.round(stats.da_phan_tich * 100 / stats.tong) : 0;
-  const cols = MUANON_ADMIN.gridCols || 3;
+  let html = `<div class="nsq-cu mn-cu-anh">${_mnaFacetFilterInputHtml()}${_mnaChonLoc('nhom')}
+      <div class="mn-cu-phai day"><span class="nsq-dem"><b>${_mnaSo(imgs.length)}</b> ảnh</span>${_mnaCoAnh()}<button type="button" class="nsq-nut mn-dt" onclick="mnaToggleSelectMode()">${mnIc('chon')}Chọn</button></div></div>` +
+    _mnaRenderActiveFilters('nhom') + `
+    <div class="mn-ai-the" id="mna-ai-stat">
+      <span>AI đã xem <b id="mna-ai-done">${_mnaSo(stats.da_phan_tich)}</b> / ${_mnaSo(stats.tong)} ảnh</span>
+      <i class="mn-thanh-so"><i id="mna-ai-fill" style="width:${pct}%"></i></i>
+      <div class="mn-ai-nut" id="mna-ai-foot">${_mnaAnalyzeBtnHtml(stats, !!A.aiAnalyzing)}</div>
+    </div>`;
 
-  const chip = (ma, ten) => `<button type="button" class="nsh-chip ${(f.tag || '') === ma ? 'active' : ''}" onclick="mnaSetFilter('tag', ${ma ? "'" + ma + "'" : 'null'})">${escHtml(ten)}</button>`;
-
-  let html = `
-    <div class="mn-hang-loc">${_mnaWeekSelectHtml()}${_mnaFacetFilterInputHtml()}</div>
-    <div class="nsh-chips">${chip('', 'Tất cả')}${MUANON_TAGS_ADMIN.map(t => chip(t.code, t.label)).join('')}</div>
-
-    <div class="nsh-the mn-ai-the" id="mna-ai-stat">
-      <div class="mn-ai-chu"><span>Đã phân tích AI</span><span><b id="mna-ai-done">${stats.da_phan_tich}</b> / ${stats.tong} ảnh</span></div>
-      <div class="mn-thanh-so"><i id="mna-ai-fill" style="width:${pct}%"></i></div>
-      <div class="mn-ai-nut" id="mna-ai-foot">${_mnaAnalyzeBtnHtml(stats, analyzing)}</div>
-    </div>
-  `;
-
-  if (imgs.length === 0) {
+  if (!imgs.length) {
     html += stats.da_phan_tich === 0
-      ? (stats.tong === 0 ? mnTrong('anh', 'Chưa có ảnh nào được gửi.') : mnTrong('anh', 'Chưa phân tích ảnh nào.', 'Bấm "Phân tích AI" để bắt đầu.'))
-      : mnTrong('anh', 'Không có ảnh.');
+      ? (stats.tong === 0 ? mnTrong('anh', 'Chưa có ảnh nào được gửi') : mnTrong('anh', 'AI chưa xem ảnh nào', 'Bấm "Phân tích" để bắt đầu.'))
+      : mnTrong('anh', 'Không có ảnh phù hợp');
     _mnaDatNoiDung(html, 'nhom');
+    _mnaSyncMultiBar();
     return;
   }
 
-  // Thanh số cột (như Gallery) — chỉnh cỡ ảnh tất cả nhóm
-  html += '<div class="mn-thong-tin"><span><b>' + imgs.length + '</b> ảnh</span>' + _mnaHangCot('mnaSetZoomAI') + '</div>';
-
-  let curTag = '\u0000';
-  let open = false;
+  const dem = {}; imgs.forEach(a => { dem[a.tag || ''] = (dem[a.tag || ''] || 0) + 1; });
+  let cur = null;
   imgs.forEach((a, idx) => {
-    const tagKey = (a.tag == null) ? '' : a.tag;
-    if (tagKey !== curTag) {
-      if (open) html += '</div>';
-      curTag = tagKey;
-      html += `
-        <div class="nsh-muc"><span class="nsh-muc-ten">${escHtml(_mnaTagLabelSafe(a.tag))}</span><span class="nsh-nhan-tt">${a.tag_total} ảnh</span></div>
-        <div class="mn-luoi mn-ai" style="--mn-cot:${cols}" data-cot="${cols}">`;
-      open = true;
+    const k = a.tag || '';
+    if (k !== cur) {
+      html += (cur === null ? '' : '</div>') + `<div class="nsh-muc mn-muc-ai"><span class="nsh-muc-ten">${escHtml(_mnaTagLabelSafe(a.tag))} <small>${_mnaSo(a.tag_total || dem[k])} ảnh</small></span></div><div class="mn-luoi mn-gallery mn-ai" ${_mnaLuoiStyle()}>`;
+      cur = k;
     }
-    html += _mnaOAnh(a, idx, `mnaOpenLightbox(${idx})`, false);
+    html += _mnaOAnh(a, idx);
   });
-  if (open) html += '</div>';
-
-  _mnaDatNoiDung(html, 'nhom');
+  if (_mnaDatNoiDung(html + '</div>', 'nhom')) _mnaSetupDragSelect();
+  _mnaSyncMultiBar();
 }
 
 // Nút phân tích / dừng (trong thẻ stat)
 function _mnaAnalyzeBtnHtml(stats, analyzing) {
   if (analyzing) {
     return '<span class="mn-ai-chay" id="mna-ai-running">Đang phân tích…</span>'
-         + '<button type="button" class="nsh-nut nguy-phu nho" onclick="mnaStopAnalyze()">Dừng</button>';
+         + '<button type="button" class="nsq-nut do" onclick="mnaStopAnalyze()">Dừng</button>';
   }
   if (stats.con_lai > 0) {
-    return '<button type="button" class="nsh-nut" onclick="mnaAIAnalyze()">Phân tích AI · còn ' + stats.con_lai + ' ảnh</button>';
+    return '<button type="button" class="nsq-nut chinh" onclick="mnaAIAnalyze()">Phân tích ' + _mnaSo(stats.con_lai) + ' ảnh còn lại</button>';
   }
-  return '<span class="nsh-nhan-tt dat">' + mnIc('tich') + 'Đã phân tích xong toàn bộ</span>';
+  return '<span class="nsh-nhan-tt dat">' + mnIc('tich') + 'Đã xem hết</span>';
 }
 
 // ─── Vòng phân tích AI theo lô ───────────────────────────────────────────────
@@ -2401,7 +2014,7 @@ async function mnaAIAnalyze() {
   MUANON_ADMIN._aiStop = false;
   const tuanId = null;   // phân tích TẤT CẢ ảnh chưa phân tích (mọi tuần), không theo bộ lọc xem
   let saved = 0, errs = 0;
-  mnaRenderCluster();
+  if (MUANON_ADMIN.currentTab === 'nhom') mnaRenderCluster();
 
   try {
     while (!MUANON_ADMIN._aiStop) {
@@ -2428,19 +2041,19 @@ async function mnaAIAnalyze() {
 
       if (MUANON_ADMIN.aiStats && MUANON_ADMIN.aiStats.con_lai === 0) break;
     }
-    showToast('Đã phân tích ' + saved + ' ảnh' + (errs ? ' · ' + errs + ' lỗi' : ''), errs ? 'err' : 'ok');
+    nsToast('Đã phân tích ' + saved + ' ảnh' + (errs ? ' · ' + errs + ' lỗi' : ''), errs ? 'err' : 'ok');
   } catch (err) {
     showToast('Lỗi AI: ' + (err.message || 'network'), 'err');
   } finally {
     MUANON_ADMIN.aiAnalyzing = false;
     MUANON_ADMIN._aiStop = false;
-    mnaLoadCluster();
+    if (MUANON_ADMIN.currentTab === 'nhom') mnaLoadCluster();   // [v19.5] đang xem tab khác thì không kéo dữ liệu nhóm AI vào
   }
 }
 
 function mnaStopAnalyze() {
   MUANON_ADMIN._aiStop = true;
-  showToast('Sẽ dừng sau lô hiện tại…', 'ok');
+  nsToast('Sẽ dừng sau lô đang chạy', 'info');
 }
 
 // Cập nhật thanh tiến độ khi đang chạy (không render lại cả tab)
@@ -2450,7 +2063,7 @@ function _mnaUpdateAnalyzeUI(saved, errs) {
   const doneEl = document.getElementById('mna-ai-done');
   const fillEl = document.getElementById('mna-ai-fill');
   const runEl  = document.getElementById('mna-ai-running');
-  if (doneEl) doneEl.textContent = stats.da_phan_tich != null ? stats.da_phan_tich : '';
+  if (doneEl) doneEl.textContent = _mnaSo(stats.da_phan_tich);
   if (fillEl) fillEl.style.width = pct + '%';
   if (runEl)  runEl.textContent = 'Đang phân tích… đã xử lý ' + saved + (errs ? ' (' + errs + ' lỗi)' : '');
 }
@@ -2482,76 +2095,16 @@ async function _mnaEnsureFavSet() {
   return set;
 }
 
-// ─── Globals ────────────────────────────────────────────────────────────
-window.mnaLoadCluster = mnaLoadCluster;
-window.mnaSetZoomAI = mnaSetZoomAI;
-window.mnaAIAnalyze = mnaAIAnalyze;
-window.mnaStopAnalyze = mnaStopAnalyze;
-
-// ════════════════════════════════════════════════════════════════════════════
-// [v12.0] GLOBALS
-// ════════════════════════════════════════════════════════════════════════════
-window.moPageMuanonAdmin = moPageMuanonAdmin;
-window.mnaToggleTuanPanel = mnaToggleTuanPanel;
-window.mnaToggleTuan = mnaToggleTuan;
-window.mnaToggleAllTuan = mnaToggleAllTuan;
-window.mnaApplyTuan = mnaApplyTuan;
-window.mnaReload = mnaReload;
-window.mnaSwitchTab = mnaSwitchTab;
-window.mnaSetFilter = mnaSetFilter;
-window.mnaSetZoom = mnaSetZoom;
-window.mnaOpenLightbox = mnaOpenLightbox;
-window.mnaCloseLightbox = mnaCloseLightbox;
-window.mnaLightboxNav = mnaLightboxNav;
-window.mnaToggleSelect = mnaToggleSelect;
-window.mnaSelectAll = mnaSelectAll;
-window.mnaClearSelect = mnaClearSelect;
-window.mnaNhacBulk = mnaNhacBulk;
-window.mnaFilterCompliance = mnaFilterCompliance;
-window.mnaDebounceSearch = mnaDebounceSearch;
-window.mnaFacetInput = mnaFacetInput;
-window.mnaFacetEnter = mnaFacetEnter;
-window.mnaFacetPickEl = mnaFacetPickEl;
-window.mnaClearAllFilters = mnaClearAllFilters;
-// [v11.3] Timeline + Filter sheet
-window.mnaTimelinePage = mnaTimelinePage;
-window.mnaOpenTimelineLightbox = mnaOpenTimelineLightbox;
-window.mnaOpenFilterSheet = mnaOpenFilterSheet;
-window.mnaCloseFilterSheet = mnaCloseFilterSheet;
-window.mnaFilterSheetSet = mnaFilterSheetSet;
-window.mnaSetTimeRange = mnaSetTimeRange;
-// [v11.5] Tổng quan drill-down + sort 2-cấp + Tuân thủ filter
-window.mnaSetGroup = mnaSetGroup;
-window.mnaTqExpand = mnaTqExpand;
-window.mnaTqSortPromote = mnaTqSortPromote;
-window.mnaTqSortToggleField = mnaTqSortToggleField;
-window.mnaTqSortToggleDir = mnaTqSortToggleDir;
-window.mnaTqDrillDown = mnaTqDrillDown;
-window.mnaSetCustomDate = mnaSetCustomDate;
-window.mnaSetCplFilter = mnaSetCplFilter;
-// [v11.8] Yêu thích + swipe lightbox
-window.mnaToggleFav = mnaToggleFav;
-window.mnaLightboxToggleFav = mnaLightboxToggleFav;
-window.mnaToggleOnlyFav = mnaToggleOnlyFav;
-// [v11.9] Album + multi-select
-window.mnaToggleSelectMode = mnaToggleSelectMode;
-window.mnaToggleAnhSelect = mnaToggleAnhSelect;
-window.mnaSelectAllGallery = mnaSelectAllGallery;
-window.mnaBulkFav = mnaBulkFav;
-window.mnaBulkDownload = mnaBulkDownload;
-window.mnaBulkShare = mnaBulkShare;
-window.mnaBulkRemoveFromAlbum = mnaBulkRemoveFromAlbum;
-window.mnaOpenAlbumSheet = mnaOpenAlbumSheet;
-window.mnaCloseAlbumSheet = mnaCloseAlbumSheet;
-window.mnaPromptCreateAlbum = mnaPromptCreateAlbum;
-window.mnaAddSelToAlbum = mnaAddSelToAlbum;
-window.mnaOpenAlbum = mnaOpenAlbum;
-window.mnaExitAlbum = mnaExitAlbum;
-window.mnaRenameCurrentAlbum = mnaRenameCurrentAlbum;
-window.mnaDeleteCurrentAlbum = mnaDeleteCurrentAlbum;
-// [v11.10] Xóa ảnh + download + click handler
-window.mnaItemClick = mnaItemClick;
-window.mnaBulkDelete = mnaBulkDelete;
-window.mnaLightboxDelete = mnaLightboxDelete;
-window.mnaLightboxDownload = mnaLightboxDownload;
-window.mnaDownloadAll = mnaDownloadAll;
+// ─── Hàm gọi từ nút trong HTML ───
+Object.assign(window, {
+  moPageMuanonAdmin, mnaReload, mnaSwitchTab, mnaToggleTuanPanel, mnaChonTuan, mnaToggleTuan, mnaToggleAllTuan, mnaApplyTuan,
+  mnaSetFilter, mnaLocKv, mnaDebounceSearch, mnaFacetInput, mnaFacetEnter, mnaFacetPickEl, mnaClearAllFilters,
+  mnaOpenFilterSheet, mnaCloseFilterSheet, mnaFilterSheetSet, mnaSetTimeRange, mnaSetCustomDate, mnaTimelinePage,
+  mnaSetGroup, mnaTqTim, mnaTqDrillDown, mnaSap, mnaSapChon, mnaSetZoom, mnaSetGalleryLimit, mnaNguon, mnaToggleOnlyFav,
+  mnaItemClick, mnaTichAnh, mnaToggleFav, mnaToggleSelectMode, mnaSelectAllGallery, mnaDownloadAll,
+  mnaBulkFav, mnaBulkDownload, mnaBulkShare, mnaBulkDelete, mnaBulkRemoveFromAlbum,
+  mnaOpenLightbox, mnaOpenTimelineLightbox, mnaCloseLightbox, mnaLightboxNav, mnaXaToi, mnaLightboxToggleFav, mnaLightboxDelete, mnaLightboxDownload,
+  mnaOpenAlbumSheet, mnaCloseAlbumSheet, mnaPromptCreateAlbum, mnaAddSelToAlbum, mnaOpenAlbum, mnaExitAlbum, mnaRenameCurrentAlbum, mnaDeleteCurrentAlbum,
+  mnaToggleSelect, mnaSelectAll, mnaChonNhom, mnaClearSelect, mnaNhacBulk, mnaLocNhac, mnaSetCplFilter, mnaCplKv, mnaFilterCompliance,
+  mnaLoadCluster, mnaAIAnalyze, mnaStopAnalyze
+});

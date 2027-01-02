@@ -156,11 +156,8 @@ function muanonRender() {
 
   let html = '';
 
-  // 1. Status card (luôn hiện)
-  html += muanonRenderStatusCard();
-
-  // 2. Tab bar segment (3 tab)
-  html += muanonRenderTabBar();
+  // Tình trạng tuần này + 3 tab (máy tính: chung một hàng)
+  html += '<div class="mn-dau-nv">' + muanonRenderStatusCard() + muanonRenderTabBar() + '</div>';
 
   // 3. Content theo tab
   if (_muanonTab === 'timeline') {
@@ -180,9 +177,7 @@ function muanonRender() {
 // ─── HELPERS RENDER ─────────────────────────────────────────────────────────
 function muanonRenderStatusCard() {
   const remainHrs = _muanonTuan.gio_con_lai || 0;
-  const remainText = remainHrs > 48
-    ? Math.floor(remainHrs / 24) + ' ngày ' + (remainHrs % 24) + ' giờ'
-    : remainHrs + ' giờ';
+  const remainText = remainHrs >= 24 ? 'Còn ' + nsGio(remainHrs / 24) + ' ngày' : 'Hạn hôm nay';
 
   // [v11.3] Đếm số bài + tổng ảnh tuần này từ _muanonTuanGroups
   const tuanThisWeek = (_muanonTuanGroups || []).filter(g => g.tuan_id === _muanonTuan.tuan_id);
@@ -198,8 +193,8 @@ function muanonRenderStatusCard() {
     <div class="nsh-ds">
       <div class="nsh-dong">
         <span class="nsh-dong-ic ${daGui ? 'mn-dat' : 'mn-cho'}">${mnIc(daGui ? 'tich' : 'dongho')}</span>
-        <div class="nsh-dong-chu"><b>${title}</b><span>${escHtml(_muanonTuan.tuan_code)}</span></div>
-        <span class="nsh-nhan-tt ${daGui ? 'dat' : 'cho'}">còn ${remainText}</span>
+        <div class="nsh-dong-chu"><b>${title}</b><span>${escHtml(mnTenTuan(_muanonTuan.tuan_code))}</span></div>
+        <span class="nsh-nhan-tt ${daGui ? 'dat' : 'cho'}">${remainText}</span>
       </div>
     </div>
   `;
@@ -264,7 +259,7 @@ function muanonRenderUploadTab() {
           placeholder="Ghi chú thêm về xu hướng, lý do bạn thích các mẫu này..."
           oninput="_muanonMoTa = this.value">${escHtml(_muanonMoTa)}</textarea>
       </div>
-      <button type="button" class="nsh-nut full" id="muanon-submit-btn" onclick="muanonSubmit()">${mnIc('tich')}Lưu bài gửi</button>
+      <div class="nsh-hang-nut"><button type="button" class="nsh-nut" id="muanon-submit-btn" onclick="muanonSubmit()">${mnIc('gui')}Gửi bài</button></div>
     </div>
   `;
 
@@ -273,15 +268,15 @@ function muanonRenderUploadTab() {
     html += '<div><div class="nsh-muc mn-muc-dau"><span class="nsh-muc-ten">Lịch sử 4 tuần gần nhất</span></div><div class="nsh-ds">';
     for (const h of _muanonHistory) {
       let nhan, mau, ic;
-      if (h.trang_thai_tuan === 'OPEN')               { nhan = 'Tuần này (đang nhận)'; mau = '';     ic = 'dongho'; }
-      else if (h.trang_thai_tuan_thu === 'DUNG_HAN')  { nhan = 'Đã gửi đúng hạn';      mau = 'dat';  ic = 'tich'; }
-      else if (h.trang_thai_tuan_thu === 'TRE')       { nhan = 'Gửi trễ hạn';          mau = 'cho';  ic = 'tre'; }
+      if (h.trang_thai_tuan === 'OPEN')               { nhan = 'Đang nhận'; mau = '';     ic = 'dongho'; }
+      else if (h.trang_thai_tuan_thu === 'DUNG_HAN')  { nhan = 'Đúng hạn';      mau = 'dat';  ic = 'tich'; }
+      else if (h.trang_thai_tuan_thu === 'TRE')       { nhan = 'Trễ hạn';          mau = 'cho';  ic = 'tre'; }
       else                                            { nhan = 'Không gửi';            mau = 'loi';  ic = 'x'; }
       const dateRange = _muanonFmtDate(h.ngay_bat_dau) + ' – ' + _muanonFmtDate(h.ngay_ket_thuc);
       html += `
         <div class="nsh-dong">
           <span class="nsh-dong-ic ${mau ? 'mn-' + mau : ''}">${mnIc(ic)}</span>
-          <div class="nsh-dong-chu"><b>${escHtml(h.tuan_code)}</b><span>${dateRange}${h.so_anh > 0 ? ' · ' + h.so_anh + ' ảnh' : ''}</span></div>
+          <div class="nsh-dong-chu"><b>${escHtml(mnTenTuan(h.tuan_code))}</b><span>${dateRange}${h.so_anh > 0 ? ' · ' + h.so_anh + ' ảnh' : ''}</span></div>
           <span class="nsh-nhan-tt ${mau}">${nhan}</span>
         </div>`;
     }
@@ -297,40 +292,41 @@ function muanonRenderTimelineTab() {
     return mnTrong('lich', 'Chưa có bài gửi nào', 'Bài đã gửi sẽ hiện ở đây theo từng tuần');
   }
 
-  let html = '<div class="nsh-luoi mn-bai-luoi">';
+  let html = '<div class="nsq-ds mn-bang-bai cua-toi" style="--cot:170px 262px minmax(0,1fr) 130px 104px"><div class="nsq-dau"><span>Tuần</span><span>Ảnh</span><span>Ghi chú</span><span class="giua">Gửi lúc</span><span class="giua">Tình trạng</span></div>';
   _muanonTuanGroups.forEach((g, gi) => {
-    const isOpen = g.tuan_trang_thai === 'OPEN';
-    const dateGui = g.ngay_gui ? _muanonFmtDateTime(g.ngay_gui) : '';
-    const dateRange = _muanonFmtDate(g.ngay_bat_dau) + ' – ' + _muanonFmtDate(g.ngay_ket_thuc);
-    const anhList = g.anh_list || [];
-    html += `
-      <div class="nsh-the mn-bai">
-        <div class="mn-bai-dau">
-          <div class="nsh-dong-chu"><b>${escHtml(g.tuan_code)}</b><span>${dateRange}${dateGui ? ' · gửi ' + dateGui : ''}</span></div>
-          <span class="nsh-nhan-tt ${isOpen ? '' : (g.dung_han ? 'dat' : 'cho')}">${isOpen ? 'Tuần này' : (g.dung_han ? 'Đúng hạn' : 'Trễ')}</span>
-        </div>
-        ${g.mo_ta ? '<p class="mn-bai-mota">' + escHtml(g.mo_ta) + '</p>' : ''}
-        ${mnDaiAnh(anhList, idx => `muanonOpenLightboxGroup(${g.tuan_id}, ${idx}, ${gi})`)}
-        ${mnDemLoai(anhList, muanonTagLabel)}
-      </div>`;
+    const isOpen = g.tuan_trang_thai === 'OPEN', ds = g.anh_list || [], luc = g.ngay_gui ? _muanonFmtDateTime(g.ngay_gui) : '';
+    html += mnDongBai({
+      ten: mnTenTuan(g.tuan_code), ma: _muanonFmtDate(g.ngay_bat_dau) + ' – ' + _muanonFmtDate(g.ngay_ket_thuc), gio: luc, gioDu: luc,
+      moTa: g.mo_ta, loai: mnDemLoai(ds, muanonTagLabel), anh: mnDaiAnh(ds, i => `muanonOpenLightboxGroup(${g.tuan_id}, ${i}, ${gi})`),
+      dung: g.dung_han, nhan: isOpen ? 'Tuần này' : ''
+    });
   });
   return html + '</div>';
 }
 
-// [v19] Dải 4 ảnh vuông đều nhau của một bài; ảnh thứ 4 hiện "+N" nếu còn nữa
+// "2026-W53" → "Tuần 53/2026"
+function mnTenTuan(ma) { const m = /(\d{4})-W(\d+)/.exec(ma || ''); return m ? 'Tuần ' + (+m[2]) + '/' + m[1] : (ma || ''); }
+// [v19.5] Một bài gửi = một dòng bảng trên máy tính, một khối gọn trên điện thoại (dùng chung hai màn)
+function mnDongBai(o) {
+  return `<div class="nsq-dong mn-bai">
+      <div class="nsq-ten mn-b-ten"><b>${escHtml(o.ten)}</b><span>${escHtml(o.ma || '')}</span></div>
+      ${o.ch == null ? '' : `<div class="nsq-ten mn-b-ch"><b>${escHtml(o.ch)}</b><span>${escHtml(o.kv || '')}</span></div>`}
+      ${o.anh}
+      <div class="mn-b-mota">${o.moTa ? '<p>' + escHtml(o.moTa) + '</p>' : ''}${o.loai ? '<span class="nsq-phu">' + o.loai + '</span>' : ''}</div>
+      <span class="giua mn-b-gio" title="${escHtml(o.gioDu || '')}">${escHtml(o.gio || '')}</span>
+      <span class="giua mn-b-tt"><em class="nsh-nhan-tt ${o.nhan ? '' : o.dung ? 'dat' : 'cho'}">${o.nhan || (o.dung ? 'Đúng hạn' : 'Trễ')}</em></span>
+    </div>`;
+}
+
+// [v19] Dải ảnh vuông đều nhau của một bài; ảnh cuối hiện "+N" nếu còn nữa
 function mnDaiAnh(anhList, lenhMo) {
-  const showMax = 4, du = anhList.length - showMax;
-  return '<div class="mn-dai">' + anhList.slice(0, showMax).map((a, i) => `
-    <button type="button" class="mn-khung" data-anh-id="${a.anh_id || ''}" ${lenhMo ? 'onclick="' + lenhMo(i) + '"' : 'tabindex="-1"'} aria-label="Xem ảnh">
-      <img src="${escHtml(a.url)}" alt="" loading="lazy"/>${i === showMax - 1 && du > 0 ? '<span class="mn-du">+' + du + '</span>' : ''}
-      ${a.is_fav ? '<span class="mn-dau-tim">' + mnIc('tim') + '</span>' : ''}
-    </button>`).join('') + '</div>';
+  const showMax = 5, du = anhList.length - showMax;
+  return '<div class="mn-dai">' + anhList.slice(0, showMax).map((a, i) => `<button type="button" class="mn-khung" data-anh-id="${a.anh_id || ''}" onclick="${lenhMo(i)}" aria-label="Xem ảnh"><img src="${escHtml(a.url)}" alt="" loading="lazy"/>${i === showMax - 1 && du > 0 ? '<span class="mn-du">+' + du + '</span>' : ''}${a.is_fav ? '<span class="mn-dau-tim">' + mnIc('tim') + '</span>' : ''}</button>`).join('') + '</div>';
 }
 function mnDemLoai(anhList, tenLoai) {
   const dem = {};
   anhList.forEach(a => { if (a.tag) dem[a.tag] = (dem[a.tag] || 0) + 1; });
-  const ds = Object.keys(dem);
-  return ds.length ? '<div class="mn-loai-ds">' + ds.map(c => '<span class="nsh-nhan-tt">' + escHtml(tenLoai(c)) + ' · ' + dem[c] + '</span>').join('') + '</div>' : '';
+  return Object.keys(dem).map(c => escHtml(tenLoai(c)) + (dem[c] > 1 ? ' ×' + dem[c] : '')).join(' · ');
 }
 
 // ─── TAB 3: GALLERY (masonry + filter) ──────────────────────────────────────
@@ -359,7 +355,7 @@ function muanonRenderGalleryTab() {
     html += `
       <div class="mn-the bam" onclick="muanonOpenLightboxFlat(${idx})">
         <div class="mn-khung"><img src="${escHtml(a.url)}" alt="" loading="lazy"/></div>
-        <div class="mn-chu">${a.tag ? '<em>' + escHtml(muanonTagLabel(a.tag)) + '</em>' : ''}<span>${escHtml(a.tuan_code)}${date ? ' · ' + date : ''}</span></div>
+        <div class="mn-chu"><b>${a.tag ? escHtml(muanonTagLabel(a.tag)) : 'Chưa gắn loại'}</b><span>${escHtml(mnTenTuan(a.tuan_code).split('/')[0])}${date ? ' · ' + date : ''}</span></div>
       </div>`;
   });
   return html + '</div>';
@@ -394,7 +390,7 @@ function muanonRenderLightbox() {
   if (!L) return;
   nsXemAnh(L.items.map(it => ({
     src: it.url_full || it.url,
-    ten: [it.tag ? muanonTagLabel(it.tag) : '', it.tuan_code || L.tuan_code || '', it.ngay_gui ? _muanonFmtDateTime(it.ngay_gui) : ''].filter(Boolean).join(' · ')
+    ten: [it.tag ? muanonTagLabel(it.tag) : '', mnTenTuan(it.tuan_code || L.tuan_code), it.ngay_gui ? _muanonFmtDateTime(it.ngay_gui) : ''].filter(Boolean).join(' · ')
   })), L.idx);
 }
 
@@ -683,7 +679,7 @@ async function muanonSubmit() {
     showToast('Lỗi gửi: ' + (err.message || 'unknown'), 'err');
     if (btn) {
       btn.disabled = false;
-      btn.textContent = 'Lưu bài gửi';
+      btn.textContent = 'Gửi bài';
     }
   }
 }

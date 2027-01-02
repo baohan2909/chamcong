@@ -1168,6 +1168,14 @@ async function adm2LoadCBList(){
   } catch (e) { el.innerHTML = '<div class="nsh-trong adm2-loi">Lỗi: '+adm2Esc(e.message)+'</div>'; }
 }
 
+// [v19.5] Duyệt / từ chối / đặt lại xong → làm mới danh sách đang đứng
+//   (trước: tab Lịch sử duyệt không tải lại nên cảnh báo đã duyệt vẫn hiện "Chờ duyệt")
+function _adm2CbLamMoi(id) {
+  if (currentPage === 'nhansu' && typeof _nsSubTab !== 'undefined' && _nsSubTab === 'lichsu') { taiLichSuDuyet(); return; }
+  if (document.getElementById('adm2-cb-listbody')) { adm2LoadCBList(); return; }
+  const row = document.getElementById('adm2-cb-' + id); if (row) row.remove();
+}
+
 // [v9.45] Đặt lại trạng thái Chờ duyệt cho CB đã DA_DUYET/TU_CHOI
 async function adm2RevertCanhBao(id){
   if (!(await appConfirm('Đặt lại cảnh báo này về trạng thái Chờ duyệt?', { title:'Đặt lại Chờ duyệt', okLabel:'Đặt lại' }))) return;
@@ -1180,7 +1188,7 @@ async function adm2RevertCanhBao(id){
     if (_mn && _ng) await _rebuildCong(_mn, _ng);   // [fix] dựng lại giờ công theo xac_nhan mới
     else { const _recR = (window._lsdCachedList || []).find(r => r.id === id); if (_recR) await _rebuildCong(_recR.maNV || _recR.ma_nv, _recR.ngay); }
     adm2Toast('Đã đặt lại', 'success');
-    adm2LoadCBList();
+    _adm2CbLamMoi(id);
   } catch(e) { adm2Toast(e.message, 'error'); }
 }
 
@@ -1196,7 +1204,8 @@ async function adm2DuyetCanhBao(id, loaiCb) {
   // [v10.85] SAI CA / THIẾU CA: tự động mở modal sửa lịch để user khỏi phải bấm nút khác
   const requireFix = (loaiCb === 'SAI CA' || loaiCb === 'THIẾU CA');
   if (requireFix) {
-    // Tìm nút "Sửa lịch" trong card cùng id rồi click programatically
+    const _cb = (window._lsdCachedList || []).find(r => String(r.id) === String(id));   // [v19.5] mở thẳng hộp sửa, không dò nút trên màn
+    if (_cb) { adm2OpenSuaLog(_cb.maNV || _cb.ma_nv, _cb.ngay, id); return; }
     const suaBtn = document.querySelector(`button[onclick*="adm2OpenSuaLog"][onclick*="'${id}'"]`);
     if (suaBtn) { suaBtn.click(); return; }
     adm2Toast('Lỗi "' + loaiCb + '" cần sửa giờ chấm công trước khi duyệt. Bấm nút "Sửa lịch" để chỉnh.', 'error');
@@ -1211,13 +1220,7 @@ async function adm2DuyetCanhBao(id, loaiCb) {
     const _rec = (window._lsdCachedList || []).find(r => r.id === id);
     if (_rec) await _rebuildCong(_rec.maNV || _rec.ma_nv, _rec.ngay);
     adm2Toast('Đã duyệt', 'success');
-    // [v9.45] Reload list để cập nhật trạng thái
-    if (typeof adm2LoadCBList === 'function' && document.getElementById('adm2-cb-listbody')) {
-      adm2LoadCBList();
-    } else {
-      const row = document.getElementById('adm2-cb-' + id);
-      if (row) row.remove();
-    }
+    _adm2CbLamMoi(id);
   } catch (e) { adm2Toast(e.message, 'error'); }
 }
 
@@ -1242,13 +1245,7 @@ async function adm2TuChoiCanhBao(id) {
     const _recT = (window._lsdCachedList || []).find(r => r.id === id);
     if (_recT) await _rebuildCong(_recT.maNV || _recT.ma_nv, _recT.ngay);   // [fix] dựng lại giờ công
     adm2Toast(daBao ? 'Đã từ chối — đã thông báo NV' : 'Đã từ chối', 'success');
-    // [v9.45] Reload
-    if (typeof adm2LoadCBList === 'function' && document.getElementById('adm2-cb-listbody')) {
-      adm2LoadCBList();
-    } else {
-      const row = document.getElementById('adm2-cb-' + id);
-      if (row) row.remove();
-    }
+    _adm2CbLamMoi(id);
   } catch (e) { adm2Toast(e.message, 'error'); }
 }
 
@@ -1276,7 +1273,7 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
     modal.id = 'adm2-sua-log-modal';
     modal.className = 'ns-hop-phu nsh-nen'; modal.style.cssText = 'display:none;z-index:9999';
     modal.innerHTML = `
-      <div class="nsh-hop rong" role="dialog" aria-modal="true" aria-labelledby="adm2-sua-log-title">
+      <div class="nsh-hop rong slg-hop" role="dialog" aria-modal="true" aria-labelledby="adm2-sua-log-title">
         <div class="nsh-hop-dau">
           <div><h3 id="adm2-sua-log-title">Sửa lịch chấm công</h3><div class="nsh-muc-phu" id="adm2-sua-log-sub">--</div></div>
           <button class="nsh-icon" aria-label="Đóng" onclick="adm2CloseSuaLog()"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1284,14 +1281,18 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
         <div class="nsh-hop-than" id="adm2-sua-log-body"><div class="nsh-trong">Đang tải...</div></div>
         <div class="nsh-hop-chan">
           <button class="nsh-nut phu" onclick="adm2CloseSuaLog()">Đóng</button>
-          <button class="nsh-nut phu" onclick="adm2ThemLogPrompt()">+ Thêm log thiếu</button>
+          <button class="nsh-nut phu" onclick="adm2ThemLogPrompt()">${nsIc('cong')}<span>Thêm log thiếu</span></button>
         </div>
       </div>`;
     modal.addEventListener('click', e => { if (e.target === modal) adm2CloseSuaLog(); });
+    // [v19.5] dòng nào đã đổi thì nút Lưu của dòng đó mới nổi lên
+    const doi = e => { const d = e.target.closest('.slg-dong'); if (d) d.classList.add('doi'); };
+    modal.addEventListener('input', doi); modal.addEventListener('change', doi);
     document.body.appendChild(modal);
   }
   modal.style.display = 'flex';
-  document.getElementById('adm2-sua-log-sub').textContent = maNV + ' · ' + _nsNgayVN(ngay);
+  const _ten = ((typeof nsData !== 'undefined' && nsData.find(n => n.ma === maNV)) || {}).ten || ((typeof _lsdNVList !== 'undefined' && _lsdNVList && _lsdNVList.find(n => n.ma_nv === maNV)) || {}).ten_nv || '';
+  document.getElementById('adm2-sua-log-sub').textContent = [_ten, maNV, _nsdThu(ngay)].filter(Boolean).join(' · ');
   adm2EnsureChDatalist();
   // [v10.85] Pre-load CH list để autocomplete trong row sửa hoạt động
   if (!window._bscChList || !window._bscChList.length) {
@@ -1319,6 +1320,8 @@ async function adm2OpenSuaLog(maNV, ngay, cbId) {
 function adm2CloseSuaLog() {
   const m = document.getElementById('adm2-sua-log-modal');
   if (m) m.style.display = 'none';
+  if ((_suaLogState.daSuaGio || _suaLogState.daDuyet) && typeof nsdSauSuaLich === 'function') nsdSauSuaLich(_suaLogState.maNV, _suaLogState.ngay);
+  _suaLogState.daSuaGio = _suaLogState.daDuyet = false;
 }
 
 async function adm2LoadSuaLogBody() {
@@ -1397,8 +1400,7 @@ async function adm2LoadSuaLogBody() {
     const _logsView = logs.filter(l => !_autoTcById[l.id]);
     const logsHtml = _logsView.length === 0
       ? '<div class="nsh-trong">Chưa có log chấm công nào trong ngày</div>'
-      : _logsView.map(l => {
-        // [v10.85] Hiển thị value ban đầu: nếu là Đội SALE → tag tím
+      : `<div class="slg-bang"><div class="slg-dau"><span>Giờ</span><span>Loại ca</span><span>Cửa hàng</span><span>Chức vụ ca</span><span class="giua">Trưởng ca</span><span>Trạng thái</span><span></span></div>` + _logsView.map(l => {
         const initVal = l.maCH ? ((l.tenCH || l.maCH) + ' (' + l.maCH + ')') : '';
         const initIsDoi = _slLaDiDong(l.tenCH || '', l.maCH || '');
         // [v18.90] Nhãn CH THEO TỪNG LOG: khớp log với ghi_chu/device_info của chính nó (theo id)
@@ -1406,65 +1408,57 @@ async function adm2LoadSuaLogBody() {
         const _raw0 = (window._suaLogRawById && window._suaLogRawById[l.id]) || null;
         const _cvCa0 = (_raw0 && _raw0.chuc_vu_ca) || '';
         const _team = (typeof _nhanDoiSaleLog === 'function') ? _nhanDoiSaleLog(_raw0) : null;
-        let chHtml = '';
-        if (l.tenCH) {
-          chHtml = (typeof _fmtChPerLog === 'function') ? _fmtChPerLog(l.tenCH, _team) : adm2Esc(l.tenCH);
-        }
-        const _logCbs = cbByCC[l.id] || [];
+        const _logCbs = cbByCC[l.id] || [], xn = nsXacNhan(l.xacNhan), choDuyet = _logCbs.filter(cb => cb.trang_thai !== 'DA_DUYET');
         const cbBadges = _logCbs.map(cb => {
-          const tt = cb.trang_thai;
-          const c  = tt==='DA_DUYET' ? 'dat' : tt==='TU_CHOI' ? 'loi' : 'cho';
-          const _lan = (cb.loai_canh_bao === 'BỔ SUNG CA' && bsLanById[cb.id]) ? (' · Lần ' + bsLanById[cb.id]) : '';
-          return `<span class="nsh-nhan-tt ${c}">${adm2Esc(_nsHoa(cb.loai_canh_bao || ''))}${_lan}</span>`;
+          const c = cb.trang_thai==='DA_DUYET' ? 'dat' : cb.trang_thai==='TU_CHOI' ? 'loi' : 'cho';
+          const _lan = (cb.loai_canh_bao === 'BỔ SUNG CA' && bsLanById[cb.id]) ? (' lần ' + bsLanById[cb.id]) : '';
+          return `<i class="nsn-nho ${c}" title="${c==='dat'?'Đã duyệt':c==='loi'?'Từ chối':'Chờ duyệt'}">${adm2Esc(_nsHoa(cb.loai_canh_bao || ''))}${_lan}</i>`;
         }).join('');
         return `
-        <div class="gcx-log">
-          <div class="gcx-log-dau">
-            <div class="nsh-dong-chu"><b>${l.loaiText} · ${l.gio}</b><span>${chHtml} · ${({OK:'Hợp lệ',KHONG_HOP_LE:'Không hợp lệ','KHÔNG HỢP LỆ':'Không hợp lệ',DUYET:'Đã duyệt','DUYỆT':'Đã duyệt'})[l.xacNhan]||_nsHoa(l.xacNhan)} · ${l.soCB} cảnh báo</span></div>
-            ${cbBadges ? `<div class="gcx-log-nhan">${cbBadges}</div>` : ''}
+        <div class="slg-dong">
+          <div class="slg-ten"><b>${adm2Esc(l.loaiText)} · ${adm2Esc(l.gio)}</b></div>
+          <div class="nsh-truong slg-gio"><label for="sua-gio-${l.id}">Giờ</label><input type="time" class="nsh-o" id="sua-gio-${l.id}" value="${l.gio}"></div>
+          <div class="nsh-truong slg-loai"><label for="sua-loai-${l.id}">Loại ca</label><select class="nsh-o" id="sua-loai-${l.id}">
+              ${LOAI_OPTIONS.map(o => `<option value="${o}" ${o===l.loai?'selected':''}>${LOAI_TEXT[o]}</option>`).join('')}
+            </select></div>
+          <div class="nsh-truong gcx-o-ch slg-ch"><label for="sua-ch-inp-${l.id}">Cửa hàng</label><input type="text" class="nsh-o" id="sua-ch-inp-${l.id}" value="${adm2Esc(initVal)}"
+                oninput="suaCHOnInput('${l.id}')" onfocus="suaCHShowSug('${l.id}')" onblur="suaCHHideSug('${l.id}')"
+                placeholder="Mã CH / Đội SALE" autocomplete="off">
+              <input type="hidden" id="sua-ch-${l.id}" value="${adm2Esc(l.maCH || '')}">
+              <div class="gcx-sug" id="sua-ch-sug-${l.id}" style="display:none"></div>${_team ? `<small>${adm2Esc(_team)} hỗ trợ cửa hàng này</small>` : ''}</div>
+          <div class="nsh-truong slg-cv"><label for="sua-cv-${l.id}">Chức vụ ca</label><select class="nsh-o" id="sua-cv-${l.id}">
+              <option value="">Chưa chọn</option>
+              ${(_cvCa0 && !CV_CA_OPT.includes(_cvCa0) ? [_cvCa0].concat(CV_CA_OPT) : CV_CA_OPT).map(o => '<option value="'+adm2Esc(o)+'" '+(o===_cvCa0?'selected':'')+'>'+adm2Esc(o)+'</option>').join('')}
+            </select></div>
+          <label class="gcx-tich slg-tc" title="Đánh dấu trưởng ca"><input type="checkbox" id="sua-tc-${l.id}" aria-label="Trưởng ca" ${_tcMap[l.id]?'checked':''}><span>Trưởng ca</span></label>
+          <div class="slg-tt"><span class="nsh-nhan-tt ${xn[1]}">${adm2Esc(xn[0])}</span>${cbBadges}</div>
+          <div class="nsq-viec slg-viec">
+            <button class="nsq-nut hinh do" title="Xóa log" aria-label="Xóa log" onclick="adm2XoaLog('${l.id}')">${nsIc('rac')}</button>
+            ${choDuyet.length ? `<button class="nsq-nut" title="Duyệt cảnh báo của lần chấm này" onclick="adm2DuyetLogCB('${choDuyet.map(c => c.id).join(',')}')">Duyệt</button>` : ''}
+            <button class="nsq-nut slg-luu" onclick="adm2SuaLog('${l.id}','${_suaLogState.ngay}')">Lưu</button>
           </div>
-          <div class="gcx-log-o">
-            <div class="nsh-truong"><label for="sua-gio-${l.id}">Giờ</label><input type="time" class="nsh-o" id="sua-gio-${l.id}" value="${l.gio}"></div>
-            <div class="nsh-truong"><label for="sua-loai-${l.id}">Loại ca</label><select class="nsh-o" id="sua-loai-${l.id}">
-                ${LOAI_OPTIONS.map(o => `<option value="${o}" ${o===l.loai?'selected':''}>${LOAI_TEXT[o]}</option>`).join('')}
-              </select></div>
-            <div class="nsh-truong gcx-o-ch"><label for="sua-ch-inp-${l.id}">Cửa hàng</label><input type="text" class="nsh-o" id="sua-ch-inp-${l.id}" value="${adm2Esc(initVal)}"
-                  oninput="suaCHOnInput('${l.id}')" onfocus="suaCHShowSug('${l.id}')" onblur="suaCHHideSug('${l.id}')"
-                  placeholder="Mã CH / Đội SALE" autocomplete="off">
-                <input type="hidden" id="sua-ch-${l.id}" value="${adm2Esc(l.maCH || '')}">
-                <div class="gcx-sug" id="sua-ch-sug-${l.id}" style="display:none"></div></div>
-            <div class="nsh-truong"><label for="sua-cv-${l.id}">Chức vụ ca</label><select class="nsh-o" id="sua-cv-${l.id}">
-                <option value="">— Chức vụ —</option>
-                ${CV_CA_OPT.map(o => '<option value="'+o+'" '+(o===_cvCa0?'selected':'')+'>'+o+'</option>').join('')}
-              </select></div>
-          </div>
-          <!-- [v10.85] Field CH thực khi đã chọn Đội SALE -->
-          <div class="gcx-chthuc" id="sua-chthuc-wrap-${l.id}" style="display:${initIsDoi?'':'none'}">
+          <!-- [v10.85] Ô cửa hàng thực khi đã chọn Đội SALE -->
+          <div class="slg-chthuc" id="sua-chthuc-wrap-${l.id}" style="display:${initIsDoi?'':'none'}">
             <div class="nsh-truong gcx-o-ch">
               <label for="sua-chthuc-inp-${l.id}">Cửa hàng NV đang hỗ trợ <em class="gcx-sao">*</em></label>
-              <input type="text" class="nsh-o" id="sua-chthuc-inp-${l.id}" placeholder="Gõ mã CH hoặc tên CH thực tế..." autocomplete="off"
+              <input type="text" class="nsh-o" id="sua-chthuc-inp-${l.id}" placeholder="Gõ mã hoặc tên cửa hàng thực tế..." autocomplete="off"
                 oninput="suaCHThucOnInput('${l.id}')" onfocus="suaCHThucShowSug('${l.id}')" onblur="suaCHThucHideSug('${l.id}')">
               <input type="hidden" id="sua-chthuc-${l.id}" value="">
               <div class="gcx-sug" id="sua-chthuc-sug-${l.id}" style="display:none"></div>
             </div>
-            <div class="gcx-ghi-chu">Bản ghi này sẽ lưu vào CH thực, ghi chú prefix "<b>[Đội SALE X] hỗ trợ ...</b>"</div>
-          </div>
-          <div class="gcx-log-nut">
-            <label class="gcx-tich" title="Đánh dấu trưởng ca"><input type="checkbox" id="sua-tc-${l.id}" ${_tcMap[l.id]?'checked':''}><span>Trưởng ca</span></label>
-            <button class="nsh-nut nguy-phu nho" onclick="adm2XoaLog('${l.id}')">Xóa</button>
-            ${(function(){ var cd=_logCbs.filter(function(cb){return cb.trang_thai!=='DA_DUYET';}); return cd.length ? '<button class="nsh-nut phu nho" onclick="adm2DuyetLogCB(\''+cd.map(function(c){return c.id;}).join(',')+'\')">Duyệt</button>' : ''; })()}
-            <button class="nsh-nut nho" onclick="adm2SuaLog('${l.id}','${_suaLogState.ngay}')">Lưu</button>
+            <div class="slg-mo">Lần chấm được ghi vào cửa hàng thực tế, kèm ghi chú "[Đội SALE X] hỗ trợ ..."</div>
           </div>
         </div>`;
-      }).join('');
+      }).join('') + '</div>';
 
     const cbsHtml = cbs.length === 0 ? '' : `
-      <div class="gcx-cb-ngay"><div class="nsh-muc-ten">Cảnh báo trong ngày:</div>
-        ${cbs.map(cb => `<div><span class="nsh-nhan-tt ${cb.trangThai==='DA_DUYET'?'dat':cb.trangThai==='TU_CHOI'?'loi':'cho'}">${({DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',DA_GIAI_TRINH:'Chờ duyệt',CHO_DUYET:'Chờ duyệt',CHUA_GIAI_TRINH:'Chưa giải trình'})[cb.trangThai]||adm2Esc(cb.trangThai||'')}</span><span>${adm2Esc(_nsHoa(cb.loaiCB))}${cb.giaiTrinh?' · GT: '+adm2Esc(cb.giaiTrinh):''}</span></div>`).join('')}
+      <div class="slg-cb"><h4>Cảnh báo trong ngày</h4>
+        ${cbs.map(cb => { const t = ({DA_DUYET:['dat','Đã duyệt'],TU_CHOI:['loi','Từ chối'],CHUA_GIAI_TRINH:['cho','Chưa giải trình']})[cb.trangThai] || ['cho','Chờ duyệt']; return `<div><span class="nsh-nhan-tt ${t[0]}">${t[1]}</span><p><b>${adm2Esc(_nsHoa(cb.loaiCB))}</b>${cb.giaiTrinh?'<br>Giải trình: '+adm2Esc(cb.giaiTrinh):''}</p></div>`; }).join('')}
       </div>`;
 
     body.classList.remove('gcx-dang-tai'); body.dataset.khoa = _khoa;
-    body.innerHTML = `${logsHtml}${cbsHtml}<div class="gcx-ghi-chu">Mọi thao tác sửa đều được ghi <code>audit_log</code> để truy vết.</div>`;
+    body.innerHTML = `${logsHtml}${cbsHtml}<div class="slg-mo">Bấm Lưu ở từng dòng sau khi sửa. Mọi lần sửa đều được lưu vết.</div>`;
+    nsdGio24(body);
   } catch (e) {
     body.classList.remove('gcx-dang-tai'); delete body.dataset.khoa;
     body.innerHTML = '<div class="nsh-bao loi">Lỗi: ' + adm2Esc(e.message) + '</div>';
@@ -1673,6 +1667,7 @@ async function adm2DuyetLogCB(cbIdsStr) {
       });
       if (d && d.success === false) { adm2Toast(d.error || 'Lỗi duyệt', 'error'); return; }
     }
+    _suaLogState.daDuyet = true;
     await _rebuildCong(_suaLogState.maNV, _suaLogState.ngay);
     // Gỡ dòng cảnh báo tương ứng khỏi danh sách ngoài (giống hành vi nút gộp cũ)
     ids.forEach(function(cbId){ var r = document.getElementById('adm2-cb-' + cbId); if (r) r.remove(); });
@@ -2116,14 +2111,10 @@ function cdmSetHuong(h){
   const lblMoi = document.getElementById('cdm-lbl-moi');
   if (lblCu) lblCu.textContent = 'Mã cũ (' + roleCu + ')';
   if (lblMoi) lblMoi.textContent = 'Mã mới (' + roleMoi + ')';
-  const fFrom = document.getElementById('cdm-flow-from');
-  const fTo = document.getElementById('cdm-flow-to');
-  if (fFrom) fFrom.textContent = isCtvNv ? 'Cộng tác viên' : 'Nhân viên';
-  if (fTo) fTo.textContent = isCtvNv ? 'Nhân viên' : 'Cộng tác viên';
   const cuInp = document.getElementById('cdm-cu-inp');
   const moiInp = document.getElementById('cdm-moi-inp');
-  if (cuInp) cuInp.placeholder = 'Gõ mã hoặc tên ' + roleCu + ' (mã cũ)...';
-  if (moiInp) moiInp.placeholder = 'Gõ mã hoặc tên ' + roleMoi + ' (mã mới, đã đồng bộ Sheet)...';
+  if (cuInp) cuInp.placeholder = 'Gõ mã hoặc tên ' + roleCu + '...';
+  if (moiInp) moiInp.placeholder = 'Gõ mã hoặc tên ' + roleMoi + '...';
   const lydo = document.getElementById('cdm-lydo');
   if (lydo) lydo.placeholder = isCtvNv
     ? 'VD: CTV ký HĐ chính thức tháng 6/2026...'
@@ -2250,13 +2241,13 @@ async function cdmUpdatePreview(){
       supa.from('tong_hop_thang').select('ma_nv', {count:'exact', head:true}).eq('ma_nv', maCu)
     ]);
     const tong = (cc.count||0)+(cb.count||0)+(dn.count||0)+(lc.count||0)+(pbh.count||0)+(tht.count||0);
-    const _o = (n, chu) => `<div><b>${n||0}</b><span>${chu}</span></div>`;
+    const _o = (n, chu) => `<div><b>${(n||0).toLocaleString('vi-VN')}</b><span>${chu}</span></div>`;
     pv.innerHTML = `
-      <div class="nsd-xem-ten">Mã số sẽ chuyển từ <b>${escHtml(maCu)}</b> → <b>${escHtml(maMoi)}</b>:</div>
+      <div class="nsd-xem-ten">Dữ liệu sẽ chuyển từ <b>${escHtml(maCu)}</b> → <b>${escHtml(maMoi)}</b>:</div>
       <div class="nsd-cap ba">${_o(cc.count,'chấm công')}${_o(cb.count,'cảnh báo')}${_o(dn.count,'đơn nghỉ')}${_o(lc.count,'lịch ca')}${_o(pbh.count,'phiên bán hàng')}${_o(tht.count,'tổng hợp tháng')}</div>
-      <div class="nsh-muc-phu">+ các bảng phụ (BXH, checklist, thông báo, ...). <b>Tổng ~${tong}+</b> bản ghi.</div>`;
+      <div class="nsh-muc-phu">Tổng <b>${tong.toLocaleString('vi-VN')}</b> bản ghi, chưa kể các bảng phụ (bảng xếp hạng, checklist, thông báo).</div>`;
   } catch(e){
-    pv.innerHTML = '<div class="nsd-chu-loi">Lỗi đếm preview: '+escHtml(e.message||'')+'</div>';
+    pv.innerHTML = '<div class="nsd-chu-loi">Chưa đếm được dữ liệu: '+escHtml(e.message||'')+'</div>';
   }
 }
 
@@ -2274,7 +2265,7 @@ async function cdmConfirm(){
   }
 
   const ok1 = await appConfirm(
-    `Chuyển toàn bộ data từ ${maCu} sang ${maMoi}?\nMã cũ sẽ bị khóa (DA_CHUYEN_MA), không đăng nhập được nữa.\nKhông thể hoàn tác.`,
+    `Chuyển toàn bộ dữ liệu từ ${maCu} sang ${maMoi}?\nMã cũ sẽ bị khóa, không đăng nhập được nữa.\nKhông thể hoàn tác.`,
     { title:'Xác nhận chuyển đổi mã NV', okLabel:'Chuyển đổi', danger:true }
   );
   if (!ok1) return;
@@ -2308,8 +2299,8 @@ async function cdmConfirm(){
           <b>${escHtml(data.ten_cu||'')}</b> (${escHtml(data.ma_cu||'')}) → <b>${escHtml(data.ten_moi||'')}</b> (${escHtml(data.ma_moi||'')})<br>
           Lúc: ${escHtml(data.thoi_gian||'')} bởi ${escHtml(data.admin||'')}</div></div>
         <div class="nsd-tieu">Chi tiết bản ghi đã chuyển (tổng: ${tong}):</div>
-        ${Object.entries(c).map(([k,v]) => `<div class="nsd-dg"><span>${escHtml(k)}</span><b>${v}</b></div>`).join('')}
-        <p class="nsh-muc-phu">Mã ${escHtml(data.ma_cu||'')} đã được đánh dấu DA_CHUYEN_MA + ghi chú lịch sử.</p>
+        ${Object.entries(c).map(([k,v]) => `<div class="nsd-dg"><span>${escHtml(({cham_cong:'Chấm công',canh_bao:'Cảnh báo',don_nghi:'Đơn nghỉ',lich_ca:'Lịch ca',phien_ban_hang:'Phiên bán hàng',tong_hop_thang:'Tổng hợp tháng',thong_bao:'Thông báo',bang_xep_hang:'Bảng xếp hạng',gio_cong_ngay_ch:'Giờ công ngày'})[k] || _nsHoa(k.replace(/_/g,' ').toUpperCase()))}</span><b>${v}</b></div>`).join('')}
+        <p class="nsh-muc-phu">Mã ${escHtml(data.ma_cu||'')} đã bị khóa và được ghi chú lịch sử chuyển mã.</p>
       </div>`;
     showToast('✓ Đã chuyển ' + tong + ' bản ghi', 'ok');
     document.getElementById('cdm-cu-inp').value = '';
