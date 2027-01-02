@@ -166,7 +166,7 @@ button.gcm-kv{cursor:pointer}.gcm-kv:not(.on):hover{border-color:var(--n-500)!im
 .gcm-ch-dong{-webkit-appearance:none!important;appearance:none!important;position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:1px 10px!important;align-items:baseline!important;width:100%!important;margin:0!important;padding:8px 14px 10px!important;border:0!important;border-bottom:1px solid #E9EFF6!important;border-radius:0!important;background:transparent!important;color:var(--chu)!important;text-align:left!important;cursor:pointer}
 .gcm-ch-dong:hover{background:#F7FAFD!important}.gcm-ch-dong.on{background:var(--n-50)!important;box-shadow:inset 3px 0 0 var(--n-700)!important}
 .gcm-ch-dong .ten{font-size:13.5px!important;line-height:19px!important;font-weight:600!important;overflow-wrap:anywhere}.gcm-ch-dong > b{font-size:14.5px!important;line-height:19px!important;font-weight:800!important}
-.gcm-ch-dong > small{grid-column:1/-1!important;font-size:12.5px!important;line-height:17px!important;color:var(--chu-3)!important}.gcm-ch-dong em{font-style:normal!important;color:var(--loi)!important}
+.gcm-ch-dong > small{grid-column:1/-1!important;font-size:12.5px!important;line-height:17px!important;color:var(--chu-3)!important}.gcm-ch-dong em{font-style:normal!important;color:var(--loi)!important;white-space:nowrap!important}
 .gcm-ch-dong > i{grid-column:1/-1!important;margin:5px 0 0!important}.gcm-ch-dong > i,.gcm-nv .gio > i{display:block!important;height:3px!important;border-radius:2px!important;background:#E9EFF6!important;overflow:hidden!important}:is(.gcm-ch-dong,.gcm-nv .gio) > i::after{content:""!important;display:block!important;width:var(--t)!important;height:100%!important;border-radius:2px!important;background:var(--n-500)!important}
 /* ── bảng nhân viên ── */
 .gcm-nv{--cot:minmax(0,1fr) 86px 86px 132px 92px 18px;margin:0!important}
@@ -263,7 +263,7 @@ button.gcm-kv{cursor:pointer}.gcm-kv:not(.on):hover{border-color:var(--n-500)!im
 }
 /* màn 900–1399: cột cửa hàng hẹp lại, đầu cột được xuống hai dòng → tên nhân viên luôn một dòng */
 @media (min-width:900px) and (max-width:1399px){
-  .gcm-than{grid-template-columns:238px minmax(0,1fr)!important;gap:14px!important}.gcm-khung.mot .gcm-than{grid-template-columns:minmax(0,1fr)!important}
+  .gcm-than{grid-template-columns:254px minmax(0,1fr)!important;gap:14px!important}.gcm-khung.mot .gcm-than{grid-template-columns:minmax(0,1fr)!important}
   .gcm-nv{--cot:minmax(0,1fr) 62px 96px 70px 66px 16px}.gcm-nv :is(.nsq-dau,.nsq-dong){column-gap:12px!important}.gcm-nv .nsq-dau > .giua{white-space:normal!important;justify-content:center!important}
   #gcn-toi .gcn-dong{column-gap:12px!important}#gcn-toi .gcn-dong .gi b{font-size:13px!important}
 }
