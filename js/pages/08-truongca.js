@@ -266,9 +266,10 @@ function tcRaCaCancel(){ const ctx=_tcRaCtx; tcCloseModal(); if(ctx) ctx.cancel(
 // [v17.38] GIÁM SÁT TRƯỞNG CA TOÀN CHUỖI (QL/Admin)
 // ════════════════════════════════════════════════════════════════════
 //  [v19] là tab "Giám sát trưởng ca" trong trang Theo dõi phong độ (khung: pd* ở js/pages/12-theodoi.js)
-let _tcGsData=null, _tcGsKhu='all', _tcGsCh=null, _tcGsQuick='all', _tcGsSearchTimer, _tcGsLuot=0;
+//  [v19.5] BẢNG cửa hàng hôm nay, nhóm theo việc cần để ý: chưa có trưởng ca → trùng trưởng ca → đã có.
+let _tcGsData=null, _tcGsKhu='all', _tcGsTim='', _tcGsQuick='all', _tcGsSap='ch', _tcGsChieu=1, _tcGsHen, _tcGsLuot=0, _tcGsLuc=0;
 function tcOpenGiamSat(){ pdMoTab('gs'); }
-function tcGsKhoiTao(){ _tcGsKhu='all'; _tcGsCh=null; _tcGsQuick='all'; tcGsReload(); }
+function tcGsKhoiTao(){ _tcGsKhu='all'; _tcGsTim=''; _tcGsQuick='all'; _tcGsSap='ch'; _tcGsChieu=1; const c=document.getElementById('tcgs-controls'); if(c) c.innerHTML=''; tcGsReload(); }
 async function tcGsReload(){
   const body=document.getElementById('tcgs-body'); if(!body) return;
   const luot=++_tcGsLuot; pdDangTai(body);
@@ -288,77 +289,63 @@ async function tcGsReload(){
       });
     }
     if(luot!==_tcGsLuot) return;
-    _tcGsData=data; pdXongTai(body);
+    (data.cua_hang||[]).forEach(s=>{   // máy chủ có lúc trả trùng một người hai dòng
+      const co=new Set(); s.ds_tc=(Array.isArray(s.ds_tc)?s.ds_tc:[]).filter(t=>{ const k=(t.ma_nv||t.ten||'')+'|'+(t.gio_vao||''); return co.has(k)?false:co.add(k); });
+    });
+    _tcGsData=data; _tcGsLuc=Date.now(); pdXongTai(body);
     tcGsRender();
   }catch(e){ if(luot===_tcGsLuot) pdXongTai(body, nsLoiHtml('Lỗi kết nối.','tcGsReload()')); }
 }
+const _TC_NHOM=[['chua','Chưa có trưởng ca','cho'],['trung','Trùng trưởng ca','loi'],['co','Đã có trưởng ca','dat']];
+function _tcGsNhom(s){ const n=s.so_tc||0; return n>=2?'trung':n?'co':'chua'; }
+function _tcGsPhut(t){   // số phút làm trưởng ca từ lúc vào tới lúc tải dữ liệu (giờ VN)
+  const m=/^(\d{1,2}):(\d{2})/.exec(t&&t.gio_vao||''); if(!m) return null;
+  const n=nsGioNhapVN(_tcGsLuc).slice(11,16).split(':'), p=(+n[0]*60+ +n[1])-(+m[1]*60+ +m[2]);
+  return p<0?null:p;
+}
+function _tcGsVeLoc(all){   // dựng một lần, sau đó chỉ cập nhật ô khu vực → đang gõ tìm không mất con trỏ
+  const ctr=document.getElementById('tcgs-controls'); if(!ctr) return;
+  if(!document.getElementById('tcgs-tim')) ctr.innerHTML=`<div class="nsq-cu pd-cu pd-cu-gs">
+    <input type="search" id="tcgs-tim" class="nsh-o tim" value="${escHtml(_tcGsTim)}" oninput="tcGsTim(this.value)" placeholder="${innerWidth<900?'Tìm cửa hàng':'Tìm cửa hàng, trưởng ca'}" aria-label="Tìm cửa hàng, trưởng ca" autocomplete="off">
+    <select id="tcgs-kv" class="nsh-o" aria-label="Khu vực" onchange="tcGsPickKhu(this.value)"></select>
+    <span class="nsq-dem" id="tcgs-dem"></span></div>`;
+  const kvs=[...new Set(all.map(s=>s.khu_vuc).filter(k=>k&&k!=='—'))].sort((a,b)=>a.localeCompare(b,'vi')), kv=document.getElementById('tcgs-kv');
+  kv.innerHTML='<option value="all">Mọi khu vực</option>'+kvs.map(k=>`<option value="${escHtml(k)}"${_tcGsKhu===k?' selected':''}>${escHtml(k.replace(/^Khu vực /,''))}</option>`).join('');
+  kv.hidden=kvs.length<2;
+}
 function tcGsRender(){
-  const ctr=document.getElementById('tcgs-controls');
   const body=document.getElementById('tcgs-body');
   if(!body||!_tcGsData) return;
-  const all=Array.isArray(_tcGsData.cua_hang)?_tcGsData.cua_hang:[];
-  pdMoTa('gs', 'Hôm nay · '+all.length+' cửa hàng đang mở');
-  let scope=all;
-  if(_tcGsKhu!=='all') scope=scope.filter(s=>s.khu_vuc===_tcGsKhu);
-  if(_tcGsCh) scope=scope.filter(s=>s.ma_ch===_tcGsCh);
-  const cntCo=scope.filter(s=>(s.so_tc||0)>=1).length;
-  const cntChua=scope.filter(s=>(s.so_tc||0)===0).length;
-  const cntLoi=scope.filter(s=>(s.so_tc||0)>=2).length;
-  const hasSearch=!!_tcGsCh || _tcGsKhu!=='all';
-  const kvs=[...new Set(all.map(s=>s.khu_vuc).filter(k=>k&&k!=='—'))].sort((a,b)=>a.localeCompare(b,'vi'));
-  const card=(q,label,val,lop)=>`<button type="button" class="nsh-so pd-so-bam ${val?lop:''}${_tcGsQuick===q?' on':''}" aria-pressed="${_tcGsQuick===q}" onclick="tcGsQuick('${q}')"><span>${label}</span><b>${val}</b></button>`;
-  if(ctr) ctr.innerHTML=`
-    <div class="nsh-loc pd-loc">
-      <div class="full pd-tim">
-        <input type="text" class="nsh-o tim" value="${escHtml(tcGsSearchLabel())}" oninput="tcGsSearchInput(this.value)" onfocus="tcGsSearchInput(this.value)" placeholder="Tìm khu vực / cửa hàng" aria-label="Tìm khu vực / cửa hàng" autocomplete="off">
-        ${hasSearch?`<button type="button" class="pd-xoa" aria-label="Bỏ tìm" onclick="tcGsSearchClear()">${PD_IC.x}</button>`:''}
-        <div id="tcgs-search-dd" class="pd-goi-y" style="display:none"></div>
-      </div>
-      <select class="nsh-o pd-mot" aria-label="Khu vực" onchange="tcGsPickKhu(this.value)"><option value="all">Mọi khu vực</option>${kvs.map(k=>`<option value="${escHtml(k)}"${_tcGsKhu===k?' selected':''}>${escHtml(k)}</option>`).join('')}</select>
-    </div>
-    <div class="nsh-so-luoi">
-      ${card('all','Tất cả',scope.length,'')}${card('co','Có TC',cntCo,'dat')}${card('chua','Chưa có TC',cntChua,'cho')}${card('loi','Lỗi 2+ TC',cntLoi,'loi')}
-    </div>`;
-  let list=scope;
-  if(_tcGsQuick==='co') list=list.filter(s=>(s.so_tc||0)>=1);
-  else if(_tcGsQuick==='chua') list=list.filter(s=>(s.so_tc||0)===0);
-  else if(_tcGsQuick==='loi') list=list.filter(s=>(s.so_tc||0)>=2);
-  if(!list.length){ body.innerHTML='<div class="nsh-ds">'+pdTrong('Không có cửa hàng phù hợp.')+'</div>'; return; }
-  body.innerHTML='<div class="nsh-luoi pd-gs-luoi">'+list.map(s=>{
-    const n=s.so_tc||0, ds=Array.isArray(s.ds_tc)?s.ds_tc:[];
-    return `<div class="nsh-the pd-ch">
-      <div class="pd-hai-dau"><div class="nsh-dong-chu"><b>${escHtml(s.ten_ch||s.ma_ch)}</b><span>${escHtml(s.ma_ch)}${s.khu_vuc&&s.khu_vuc!=='—'?' · '+escHtml(s.khu_vuc.replace(/^Khu vực /,'')):''} · ${s.so_dang_ca||0} người trong ca</span></div>
-      <span class="nsh-nhan-tt ${n>=2?'loi':n===1?'dat':'cho'}">${n?n+' TC':'Chưa có TC'}</span></div>
-      ${ds.length?'<div class="pd-tc">'+ds.map(t=>`<div>${_tcSvg(TC_FLAG_SVG)}<span><b>${escHtml(t.ten||'')}</b> · vào ${escHtml(t.gio_vao||'--')}</span></div>`).join('')+'</div>':''}
-    </div>`;
-  }).join('')+'</div>';
+  const all=Array.isArray(_tcGsData.cua_hang)?_tcGsData.cua_hang:[], q=_tcGsTim;
+  pdMoTa('gs', 'Hôm nay '+all.length+' cửa hàng đang mở · lúc '+nsGioNhapVN(_tcGsLuc).slice(11,16));
+  _tcGsVeLoc(all);
+  const scope=all.filter(s=>(_tcGsKhu==='all'||s.khu_vuc===_tcGsKhu) && (!q||(s.ten_ch||'').nsCo(q)||String(s.ma_ch).nsCo(q)||(s.khu_vuc||'').nsCo(q)||s.ds_tc.some(t=>(t.ten||'').nsCo(q))));
+  const dem=k=>scope.filter(s=>_tcGsNhom(s)===k).length, nguoi=scope.reduce((t,s)=>t+(s.so_dang_ca||0),0), n=scope.length;
+  const pt=v=>n?Math.round(v*100/n)+'%':'';
+  const nut=(k,t,v,lop,phu)=>`<button type="button" class="${_tcGsQuick===k?'on':''}" aria-pressed="${_tcGsQuick===k}" onclick="tcGsQuick('${k}')"><span>${t}</span><b class="${v?lop:''}">${v}</b><small>${phu}</small></button>`;
+  const chua=dem('chua'), trung=dem('trung'), co=dem('co');
+  const chu=(a,b)=>String(a||'').localeCompare(String(b||''),'vi',{numeric:true});
+  const phut=s=>Math.max(-1,...s.ds_tc.map(t=>{ const p=_tcGsPhut(t); return p==null?-1:p; }));
+  const sap=(a,b)=>((_tcGsSap==='kv'?chu(a.khu_vuc,b.khu_vuc):_tcGsSap==='gio'?phut(a)-phut(b):_tcGsSap==='tu'?phut(b)-phut(a):_tcGsSap==='nguoi'?(a.so_dang_ca||0)-(b.so_dang_ca||0):_tcGsSap==='tc'?chu((a.ds_tc[0]||{}).ten,(b.ds_tc[0]||{}).ten):0)*_tcGsChieu)||(chu(a.ten_ch,b.ten_ch)*(_tcGsSap==='ch'?_tcGsChieu:1));
+  const dau=(k,t,lop)=>`<button type="button" class="pd-sap ${lop||''}${_tcGsSap===k?' on':''}" title="Bấm để sắp xếp" onclick="tcGsSapCot('${k}')">${t}${_tcGsSap===k?nsIc(_tcGsChieu>0?'len':'xuong'):''}</button>`;
+  const dong=s=>{
+    const k=_tcGsNhom(s), nh=_TC_NHOM.find(x=>x[0]===k), kv=s.khu_vuc&&s.khu_vuc!=='—'?escHtml(s.khu_vuc.replace(/^Khu vực /,'')):'–', ds=s.ds_tc;
+    return `<div class="nsq-dong pd-gs ${k}"><div class="nsq-ten"><b>${escHtml(s.ten_ch||s.ma_ch)}</b><span>${escHtml(s.ma_ch)}<i class="pd-dt"> · ${kv} · ${s.so_dang_ca||0}&nbsp;người</i></span></div>
+      <span class="pd-pc">${kv}</span>
+      <div class="pd-tc">${ds.length?ds.map(t=>`<div><b>${escHtml(t.ten||'–')}</b><span><em>Từ</em>${escHtml(t.gio_vao||'–')}</span><span class="nsq-so"><em>Số giờ</em>${nsGioPhut(_tcGsPhut(t))}</span></div>`).join(''):`<div class="pd-pc"><span class="pd-khong">–</span><span class="pd-khong">–</span><span class="pd-khong">–</span></div>`}</div>
+      <span class="giua nsq-so pd-pc">${s.so_dang_ca||0}</span>
+      <span class="giua pd-o-tt"><span class="nsh-nhan-tt ${nh[2]}">${k==='trung'?(s.so_tc+' trưởng ca'):k==='co'?'Đã có':'Chưa có'}</span></span></div>`;
+  };
+  const nhom=_TC_NHOM.map(x=>[x,_tcGsQuick==='all'||_tcGsQuick===x[0]?scope.filter(s=>_tcGsNhom(s)===x[0]).sort(sap):[]]).filter(x=>x[1].length);
+  const hien=nhom.reduce((t,x)=>t+x[1].length,0), e=document.getElementById('tcgs-dem');
+  if(e) e.innerHTML='<b>'+hien+'</b>'+(hien===all.length?'':'/'+all.length)+' cửa hàng';
+  body.innerHTML=`<div class="nsq-so-dai">${nut('all','<i class="pd-pc">Cửa hàng </i>đang mở',n,'','đang xem')}${nut('chua','Chưa có<i class="pd-pc"> trưởng ca</i>',chua,'pd-cho-so',pt(chua))}${nut('trung','Trùng<i class="pd-pc"> trưởng ca</i>',trung,'pd-loi','từ 2 người')}${nut('co','Đã có<i class="pd-pc"> trưởng ca</i>',co,'',pt(co))}<div><span>Người đang trong ca</span><b>${nsGio(nguoi)}</b><small>${n?nsGio(nguoi/n)+' / cửa hàng':''}</small></div></div>`+
+    (!nhom.length?'<div class="nsq-ds">'+pdTrong('<b>Không có cửa hàng phù hợp</b>'+(all.length?'Thử bỏ bớt điều kiện lọc.':'Hôm nay chưa cửa hàng nào có người vào ca.'))+'</div>':
+    `<div class="nsq-ds pd-bang-gs"><div class="nsq-dau">${dau('ch','Cửa hàng')}${dau('kv','Khu vực')}<div class="pd-tc"><div>${dau('tc','Trưởng ca')}${dau('tu','Từ lúc','giua')}${dau('gio','Số giờ','giua')}</div></div>${dau('nguoi','Trong ca','giua')}<span class="giua">Tình trạng</span></div>`+
+    nhom.map(([x,ds])=>`<div class="nsq-nhom ${x[2]}">${x[1]}<span>${ds.length} cửa hàng</span></div>`+ds.map(dong).join('')).join('')+'</div>');
 }
-function tcGsSearchLabel(){
-  if(_tcGsCh){ const s=((_tcGsData&&_tcGsData.cua_hang)||[]).find(x=>x.ma_ch===_tcGsCh); return s?('CH: '+(s.ten_ch||s.ma_ch)):_tcGsCh; }
-  if(_tcGsKhu!=='all') return 'Khu vực: '+_tcGsKhu;
-  return '';
-}
-window.tcGsSearchInput=function(kw){
-  clearTimeout(_tcGsSearchTimer);
-  const dd=document.getElementById('tcgs-search-dd'); if(!dd) return;
-  if(!kw||kw.length<1){ dd.style.display='none'; return; }
-  _tcGsSearchTimer=setTimeout(()=>{
-    const all=(_tcGsData&&_tcGsData.cua_hang)||[];
-    const low=kw.toLowerCase();
-    const kvs=[...new Set(all.map(s=>s.khu_vuc).filter(k=>k&&k!=='—'&&k.nsCo(low)))].slice(0,3);
-    const chMap=new Map();
-    all.forEach(s=>{ if(s.ma_ch&&!chMap.has(s.ma_ch)){ const t=s.ten_ch||s.ma_ch; if(t.nsCo(low)||String(s.ma_ch).nsCo(low)) chMap.set(s.ma_ch,t); }});
-    const chs=[...chMap.entries()].slice(0,6);
-    const lbl=t=>`<div class="pd-goi-muc">${t}</div>`;
-    const it=(act,html)=>`<button type="button" onclick="${act}">${html}</button>`;
-    let html='';
-    if(kvs.length) html+=lbl('Khu vực')+kvs.map(k=>it(`tcGsPickKhu('${escHtml(k)}')`,escHtml(k))).join('');
-    if(chs.length) html+=lbl('Cửa hàng')+chs.map(([m,t])=>it(`tcGsPickCh('${escHtml(String(m))}')`,`<b>${escHtml(t)}</b> <small>${escHtml(String(m))}</small>`)).join('');
-    if(!html) html='<div class="pd-goi-muc">Không tìm thấy</div>';
-    dd.innerHTML=html; dd.style.display='';
-  },160);
-};
-window.tcGsPickKhu=function(k){ _tcGsKhu=k; _tcGsCh=null; tcGsRender(); };
-window.tcGsPickCh=function(m){ _tcGsCh=m; _tcGsKhu='all'; tcGsRender(); };
-window.tcGsSearchClear=function(){ _tcGsCh=null; _tcGsKhu='all'; tcGsRender(); };
-window.tcGsQuick=function(q){ _tcGsQuick=(_tcGsQuick===q&&q!=='all')?'all':(q||'all'); tcGsRender(); };
+function tcGsTim(v){ clearTimeout(_tcGsHen); _tcGsHen=setTimeout(()=>{ _tcGsTim=String(v||'').trim(); tcGsRender(); },130); }
+function tcGsPickKhu(k){ _tcGsKhu=k||'all'; tcGsRender(); }
+function tcGsQuick(q){ _tcGsQuick=(_tcGsQuick===q)?'all':(q||'all'); tcGsRender(); }
+function tcGsSapCot(k){ if(_tcGsSap===k) _tcGsChieu=-_tcGsChieu; else { _tcGsSap=k; _tcGsChieu=/^(ch|kv|tc|tu)$/.test(k)?1:-1; } tcGsRender(); }
+Object.assign(window,{tcGsTim,tcGsPickKhu,tcGsQuick,tcGsSapCot});

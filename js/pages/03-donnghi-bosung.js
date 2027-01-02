@@ -435,167 +435,252 @@ function renderDonNghiCuaToi(){
 }
 
 // ═══════════════════════════════════════════════════════════
-// DASHBOARD QLNS [FIX v9 #12, v10 Yc #6: feedback rõ ràng]
+// TỔNG QUAN NHÂN SỰ [v19.5]: dải số · việc cần xử lý · biểu đồ · bảng nhân viên · xếp hạng khu vực
+//   3 nguồn: fn_get_dashboard (theo khoảng ngày) · fn_diem_tat_ca (theo THÁNG) · fn_truong_ca_toan_chuoi (HÔM NAY).
+//   Nguồn nào về trước vẽ trước. Đổi khoảng ngày không hỏi lại điểm tháng + trưởng ca nếu vừa tải dưới 1 phút.
+//   nvDangLam · nguoiNgay · cbChoDuyet · theoNgay: trường mới của fn_get_dashboard, máy chủ chưa có thì màn tự dùng số cũ / ẩn biểu đồ ngày.
 // ═══════════════════════════════════════════════════════════
-let _dashRange='homnay';
-let _dashDebounce=null;
-let _dashLoading=false;
-let _dashCho=false;   // [v19] đổi bộ lọc khi đang tải → tải tiếp 1 lần cho khớp lựa chọn
+let _dashRange='homnay', _dashLuot=0, _dashNvCheDo='cb', _dashHenTim=null;
+let _dash={};        // {ai, ky:{tu,den,sn}, tq, diem:{thang,ds,loai}, tc:[…]} — null = chưa có, false = lỗi
+let _dashNho={};     // khoá → {luc, hua}
+let _dashKvXep=['tb',-1];
 
 function setDashRange(range){
   _dashRange=range;
   document.querySelectorAll('.dash-time-tab').forEach(b=>b.classList.toggle('active',b.dataset.range===range));
   document.getElementById('dash-date-range').style.display=range==='tuy'?'flex':'none';
-  // [v10 Yc #6] Khi chọn "Tuỳ chọn" → set default cho input và load luôn
-  if(range==='tuy'){
-    const now=new Date();
-    const y=now.getFullYear(),m=pad(now.getMonth()+1),d=pad(now.getDate());
-    const homNay=`${y}-${m}-${d}`;
-    const dauThang=`${y}-${m}-01`;
-    const tuEl=document.getElementById('dash-tu');
-    const denEl=document.getElementById('dash-den');
-    if(!tuEl.value)  tuEl.value=dauThang;
+  if(range==='tuy'){   // ô trống → mặc định từ đầu tháng tới hôm nay
+    const homNay=_fmtNgayLocal(new Date()), tuEl=document.getElementById('dash-tu'), denEl=document.getElementById('dash-den');
+    if(!tuEl.value)  tuEl.value=homNay.slice(0,8)+'01';
     if(!denEl.value) denEl.value=homNay;
-    taiDashboard();
-  } else {
-    taiDashboard();
   }
-}
-function taiDashboardDebounce(){
-  clearTimeout(_dashDebounce);
-  _dashDebounce=setTimeout(taiDashboard,400);
+  taiDashboard();
 }
 function _getDashDateRange(){
-  const now=new Date();
-  const y=now.getFullYear(),m=pad(now.getMonth()+1),d=pad(now.getDate());
-  const homNay=`${y}-${m}-${d}`;
-  if(_dashRange==='homnay')return [homNay,homNay];
-  if(_dashRange==='homqua'){
-    const hq=new Date(now.getTime()-86400000);
-    const s=hq.getFullYear()+'-'+pad(hq.getMonth()+1)+'-'+pad(hq.getDate());
-    return [s,s];
-  }
-  if(_dashRange==='7ngay'){
-    const tu=new Date(now.getTime()-6*86400000);
-    return [tu.getFullYear()+'-'+pad(tu.getMonth()+1)+'-'+pad(tu.getDate()),homNay];
-  }
-  if(_dashRange==='tuannay'){
-    const dow=now.getDay()||7; // CN=0→7
-    const thuHai=new Date(now.getTime()-(dow-1)*86400000);
-    return [thuHai.getFullYear()+'-'+pad(thuHai.getMonth()+1)+'-'+pad(thuHai.getDate()),homNay];
-  }
-  if(_dashRange==='thangnay')return [`${y}-${m}-01`,homNay];
+  const now=new Date(), homNay=_fmtNgayLocal(now), lui=n=>_fmtNgayLocal(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
+  if(_dashRange==='homqua')return [lui(1),lui(1)];
+  if(_dashRange==='7ngay')return [lui(6),homNay];
+  if(_dashRange==='tuannay')return [lui((now.getDay()||7)-1),homNay];   // thứ Hai → hôm nay
+  if(_dashRange==='thangnay')return [homNay.slice(0,8)+'01',homNay];
   if(_dashRange==='tuy'){
-    const t=document.getElementById('dash-tu').value;
-    const de=document.getElementById('dash-den').value;
-    return [t||homNay,de||homNay];
+    const a=document.getElementById('dash-tu').value||homNay, b=document.getElementById('dash-den').value||homNay;
+    return a<=b?[a,b]:[b,a];
   }
   return [homNay,homNay];
 }
 
-function taiDashboard(){
-  if(_dashLoading){_dashCho=true;return;}
-  _dashLoading=true;
-  const [tu,den]=_getDashDateRange();
-  const q=document.getElementById('dash-search')?.value?.trim()||'';
-  const _ch=(typeof _laCuaHang==='function'&&_laCuaHang())?(SESSION.cuaHangMa||null):null;
-  // [v19] Lần đầu hiện "Đang tải"; các lần sau giữ số cũ (mờ đi) tới khi có số mới → không nhấp nháy
-  const _trang=document.getElementById('page-dashboard');
-  const _khoi=['dash-alerts','dash-diem','dash-tc'].map(id=>document.getElementById(id)).filter(Boolean);
-  if(_trang && _trang.dataset.co==='1') _trang.classList.add('nsd-tai-lai');
-  else _khoi.forEach(el=>{el.innerHTML='<div class="nsh-trong">Đang tải...</div>';});
-  const _xong=()=>{ _dashLoading=false; if(_trang)_trang.classList.remove('nsd-tai-lai'); if(_dashCho){_dashCho=false;setTimeout(taiDashboard,0);} };
-  const _loi=()=>{ if(!(_trang && _trang.dataset.co==='1')) _khoi.forEach(el=>{el.innerHTML=nsLoiHtml('','taiDashboard()');}); };
-  const _den = den || _fmtNgayLocal(new Date());
-  const thang = String(_den).slice(0,7);
-  const today = _fmtNgayLocal(new Date());
-  // [v18.33] 3 RPC: dashboard (KPI + cảnh báo phân loại) + điểm phong độ + độ phủ trưởng ca — đều scope p_ma_ch cho CH
-  Promise.all([
-    supa.rpc('fn_get_dashboard', { p_tu_ngay: tu, p_den_ngay: den, p_q: q || null, p_ma_ch: _ch }),
-    Promise.resolve(supa.rpc('fn_diem_tat_ca', { p_thang: thang, p_ma_ch: _ch })).catch(()=>({data:null})),
-    Promise.resolve(supa.rpc('fn_truong_ca_toan_chuoi', { p_ngay: today, p_ma_ch: _ch })).catch(()=>({data:null}))
-  ]).then(([dRes,diemRes,tcRes])=>{
-    _xong();
-    if(dRes.error || !dRes.data){ _loi(); showToast('Dashboard: ' + (dRes.error?dRes.error.message:'dữ liệu rỗng'),'err'); return; }
-    if(_trang)_trang.dataset.co='1';
-    const tq = dRes.data.tongQuan || {};
-    const _set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=Number(v).toLocaleString('vi-VN');};
-    _set('dash-k-tong', tq.tongNV||0);
-    _set('dash-k-dilam', tq.tongChamCong||0);
-    _set('dash-k-nghi', tq.tongDonNghi||0);
-    _set('dash-k-khong', Math.max(0,(tq.tongNV||0)-(tq.tongChamCong||0)-(tq.tongDonNghi||0)));
-    _set('dash-k-cb', tq.tongCanhBao||0);
-    _set('dash-k-cbcho', tq.cbChuaXuLy||0);
-    _set('dash-k-dncho', tq.dnChoDuyet||0);
-    if(tu===today && den===today && !q && SESSION.vaiTro!=='ADMIN' && typeof nsNhoTong==='function') nsNhoTong([['Đi làm hôm nay',tq.tongChamCong||0,'tongquan'],['Cảnh báo chưa xử lý',tq.cbChuaXuLy||0,'tongquan',1],['Đơn nghỉ chờ duyệt',tq.dnChoDuyet||0,'duyetyc',1]]);   // dải số ở Trang chủ
-    // [v18.250] TB/ngày cho số TỔNG theo kỳ (Đi làm, Nghỉ phép, Cảnh báo). Tổng NS, Không HĐ, Chưa xử lý, Đơn chờ duyệt là số tức thời → không chia.
-    if (typeof nsDatTb === 'function') {
-      const _sn = nsSoNgayKy(tu, den);
-      nsDatTb(document.getElementById('dash-k-dilam'), tq.tongChamCong||0, _sn);
-      nsDatTb(document.getElementById('dash-k-nghi'), tq.tongDonNghi||0, _sn);
-      nsDatTb(document.getElementById('dash-k-cb'), tq.tongCanhBao||0, _sn);
-    }
-    // [v18.140] Ẩn NV có phân quyền khỏi tài khoản cửa hàng (chỉ lọc khi _laCuaHang; admin giữ nguyên)
-    const _loc = (arr)=> (typeof _locPhanQuyenCH==='function') ? _locPhanQuyenCH(arr, x=>x.maNV||x.ma_nv||x.ma) : arr;
-    _renderCanhBaoLoai(dRes.data.canhBaoLoai||{}, _loc(dRes.data.topNVCB||[]));
-    _renderDiemDash(_loc((diemRes.data&&diemRes.data.danh_sach)||[]));
-    _renderTCDash((tcRes.data&&tcRes.data.cua_hang)||[]);
-  }).catch(err=>{
-    _xong(); _loi();
-    showToast('Lỗi tải dashboard: '+((err&&err.message)?err.message:'network'),'err');
-  });
+function taiDashboard(moi){
+  const luot=++_dashLuot, cu=()=>luot!==_dashLuot, trang=document.getElementById('page-dashboard'); if(!trang) return;
+  const [tu,den]=_getDashDateRange(), homNay=_fmtNgayLocal(new Date()), thang=den.slice(0,7);
+  const laCH=typeof _laCuaHang==='function'&&_laCuaHang(), ch=laCH?(SESSION.cuaHangMa||null):null;
+  if(_dash.ai!==SESSION.ma){ _dash={ai:SESSION.ma,tq:null,diem:null,tc:null}; _dashNho={}; }   // đổi tài khoản → bỏ số của người trước
+  _dash.ky={tu,den,sn:nsSoNgayKy(tu,den)};
+  trang.classList.add('nsd-tai-lai');
+  const nho=(khoa,ham,ts)=>{
+    const c=_dashNho[khoa]; if(!moi && c && Date.now()-c.luc<60e3) return c.hua;
+    const hua=Promise.resolve(supa.rpc(ham,ts)).then(r=>{ if(r.error||!r.data) throw new Error((r.error&&r.error.message)||'dữ liệu rỗng'); return r.data; });
+    _dashNho[khoa]={luc:Date.now(),hua}; hua.catch(()=>{ delete _dashNho[khoa]; });
+    return hua;
+  };
+  // tài khoản cửa hàng không thấy nhân viên có phân quyền
+  const loc=async ds=>{ if(!laCH||typeof _locPhanQuyenCH!=='function') return ds;
+    try{ if(typeof _loadMaPhanQuyenSet==='function') await _loadMaPhanQuyenSet(); }catch(e){} return _locPhanQuyenCH(ds,x=>x.maNV||x.ma_nv||x.ma); };
+  const ba=[
+    nho('tq|'+tu+den,'fn_get_dashboard',{p_tu_ngay:tu,p_den_ngay:den,p_q:null,p_ma_ch:ch}).then(async d=>{
+      const top=await loc(d.topNVCB||[]); if(cu()) return;
+      _dash.tq=Object.assign({ky:_dash.ky,top,loai:d.canhBaoLoai||{},ngay:d.theoNgay||[]},d.tongQuan||{});
+      const t=_dash.tq;
+      if(tu===homNay && den===homNay && SESSION.vaiTro!=='ADMIN' && typeof nsNhoTong==='function') nsNhoTong([['Chấm công hôm nay',t.tongChamCong||0,'tongquan'],['Cảnh báo chưa xử lý',(t.cbChoDuyet!=null?t.cbChoDuyet:t.cbChuaXuLy)||0,'tongquan',1],['Đơn nghỉ chờ duyệt',t.dnChoDuyet||0,'duyetyc',1]]);   // dải số ở Trang chủ
+    }).catch(e=>{ if(cu()) return; if(!_dash.tq) _dash.tq=false; showToast('Tổng quan: '+e.message,'err'); }),
+    nho('diem|'+thang,'fn_diem_tat_ca',{p_thang:thang,p_ma_ch:ch}).then(async d=>{
+      if(d.success===false) throw new Error(d.error||''); const ds=await loc(d.danh_sach||[]); if(cu()) return; _dash.diem={thang,ds,loai:d.thong_ke_loai||{}};
+    }).catch(()=>{ if(!cu()) _dash.diem=false; }),
+    nho('tc|'+homNay,'fn_truong_ca_toan_chuoi',{p_ngay:homNay,p_ma_ch:ch}).then(d=>{ if(!cu()) _dash.tc=d.cua_hang||[]; }).catch(()=>{ if(!cu()) _dash.tc=false; })
+  ];
+  _dashVe();
+  ba.forEach(h=>h.then(()=>{ if(!cu()) _dashVe(); }));
+  Promise.all(ba).then(()=>{ if(!cu()) trang.classList.remove('nsd-tai-lai'); });
 }
-
-// [v18.33] fmt ngày local yyyy-mm-dd (tránh lệch timezone)
 function _fmtNgayLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function _dashEsc(s){ return String(s==null?'':s).replace(/[<>&]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])); }
 
-// [v18.33] Cảnh báo PHÂN LOẠI (theo loai_canh_bao) + top NV cảnh báo
+// ── tiện ích vẽ ──
 const _DASH_CB_LBL = {CO_LICH_KHONG_TT:'Có lịch, không chấm công', KHONG_HOAT_DONG:'Không hoạt động', THIEU_RA:'Thiếu ra ca', THIEU_VAO:'Thiếu vào ca', QUEN_RA:'Quên ra ca', DI_TRE:'Đi trễ', VE_SOM:'Về sớm', KHAC:'Khác',
   'SAI CA':'Sai ca','SAI VỊ TRÍ':'Sai vị trí','SAI CỬA HÀNG':'Sai cửa hàng','THIẾU CA':'Thiếu ca','BỔ SUNG CA':'Bổ sung ca'};
-// [v19] khuôn chung 3 khối: cặp số / tiêu đề nhỏ / dòng tên – giá trị
-function _dashCap(ds){ return '<div class="nsd-cap">'+ds.map(x=>'<div class="'+(x[2]||'')+'"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'; }
-function _dashDong(ten,phu,so,cls){ return '<div class="nsd-dg"><span>'+ten+(phu?' <small>'+phu+'</small>':'')+'</span><b class="'+(cls||'')+'">'+so+'</b></div>'; }
-function _dashTrong(chu){ return '<div class="nsh-trong">'+chu+'</div>'; }
-function _renderCanhBaoLoai(loaiObj, topNV){
-  const box=document.getElementById('dash-alerts'); if(!box) return;
-  const keys=Object.keys(loaiObj||{}).filter(k=>loaiObj[k]).sort((a,b)=>(loaiObj[b]||0)-(loaiObj[a]||0));
-  const max=keys.length?loaiObj[keys[0]]:1;
-  let html=keys.map(k=>'<div class="nsd-thanh"><span>'+_dashEsc(_DASH_CB_LBL[k]||k)+'</span><b>'+loaiObj[k]+'</b><i><u style="width:'+Math.max(3,Math.round(loaiObj[k]/max*100))+'%"></u></i></div>').join('');
-  if((topNV||[]).length){
-    html+='<div class="nsd-tieu">Nhân viên nhiều cảnh báo nhất</div>';
-    html+=topNV.slice(0,5).map(x=>_dashDong(_dashEsc(x.tenNV),_dashEsc(x.maNV),x.soCB,'loi')).join('');
+const _dashE=s=>escHtmlSafe(s);
+const _dashS=n=>Number(n||0).toLocaleString('vi-VN');
+const _dashT=(t,n)=>n?nsTbNgay(t,n):'–';
+const _dashNgay=s=>s.slice(8,10)+'/'+s.slice(5,7);
+const _dashThang=t=>'Tháng '+t.slice(5,7)+'/'+t.slice(0,4);
+const _dashKv=k=>String(k||'').replace(/^Khu vực /,'')||'Chưa gán khu vực';
+const _dashMau=d=>d>=10?'dat':d>=7?'cho':'loi';
+const _dashLoaiLoi=k=>typeof _diemLoai==='function'?_diemLoai(k):k;
+const _dashCho=(n,cao)=>'<div class="nsd-cho">'+('<div class="nsh-cho" style="height:'+(cao||20)+'px"></div>').repeat(n)+'</div>';
+const _dashTrong=chu=>'<div class="nsh-trong">'+chu+'</div>';
+function _dashDat(id,html){ const e=document.getElementById(id); if(e && e._cu!==html){ e.innerHTML=html; e._cu=html; } }   // giống y hệt thì không vẽ lại
+function _dashGoi(viec,x){ return ' onclick="dashDi(\''+viec+'\''+(x==null?'':',\''+_dashE(String(x).replace(/[\\']/g,'\\$&'))+'\'')+')"'; }
+// Màn đích có mở được với tài khoản này không (không mở được thì dòng chỉ để xem)
+function _dashDuoc(v){
+  if(v==='hoso'||v==='ks') return typeof _bskCoQuyen==='function' && _bskCoQuyen();
+  if(v==='diem'||v==='khu'||v==='loi') return typeof _pdCoQuyen==='function' && _pdCoQuyen('diem.xem');
+  if(v==='tc') return typeof _pdCoQuyen==='function' && _pdCoQuyen('nhansu.giamsat');
+  return typeof _canXemNS==='function' && _canXemNS();
+}
+
+// ── đi tới đúng màn, đã lọc sẵn ──
+function dashDi(viec,x){
+  const k=_dash.ky||{}, dat=(id,v)=>{ const e=document.getElementById(id); if(e) e.value=v; };
+  const thang=(_dash.diem&&_dash.diem.thang)||String(k.den||'').slice(0,7);
+  if(viec==='hoso'){ bskMoHoSo(x,thang); return; }
+  if(viec==='ks'){ _bskThang=thang; _bskFilter='all'; goToPage('bs-kiemsoat'); return; }
+  if(viec==='nhansu'){ goToPage('nhansu'); setNSSubTab('nhansu'); return; }
+  if(viec==='donnghi'||viec==='canhbao'){   // Duyệt yêu cầu: đơn nghỉ mọi ngày / giải trình cảnh báo đúng khoảng ngày đang xem
+    dat('yc-filter-tt',''); dat('yc-filter-q','');
+    goToPage('duyetyc'); setYCTab(viec==='donnghi'?'donnghi':'giaitrinh');
+    if(viec==='canhbao'){ dat('yc-tu',k.tu); dat('yc-den',k.den); setYCRange('tuy'); } else if(_ycRange!=='tatca') setYCRange('tatca');
+    return;
   }
-  box.innerHTML = html || _dashTrong('Không có cảnh báo');
+  if(viec==='lichsu'||viec==='loai'){       // Lịch sử duyệt: cảnh báo của một người / một loại trong khoảng ngày
+    ['lsd-trangthai','lsd-loaicb','lsd-chucvu','lsd-q','lsd-nv-ma','lsd-nv-inp','lsd-ch-ma','lsd-ch-inp','lsd-nd-ma','lsd-nd-inp'].forEach(id=>dat(id,''));
+    dat('lsd-tu',k.tu); dat('lsd-den',k.den);
+    if(viec==='loai') dat('lsd-loaicb',x); else { const n=(_dash.tq.top||[]).find(t=>t.maNV===x); dat('lsd-nv-ma',x); dat('lsd-nv-inp',(n&&n.tenNV)||x); }
+    goToPage('nhansu'); setNSSubTab('lichsu'); return;
+  }
+  if(viec==='tc'){                           // Giám sát trưởng ca: 'chua' | 'trung' | mã cửa hàng. Tab vừa mở còn đang tải → đặt bộ lọc ngay, tải xong là vẽ đúng
+    pdMoTab('gs'); if(x==='chua'||x==='trung') _tcGsQuick=x; else if(x) _tcGsTim=x; return;
+  }
+  pdMoTab('diem');                           // Điểm hệ thống: theo nhân viên / khu vực / loại lỗi
+  if(viec==='diem'){ _diemHub.tim=x||''; dat('diem-tim',x||''); } else if(viec==='khu') _diemHub.khu=x; else if(viec==='loi') _diemHub.loai=x;
+  if(thang && thang!==_diemHub.thang){ _diemHub.thang=thang; diemHubLoad(); }
 }
 
-// [v18.33] Điểm phong độ: điểm TB + số NV bị trừ + top thấp nhất
-function _renderDiemDash(list){
-  const box=document.getElementById('dash-diem'); if(!box) return;
-  if(!list || !list.length){ box.innerHTML=_dashTrong('Chưa có dữ liệu điểm'); return; }
-  const arr=list.slice().sort((a,b)=>(a.diem||0)-(b.diem||0));
-  const avg=(arr.reduce((s,x)=>s+(x.diem||0),0)/arr.length).toFixed(1).replace('.',',');
-  const duoi=arr.filter(x=>(x.diem||0)<10);
-  let html=_dashCap([[avg,'Điểm trung bình','dat'],[duoi.length,'NV bị trừ điểm',duoi.length?'loi':'']]);
-  if(duoi.length){
-    html+='<div class="nsd-tieu">Nhân viên bị trừ điểm nhiều nhất</div>';
-    html+=duoi.slice(0,5).map(x=>_dashDong(_dashEsc(x.ho_ten||x.ma_nv),'',(x.diem||0)+'/10',(x.diem||0)>=7?'cho':'loi')).join('');
-  } else html+=_dashTrong('Tất cả NV đạt điểm tối đa');
-  box.innerHTML=html;
+// ── vẽ từng ô ──
+function _dashVe(){
+  const k=_dash.ky, t=_dash.tq;
+  document.getElementById('dash-ky').innerHTML=k.tu===k.den?'Ngày <b>'+_dashNgay(k.tu)+'</b>':'<b>'+_dashNgay(k.tu)+' – '+_dashNgay(k.den)+'</b> · '+k.sn+' ngày';
+  document.getElementById('dash-luoi').classList.toggle('co-ngay',!!(t&&t.ngay&&t.ngay.length));
+  _dashVeSo(); _dashVeViec(); _dashVeNgay(); _dashVeLoai(); _dashVeNv(); _dashVeKv(); _dashVeTc(); _dashVeDiem();
 }
-
-// [v18.33] Độ phủ trưởng ca hôm nay
-function _renderTCDash(list){
-  const box=document.getElementById('dash-tc'); if(!box) return;
-  if(!list || !list.length){ box.innerHTML=_dashTrong('Chưa có dữ liệu trưởng ca hôm nay'); return; }
-  const co=list.filter(c=>(c.so_tc||0)>0).length;
-  const thieu=list.filter(c=>(c.so_tc||0)===0);
-  let html=_dashCap([[co+'/'+list.length,'CH có trưởng ca','dat'],[thieu.length,'CH thiếu trưởng ca',thieu.length?'loi':'']]);
-  if(thieu.length){
-    html+='<div class="nsd-tieu">Cửa hàng thiếu trưởng ca</div>';
-    html+=thieu.slice(0,10).map(c=>_dashDong(_dashEsc(c.ten_ch||c.ma_ch),'',(c.so_dang_ca||0)+' đang trong ca','nhat')).join('');
-  } else html+=_dashTrong('Cửa hàng nào cũng có trưởng ca');
-  box.innerHTML=html;
+function _dashVeSo(){
+  const t=_dash.tq, d=_dash.diem, c=_dash.tc, sn=t?t.ky.sn:0, cho='<div class="nsh-cho" style="height:26px;width:64px"></div>';
+  const o=(ten,so,phu,di)=>{ const nut=di&&_dashDuoc(di); return '<'+(nut?'button type="button"'+_dashGoi(di):'div')+'><span>'+ten+'</span>'+(so==null?cho:'<b>'+so+'</b>')+'<small>'+(phu||'&nbsp;')+'</small></'+(nut?'button':'div')+'>'; };
+  const so=(x,v)=>x===null?null:x===false?'–':v(), tb=v=>t?'TB/ngày '+_dashT(v,sn):'';
+  const nv=t&&t.nvDangLam!=null?t.nvDangLam:d?d.ds.length:(d===false?false:null), coNguoi=t&&t.nguoiNgay!=null;
+  _dashDat('dash-so',
+    o('Nhân viên đang làm',so(nv,()=>_dashS(nv)),t?_dashS(t.tongCH)+' điểm bán':'','nhansu')+
+    o('Đang trong ca',so(c,()=>_dashS(c.reduce((s,x)=>s+(x.so_dang_ca||0),0))),c?_dashS(c.length)+' cửa hàng đang mở':'','nhansu')+
+    o(coNguoi?(sn>1?'Lượt người đi làm':'Người đi làm'):'Lượt chấm công',so(t,()=>_dashS(coNguoi?t.nguoiNgay:t.tongChamCong)),tb(coNguoi?t.nguoiNgay:t&&t.tongChamCong))+
+    o('Đơn nghỉ phép',so(t,()=>_dashS(t.tongDonNghi)),tb(t&&t.tongDonNghi))+
+    o('Cảnh báo',so(t,()=>_dashS(t.tongCanhBao)),tb(t&&t.tongCanhBao),'loai')+
+    o('Điểm trung bình',so(d,()=>_dashD(_dashTbDiem(d.ds),1)),d?_dashThang(d.thang):'','diem'));
+}
+const _dashD=(n,le)=>n==null?'–':n.toLocaleString('vi-VN',{minimumFractionDigits:le,maximumFractionDigits:le});
+const _dashTbDiem=ds=>ds.length?ds.reduce((s,x)=>s+(x.diem||0),0)/ds.length:null;
+function _dashVeViec(){
+  const t=_dash.tq, d=_dash.diem, c=_dash.tc, k=_dash.ky, ky=k.tu===k.den?'Ngày '+_dashNgay(k.tu):_dashNgay(k.tu)+' – '+_dashNgay(k.den);
+  if(t===null && !d && !c){ _dashDat('dash-viec',_dashCho(5,34)); return; }
+  const coDuyet=t&&t.cbChoDuyet!=null, dem=(x,f)=>x?f(x):null, v=(ic,ten,mo,so,di,x)=>({ic,ten,mo,so,di,x});
+  const ds=[
+    v('lich','Đơn nghỉ chờ duyệt','Mọi ngày',dem(t,t=>t.dnChoDuyet||0),'donnghi'),
+    v('canh',coDuyet?'Cảnh báo chờ duyệt':'Cảnh báo chưa giải trình',ky,dem(t,t=>(coDuyet?t.cbChoDuyet:t.cbChuaXuLy)||0),'canhbao'),
+    v('cuaHang','Cửa hàng chưa có trưởng ca','Hôm nay',dem(c,c=>c.filter(s=>!s.so_tc).length),'tc','chua'),
+    v('nguoi2','Cửa hàng có từ 2 trưởng ca','Hôm nay',dem(c,c=>c.filter(s=>s.so_tc>1).length),'tc','trung'),
+    v('bang','Nhân viên dưới 7 điểm',d?_dashThang(d.thang):'',dem(d,d=>d.ds.filter(n=>n.diem<=6).length),'ks'),
+    v('gio','Nhân viên thiếu lịch ca',d?_dashThang(d.thang):'',dem(d,d=>d.ds.filter(n=>(n.cac_loai||[]).includes('THIEU_LICH')).length),'loi','THIEU_LICH')
+  ].filter(x=>x.di!=='ks'||_dashDuoc('ks'));
+  _dashDat('dash-viec',ds.map(x=>{ const nut=x.so&&_dashDuoc(x.di);
+    return '<'+(nut?'button type="button"'+_dashGoi(x.di,x.x):'div')+' class="nsd-viec'+(x.so?'':' xong')+'"><i>'+nsIc(x.ic)+'</i><span><b>'+x.ten+'</b><small>'+(x.so===0?'Không còn việc':x.mo)+'</small></span><strong>'+(x.so==null?'–':_dashS(x.so))+'</strong>'+(nut?nsIc('toi','mui'):'<em></em>')+'</'+(nut?'button':'div')+'>'; }).join(''));
+}
+// Cột theo ngày: ngày trong kỳ đậm, ngày ngoài kỳ nhạt (luôn có ít nhất 7 ngày để so); vạch ngang = TB/ngày của kỳ
+function _dashVeNgay(){
+  const t=_dash.tq; if(!t||!t.ngay.length) return;
+  const trong=x=>x.ngay>=t.ky.tu&&x.ngay<=t.ky.den, ky=t.ngay.filter(trong), dau=t.ngay[0].ngay, cuoi=t.ngay[t.ngay.length-1].ngay;
+  document.getElementById('dash-ngay-mo').textContent=_dashNgay(dau)+' – '+_dashNgay(cuoi);
+  const bd=(ten,k)=>{ const max=Math.max(1,...t.ngay.map(x=>x[k]||0)), tong=ky.reduce((s,x)=>s+(x[k]||0),0), tb=ky.length?tong/ky.length:0;
+    return '<div class="nsd-bd"><div class="nsd-bd-dau"><span>'+ten+'</span><b>'+_dashT(tong,ky.length)+'</b><small>TB/ngày</small></div>'+
+      '<div class="nsd-bd-cot" role="img" aria-label="'+ten+' theo ngày, trung bình '+_dashT(tong,ky.length)+' một ngày">'+(tb?'<u style="bottom:'+(tb/max*100).toFixed(1)+'%"></u>':'')+
+      t.ngay.map(x=>'<i'+(trong(x)?'':' class="ngoai"')+' data-n="'+_dashNgay(x.ngay)+': '+_dashS(x[k])+'"><s style="height:'+Math.max(1.5,(x[k]||0)/max*100).toFixed(1)+'%"></s></i>').join('')+'</div>'+
+      '<div class="nsd-bd-truc"><span>'+_dashNgay(dau)+'</span><span>'+_dashNgay(cuoi)+'</span></div></div>'; };
+  _dashDat('dash-ngay','<div class="nsd-bds">'+bd('Người đi làm','nguoi')+bd('Cảnh báo','canhBao')+bd('Nghỉ phép','nghi')+'</div>');
+}
+function _dashVeLoai(){
+  const t=_dash.tq; if(!t){ _dashDat('dash-alerts',t===false?nsLoiHtml('','taiDashboard(true)'):_dashCho(5,26)); return; }
+  const ks=Object.keys(t.loai).filter(k=>t.loai[k]).sort((a,b)=>t.loai[b]-t.loai[a]), tong=ks.reduce((s,k)=>s+t.loai[k],0), sel=document.getElementById('lsd-loaicb');
+  document.getElementById('dash-cb-mo').textContent=tong?'Tổng '+_dashS(tong)+' · TB/ngày '+_dashT(tong,t.ky.sn):'';
+  if(!ks.length){ _dashDat('dash-alerts',_dashTrong('Không có cảnh báo')); return; }
+  const coLoai=k=>!!(sel&&[...sel.options].some(o=>o.value===k))&&_dashDuoc('loai');
+  _dashDat('dash-alerts',ks.map(k=>{ const n=t.loai[k], nut=coLoai(k);
+    return '<'+(nut?'button type="button"'+_dashGoi('loai',k):'div')+' class="nsd-thanh"><span>'+_dashE(_DASH_CB_LBL[k]||k)+'</span><b>'+_dashS(n)+'</b><small>'+Math.round(n/tong*100)+'%</small><i><u style="width:'+Math.max(2,n/t.loai[ks[0]]*100).toFixed(1)+'%"></u></i></'+(nut?'button':'div')+'>'; }).join(''));
+}
+function dashNvChe(che){ _dashNvCheDo=che; document.querySelectorAll('.o-nv .nsh-doan button').forEach(b=>b.classList.toggle('on',b.dataset.che===che)); const o=document.getElementById('dash-search'); if(o) o.value=''; _dashVeNv(); }
+function dashTimNv(){ clearTimeout(_dashHenTim); _dashHenTim=setTimeout(_dashVeNv,160); }
+function _dashVeNv(){
+  const t=_dash.tq, d=_dash.diem, q=((document.getElementById('dash-search')||{}).value||'').trim(), che=q?'diem':_dashNvCheDo;
+  document.querySelector('.o-nv .nsh-doan').classList.toggle('tat',!!q);
+  const nguon=che==='cb'?t:d;
+  if(!nguon){ _dashDat('dash-nv',nguon===false?nsLoiHtml('','taiDashboard(true)'):_dashCho(8,30)); return; }
+  const theo=new Map((d?d.ds:[]).map(x=>[x.ma_nv,x])), cb=new Map((t&&t.top||[]).map(x=>[x.maNV,x.soCB]));
+  let ds, het=0;
+  if(che==='cb') ds=t.top.map(x=>Object.assign({},theo.get(x.maNV),{ma_nv:x.maNV,ho_ten:x.tenNV,cb:x.soCB}));
+  else {
+    ds=d.ds.filter(x=>q?[x.ho_ten,x.ma_nv,x.ten_ch,x.khu_vuc].some(s=>String(s||'').nsCo(q)):x.diem<10).sort((a,b)=>a.diem-b.diem||(b.so_loi||0)-(a.so_loi||0));
+    het=ds.length; ds=ds.slice(0,10);
+  }
+  if(!ds.length){ _dashDat('dash-nv',_dashTrong(q?'Không có nhân viên khớp “'+_dashE(q)+'”':che==='cb'?'Không có cảnh báo':'Chưa nhân viên nào bị trừ điểm')); return; }
+  const dich=che==='cb'?'lichsu':_dashDuoc('hoso')?'hoso':'diem', nut=_dashDuoc(dich);
+  const diem=x=>x.diem==null?'–':'<b class="nsd-diem '+_dashMau(x.diem)+'">'+x.diem+'</b>';
+  _dashDat('dash-nv','<div class="nsq-dau"><span class="giua">#</span><span>Nhân viên</span><span>Cửa hàng</span>'+(che==='cb'?'<span class="giua">Cảnh báo</span><span class="giua">TB/ngày</span>':'<span>Loại lỗi</span><span class="giua">Số lỗi</span>')+'<span class="giua">Điểm</span></div>'+
+    ds.map((x,i)=>'<'+(nut?'button type="button"'+_dashGoi(dich,x.ma_nv):'div')+' class="nsq-dong nsd-hang '+che+'"><span class="giua nsd-stt">'+(i+1)+'</span>'+
+      '<span class="nsq-ten"><b>'+_dashE(x.ho_ten||x.ma_nv)+'</b><span>'+_dashE(x.ma_nv)+'</span></span>'+
+      '<span class="nsd-ch">'+_dashE(x.ten_ch||'–')+(x.khu_vuc?'<small>'+_dashE(_dashKv(x.khu_vuc))+'</small>':'')+'</span>'+
+      (che==='cb'?'<span class="giua nsd-chinh"><b>'+_dashS(x.cb)+'</b><small>cảnh báo</small></span><span class="giua nsq-so nsd-pc">'+_dashT(x.cb,t.ky.sn)+'</span>'
+        :'<span class="nsd-loi">'+(_dashE((x.cac_loai||[]).map(_dashLoaiLoi).join(', '))||'–')+'</span><span class="giua nsq-so nsd-pc">'+(x.so_loi||0)+'</span>')+
+      '<span class="giua nsd-cot-diem">'+diem(x)+'<small>điểm</small></span></'+(nut?'button':'div')+'>').join('')+
+    '<div class="nsq-chan">'+(che==='cb'?'10 nhân viên nhiều cảnh báo nhất trong kỳ':'Hiện '+ds.length+' / '+_dashS(het)+' nhân viên'+(q?'':' bị trừ điểm')+' · '+_dashThang(d.thang).toLowerCase())+
+      (_dashDuoc('diem')?'<button type="button" class="nsq-nut"'+_dashGoi('diem')+'>Xem tất cả</button>':'')+'</div>');
+}
+function dashXepKv(k){ _dashKvXep=[k,_dashKvXep[0]===k?-_dashKvXep[1]:(k==='ten'?1:-1)]; _dashVeKv(); }
+function _dashVeKv(){
+  const d=_dash.diem, c=_dash.tc||[], hop=document.querySelector('#page-dashboard .o-kv');
+  if(!d){ _dashDat('dash-kv',d===false?nsLoiHtml('','taiDashboard(true)'):_dashCho(6,26)); hop.hidden=false; return; }
+  const m=new Map(), lay=k=>{ if(!m.has(k)) m.set(k,{k,ten:_dashKv(k),n:0,tong:0,tru:0,co:0,ch:0}); return m.get(k); };
+  d.ds.forEach(x=>{ const o=lay(x.khu_vuc||''); o.n++; o.tong+=x.diem||0; if(x.diem<10) o.tru++; });
+  c.forEach(x=>{ if(m.has(x.khu_vuc||'')){ const o=lay(x.khu_vuc||''); o.ch++; if(x.so_tc) o.co++; } });
+  const ds=[...m.values()]; hop.hidden=ds.length<2;   // tài khoản cửa hàng chỉ có một khu vực → không xếp hạng
+  if(ds.length<2){ _dashDat('dash-kv',''); return; }
+  ds.forEach(o=>{ o.tb=o.tong/o.n; o.ptTru=o.tru/o.n; o.ptTc=o.ch?o.co/o.ch:-1; });
+  const [xk,xd]=_dashKvXep; ds.sort((a,b)=>(a.k===''?1:0)-(b.k===''?1:0)||(xk==='ten'?a.ten.localeCompare(b.ten,'vi')*xd:(a[xk]-b[xk])*xd)||b.n-a.n);
+  document.getElementById('dash-kv-mo').textContent=_dashThang(d.thang);
+  const dau=(k,ten,lop)=>'<button type="button" class="'+(lop||'')+(xk===k?' on':'')+'" title="Bấm để sắp xếp" onclick="dashXepKv(\''+k+'\')">'+ten+(xk===k?nsIc(xd>0?'len':'xuong'):'')+'</button>';
+  const hang=(o,i,nut)=>'<'+(nut?'button type="button"'+_dashGoi('khu',o.k):'div')+' class="nsq-dong nsd-hang'+(i===''?' tong':'')+'"><span class="giua nsd-stt">'+i+'</span><span class="nsd-kv-ten">'+_dashE(o.ten)+'</span><span class="giua nsq-so">'+_dashS(o.n)+'</span><span class="giua nsq-so nsd-dam">'+_dashD(o.tb,2)+'</span><span class="giua nsq-so">'+_dashS(o.tru)+'<small> '+Math.round(o.ptTru*100)+'%</small></span><span class="giua nsq-so">'+(o.ch?o.co+'/'+o.ch:'–')+'</span></'+(nut?'button':'div')+'>';
+  const T=ds.reduce((a,o)=>{ ['n','tong','tru','co','ch'].forEach(x=>a[x]+=o[x]); return a; },{ten:'Tổng',n:0,tong:0,tru:0,co:0,ch:0}); T.tb=T.tong/T.n; T.ptTru=T.tru/T.n;
+  const nut=_dashDuoc('khu');
+  _dashDat('dash-kv','<div class="nsq-dau"><span class="giua">#</span>'+dau('ten','Khu vực')+dau('n','Người','giua')+dau('tb','Điểm TB','giua')+dau('ptTru','Bị trừ','giua')+dau('ptTc','Trưởng ca','giua')+'</div>'+
+    ds.map((o,i)=>hang(o,i+1,nut&&o.k)).join('')+hang(T,'',false));
+}
+function _dashVeTc(){
+  const c=_dash.tc; if(!c){ _dashDat('dash-tc',c===false?nsLoiHtml('','taiDashboard(true)'):_dashCho(4,24)); return; }
+  const mo=document.getElementById('dash-tc-mo'), thieu=c.filter(s=>!s.so_tc), co=c.length-thieu.length, nut=_dashDuoc('tc'); mo.textContent='';
+  if(!c.length){ _dashDat('dash-tc',_dashTrong('Chưa có cửa hàng nào mở ca')); return; }
+  mo.textContent=co+'/'+c.length+' cửa hàng đã có';
+  if(c.length===1){   // tài khoản cửa hàng: nói thẳng ai đang là trưởng ca
+    const tc=(c[0].ds_tc||[]).filter((x,i,a)=>a.findIndex(y=>y.ten===x.ten)===i);
+    _dashDat('dash-tc',tc.length?tc.map(x=>'<div class="nsd-mot"><span><b>'+_dashE(x.ten)+'</b><small>Vào ca '+_dashE(x.gio_vao||'--')+'</small></span><span class="nsh-nhan-tt dat">Trưởng ca</span></div>').join(''):_dashTrong('Chưa có trưởng ca · '+(c[0].so_dang_ca||0)+' người đang trong ca')); return;
+  }
+  const hien=thieu.slice().sort((a,b)=>(b.so_dang_ca||0)-(a.so_dang_ca||0)).slice(0,8);
+  _dashDat('dash-tc','<div class="nsd-tien" role="img" aria-label="'+co+' trên '+c.length+' cửa hàng có trưởng ca"><u style="width:'+(co/c.length*100).toFixed(1)+'%"></u></div>'+
+    (hien.length?'<div class="nsd-tc-dau"><span>Chưa có trưởng ca ('+thieu.length+')</span><span>Người trong ca</span></div><div class="nsd-tc-luoi">'+hien.map(s=>'<'+(nut?'button type="button"'+_dashGoi('tc',s.ma_ch):'div')+' class="nsd-tc"><span>'+_dashE(s.ten_ch||s.ma_ch)+'</span><b>'+(s.so_dang_ca||0)+'</b></'+(nut?'button':'div')+'>').join('')+'</div>'+
+      (nut&&thieu.length>hien.length?'<button type="button" class="nsq-nut nsd-het"'+_dashGoi('tc','chua')+'>Xem đủ '+thieu.length+' cửa hàng</button>':'')
+    :_dashTrong('Cửa hàng nào cũng có trưởng ca')));
+}
+function _dashVeDiem(){
+  const d=_dash.diem; if(!d){ _dashDat('dash-diem',d===false?nsLoiHtml('','taiDashboard(true)'):_dashCho(4,34)); return; }
+  document.getElementById('dash-diem-mo').textContent=_dashThang(d.thang);
+  if(!d.ds.length){ _dashDat('dash-diem',_dashTrong('Chưa có dữ liệu điểm')); return; }
+  const tru=d.ds.filter(x=>x.diem<10).length, nhom=[[9,9],[8,8],[7,7],[6,6],[5,5],[0,4]].map(g=>({ten:g[0]===g[1]?String(g[0]):'0–4',loi:g[1]<=6,n:d.ds.filter(x=>x.diem>=g[0]&&x.diem<=g[1]).length})), max=Math.max(1,...nhom.map(g=>g.n));
+  const sn=nsSoNgayThang(d.thang), ks=Object.keys(d.loai).filter(k=>d.loai[k]).sort((a,b)=>d.loai[b]-d.loai[a]), nut=_dashDuoc('loi');
+  _dashDat('dash-diem','<div class="nsd-doi3"><div><b>'+_dashD(_dashTbDiem(d.ds),1)+'</b><span>Điểm trung bình</span></div><div><b>'+_dashS(d.ds.length-tru)+'</b><span>Đủ 10 điểm</span></div><div><b>'+_dashS(tru)+'</b><span>Bị trừ điểm</span></div></div>'+
+    (tru?'<div class="nsd-hist" role="img" aria-label="Số nhân viên theo mức điểm">'+nhom.map(g=>'<div'+(g.loi?' class="loi"':'')+'><b>'+g.n+'</b><i style="height:'+Math.max(2,g.n/max*64).toFixed(0)+'px"></i><span>'+g.ten+'</span></div>').join('')+'</div><div class="nsd-chu-thich"><span>Mức điểm</span><span class="loi">Từ 6 trở xuống: cần kiểm soát</span></div>':'')+
+    (ks.length?'<div class="nsd-loai">'+ks.map(k=>'<'+(nut?'button type="button"'+_dashGoi('loi',k):'span')+' title="TB/ngày '+_dashT(d.loai[k],sn)+'"><b>'+_dashS(d.loai[k])+'</b>'+_dashE(_dashLoaiLoi(k))+'</'+(nut?'button':'span')+'>').join('')+'</div>':''));
 }
 
 // ═══════════════════════════════════════════════════════════

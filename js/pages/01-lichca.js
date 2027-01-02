@@ -29,12 +29,6 @@ function _thuHai(tuan){
   const d=new Date(ms);
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 }
-function _tuanLabel(tuan){
-  const [,w]=tuan.split('-W');
-  const th=_thuHai(tuan);
-  const cn=new Date(new Date(th+'T00:00:00').getTime()+6*86400000);
-  return `Tuần ${w} (${pad(new Date(th+'T00:00:00').getDate())}/${pad(new Date(th+'T00:00:00').getMonth()+1)} – ${pad(cn.getDate())}/${pad(cn.getMonth()+1)}/${cn.getFullYear()})`;
-}
 const DOW=['CN','T2','T3','T4','T5','T6','T7'];
 function _ngayTuan(tuan){
   const th=new Date(_thuHai(tuan)+'T00:00:00');
@@ -49,7 +43,11 @@ function _ngayTuan(tuan){
 
 // ─── State NV ───────────────────────────────────────────────
 // lcEdit: { ngay: { type:'work'|'nghi', maCH, tenCH, gioBD, gioKT, lyDoNghi, anhNghiB64, trangThai } }
+let _lcLuot=0;
 let lcTuan='', lcData=null, lcEdit={}, lcDaysChanged=new Set();
+let lcXinDoi={};   // ngày → ca đang xin đổi (chờ QLNS duyệt)
+// Máy chủ trả mã (DA_DUYET…) hoặc chữ (Đã duyệt…) → về một kiểu chữ
+function _lcTT(t){ return {DA_DUYET:'Đã duyệt',TU_CHOI:'Từ chối',CHO_DUYET:'Chờ duyệt',CHO_DUYET_THAY_THE:'Đã gửi',DA_GUI:'Đã gửi'}[t]||t||''; }
 function _markLCChanged(ngay){
   if(!ngay) return;
   const today = nsHomNayVN();
@@ -57,30 +55,37 @@ function _markLCChanged(ngay){
 }
 
 function moLichCa(){
-  const now=new Date();
   // [v17.24] Tài khoản cửa hàng → Lịch hoạt động cửa hàng (Mở/Đóng), không phải lịch ca NV
   if(SESSION&&SESSION.vaiTro==='CUA_HANG'){ if(typeof moLichHD==='function'){ moLichHD(); return; } }
   const isQL=SESSION&&(SESSION.vaiTro==='QLNS'||SESSION.vaiTro==='ADMIN');
   if(isQL){ goToPage('lichca-ql'); return; }
-  const dow=now.getDay();
-  lcTuan=(dow===6||dow===0)?_tuanISO(new Date(now.getTime()+7*86400000)):_tuanISO(now);   // [fix] CN cũng mở tuần kế (tuần này đã kết thúc, mọi ngày bị khóa)
+  lcTuan=_lcTuanGoc();
   goToPage('lichca');
 }
 
+function _lcTuanGoc(){ const now=new Date(), dow=now.getDay(); return (dow===6||dow===0)?_tuanISO(new Date(now.getTime()+7*86400000)):_tuanISO(now); }   // T7/CN mở tuần kế
+// [v19.5] Đổi tuần khi còn ngày sửa chưa gửi → hỏi trước, không mất thầm
+async function _lcDoiTuan(tuan){
+  if(tuan===lcTuan) return;
+  if(lcDaysChanged.size && !(await appConfirm('Lịch vừa sửa chưa gửi sẽ mất khi sang tuần khác.',{title:'Chưa gửi lịch',okLabel:'Sang tuần khác',cancelLabel:'Ở lại'}))) { _lcxTuan('lc-tuan',lcTuan,_LC_TUAN()); return; }
+  lcTuan=tuan; taiLichCa();
+}
+const _LC_TUAN=()=>({doi:'doiTuanLC', chon:'chonTuanLC', goc:_lcTuanGoc()});
+function chonTuanLC(v){ _lcDoiTuan(v?_lcxTuTuan(v):_lcTuanGoc()); }
 function doiTuanLC(delta){
-  const d=new Date(_thuHai(lcTuan)+'T00:00:00');
+  const d=new Date(_thuHai(lcTuan)+'T12:00:00');
   d.setDate(d.getDate()+delta*7);
-  lcTuan=_tuanISO(d);
-  taiLichCa();
+  _lcDoiTuan(_tuanISO(d));
 }
 
 function taiLichCa(){
   if(!SESSION)return;
   // [v18.236] Mở thẳng màn Lịch ca (không qua initLichCa) → lcTuan rỗng → "Tuần undefined (NaN…)"
   // + máy chủ báo lỗi 22P02. Chưa có tuần thì lấy tuần mặc định như initLichCa.
-  if(!lcTuan){ const now=new Date(), dow=now.getDay(); lcTuan=(dow===6||dow===0)?_tuanISO(new Date(now.getTime()+7*86400000)):_tuanISO(now); }
+  if(!lcTuan) lcTuan=_lcTuanGoc();
   _taiGoiYCH(); // [v10.85] Preload gợi ý CH
-  document.getElementById('lc-tuan-lbl').textContent=_tuanLabel(lcTuan);
+  _lcxTuan('lc-tuan',lcTuan,_LC_TUAN());
+  const _luot=++_lcLuot;
   const _wk=document.getElementById('lc-week');
   if(_wk.querySelector('.lc-day-card')) _wk.classList.add('gcx-dang-tai');   // [v19] giữ lịch cũ (mờ, khoá bấm) tới khi có lịch mới → không nháy
   else _wk.innerHTML='<div class="nsh-trong">Đang tải...</div>';
@@ -88,6 +93,7 @@ function taiLichCa(){
   // [v12-P3] Supabase RPC, adapt response sang format cũ
   supa.rpc('fn_get_lich_ca', { p_ma_nv: SESSION.ma, p_tuan: lcTuan })
   .then(({ data: res, error }) => {
+    if(_luot!==_lcLuot) return;   // đã sang tuần khác
     _xong();
     if(error || !res){document.getElementById('lc-week').innerHTML=nsLoiHtml('Lỗi tải.');return;}
     // [v9.45] Backend mới: trả lich (mảng phẳng), conHan, trangThaiTuan, guiKhan, thuHai, chuNhat
@@ -132,29 +138,34 @@ function taiLichCa(){
       ngayCuoi: res.chuNhat || res.ngayCuoi,
       tuan: res.tuan || lcTuan
     };
-    lcEdit={};
+    lcEdit={}; lcXinDoi={};
     lcDaysChanged = new Set();  // [v10.85] reset track changes mỗi khi load tuần mới
     arr.forEach(ng=>{
-      if(ng.daDangKy && ng.slots.length){
-        const firstLoai=ng.slots[0].loai;
-        if(firstLoai===LC_NGHI_PHEP){
-          const s=ng.slots[0];
-          lcEdit[ng.ngay]={
-            type:'nghi',slots:[],
-            trangThai:s.trangThai||'Chờ duyệt',
-            ghiChuNV:s.ghiChuNV||'',
-            ghiChuQLNS:s.ghiChuQLNS||'',
-          };
-        } else {
-          lcEdit[ng.ngay]={
-            type:'work',
-            slots:ng.slots.map(s=>({
-              maCH:s.maCH||'', tenCH:s.tenCH||'',
-              gioBD:s.gioBatDau||'08:00', gioKT:s.gioKetThuc||'17:00',
-            })),
-            trangThai:'Đã gửi',
-          };
-        }
+      // [v19.5] chỉ ca còn hiệu lực mới vào ô sửa; ca ĐANG XIN ĐỔI hiện riêng (trước: ca cũ + ca xin đổi + ca bị từ chối trộn chung, đều ghi "Đã gửi")
+      const doi=s=>String(s.ghiChuNV||'').indexOf('[XIN ĐỔI LỊCH]')>=0, con=ng.slots.filter(s=>s.trangThai!=='DA_HUY');
+      let hl=con.filter(s=>_lcTT(s.trangThai)!=='Từ chối' && !(doi(s)&&_lcTT(s.trangThai)==='Chờ duyệt'));
+      const xin=con.filter(s=>doi(s)&&_lcTT(s.trangThai)==='Chờ duyệt'), tc=con.filter(s=>_lcTT(s.trangThai)==='Từ chối');
+      if(!hl.length && tc.length && !xin.length) hl=tc;
+      if(xin.length) lcXinDoi[ng.ngay]=xin;
+      if(!hl.length) return;
+      const nghi=hl.find(s=>s.loai===LC_NGHI_PHEP);
+      if(nghi){
+        lcEdit[ng.ngay]={
+          type:'nghi',slots:[],
+          trangThai:_lcTT(nghi.trangThai)||'Chờ duyệt',
+          ghiChuNV:nghi.ghiChuNV||'',
+          ghiChuQLNS:nghi.ghiChuQLNS||'',
+        };
+      } else {
+        lcEdit[ng.ngay]={
+          type:'work',
+          slots:hl.map(s=>({
+            maCH:s.maCH||'', tenCH:s.tenCH||'',
+            gioBD:String(s.gioBatDau||'08:00').slice(0,5), gioKT:String(s.gioKetThuc||'17:00').slice(0,5),
+          })),
+          trangThai:hl.some(s=>_lcTT(s.trangThai)==='Chờ duyệt')?'Chờ duyệt':hl.every(s=>_lcTT(s.trangThai)==='Từ chối')?'Từ chối':'Đã gửi',
+          ghiChuQLNS:(hl.find(s=>s.ghiChuQLNS)||{}).ghiChuQLNS||'',
+        };
       }
     });
     renderLichCa(lcData);
@@ -200,7 +211,7 @@ function renderLichCa(data){
       const pendingInfo = document.getElementById('lc-xdl-pending-info');
       const cancelBtn = document.getElementById('lc-xdl-cancel-btn');
       if (pendingChanges.length > 0) {
-        pendingInfo.innerHTML = `<strong>Đang chờ duyệt:</strong> ${pendingChanges.length} ngày đổi lịch`;
+        pendingInfo.textContent = `Đang chờ duyệt: ${new Set(pendingChanges.map(l=>l.ngay)).size} ngày`;
         pendingInfo.style.display = '';
         cancelBtn.style.display = '';
       } else {
@@ -211,48 +222,47 @@ function renderLichCa(data){
   }
   // [v9.45] Banner theo loại tuần
   if(tt === 'DA_QUA'){
-    hanEl.textContent='Tuần đã qua'; hanEl.className='lc-han-badge lc-han-het';
+    hanEl.textContent='Tuần đã qua'; hanEl.className='nsh-nhan-tt mo';
     metaEl.textContent='Không thể gửi/sửa lịch tuần này';
   } else if(tt === 'HIEN_TAI'){
     if (_choPhepHT) {
-      hanEl.textContent='Tuần hiện tại'; hanEl.className='lc-han-badge lc-han-ok';
+      hanEl.textContent='Đang mở'; hanEl.className='nsh-nhan-tt dat';
       metaEl.textContent='Được phép gửi/sửa lịch trực tiếp';
     } else {
-      hanEl.textContent='Tuần hiện tại'; hanEl.className='lc-han-badge lc-han-het';
-      metaEl.textContent='Chỉ cho phép gửi đơn nghỉ phép đột xuất · đổi ca liên hệ QLNS';
+      hanEl.textContent='Lịch đã chốt'; hanEl.className='nsh-nhan-tt mo';
+      metaEl.textContent='Chỉ gửi được đơn nghỉ đột xuất; đổi ca thì gửi yêu cầu đổi lịch';
     }
   } else if(tt === 'TUAN_SAU' && guiKhan){
-    hanEl.textContent='Quá hạn — Gửi khẩn'; hanEl.className='lc-han-badge lc-han-het';
+    hanEl.textContent='Quá hạn — Gửi khẩn'; hanEl.className='nsh-nhan-tt cho';
     metaEl.textContent='Quá hạn T7 — bắt buộc ghi lý do gấp, QLNS sẽ duyệt riêng';
   } else if(tt === 'TUAN_SAU'){
-    hanEl.textContent='Còn trong hạn gửi'; hanEl.className='lc-han-badge lc-han-ok';
+    hanEl.textContent='Còn trong hạn gửi'; hanEl.className='nsh-nhan-tt dat';
     metaEl.textContent='Hạn cuối: Thứ 7 tuần này';
   } else if(tt === 'TUAN_XA'){
-    hanEl.textContent='Lên kế hoạch trước'; hanEl.className='lc-han-badge lc-han-ok';
+    hanEl.textContent='Lên kế hoạch trước'; hanEl.className='nsh-nhan-tt dat';
     metaEl.textContent='Tuần xa — gửi tự do';
   } else if(conHan){
-    hanEl.textContent='Còn trong hạn gửi'; hanEl.className='lc-han-badge lc-han-ok';
+    hanEl.textContent='Còn trong hạn gửi'; hanEl.className='nsh-nhan-tt dat';
     metaEl.textContent='Hạn thứ 7 tuần này';
   } else {
-    hanEl.textContent='Đã qua hạn'; hanEl.className='lc-han-badge lc-han-het';
+    hanEl.textContent='Đã qua hạn'; hanEl.className='nsh-nhan-tt cho';
     metaEl.textContent='Không thể sửa lịch';
   }
 
   const ngayTuan=_ngayTuan(lcTuan);
 
-  // Progress bar
-  const prog=document.getElementById('lc-progress');
-  prog.innerHTML=ngayTuan.map(({ngay})=>{
-    const e=lcEdit[ngay];
-    const cls=!e?'':e.type==='nghi'?'vang':'filled';
-    return `<div class="lc-prog-day ${cls}"></div>`;
-  }).join('');
-
-  const soNgayDienTu=Object.keys(lcEdit).filter(k=>lcEdit[k]&&lcEdit[k].type).length;
-
   document.getElementById('lc-week').innerHTML=ngayTuan.map(ngInfo=>_renderLCDayCard(ngInfo)).join('');
-
-  _updateLCSendBtn(conHan, soNgayDienTu);
+  _lcCapNhat();
+}
+// [v19.5] số liệu tuần + nút gửi — gọi lại mỗi khi sửa một ngày
+function _lcCapNhat(){
+  let ph=0, lam=0, nghi=0, chua=0;
+  _ngayTuan(lcTuan).forEach(({ngay})=>{ const e=lcEdit[ngay];
+    if(e&&e.type==='nghi') nghi++;
+    else if(e&&e.type==='work'){ lam++; (e.slots||[]).forEach(s=>ph+=_lcxPhut(s.gioBD,s.gioKT)); }
+    else chua++; });
+  _lcxSo('lc-so',[{ten:'Ngày làm',so:lam},{ten:'Tổng giờ',so:ph?nsGioPhut(ph):'–',phu:lam?'TB/ngày '+nsGioPhut(ph/lam):''},{ten:'Nghỉ phép',so:nghi},{ten:'Còn trống',so:chua,mau:chua?'cho':''}]);
+  _updateLCSendBtn(lcData&&lcData.conHan, lcDaysChanged.size);
 }
 
 // [v19] Khuôn ô nhập 1 ca — dùng chung cho Lịch ca tuần và hộp Xin đổi lịch (p = tiền tố hàm/id)
@@ -290,38 +300,23 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
   // [v10.85] Khóa ngày ≤ hôm nay (đã qua hoặc đang trong ngày — server không cho sửa)
   const isLocked = ngay <= today;
   const type=e?e.type:'';
-  const dotCls=type==='work'?'work':type==='nghi'?'nghi':'';
-  const ttTxt=type==='work'?'Đi làm':type==='nghi'?'Nghỉ phép':'Chưa đăng ký';
-
-  // Sub-text
-  let subTxt='';
-  if(type==='work'&&e.slots&&e.slots.length){
-    if(e.slots.length===1){
-      const s=e.slots[0];
-      subTxt=s.tenCH?`${s.tenCH}${s.gioBD?' · '+s.gioBD+(s.gioKT?'–'+s.gioKT:''):''}`:'';
-    } else {
-      subTxt=`${e.slots.length} ca / ${e.slots.map(s=>s.tenCH||'?').filter(Boolean).slice(0,2).join(', ')}${e.slots.length>2?'...':''}`;
-    }
-  }
-
-  // [FIX v9 #4] Trạng thái hiển thị
-  let stCls='', stLabel='';
-  if(type==='work'){
-    // Đi làm: luôn hiện "Đã gửi" khi đã đăng ký
-    stCls='lcs-ok'; stLabel='Đã gửi';
-  } else if(type==='nghi'){
-    // Nghỉ phép: theo trạng thái duyệt
-    const tts=e.trangThai||'Chờ duyệt';
-    stCls=tts==='Đã duyệt'?'lcs-ok':tts==='Từ chối'?'lcs-deny':'lcs-wait';
-    stLabel=tts==='Đã duyệt'?'Đã duyệt':tts==='Từ chối'?'Không duyệt':'Chờ duyệt';
-  }
+  const daSua=lcDaysChanged.has(ngay), xin=lcXinDoi[ngay]||[];
+  // [v19.5] viên ca: giờ + cửa hàng; trạng thái nói đúng sự thật (sửa mà chưa gửi → "Chưa gửi")
+  let vien='', nhan='', ph=0;
+  if(type==='work') vien=(e.slots||[]).map(s=>{ const p=_lcxPhut(s.gioBD,s.gioKT); ph+=p; return `<span class="lcx-v ${_lcxBuoi(s.gioBD,p)}">${_lcxKhungGio(s.gioBD,s.gioKT)}<small>${escHtml(s.tenCH||'Chưa chọn cửa hàng')}</small></span>`; }).join('');
+  else if(type==='nghi') vien='<span class="lcx-v nghi">Nghỉ phép</span>';
+  else if(!xin.length) vien=isLocked?'<i>Không đăng ký</i>':'<span class="lcx-v moi">Đăng ký ca</span>';
+  vien+=xin.map(s=>`<span class="lcx-v cho">${s.loai===LC_NGHI_PHEP?'Nghỉ phép':_lcxKhungGio(s.gioBatDau,s.gioKetThuc)}<small>Xin đổi, chờ duyệt</small></span>`).join('');
+  const N=(c,t)=>`<span class="nsh-nhan-tt ${c}">${t}</span>`, tts=e?e.trangThai:'';
+  if(daSua && type) nhan=N('cho','Chưa gửi');
+  else if(type) nhan=tts==='Chờ duyệt'?N('cho','Chờ duyệt'):tts==='Từ chối'?N('loi','Không duyệt'):tts==='Đã duyệt'?N('dat','Đã duyệt'):N('dat','Đã gửi');
 
   // Editor
   let editor='';
   if(type==='work'){
     const slots=(e&&e.slots)||[{maCH:'',tenCH:'',gioBD:'08:00',gioKT:'17:00'}];
     editor=slots.map((s,idx)=>_gcxKhuonCa(ngay,idx,s,slots.length,_GCX_LC)).join('');
-    editor+=`<button type="button" class="nsh-nut phu full" onclick="themCa('${ngay}')">${_GCX_CONG}Thêm ca / cửa hàng khác</button>`;
+    editor+=`<div class="lc-ca-nut"><button type="button" class="nsh-nut phu nho" onclick="themCa('${ngay}')">${_GCX_CONG}Thêm ca / cửa hàng khác</button><button type="button" class="nsh-nut phu nho" onclick="lcChepCa('${ngay}')">Chép cho các ngày chưa đăng ký</button></div>`;
   } else if(type==='nghi'){
     // [v10 Yc #2] Form inline: Lý do + Ảnh đính kèm (bắt buộc khi gửi mới)
     const ghiChuCu = e.ghiChuNV||'';
@@ -367,29 +362,16 @@ function _renderLCDayCard({ngay,dow,ngayNum}){
     </div>`;
   }
 
-  return `<div class="lc-day-card${isToday?' lc-today':''}${isLocked?' lc-locked':''}${type==='nghi'?' lc-nghi':''}" id="lc-day-${ngay}">
-    <div class="lc-day-head" ${isLocked?'':`onclick="toggleLCEditor('${ngay}')"`}>
-      <div class="lc-day-dot ${dotCls}">
-        <span class="lc-day-dow">${dow}</span>
-        <span class="lc-day-num">${ngayNum}</span>
-      </div>
-      <div class="lc-day-info">
-        <div class="lc-day-tt">${ttTxt}</div>
-        ${subTxt?`<div class="lc-day-sub">${subTxt}</div>`:''}
-      </div>
-      ${isLocked
-        ? `<span class="lc-day-status gcx-mo">${isToday?'Hôm nay':'Đã qua'}</span>`
-        : (stLabel?`<span class="lc-day-status ${stCls}">${stLabel}</span>`:'')+'<svg class="nsh-mui" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}
+  return `<div class="lc-day-card${isToday?' lc-today':''}${isLocked?' lc-locked':''}" id="lc-day-${ngay}">
+    <div class="lc-day-head" ${isLocked?'':`role="button" tabindex="0" onclick="toggleLCEditor('${ngay}')" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleLCEditor('${ngay}')}"`}>
+      <div class="lc-day-dot"><span class="lc-day-dow">${dow}</span><span class="lc-day-num">${ngayNum}</span>${ph?`<small>${nsGioPhut(ph)}</small>`:''}</div>
+      <div class="lc-day-info">${vien}</div>
+      <div class="lc-day-cuoi">${nhan}${isLocked?'':'<svg class="nsh-mui" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}</div>
     </div>
     <div class="lc-day-editor" id="lced-${ngay}">
-      <div class="lc-type-row">
-        <div class="lc-type-btn${type==='work'?' sel-work':''}" onclick="setLCDayType('${ngay}','work')">
-          Đi làm
-        </div>
-        <div class="lc-type-btn${type==='nghi'?' sel-nghi':''}" onclick="setLCDayType('${ngay}','nghi')">
-          Nghỉ phép
-        </div>
-      </div>
+      <div class="lc-ngay-dau"><div class="lc-ngay-ten">${_LCX_THU[(new Date(ngay+'T12:00:00').getDay()+6)%7]}, ${ngay.slice(8)}/${ngay.slice(5,7)}</div>
+      <div class="nsh-doan lc-loai"><button type="button" class="${type==='work'?'on':''}" onclick="setLCDayType('${ngay}','work')">Đi làm</button><button type="button" class="${type==='nghi'?'on':''}" onclick="setLCDayType('${ngay}','nghi')">Nghỉ phép</button></div></div>
+      ${!type?'<div class="gcx-ghi-chu">Chọn Đi làm để nhập ca, hoặc Nghỉ phép để gửi đơn.</div>':''}
       ${editor}
     </div>
   </div>`;
@@ -408,19 +390,19 @@ function _rerenderLCDay(ngay){
   const newEl=tmp.firstChild;
   oldEl.replaceWith(newEl);
   if(wasOpen)newEl.querySelector('.lc-day-editor')?.classList.add('open');
-  // Cập nhật progress bar
-  const prog=document.getElementById('lc-progress');
-  if(prog){
-    const e=lcEdit[ngay];
-    const idx=ngayTuan.findIndex(n=>n.ngay===ngay);
-    const progDay=prog.children[idx];
-    if(progDay){
-      progDay.className='lc-prog-day '+(!e?'':e.type==='nghi'?'vang':'filled');
-    }
-  }
-  // Cập nhật nút gửi
-  const soNgayDienTu=Object.keys(lcEdit).filter(k=>lcEdit[k]&&lcEdit[k].type).length;
-  _updateLCSendBtn(lcData?.conHan, soNgayDienTu);
+  _lcCapNhat();
+}
+
+// [v19.5] Chép ca của ngày này sang các ngày còn mở mà chưa đăng ký (đỡ nhập lại 6 lần)
+function lcChepCa(ngay){
+  const e=lcEdit[ngay], co=e&&(e.slots||[]).filter(s=>s.maCH||s.tenCH);
+  if(!co||!co.length){ nsToast('Chọn cửa hàng cho ca này trước khi chép.','warn'); return; }
+  let n=0;
+  _ngayTuan(lcTuan).forEach(d=>{
+    if(d.ngay<=nsHomNayVN() || (lcEdit[d.ngay]&&lcEdit[d.ngay].type)) return;
+    lcEdit[d.ngay]={type:'work',slots:co.map(s=>({...s})),trangThai:'Đã gửi'}; _markLCChanged(d.ngay); _rerenderLCDay(d.ngay); n++;
+  });
+  nsToast(n?`Đã chép cho ${n} ngày. Bấm Gửi lịch để gửi.`:'Các ngày còn lại đều đã đăng ký.', n?'ok':'info');
 }
 
 function toggleLCEditor(ngay){
@@ -429,7 +411,9 @@ function toggleLCEditor(ngay){
   if(ngay <= today) return;
   const el=document.getElementById('lced-'+ngay);
   if(!el)return;
-  el.classList.toggle('open');
+  const mo=!el.classList.contains('open');
+  document.querySelectorAll('#lc-week .lc-day-editor.open').forEach(x=>x.classList.remove('open'));   // mỗi lúc một ngày
+  el.classList.toggle('open',mo);
 }
 
 function setLCDayType(ngay,type){
@@ -555,7 +539,7 @@ function onLCCHInput(ngay,idx){
   }
   if(!matched.length){sug.style.display='none';return;}
   sug.innerHTML=matched.map(ch=>{
-    const badge = ch._goiY ? `<i>${ch.soLan}× tuần qua</i>` : '';
+    const badge = ch._goiY ? `<i>${ch.soLan>1?'Cửa hàng của bạn':'Cùng khu vực'}</i>` : '';
     return `<div class="gcx-sug-dong" onmousedown="event.preventDefault();selectLCCH('${ngay}',${idx},'${esc(ch.ma)}','${esc(ch.ten)}')"><div><b>${ch.ten}</b><span>${ch.ma}</span></div>${badge}</div>`;
   }).join('');
   sug.style.display='block';
@@ -565,7 +549,7 @@ function showLCCHSuggest(ngay,idx){
   onLCCHInput(ngay, idx);
 }
 function hideLCCHSuggest(ngay,idx){
-  setTimeout(()=>{const s=document.getElementById(`lc-ch-sug-${ngay}-${idx}`);if(s)s.style.display='none';},180);
+  setTimeout(()=>{const s=document.getElementById(`lc-ch-sug-${ngay}-${idx}`);if(s)s.style.display='none';_lcDauNgay(ngay);},180);
 }
 function selectLCCH(ngay,idx,ma,ten){
   if(!lcEdit[ngay])lcEdit[ngay]={type:'work',slots:[{}]};
@@ -578,14 +562,20 @@ function selectLCCH(ngay,idx,ma,ten){
   const sug=document.getElementById(`lc-ch-sug-${ngay}-${idx}`);
   if(inp)inp.value=ten;
   if(sug)sug.style.display='none';
-  _updateLCSendBtn(lcData?.conHan, Object.keys(lcEdit).filter(k=>lcEdit[k]&&lcEdit[k].type).length);
+  _lcDauNgay(ngay);
 }
 
 function setLCGio(ngay,idx,field,value){
   if(!lcEdit[ngay]||!lcEdit[ngay].slots||!lcEdit[ngay].slots[idx])return;
   if(field==='bd')lcEdit[ngay].slots[idx].gioBD=value;
   if(field==='kt')lcEdit[ngay].slots[idx].gioKT=value;
-  _markLCChanged(ngay);
+  _markLCChanged(ngay); _lcDauNgay(ngay);
+}
+// Chỉ vẽ lại phần đầu của ngày (giữ nguyên ô đang nhập)
+function _lcDauNgay(ngay){
+  const c=document.getElementById('lc-day-'+ngay), i=_ngayTuan(lcTuan).find(n=>n.ngay===ngay); if(!c||!i) return;
+  const t=document.createElement('div'); t.innerHTML=_renderLCDayCard(i);
+  c.querySelector('.lc-day-head').replaceWith(t.querySelector('.lc-day-head')); _lcCapNhat();
 }
 
 // [v11.6 Item 6] Apply preset ca - tự fill 2 input giờ
@@ -599,6 +589,7 @@ function applyPresetCa(ngay, idx, gioBD, gioKT){
   const inpKT = document.getElementById(`lc-time-kt-${ngay}-${idx}`);
   if(inpBD) inpBD.value = gioBD;
   if(inpKT) inpKT.value = gioKT;
+  _lcDauNgay(ngay);
   // Vibrate feedback
   if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
 }
@@ -680,24 +671,20 @@ function applyMultiDays(ngay){
   }
 }
 
-function _updateLCSendBtn(conHan, soNgayDienTu){
+// [v19.5] Nút gửi tính theo NGÀY VỪA SỬA (đúng những gì sẽ gửi đi) — trước đếm cả ngày đã gửi từ trước
+function _lcNgaySua(){ return [...lcDaysChanged].filter(k=>lcEdit[k]&&lcEdit[k].type); }
+function _lcToanNghi(){ const a=_lcNgaySua(); return a.length>0 && a.every(k=>lcEdit[k].type==='nghi'); }
+function _updateLCSendBtn(conHan){
   const btn=document.getElementById('lc-btn-send');
   if(!btn)return;
-  // [v10 FIX #4] Cho phép gửi khi tất cả các ngày đã điền đều là Nghỉ phép (không giới hạn tuần)
-  const toanNghi = soNgayDienTu>0 && Object.keys(lcEdit).every(k=>{
-    const e=lcEdit[k]; if(!e||!e.type)return true; // ngày trống thì bỏ qua
-    return e.type==='nghi';
-  });
-  // [v10.85] Setting "cho phép gửi tuần hiện tại" → coi như conHan=true cho HIEN_TAI
-  let effectiveConHan = conHan;
-  if (lcData && lcData.trangThaiTuan === 'HIEN_TAI' && _getSetting('lc.cho_phep_tuan_hien_tai', false)) {
-    effectiveConHan = true;
-  }
-  if(soNgayDienTu===0){btn.disabled=true;btn.textContent='Chọn ít nhất 1 ngày để gửi';return;}
-  if(!effectiveConHan && !toanNghi){btn.disabled=true;btn.textContent='Đã qua hạn gửi lịch đi làm';return;}
-  btn.disabled=false;
-  if(toanNghi)      btn.textContent=`Gửi ${soNgayDienTu} đơn nghỉ phép`;
-  else              btn.textContent=`Gửi lịch ${soNgayDienTu} ngày tuần này`;
+  const n=_lcNgaySua().length, toanNghi=_lcToanNghi(), txt=document.getElementById('lc-sua-txt'), ht=lcData&&lcData.trangThaiTuan==='HIEN_TAI';
+  // [v10.85] Setting "cho phép gửi tuần hiện tại" → coi như còn hạn; không bật thì tuần hiện tại chỉ nhận đơn nghỉ
+  const han=ht ? _getSetting('lc.cho_phep_tuan_hien_tai', false) : conHan;
+  const duoc=n>0&&(han||toanNghi);
+  btn.disabled=!duoc;
+  btn.textContent=!n ? (Object.keys(lcEdit).length?'Chưa có thay đổi để gửi':'Chọn ít nhất 1 ngày để gửi') : !duoc ? 'Đã qua hạn gửi lịch đi làm' : toanNghi ? `Gửi ${n} đơn nghỉ phép` : `Gửi lịch ${n} ngày`;
+  if(txt) txt.textContent=n?`${n} ngày chưa gửi`:'';
+  const c=btn.closest('.lc-footer'); if(c) { c.classList.toggle('an',!n&&(!han||Object.keys(lcEdit).length>0)); c.classList.toggle('co',n>0); }   // đã gửi hết thì ẩn nút; có sửa thì thanh gửi dính đáy màn
 }
 
 // Gửi lịch ca [FIX v9 #4: gửi mảng phẳng, nhiều slot/ngày]
@@ -710,10 +697,7 @@ async function guiLichCa(){
   // [v10.85] Hoặc setting 'lc.cho_phep_tuan_hien_tai' bật → cho gửi tự do tuần hiện tại
   if(lcData){
     // Kiểm tra có phải toàn nghỉ phép không
-    const toanNghi = Object.keys(lcEdit).every(k=>{
-      const e=lcEdit[k]; if(!e||!e.type)return true;
-      return e.type==='nghi';
-    }) && Object.keys(lcEdit).some(k=>lcEdit[k]&&lcEdit[k].type==='nghi');
+    const toanNghi = _lcToanNghi();   // [v19.5] chỉ xét ngày vừa sửa (đúng phần sẽ gửi) — trước xét cả ngày đi làm cũ nên tuần này không gửi được đơn nghỉ đột xuất
 
     if(lcData.trangThaiTuan === 'DA_QUA'){
       showToast('Không thể gửi lịch cho tuần đã qua.','err');
@@ -723,7 +707,6 @@ async function guiLichCa(){
       // [v10.85] Reload settings từ DB trước check để chắc chắn không dính cache cũ
       try { await _loadAllSettings(); } catch(e){}
       const choPhepHT = _getSetting('lc.cho_phep_tuan_hien_tai', false);
-      console.log('[guiLichCa] choPhepHT=', choPhepHT, 'typeof=', typeof choPhepHT, 'toanNghi=', toanNghi);
       if (!choPhepHT && !toanNghi) {
         showToast('Tuần hiện tại chỉ cho phép gửi đơn nghỉ phép đột xuất. Để đổi ca, liên hệ QLNS.','err');
         return;
@@ -782,6 +765,7 @@ async function guiLichCa(){
     } else {
       // Đi làm — duyệt từng slot
       const slots=e.slots||[];
+      if(!slots.some(s=>s.maCH||s.tenCH)){ loiValidate.push(`Ngày ${ngay.slice(8)}/${ngay.slice(5,7)}: chưa chọn cửa hàng.`); return; }   // [v19.5] trước bỏ qua thầm
       // [v11.4 LC-02] Validate trùng giờ giữa các ca trong cùng 1 ngày
       const validSlots = slots.filter(s => s.maCH || s.tenCH);
       if(validSlots.length >= 2){
@@ -852,15 +836,15 @@ async function guiLichCa(){
     });
     if (error || !res || !res.success) {
       showToast((res && res.error) || (error && error.message) || 'Lỗi gửi lịch.','err');
-      btn.disabled=false;btn.textContent='Gửi lịch tuần';
+      _lcCapNhat();
       return;
     }
     // [v9.45] Đếm distinct ngày từ FE để tránh fallback sai (so_ngay đúng, count = số slot)
     const distinctNgay = new Set(lichCaArr.map(x => x.ngay).filter(Boolean));
     const soNgay = res.so_ngay || distinctNgay.size;
-    showToast('✓ Đã gửi lịch ' + soNgay + ' ngày','ok');
-    taiLichCa();
-  })().catch(()=>{showToast('Lỗi kết nối.','err');btn.disabled=false;btn.textContent='Gửi lịch tuần';});
+    nsToast('Đã gửi lịch ' + soNgay + ' ngày','ok');
+    lcDaysChanged = new Set(); taiLichCa();
+  })().catch(()=>{showToast('Lỗi kết nối.','err');_lcCapNhat();});
 }
 
 // ═════════════════════════════════════════════════════════════
@@ -1127,7 +1111,7 @@ function xdlShowCHSuggest(ngay, idx){
   }
   if (!matched.length){ sug.style.display = 'none'; return; }
   sug.innerHTML = matched.map(ch => {
-    const badge = ch._goiY ? `<i>${ch.soLan}× tuần qua</i>` : '';
+    const badge = ch._goiY ? `<i>${ch.soLan>1?'Cửa hàng của bạn':'Cùng khu vực'}</i>` : '';
     return `<div class="gcx-sug-dong" onmousedown="event.preventDefault();xdlPickCH('${ngay}',${idx},'${(ch.ma||'').replace(/'/g,"\\'")}','${(ch.ten||'').replace(/'/g,"\\'")}')"><div><b>${ch.ten || ''}</b><span>${ch.ma || ''}</span></div>${badge}</div>`;
   }).join('');
   sug.style.display = 'block';
@@ -1293,3 +1277,323 @@ async function huyDeNghiDoiLich() {
 // ════════════════════════════════════════════════════════════════════════
 // END XIN ĐỔI LỊCH
 // ════════════════════════════════════════════════════════════════════════
+
+// ════════════════════════════════════════════════════════════════════════
+// [v19.5] LƯỚI LỊCH TUẦN — khuôn chung cho Phân lịch ca, Lịch cửa hàng, Lịch của tôi
+// Một HTML: máy tính là bảng lưới (cột đầu + 7 ngày + tổng), điện thoại hiện MỘT ngày theo dải 7 ngày (css/ns/lichca.css)
+// ════════════════════════════════════════════════════════════════════════
+const _LCX_IC = {
+  lui:'<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  toi:'<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  lich:'<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  dong:'<svg viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+const _LCX_THU = ['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'];
+function _lcxTenTuan(tuan){
+  const d = Math.round((new Date(_thuHai(tuan)+'T12:00:00') - new Date(_thuHai(_tuanISO(new Date()))+'T12:00:00'))/6048e5);
+  return d===0?'Tuần này':d===1?'Tuần sau':d===-1?'Tuần trước':'Tuần '+(+tuan.split('-W')[1]);
+}
+function _lcxDM(x){ return pad(x.ngayNum)+'/'+pad(x.thang); }
+// Bộ chọn tuần: lùi · [khoảng ngày — bấm mở lịch chọn ngày] · tới · về tuần này
+// o = {doi:'tên hàm(±1)', chon:'tên hàm(yyyy-mm-dd | "")', lui:false, toi:false, goc:tuần mặc định}
+function _lcxTuan(el, tuan, o){
+  el = typeof el==='string' ? document.getElementById(el) : el; if(!el) return;
+  const a = _ngayTuan(tuan), goc = o.goc || _tuanISO(new Date());
+  el.innerHTML = `<div class="lcx-tuan"><button type="button" class="nsh-icon" aria-label="Tuần trước" onclick="${o.doi}(-1)"${o.lui===false?' disabled':''}>${_LCX_IC.lui}</button>`+
+    `<label class="lcx-tuan-o"${o.chon?' title="Chọn ngày để tới tuần đó"':''}><b>${_lcxDM(a[0])} – ${_lcxDM(a[6])}</b><span>${_lcxTenTuan(tuan)}</span>`+
+    (o.chon?`<input type="date" data-ns-thuong aria-label="Tới tuần có ngày" value="${a[0].ngay}" onclick="try{this.showPicker()}catch(e){}" onchange="if(this.value)${o.chon}(this.value)">`:'')+`</label>`+
+    `<button type="button" class="nsh-icon" aria-label="Tuần sau" onclick="${o.doi}(1)"${o.toi===false?' disabled':''}>${_LCX_IC.toi}</button></div>`+
+    (o.chon && tuan!==goc ? `<button type="button" class="nsq-nut lcx-nay" onclick="${o.chon}('')">${_lcxTenTuan(goc)}</button>` : '');
+}
+function _lcxTuTuan(v){ return _tuanISO(v ? new Date(v+'T12:00:00') : new Date()); }
+function _lcxPhut(bd, kt){
+  const m = s => { const p = String(s||'').split(':').map(Number); return p.length>1 && !isNaN(p[0]) ? p[0]*60+(p[1]||0) : null; };
+  const a = m(bd), b = m(kt); if(a==null||b==null) return 0;
+  return b>=a ? b-a : b-a+1440;
+}
+// Màu ca: cả ngày (từ 10 tiếng) đậm nhất · sáng nhạt · chiều vừa
+function _lcxBuoi(bd, ph){ return ph>=600 ? 'ca' : (parseInt(bd,10)||0) < 12 ? 'sang' : 'chieu'; }
+function _lcxKhungGio(bd, kt){ return String(bd||'').slice(0,5)+'–'+String(kt||'').slice(0,5); }
+// Ngày đang xem trên điện thoại: nhớ theo từng bảng + tuần; mặc định hôm nay
+const _lcxNho = {};
+function _lcxNgayMo(khoa, tuan){ const n=_lcxNho[khoa]; if(n && n.tuan===tuan) return n.i; const i=_ngayTuan(tuan).findIndex(x=>x.ngay===nsHomNayVN()); return i<0?0:i; }
+function _lcxDai(khoa, tuan){
+  const nay = nsHomNayVN(), mo = _lcxNgayMo(khoa, tuan);
+  return `<div class="lcx-dai">${_ngayTuan(tuan).map((x,i)=>`<button type="button" class="${i===mo?'on':''}${x.ngay===nay?' nay':''}" aria-pressed="${i===mo}" aria-label="${_LCX_THU[i]} ${_lcxDM(x)}" onclick="_lcxDoiNgay(this,'${khoa}','${tuan}',${i})"><span>${x.dow}</span><b>${x.ngayNum}</b></button>`).join('')}</div>`;
+}
+function _lcxDoiNgay(nut, khoa, tuan, i){
+  _lcxNho[khoa] = {tuan, i};
+  const k = nut.closest('.lcx'); k.dataset.d = i;
+  nut.parentElement.querySelectorAll('button').forEach((b,j)=>{ b.classList.toggle('on', j===i); b.setAttribute('aria-pressed', j===i); });
+}
+function _lcxDau(tuan, ten, phu, tong, tongPhu){
+  const nay = nsHomNayVN();
+  return `<div class="nsq-dau"><div class="ten">${ten}${phu?`<small>${phu}</small>`:''}</div>${_ngayTuan(tuan).map(x=>`<div class="o${x.ngay===nay?' nay':''}">${x.dow}<small>${_lcxDM(x)}</small></div>`).join('')}<div class="tg">${tong}<small>${tongPhu}</small></div></div>`;
+}
+function _lcxTong(ph, soNgay){ return `<div class="tg"><b>${ph?nsGioPhut(ph):'–'}</b><small>${ph&&soNgay?nsGioPhut(ph/soNgay):''}</small></div>`; }
+function _lcxSo(el, ds, chon, ham){
+  el = document.getElementById(el); if(!el) return;
+  el.innerHTML = ds.map(x=>{ const ruot=`<span>${x.ten}</span><b class="${x.mau||''}">${x.so}${x.phu?`<small>${x.phu}</small>`:''}</b>`;
+    return x.loc ? `<button type="button" class="${chon===x.loc?'on':''}" aria-pressed="${chon===x.loc}" onclick="${ham}('${x.loc}')">${ruot}</button>` : `<div>${ruot}</div>`; }).join('');
+}
+function _lcxKVGon(kv){ return String(kv||'').replace(/^Khu vực\s+/i,''); }
+// Thứ tự khu vực cố định: Hà Nội → Bắc Trung Bộ → Trung Tây Nguyên → Hồ Chí Minh → Đông Nam Bộ → Tây Nam Bộ → còn lại
+function _lcxSoKV(a, b){
+  const T = ['hà nội','bắc trung','trung tây nguyên','hồ chí minh','đông nam','tây nam'];
+  const v = k => { k = _lcxKVGon(k).toLowerCase(); if(!k || k.includes('chưa phân')) return 99; const i = T.findIndex(t=>k.includes(t)); return i<0?50:i; };
+  return v(a)-v(b) || String(a||'').localeCompare(String(b||''),'vi');
+}
+function _lcxDoChon(id, ds, chu, nay){   // ds = [[giá trị, chữ]]
+  const s = document.getElementById(id); if(!s) return '';
+  s.innerHTML = `<option value="">${chu}</option>`+ds.map(x=>`<option value="${escHtml(x[0])}">${escHtml(x[1])}</option>`).join('');
+  s.value = ds.some(x=>x[0]===nay) ? nay : '';
+  return s.value;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// PHÂN LỊCH CA (quản lý · cửa hàng chỉ xem nhân viên của mình)
+// ════════════════════════════════════════════════════════════════════════
+let lcqlTuan='', lcqlMode='kv';
+let _lcqlAllData=[], _lcqlNguoi={}, _lcqlCH={}, _lcqlWeekDays=[], _lcqlLoc='', _lcqlLuot=0, _lcqlLuc='', _lcqlHen=0, _lcqlMo=null;
+
+function doiTuanLCQL(delta){
+  const d=new Date(_thuHai(lcqlTuan)+'T12:00:00'); d.setDate(d.getDate()+delta*7);
+  lcqlTuan=_tuanISO(d); taiLichCaQL();
+}
+function chonTuanLCQL(v){ lcqlTuan=_lcxTuTuan(v); taiLichCaQL(); }
+function onLCQLSearch(){ clearTimeout(_lcqlHen); _lcqlHen=setTimeout(renderLCQL,140); }
+function _lcqlGT(id){ return (document.getElementById(id)||{}).value||''; }
+
+async function taiLichCaQL(){
+  if(typeof _chanXemNS==='function' && _chanXemNS()) return;   // [v18.29] ADMIN/QLNS + CH (xem, lọc theo cửa hàng)
+  if(!lcqlTuan) lcqlTuan=_tuanISO(new Date());
+  const luot=++_lcqlLuot, tuan=lcqlTuan;
+  _lcxTuan('lcql-tuan', tuan, {doi:'doiTuanLCQL', chon:'chonTuanLCQL'});
+  const _ds=document.getElementById('lcql-list');
+  if(_ds.querySelector('.lcx')) _ds.classList.add('gcx-dang-tai');   // giữ bảng cũ (mờ) tới khi có dữ liệu mới → không nháy
+  else _ds.innerHTML='<div class="nsh-trong">Đang tải...</div>';
+  _lcqlWeekDays=_ngayTuan(tuan).map(x=>x.ngay);
+  // CỬA HÀNG: lọc theo cửa hàng NGAY TRÊN SERVER (trần 1000 dòng/lần của Supabase)
+  const _isCH=(typeof _laCuaHang==='function' && _laCuaHang() && SESSION.cuaHangMa), _maCH=_isCH?SESSION.cuaHangMa:null;
+  document.getElementById('page-lichca-ql').classList.toggle('lcx-la-ch', !!_isCH);
+  if(_isCH) lcqlMode='ch';
+  const COT='ma_nv, ho_ten, ma_ch_mac_dinh, khu_vuc, trang_thai, role, chuc_danh_m';
+  const lay=q=>q.then(r=>{ if(r.error) throw r.error; return r.data||[]; });
+  try{
+    const nha=_isCH ? await lay(supa.from('nhan_vien').select(COT).eq('ma_ch_mac_dinh',_maCH)) : [];
+    const _or=_isCH ? `ma_ch.eq.${_maCH},ma_nv.in.(${nha.length?nha.map(x=>'"'+x.ma_nv+'"').join(','):'"__none__"'})` : null;
+    // tải THEO TỪNG NGÀY rồi gộp: mỗi ngày < 1000 dòng, không bị cắt ngầm
+    const theoNgay=(bang,cot)=>Promise.all(_lcqlWeekDays.map(ng=>{ let q=supa.from(bang).select('*').eq(cot,ng); if(_or) q=q.or(_or); return lay(q); })).then(a=>[].concat(...a));
+    const [lc,dn,nv,ch]=await Promise.all([
+      theoNgay('lich_ca','ngay'), theoNgay('don_nghi','ngay_nghi'),
+      lay(supa.from('nhan_vien').select(COT).order('trang_thai',{ascending:true})),   // ACTIVE đứng đầu → người đang làm không rơi khỏi trần 1000 dòng
+      lay(supa.from('cua_hang').select('ma_ch, ten_ch, khu_vuc'))
+    ]);
+    if(luot!==_lcqlLuot) return;   // đã bấm sang tuần khác
+    _lcqlGhep(lc,dn,nv.concat(nha),ch,_maCH);
+    const n=new Date(); _lcqlLuc=pad(n.getHours())+':'+pad(n.getMinutes());
+    const cu=_lcqlGT('lcql-kv');
+    _lcxDoChon('lcql-kv', [...new Set(Object.values(_lcqlCH).filter(c=>c.co).map(c=>c.kv))].sort(_lcxSoKV).map(k=>[k,k]), 'Tất cả khu vực', cu);
+    _lcqlDoCH(_lcqlGT('lcql-ch'));
+    renderLCQL();
+    if(_lcqlMo) _lcqlVeHop();
+  }catch(e){
+    if(luot!==_lcqlLuot) return;
+    console.warn('[Lịch ca QL]',e);
+    _ds.classList.remove('gcx-dang-tai'); document.getElementById('lcql-so').innerHTML='';
+    _ds.innerHTML=nsLoiHtml((e&&e.message)||'','taiLichCaQL()');
+  }
+}
+// Gộp lịch ca + đơn nghỉ + nhân viên → mỗi người 7 ô ngày
+function _lcqlGhep(lc,dn,nv,ch,maCH){
+  const CH={}, NV={}, idx={}; _lcqlWeekDays.forEach((n,i)=>idx[n]=i);
+  const ch1=(ma,ten,kv)=>CH[ma]||(CH[ma]={ma,ten:ten||ma,kv:kv||'(Chưa phân khu)'});
+  ch.forEach(c=>ch1(c.ma_ch,c.ten_ch,c.khu_vuc));
+  const nv1=(ma,ten)=>NV[ma]||(NV[ma]={ma,ten:ten||ma,nha:'',kv:'',o:[[],[],[],[],[],[],[]],co:false});
+  nv.forEach(x=>{ const p=nv1(x.ma_nv,x.ho_ten); p.nha=x.ma_ch_mac_dinh||''; p.kv=x.khu_vuc||'';
+    // người PHẢI đăng ký lịch: đang làm, vai nhân viên, không có chức danh phân quyền, có cửa hàng
+    p.phai=(!x.trang_thai||x.trang_thai==='ACTIVE') && !!CH[p.nha] && !(typeof _coPhanQuyen==='function' && _coPhanQuyen(x.role,x.chuc_danh_m)); });
+  const dnCho={}; dn.forEach(d=>{ if((d.trang_thai||'CHO_DUYET')==='CHO_DUYET') dnCho[d.ma_nv+'|'+d.ngay_nghi]=d; });
+  const daNghi=new Set(); _lcqlAllData=[];
+  const them=(p,i,x)=>{ x.maNV=p.ma; x.i=i; p.o[i].push(x); p.co=true; _lcqlAllData.push(x); };
+  lc.forEach(r=>{
+    const i=idx[r.ngay], tt=r.trang_thai||'DA_GUI'; if(i==null||tt==='DA_HUY') return;   // ca đã hủy không còn hiệu lực
+    const p=nv1(r.ma_nv,r.ten_nv_snapshot), nghi=(r.loai||r.ca_lam)==='Nghỉ phép', gc=String(r.ghi_chu_nv||''), doi=gc.includes('[XIN ĐỔI LỊCH]');
+    const m=r.ma_ch||p.nha||'—', c=ch1(m,r.ten_ch_snapshot,p.kv), bd=String(r.gio_bat_dau||'').slice(0,5), kt=String(r.gio_ket_thuc||'').slice(0,5);
+    const d=nghi?dnCho[r.ma_nv+'|'+r.ngay]:null; if(nghi) daNghi.add(r.ma_nv+'|'+r.ngay);
+    const pc=gc.indexOf(' | '); 
+    them(p,i,{ch:m,tenCH:c.ten,kv:c.kv,nghi,bd,kt,ph:nghi?0:_lcxPhut(bd,kt),tt,doi,ghiChu:(pc>=0?gc.slice(0,pc):gc).replace('[XIN ĐỔI LỊCH]','').trim(),
+      anh:(d&&d.anh_url)||(pc>=0?gc.slice(pc+3).trim():''),ql:r.ghi_chu_qlns||'', duyet: tt!=='CHO_DUYET'?null : d?['nghi',d.id] : doi?['lich',r.id] : null});
+  });
+  dn.forEach(d=>{
+    const i=idx[d.ngay_nghi], tt=d.trang_thai||'CHO_DUYET'; if(i==null||tt==='DA_HUY'||daNghi.has(d.ma_nv+'|'+d.ngay_nghi)) return;
+    const p=nv1(d.ma_nv,d.ten_nv_snapshot), m=d.ma_ch||p.nha||'—', c=ch1(m,'',p.kv);
+    them(p,i,{ch:m,tenCH:c.ten,kv:c.kv,nghi:true,bd:'',kt:'',ph:0,tt,ghiChu:d.ly_do||'',anh:d.anh_url||'',ql:d.ghi_chu_qlns||'',duyet:tt==='CHO_DUYET'?['nghi',d.id]:null});
+  });
+  Object.values(NV).forEach(p=>p.o.forEach(o=>{
+    o.sort((a,b)=>(a.bd||'').localeCompare(b.bd||''));
+    // tính giờ: ca đã gửi/đã duyệt; ngày chỉ có ca chờ duyệt thì tính tạm ca đó; ca đang xin đổi không cộng hai lần
+    const hl=o.filter(x=>!x.nghi&&/^(DA_GUI|DA_DUYET|CHO_DUYET_THAY_THE)$/.test(x.tt));
+    (hl.length?hl:o.filter(x=>!x.nghi&&x.tt==='CHO_DUYET')).forEach(x=>x.tinh=true);
+  }));
+  if(maCH){   // cửa hàng: người của mình (kể cả ngày đi hỗ trợ nơi khác) + người nơi khác tới làm
+    Object.keys(NV).forEach(k=>{ const p=NV[k]; if(p.nha!==maCH && !p.o.some(o=>o.some(x=>x.ch===maCH))) delete NV[k]; });
+    if(typeof _locPhanQuyenCH==='function'){ const con=new Set(_locPhanQuyenCH(Object.values(NV),p=>p.ma).map(p=>p.ma)); Object.keys(NV).forEach(k=>{ if(!con.has(k)) delete NV[k]; }); }
+  }
+  _lcqlNguoi={}; Object.values(NV).forEach(p=>{ if(p.co||p.phai) _lcqlNguoi[p.ma]=p; });
+  Object.values(_lcqlNguoi).forEach(p=>{ if(p.phai&&CH[p.nha]) CH[p.nha].co=true; p.o.forEach(o=>o.forEach(x=>{ if(CH[x.ch]) CH[x.ch].co=true; })); });
+  if(maCH) Object.values(CH).forEach(c=>{ c.co=c.ma===maCH; });
+  _lcqlAllData=_lcqlAllData.filter(x=>_lcqlNguoi[x.maNV]); _lcqlCH=CH;
+  Object.values(CH).forEach(c=>{ c.ds=[]; }); _lcqlAllData.forEach(x=>{ if(CH[x.ch]) CH[x.ch].ds.push(x); });
+}
+function _lcqlDoCH(nay){
+  const kv=_lcqlGT('lcql-kv');
+  return _lcxDoChon('lcql-ch', Object.values(_lcqlCH).filter(c=>c.co&&(!kv||c.kv===kv)).sort((a,b)=>_lcxSoKV(a.kv,b.kv)||a.ten.localeCompare(b.ten,'vi')).map(c=>[c.ma,c.ten]), 'Tất cả cửa hàng', nay);
+}
+function lcqlChonKV(){ _lcqlDoCH(_lcqlGT('lcql-ch')); renderLCQL(); }
+function lcqlChonCH(){ if(_lcqlGT('lcql-ch') && lcqlMode==='kv') lcqlMode='ch'; renderLCQL(); }
+function lcqlLoc(v){ _lcqlLoc=_lcqlLoc===v?'':v; if(_lcqlLoc && lcqlMode==='kv') lcqlMode='ch'; renderLCQL(); }
+function setLCQLMode(mode){
+  lcqlMode=mode;
+  if(mode==='kv'){ _lcqlLoc=''; const s=document.getElementById('lcql-ch'); if(s) s.value=''; }
+  renderLCQL();
+}
+// Viên ca trong ô. noi = hiện tên cửa hàng khi làm ở nơi khác
+function _lcqlVien(x, noi){
+  const cho=x.tt==='CHO_DUYET'?' cho':x.tt==='TU_CHOI'?' loi':x.tt==='CHO_DUYET_THAY_THE'?' thay':'';
+  if(x.nghi) return `<span class="lcx-v nghi${cho}">Nghỉ phép</span>`;
+  return `<span class="lcx-v ${_lcxBuoi(x.bd,x.ph)}${cho}${noi?' khac':''}">${x.bd?_lcxKhungGio(x.bd,x.kt):'Đi làm'}${noi?`<small title="${escHtml(x.tenCH)}">${escHtml(x.tenCH)}</small>`:''}</span>`;
+}
+function _lcqlO(o){ const con=o.filter(x=>x.tt!=='TU_CHOI'); return con.length?con:o; }   // yêu cầu bị từ chối chỉ hiện khi ngày đó không còn gì khác
+
+function renderLCQL(){
+  const list=document.getElementById('lcql-list'); if(!list) return;
+  list.classList.remove('gcx-dang-tai');
+  document.querySelectorAll('.lcql-mode-tab').forEach(b=>b.classList.toggle('active', b.id==='lcqlm-'+lcqlMode));
+  const chEl=document.getElementById('lcql-ch'); if(chEl) chEl.style.display=lcqlMode==='kv'?'none':'';
+  const kv=_lcqlGT('lcql-kv'), ch=lcqlMode==='kv'?'':_lcqlGT('lcql-ch'), q=_lcqlGT('lcql-search').trim().toLowerCase();
+  const CH=_lcqlCH, laCH=document.getElementById('page-lichca-ql').classList.contains('lcx-la-ch'), riengCH=laCH?SESSION.cuaHangMa:'';
+  const trongCH=m=>{ const c=CH[m]; return !!c && (!riengCH||m===riengCH) && (!kv||c.kv===kv) && (!ch||m===ch); };
+  const khopCH=m=>{ const c=CH[m]; return !!c && (c.ten.nsCo(q)||c.ma.nsCo(q)||c.kv.nsCo(q)); };
+  const khopNV=p=>p.ten.nsCo(q)||p.ma.nsCo(q);
+  const noiCua=p=>{ const s=new Set(p.phai||p.co?[p.nha]:[]); p.o.forEach(o=>o.forEach(x=>s.add(x.ch))); return [...s]; };
+  // 1) người trong phạm vi khu vực / cửa hàng / ô tìm
+  const ng=Object.values(_lcqlNguoi).filter(p=>{ const n=noiCua(p).filter(trongCH); return n.length && (!q||khopNV(p)||n.some(khopCH)); });
+  // 2) số liệu tuần
+  let ph=0, nghi=0, cho=0, chua=0, coLich=0; const ngayCo=new Set();
+  ng.forEach(p=>{ let lam=false; p.o.forEach((o,i)=>o.forEach(x=>{ if(!trongCH(x.ch)) return; if(x.tinh){ ph+=x.ph; lam=true; ngayCo.add(i); } if(x.nghi&&x.tt!=='TU_CHOI') nghi++; if(x.tt==='CHO_DUYET') cho++; })); if(lam) coLich++; if(!p.co) chua++; });
+  _lcxSo('lcql-so', [
+    {ten:'Nhân viên có lịch', so:coLich.toLocaleString('vi-VN'), phu:'/ '+ng.length.toLocaleString('vi-VN')},
+    {ten:'Tổng giờ', so:ph?nsGioPhut(ph):'–', phu:ngayCo.size?'TB/ngày '+nsGioPhut(ph/ngayCo.size):''},
+    {ten:'Nghỉ phép', so:nghi, phu:'lượt ngày', loc:'nghi'},
+    {ten:'Chờ duyệt', so:cho, phu:'yêu cầu', loc:'cho', mau:cho?'cho':''},
+    {ten:'Chưa đăng ký', so:chua, phu:'nhân viên', loc:'chua', mau:chua?'loi':''}
+  ], _lcqlLoc, 'lcqlLoc');
+  const qua=p=>!_lcqlLoc || (_lcqlLoc==='chua' ? !p.co : p.o.some(o=>o.some(x=>trongCH(x.ch)&&(_lcqlLoc==='nghi'?x.nghi&&x.tt!=='TU_CHOI':x.tt==='CHO_DUYET'))));
+  // 3) bảng
+  const gop=ds=>{ const r=[0,1,2,3,4,5,6].map(()=>({ng:new Set(),ph:0,nghi:0,cho:0})); ds.forEach(x=>{ const a=r[x.i]; if(x.tinh){ a.ng.add(x.maNV); a.ph+=x.ph; } if(x.nghi&&x.tt!=='TU_CHOI') a.nghi++; if(x.tt==='CHO_DUYET') a.cho++; }); return r; };
+  const tongHang=r=>_lcxTong(r.reduce((t,a)=>t+a.ph,0), r.filter(a=>a.ph).length);
+  const oDem=r=>r.map((a,i)=>`<div class="o d${i}">${a.ng.size?`${a.ng.size} người`:'–'}</div>`).join('');
+  let hang='', dsTong=[]; const hangMa=new Set();
+  const hangNV=(p,maCH)=>{
+    const trong=x=>maCH?x.ch===maCH:trongCH(x.ch); let t=0, n=0;
+    const o=p.o.map((o,i)=>{ const c=o.filter(x=>x.tinh&&trong(x)); if(c.length){ n++; c.forEach(x=>t+=x.ph); }
+      return `<button type="button" class="o d${i}" data-i="${i}">${_lcqlO(o).map(x=>_lcqlVien(x, !x.nghi&&x.ch!==(maCH||p.nha))).join('')||'<i>–</i>'}</button>`; }).join('');
+    const nha=CH[p.nha], phu=[escHtml(p.ma)]; if(!maCH&&nha) phu.push(escHtml(nha.ten)); else if(maCH&&p.nha!==maCH&&nha) phu.push('từ '+escHtml(nha.ten));
+    hangMa.add(p.ma);
+    return `<div class="nsq-dong" data-nv="${escHtml(p.ma)}"><button type="button" class="ten" data-i="-1">${_renderAvatar(p.ma,p.ten,32)}<span class="nsq-ten"><b>${escHtml(p.ten)}</b><span>${phu.join(' · ')}${p.co?'':' · <em>Chưa đăng ký</em>'}</span></span></button>${o}${_lcxTong(t,n)}</div>`;
+  };
+  const chDs=Object.values(CH).filter(c=>c.co&&trongCH(c.ma)).sort((a,b)=>_lcxSoKV(a.kv,b.kv)||a.ten.localeCompare(b.ten,'vi'));
+  const theoCH={}; ng.forEach(p=>noiCua(p).forEach(m=>{ (theoCH[m]=theoCH[m]||[]).push(p); }));
+  const xepNV=(a,b)=>(b.co-a.co)||a.ten.localeCompare(b.ten,'vi');
+  let dau='';
+  if(lcqlMode==='kv'){
+    dau=_lcxDau(lcqlTuan,'Cửa hàng','Số người · tổng giờ mỗi ngày','Tổng giờ','TB/ngày');
+    const nhom={}; chDs.forEach(c=>{ if(!theoCH[c.ma]||(q&&!khopCH(c.ma)&&!theoCH[c.ma].some(khopNV))) return; (nhom[c.kv]=nhom[c.kv]||[]).push(c); });
+    Object.keys(nhom).sort(_lcxSoKV).forEach(k=>{
+      const dsK=[]; const than=nhom[k].map(c=>{
+        const ds=c.ds, r=gop(ds), co=r.some(a=>a.ng.size); dsK.push(...ds); hangMa.add(c.ma);
+        const nha=theoCH[c.ma].filter(p=>p.nha===c.ma), ch1=nha.filter(p=>!p.co).length;
+        return `<div class="nsq-dong" data-ch="${escHtml(c.ma)}"><button type="button" class="ten" data-i="-1"><span class="nsq-ten"><b>${escHtml(c.ten)}</b><span>${escHtml(c.ma)} · ${nha.length} nhân viên${ch1?` <em>${ch1} chưa đăng ký</em>`:''}</span></span></button>${r.map((a,i)=>`<button type="button" class="o d${i}" data-i="${i}">${a.ng.size?`<span class="lcx-k${a.cho?' cho':''}"><b>${a.ng.size} người</b><small>${nsGioPhut(a.ph)}${a.nghi?` · ${a.nghi} nghỉ`:''}</small></span>`:co?'<span class="lcx-k loi"><b>Trống</b><small>chưa có người</small></span>':'<i>–</i>'}</button>`).join('')}${tongHang(r)}</div>`;
+      }).join('');
+      const rk=gop(dsK); dsTong.push(...dsK);
+      hang+=`<div class="nsq-nhom"><div class="ten">${escHtml(k)}<small>${nhom[k].length} cửa hàng</small></div>${oDem(rk)}${tongHang(rk)}</div>${than}`;
+    });
+  } else if(lcqlMode==='ch'){
+    dau=_lcxDau(lcqlTuan,'Nhân viên','','Tổng giờ','TB/ngày');
+    chDs.forEach(c=>{
+      const ds=(theoCH[c.ma]||[]).filter(p=>(!q||khopNV(p)||khopCH(c.ma))&&(!_lcqlLoc||(_lcqlLoc==='chua'?!p.co&&p.nha===c.ma:qua(p)&&p.o.some(o=>o.some(x=>x.ch===c.ma)))));
+      if(!ds.length) return;
+      const coNg=new Set(ds.map(p=>p.ma)), dl=c.ds.filter(x=>coNg.has(x.maNV)), r=gop(dl); dsTong.push(...dl);
+      hang+=(laCH||ch?'':`<div class="nsq-nhom"><div class="ten">${escHtml(c.ten)}<small>${escHtml(c.ma)}</small></div>${oDem(r)}${tongHang(r)}</div>`)+ds.sort(xepNV).map(p=>hangNV(p,c.ma)).join('');
+    });
+  } else {
+    dau=_lcxDau(lcqlTuan,'Nhân viên','','Tổng giờ','TB/ngày');
+    const ds=ng.filter(qua).sort(xepNV), coNg=new Set(ds.map(p=>p.ma)); dsTong=_lcqlAllData.filter(x=>coNg.has(x.maNV)&&trongCH(x.ch));
+    hang=ds.map(p=>hangNV(p,'')).join('');
+  }
+  if(!hang){ list.innerHTML=`<div class="nsh-ds"><div class="nsh-trong">${_LCX_IC.lich}<b>${_lcqlLoc||q?'Không có ai khớp bộ lọc':'Tuần này chưa có lịch ca'}</b>${_lcqlLoc||q?'Bỏ bớt ô lọc hoặc đổi từ khóa.':'Chưa nhân viên nào gửi lịch hoặc đơn nghỉ.'}</div></div>`; return; }
+  const rt=gop(dsTong), tt=rt.reduce((t,a)=>t+a.ph,0);
+  list.innerHTML=`<div class="lcx nsq-ds${lcqlMode==='kv'?' theo-ch':''}" data-d="${_lcxNgayMo('ql',lcqlTuan)}" onclick="_lcqlBam(event)">${_lcxDai('ql',lcqlTuan)}${dau}${hang}
+    <div class="lcx-tong"><div class="ten">Tổng theo ngày<small>${hangMa.size.toLocaleString('vi-VN')} ${lcqlMode==='kv'?'cửa hàng':'nhân viên'}</small></div>${rt.map((a,i)=>`<div class="o d${i}">${a.ng.size?`<b>${a.ng.size} người</b><small>${nsGioPhut(a.ph)}</small>`:'<b>–</b>'}</div>`).join('')}${_lcxTong(tt,rt.filter(a=>a.ph).length)}</div>
+    <div class="nsq-chan lcx-giai">${lcqlMode==='kv'?'':'<span><i class="sang"></i>Ca sáng</span><span><i class="chieu"></i>Ca chiều</span><span><i class="ca"></i>Cả ngày</span><span><i class="nghi"></i>Nghỉ phép</span>'}<span><i class="cho"></i>Có yêu cầu chờ duyệt</span><span class="luc">Cập nhật ${_lcqlLuc}</span></div></div>`;
+  try{ if(window._avatarLoadedAll) _patchAvatars(); }catch(e){}
+}
+function _lcqlBam(e){
+  const b=e.target.closest('[data-i]'), h=b&&b.closest('.nsq-dong'); if(!h) return;
+  const i=+b.dataset.i;
+  if(h.dataset.nv) return lcqlMoHop({nv:h.dataset.nv, i:i<0?-1:i});
+  if(i<0) return lcqlXemCH(h.dataset.ch);
+  lcqlMoHop({ch:h.dataset.ch, i});
+}
+function lcqlXemCH(ma){ lcqlDongHop(); const s=document.getElementById('lcql-ch'); if(s) s.value=ma; lcqlMode='ch'; renderLCQL(); window.scrollTo(0,0); }
+
+// ── Hộp nhỏ: một người cả tuần (duyệt / từ chối tại chỗ) hoặc một cửa hàng trong ngày ──
+function lcqlMoHop(o){ _lcqlMo=o; _lcqlVeHop(); }
+function lcqlDongHop(){ _lcqlMo=null; const h=document.getElementById('lcql-hop'); if(h) h.remove(); }
+function _lcqlNhan(tt){ const t={DA_DUYET:['dat','Đã duyệt'],TU_CHOI:['loi','Từ chối'],CHO_DUYET:['cho','Chờ duyệt'],CHO_DUYET_THAY_THE:['cho','Đang xin đổi'],DA_GUI:['mo','Đã gửi']}[tt]||['mo',tt||'—']; return `<span class="nsh-nhan-tt ${t[0]}">${escHtml(t[1])}</span>`; }
+function _lcqlVeHop(){
+  const o=_lcqlMo; if(!o) return;
+  const ngay=_ngayTuan(lcqlTuan), CH=_lcqlCH, duoc=typeof _canQuanLyNS==='function'&&_canQuanLyNS(); let ten='', phu='', than='', chan='';
+  if(o.nv){
+    const p=_lcqlNguoi[o.nv]; if(!p) return lcqlDongHop();
+    let t=0,n=0; p.o.forEach(c=>{ const s=c.filter(x=>x.tinh).reduce((a,x)=>a+x.ph,0); if(s){ t+=s; n++; } });
+    ten=escHtml(p.ten); phu=[p.ma,(CH[p.nha]||{}).ten].filter(Boolean).map(escHtml).join(' · ');
+    than=`<div class="lcx-hop-so"><div><span>Ngày làm</span><b>${n}</b></div><div><span>Tổng giờ</span><b>${t?nsGioPhut(t):'–'}</b></div><div><span>TB/ngày</span><b>${n?nsGioPhut(t/n):'–'}</b></div></div>`+
+      ngay.map((d,i)=>`<div class="lcx-hop-ngay${i===o.i?' on':''}"><div class="thu"><b>${d.dow}</b><span>${_lcxDM(d)}</span></div><div class="viec">${p.o[i].map(x=>`<div class="muc"><div class="dong">${_lcqlVien(x)}<span class="noi">${x.nghi?'':escHtml(x.tenCH)}</span>${_lcqlNhan(x.tt)}</div>${x.ghiChu?`<p>${x.doi?'Xin đổi: ':x.nghi?'Lý do: ':''}${escHtml(x.ghiChu)}</p>`:''}${x.ql?`<p>QLNS: ${escHtml(x.ql)}</p>`:''}${(x.anh||(x.duyet&&duoc))?`<div class="nsq-viec">${x.anh?`<button type="button" class="nsq-nut" data-anh="${escHtml(x.anh)}" onclick="nsMoAnh(this.dataset.anh)">Xem ảnh đơn</button>`:''}${x.duyet&&duoc?`<button type="button" class="nsq-nut do" onclick="lcqlDuyet(this,'${x.duyet[0]}','${escHtml(x.duyet[1])}','TU_CHOI')">Từ chối</button><button type="button" class="nsq-nut chinh" onclick="lcqlDuyet(this,'${x.duyet[0]}','${escHtml(x.duyet[1])}','DA_DUYET')">Duyệt</button>`:''}</div>`:''}</div>`).join('')||'<span class="chua">Chưa đăng ký</span>'}</div></div>`).join('');
+  } else {
+    const c=CH[o.ch], i=o.i, lam=[], nghi=[], khac=[], chua=[];
+    Object.values(_lcqlNguoi).forEach(p=>{ const a=p.o[i], tai=a.filter(x=>x.ch===o.ch&&!x.nghi&&x.tt!=='TU_CHOI'), ng=a.filter(x=>x.nghi&&x.tt!=='TU_CHOI');
+      if(tai.length) lam.push([p,tai]); if(p.nha!==o.ch) return;
+      if(ng.length) nghi.push([p,ng]); else if(!tai.length){ const k=a.filter(x=>x.tt!=='TU_CHOI'); if(k.length) khac.push([p,k]); else if(p.phai||p.co) chua.push([p,[]]); } });
+    lam.sort((a,b)=>(a[1][0].bd||'').localeCompare(b[1][0].bd||'')||a[0].ten.localeCompare(b[0].ten,'vi'));
+    const t=lam.reduce((s,x)=>s+x[1].reduce((u,y)=>u+(y.tinh?y.ph:0),0),0);
+    const dong=(x,noi)=>`<button type="button" class="lcx-hop-ng" onclick="lcqlMoHop({nv:'${escHtml(x[0].ma)}',i:${i}})">${_renderAvatar(x[0].ma,x[0].ten,32)}<span class="nsq-ten"><b>${escHtml(x[0].ten)}</b><span>${escHtml(x[0].ma)}</span></span><span class="vien">${x[1].map(y=>_lcqlVien(y,noi)).join('')}</span></button>`;
+    const khoi=(nhan,ds,noi)=>ds.length?`<div class="lcx-hop-muc">${nhan}<span>${ds.length}</span></div>${ds.map(x=>dong(x,noi)).join('')}`:'';
+    ten=escHtml(c?c.ten:o.ch); phu=`${_LCX_THU[i]}, ${_lcxDM(ngay[i])} · ${lam.length} người · Tổng giờ ${t?nsGioPhut(t):'0'}`;
+    than=khoi('Đi làm',lam)+khoi('Nghỉ phép',nghi)+khoi('Làm ở cửa hàng khác',khac,true)+khoi('Chưa đăng ký ngày này',chua)||'<div class="nsh-trong">Chưa có ai trong ngày này.</div>';
+    chan=`<div class="nsh-hop-chan"><button type="button" class="nsh-nut phu" onclick="lcqlXemCH('${escHtml(o.ch)}')">Xem cả tuần của cửa hàng</button></div>`;
+  }
+  let h=document.getElementById('lcql-hop');
+  if(!h){ h=document.createElement('div'); h.id='lcql-hop'; h.className='nsh-nen'; h.addEventListener('click',e=>{ if(e.target===h) lcqlDongHop(); }); document.body.appendChild(h); }
+  const cuon=(h.querySelector('.nsh-hop-than')||{}).scrollTop||0, moi=h.dataset.k!==JSON.stringify(o); h.dataset.k=JSON.stringify(o);
+  h.innerHTML=`<div class="nsh-hop lcx-hop" role="dialog" aria-modal="true" aria-label="${ten}"${h.firstChild?' style="animation:none"':''}><div class="nsh-hop-dau"><div><h3>${ten}</h3><div class="nsh-muc-phu">${phu}</div></div><button type="button" class="nsh-icon" aria-label="Đóng" onclick="lcqlDongHop()">${_LCX_IC.dong}</button></div><div class="nsh-hop-than">${than}</div>${chan}</div>`;
+  const tb=h.querySelector('.nsh-hop-than'); if(!moi) tb.scrollTop=cuon; else { const on=tb.querySelector('.on'); if(on) tb.scrollTop=Math.max(0,on.offsetTop-tb.offsetTop-90); }
+  try{ if(window._avatarLoadedAll) _patchAvatars(); }catch(e){}
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&_lcqlMo&&!document.querySelector('.dyc-hoi')) lcqlDongHop(); });
+// Duyệt tại chỗ — cùng hai hàm máy chủ với trang Duyệt yêu cầu
+async function lcqlDuyet(nut, loai, id, qd){
+  if(typeof _canQuanLyNS==='function' && !_canQuanLyNS()){ nsToast('Chỉ QLNS hoặc Admin mới được duyệt','warn'); return; }
+  let gc=''; if(qd==='TU_CHOI'){ gc=await dycHoiLyDo('Lý do từ chối yêu cầu này?'); if(!gc) return; }
+  const nhom=[...nut.parentElement.children]; nhom.forEach(b=>b.disabled=true);
+  try{
+    const {data:r,error}= loai==='nghi'
+      ? await supa.rpc('fn_duyet_don_nghi',{p_id:id,p_quyet_dinh:qd==='DA_DUYET'?'Đã duyệt':'Từ chối',p_ma_nguoi_duyet:SESSION.ma,p_ghi_chu:gc||null})
+      : await supa.rpc('fn_lich_ca_duyet_dong',{p_ma:SESSION.ma,p_id:id,p_trang_thai:qd,p_ghi_chu:gc||null});
+    if(error||!r||!r.success) throw new Error((r&&r.error)||(error&&error.message)||'Không cập nhật được');
+    nsToast(qd==='DA_DUYET'?'Đã duyệt':'Đã từ chối','ok');
+    if(typeof _silentUpdateAccBadges==='function') _silentUpdateAccBadges();
+    await taiLichCaQL();
+  }catch(e){ nhom.forEach(b=>b.disabled=false); nsToast('Chưa duyệt được: '+(e&&e.message||'mất kết nối'),'err'); }
+}
