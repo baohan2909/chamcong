@@ -174,6 +174,11 @@ let pqKhuVuc = new Set();
 let pqTenEdit = '';           // đổi tên hiển thị (khi giỏ đúng 1 chức danh)
 let pqGroupOpen = {};
 let pqSearch = '';
+let pqDangNap = false, pqLoiNap = false;   // đang đọc quyền hiện tại / đọc hỏng → khoá nút Áp quyền, kẻo ghi đè bằng bảng tích cũ
+// [v19.5] MA TRẬN: hàng = quyền (cột đầu ghim), cột = chức danh; tích thẳng trong bảng, lưu một lần
+let pqView = window.innerWidth >= 900 ? 'matran' : 'nhom';
+let pqMT = {};                // chức danh → Set quyền đang sửa (chưa lưu)
+let pqMTtim = '', pqMTnhom = '';
 
 // ─── helpers ───
 function pqEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
@@ -192,7 +197,8 @@ function pqAllCD(){ // tất cả chức danh (trong nhóm + tự do) — để 
 async function pqInit(){
   const wrap = document.getElementById('pq-root');
   if (!wrap) return;
-  wrap.innerHTML = '<div class="pq-loading">Đang tải cây phân quyền…</div>';
+  if (pqMTDoi().length){ pqRender(); return; }   // ma trận đang sửa dở → giữ nguyên, không nạp đè
+  if (!wrap.querySelector('.pq-dau')) wrap.innerHTML = '<div class="pq-loading">Đang tải…</div>';
   try {
     const { data, error } = await supa.rpc('fn_pq_tree');
     if (error) throw error;
@@ -203,11 +209,10 @@ async function pqInit(){
     pqGio = []; pqNVCache = {}; pqExpNhom = {}; pqExpCD = {};
     pqAddingNhom = false; pqRenameNhom = null; pqAddTvNhom = null;
     pqShowPanel = false; pqTick = new Set();
-    PQ_GROUPS.forEach(g => pqGroupOpen[g.id] = false);
+    PQ_GROUPS.forEach(g => pqGroupOpen[g.id] = window.innerWidth >= 900);   // máy tính: bày sẵn hết, khỏi bấm mở từng nhóm
     pqRender();
   } catch(e){
-    wrap.innerHTML = '<div class="pq-err">Không tải được cây phân quyền. '+(e.message||e)+'<br><br>'
-      + 'Kiểm tra đã chạy SQL Đợt 4 Phase 3 (<b>fn_pq_tree</b>) chưa.</div>';
+    wrap.innerHTML = adm2Loi(e, 'pqInit()');
   }
 }
 
@@ -217,16 +222,91 @@ async function pqInit(){
 function pqRender(){
   const wrap = document.getElementById('pq-root');
   if (!wrap) return;
+  const khung = wrap.querySelector('.pq-mt-khung'), x = khung ? [khung.scrollLeft, khung.scrollTop] : null;
+  const nut = (k, t) => `<button type="button" class="${pqView===k?'on':''}" onclick="pqSetView('${k}')">${t}</button>`;
   wrap.innerHTML =
-    `<div class="pq-head">
-       <div class="pq-head-title nsh-muc-ten">Phân quyền</div>
-       <div class="pq-head-sub nsh-muc-phu">Tạo nhóm, bỏ chức danh hoặc nhân sự vào nhóm. Tích chọn 1 hoặc nhiều mục rồi bấm “Phân quyền” để cấp quyền cùng lúc.</div>
-     </div>
-     <div class="pq-layout">
+    `<div class="nsq-cu pq-dau">
+       <div class="nsh-doan">${nut('matran','Theo chức danh')}${nut('nhom','Nhóm và cá nhân')}</div>
+       ${pqView==='matran' ? `<input type="search" class="nsh-o tim" id="pq-mt-tim" placeholder="Tìm quyền" aria-label="Tìm quyền" value="${pqEsc(pqMTtim)}" oninput="pqMTtim=this.value;pqVeMaTran()">
+       <select class="nsh-o" id="pq-mt-nhom" aria-label="Lọc chức danh" onchange="pqMTnhom=this.value;pqVeMaTran()">${[['','Mọi chức danh'],['@da','Đã phân quyền'],['@chua','Chưa phân quyền'],...pqTree.nhom.map(n=>['#'+n.ten,'Nhóm '+n.ten])].map(o=>`<option value="${pqEsc(o[0])}"${pqMTnhom===o[0]?' selected':''}>${pqEsc(o[1])}</option>`).join('')}</select>
+       <span class="nsq-dem day" id="pq-mt-dem"></span>` : '<span class="nsq-dem day">Tích chọn một hoặc nhiều mục rồi bấm Phân quyền</span>'}
+     </div>` + (pqView==='matran' ? '<div id="pq-mt"></div>' : `<div class="pq-layout">
        <div class="pq-tree">${pqRenderTree()}</div>
-       <div class="pq-panel-wrap">${pqShowPanel ? pqRenderPanel() : pqRenderEmpty()}</div>
-     </div>`;
+       <div class="pq-panel-wrap${pqDangNap?' qt-tai-lai':''}">${pqShowPanel ? pqRenderPanel() : pqRenderEmpty()}</div>
+     </div>`);
+  if (pqView==='matran'){ pqVeMaTran(); const k = wrap.querySelector('.pq-mt-khung'); if (k && x){ k.scrollLeft = x[0]; k.scrollTop = x[1]; } }
   pqUpdateFooter();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  MA TRẬN QUYỀN × CHỨC DANH
+// ═══════════════════════════════════════════════════════════════════════
+function pqSetView(k){ pqView = k; pqRender(); }
+function pqCotMT(){   // mọi chức danh, mỗi mã một cột: ADMIN trước, rồi theo nhóm
+  const co = {}, ra = [];
+  pqTree.nhom.forEach(n => (n.thanh_vien||[]).forEach(tv => { if (tv.loai==='chuc_danh' && !co[tv.ma]){ co[tv.ma]=1; ra.push(Object.assign({}, tv, { chuc_danh:tv.ma, nhom:n.ten })); } }));
+  pqTree.chuc_danh_tu_do.forEach(c => { if (!co[c.chuc_danh]){ co[c.chuc_danh]=1; ra.push(Object.assign({ nhom:'' }, c)); } });
+  return ra.sort((a,b) => (b.chuc_danh==='ADMIN') - (a.chuc_danh==='ADMIN'));
+}
+function pqDaPhan(c){ return c.chuc_danh==='ADMIN' || !!c.da_cau_hinh || (Array.isArray(c.quyen) && c.quyen.length>0); }
+function pqGocMT(c){ return new Set(c.chuc_danh==='ADMIN' ? PQ_ALL_IDS : (Array.isArray(c.quyen) && c.quyen.length ? pqBoQuyenCu(c.quyen) : pqDefaultFor(c.chuc_danh)).filter(id => PQ_MAP[id])); }   // chưa phân quyền → hiện bộ mặc định theo vai trò, đúng như bảng cũ
+function pqNayMT(c){ return pqMT[c.chuc_danh] || pqGocMT(c); }
+function pqKhacMT(c){ const g = pqGocMT(c), n = pqMT[c.chuc_danh]; if (!n) return 0; let k = 0; PQ_ALL_IDS.forEach(id => { if (g.has(id) !== n.has(id)) k++; }); return k; }
+function pqMTDoi(){ return pqCotMT().filter(c => pqKhacMT(c) > 0); }
+// bật/tắt 1 quyền, kéo theo quyền phụ thuộc (dùng chung cho ma trận và bảng cá nhân)
+function pqBatTat(tap, id, bat){
+  if (bat){ tap.add(id); (PQ_MAP[id].can || []).forEach(d => tap.add(d)); }
+  else { tap.delete(id); PQ_ALL_IDS.forEach(k => { const o = PQ_MAP[k]; if (o.can && o.can.includes(id)) tap.delete(k); }); }
+}
+function pqVeMaTran(){
+  const el = document.getElementById('pq-mt'); if (!el) return;
+  const kw = pqMTtim.trim(), cot = pqCotMT().filter(c => !pqMTnhom || (pqMTnhom==='@da' ? pqDaPhan(c) : pqMTnhom==='@chua' ? !pqDaPhan(c) : '#'+c.nhom===pqMTnhom));
+  const nhom = PQ_GROUPS.map(g => ({ g, q: g.quyen.filter(q => !kw || q.ten.nsCo(kw) || g.ten.nsCo(kw)) })).filter(x => x.q.length);
+  const dem = document.getElementById('pq-mt-dem'); if (dem) dem.innerHTML = `<b>${cot.length}</b> chức danh · <b>${nhom.reduce((s,x)=>s+x.q.length,0)}</b> quyền`;
+  if (!cot.length || !nhom.length){ el.innerHTML = adm2Trong(cot.length ? 'Không có quyền khớp' : 'Không có chức danh nào ở nhóm này', 'tim'); return; }
+  const nay = cot.map(pqNayMT), goc = cot.map(pqGocMT), PV = { all:'Toàn hệ thống', khuvuc:'Khu vực', cuahang:'Cửa hàng', canhan:'Cá nhân' };
+  const khung = el.querySelector('.pq-mt-khung'), x = khung ? [khung.scrollLeft, khung.scrollTop] : [0,0];
+  el.innerHTML = `<div class="pq-mt-khung" tabindex="0" aria-label="Ma trận phân quyền"><table class="pq-mt"><thead><tr><th class="goc">Quyền</th>${cot.map(c => `<th><button type="button" data-cot="${pqEsc(c.chuc_danh)}" title="${pqEsc((c.ten_hien_thi && c.ten_hien_thi!==c.chuc_danh ? c.ten_hien_thi+' · ' : '')+(c.chuc_danh==='ADMIN' ? 'luôn toàn quyền' : 'bấm để sửa tên và phạm vi'))}"><b>${pqEsc(c.chuc_danh)}</b><small>${c.so_nguoi||0} người</small></button></th>`).join('')}</tr></thead><tbody>
+    <tr class="pv"><th>Phạm vi dữ liệu</th>${cot.map(c => `<td>${PV[c.pham_vi || pqDefaultScope(c.chuc_danh)] || '–'}${pqDaPhan(c) ? '' : '<small>chưa phân</small>'}</td>`).join('')}</tr>
+    ${nhom.map(n => `<tr class="nh"><th>${n.g.ten}</th>${cot.map((c,i) => { const co = n.g.quyen.filter(q => nay[i].has(q.id)).length; return `<td><button type="button" data-nhom="${n.g.id}" data-cd="${pqEsc(c.chuc_danh)}"${c.chuc_danh==='ADMIN'?' disabled':''} title="Bật hoặc tắt cả nhóm">${co}/${n.g.quyen.length}</button></td>`; }).join('')}</tr>`
+      + n.q.map(q => `<tr><th>${q.ten}${q.gd ? '<em>nền</em>' : ''}</th>${cot.map((c,i) => { const on = nay[i].has(q.id), doi = on !== goc[i].has(q.id); return `<td><button type="button" role="checkbox" aria-checked="${on}" aria-label="${pqEsc(c.chuc_danh+': '+q.ten)}" class="o${on?' on':''}${doi?' doi':''}" data-q="${q.id}" data-cd="${pqEsc(c.chuc_danh)}"${c.chuc_danh==='ADMIN'?' disabled':''}>${on ? nsIc('chon') : ''}</button></td>`; }).join('')}</tr>`).join('')).join('')}
+  </tbody></table></div>`;
+  const k = el.firstChild; k.scrollLeft = x[0]; k.scrollTop = x[1];
+  k.onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.cot){ if (b.dataset.cot !== 'ADMIN') pqMoCot(b.dataset.cot); return; }
+    const c = pqCotMT().find(y => y.chuc_danh === b.dataset.cd); if (!c) return;
+    const t = pqMT[c.chuc_danh] = new Set(pqNayMT(c));
+    if (b.dataset.q) pqBatTat(t, b.dataset.q, !t.has(b.dataset.q));
+    else { const g = PQ_GROUPS.find(y => y.id === b.dataset.nhom), het = g.quyen.every(q => t.has(q.id)); g.quyen.forEach(q => pqBatTat(t, q.id, !het)); }
+    if (!pqKhacMT(c)) delete pqMT[c.chuc_danh];
+    pqVeMaTran();
+    const f = document.querySelector(`#pq-mt [data-cd="${CSS.escape(b.dataset.cd)}"]${b.dataset.q ? `[data-q="${b.dataset.q}"]` : `[data-nhom="${b.dataset.nhom}"]`}`); if (f) f.focus({ preventScroll:true });
+  };
+  pqUpdateFooter();
+}
+// bấm đầu cột: sang bảng chi tiết của chức danh đó (tên hiển thị, phạm vi, khu vực)
+async function pqMoCot(ma){
+  if (pqMTDoi().length && !(await appConfirm('Các ô vừa tích trong bảng chưa lưu sẽ bị bỏ.', { title:'Sang chi tiết '+ma+'?', okLabel:'Bỏ và sang' }))) return;
+  pqMT = {}; const c = pqCotMT().find(y => y.chuc_danh === ma) || {};
+  pqView = 'nhom'; pqGio = [{ loai:'chuc_danh', ma, ten: c.ten_hien_thi || ma }]; if (c.nhom) pqExpNhom[c.nhom] = true;
+  await pqMoPanelQuyen();
+}
+async function pqMTLuu(){
+  const ds = pqMTDoi(), btn = document.getElementById('pq-footer-save'); if (!ds.length) return;
+  if (!(await appConfirm(ds.map(c => c.chuc_danh + ': ' + pqKhacMT(c) + ' quyền, ' + (c.so_nguoi||0) + ' người').join('\n'), { title:'Lưu quyền cho ' + ds.length + ' chức danh?', okLabel:'Lưu' }))) return;
+  btn.disabled = true; btn.textContent = 'Đang lưu…';
+  let ok = 0, loi = '';
+  for (const c of ds){
+    try {
+      const pv = c.pham_vi || pqDefaultScope(c.chuc_danh);
+      const { data, error } = await supa.rpc('fn_pq_ap_nhieu', { p_admin: pqAdminMa(), p_targets: [{ loai:'chuc_danh', ma:c.chuc_danh, ten:c.ten_hien_thi || c.chuc_danh }], p_quyen: Array.from(pqNayMT(c)), p_pham_vi: pv, p_khu_vuc: pv==='khuvuc' && Array.isArray(c.khu_vuc_phu_trach) ? c.khu_vuc_phu_trach : [] });
+      if (error || (data && data.success === false)) throw new Error((data&&data.error)||(error||{}).message);
+      delete pqMT[c.chuc_danh]; ok++;
+    } catch(e){ loi = c.chuc_danh + ': ' + e.message; }
+  }
+  nsToast(loi ? 'Lưu được '+ok+'/'+ds.length+' · '+loi : 'Đã lưu quyền '+ok+' chức danh', loi ? 'warn' : 'ok');
+  if (loi) pqRender(); else await pqInit();
 }
 
 function pqRenderTree(){
@@ -255,7 +335,7 @@ function pqRenderTree(){
   if (pqGio.length){
     html += `<div class="pq-gio-bar">
         <span class="pq-gio-count">${pqGio.length} mục đã chọn</span>
-        <button class="pq-gio-go" onclick="pqMoPanelQuyen()">Phân quyền →</button>
+        <button class="pq-gio-go" onclick="pqMoPanelQuyen()">Phân quyền</button>
         <button class="pq-gio-clear" onclick="pqXoaGio()">Bỏ chọn</button>
       </div>`;
   }
@@ -418,7 +498,7 @@ function pqRenderNV(nv){
 function pqRenderEmpty(){
   return `<div class="pq-pick">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-    <div><b>Tích chọn</b> các mục cần cấp quyền — có thể chọn nhiều chức danh, nhiều nhân viên cùng lúc — rồi bấm <b>“Phân quyền →”</b>.<br><br>Bấm <b>+ Tạo nhóm</b> để gom các mã phân quyền hoặc nhân sự lại cho dễ quản lý.</div>
+    <div><b>Chọn chức danh hoặc nhân viên ở danh sách</b><br>Tích một hay nhiều mục rồi bấm Phân quyền để cấp cùng lúc.</div>
   </div>`;
 }
 
@@ -524,8 +604,8 @@ function pqToggleGio(loai, ma, ten){
   else pqGio.push({ loai, ma, ten });
   // Nếu panel đang mở mà giỏ rỗng → đóng
   if (!pqGio.length) pqShowPanel = false;
-  // Nếu panel đang mở → cập nhật tick theo giỏ
-  if (pqShowPanel) pqNapTickTheoGio();
+  // Nếu panel đang mở → đọc quyền của mục mới rồi vẽ lại (trước đây không vẽ lại: màn hiện quyền cũ, bấm lưu ra quyền khác)
+  if (pqShowPanel) pqNapTickTheoGio().then(pqRender);
   pqRender();
 }
 function pqBoMuc(loai, ma){ pqToggleGio(loai, ma); }
@@ -539,7 +619,12 @@ async function pqMoPanelQuyen(){
 }
 
 // Nạp quyền sẵn vào bảng tick theo giỏ
+let _pqLuot = 0;
 async function pqNapTickTheoGio(){
+  const luot = ++_pqLuot; pqDangNap = true; pqLoiNap = false;
+  try { await _pqNapTick(luot); } finally { if (luot === _pqLuot) pqDangNap = false; }
+}
+async function _pqNapTick(luot){
   pqTenEdit = '';
   if (pqGio.length === 1){
     const g = pqGio[0];
@@ -552,12 +637,13 @@ async function pqNapTickTheoGio(){
     } else { // ca_nhan
       try {
         const { data, error } = await supa.rpc('fn_get_quyen_user', { p_ma: g.ma });
+        if (luot !== _pqLuot) return;   // đã chọn mục khác
         if (!error && data && data.success !== false){
           pqTick = new Set(Array.isArray(data.quyen) ? pqBoQuyenCu(data.quyen) : []);
           pqScope = data.pham_vi || 'canhan';
           pqKhuVuc = new Set(Array.isArray(data.khu_vuc_phu_trach) ? data.khu_vuc_phu_trach : []);
-        } else { pqTick = new Set(); pqScope='canhan'; pqKhuVuc=new Set(); }
-      } catch(e){ pqTick = new Set(); pqScope='canhan'; pqKhuVuc=new Set(); }
+        } else throw new Error((error||{}).message || 'không có dữ liệu');
+      } catch(e){ pqTick = new Set(); pqScope='canhan'; pqKhuVuc=new Set(); pqLoiNap = true; nsToast('Không đọc được quyền hiện tại của '+(g.ten||g.ma)+': '+e.message, 'err'); }
     }
   } else {
     // Nhiều mục → bắt đầu rỗng (anh set mới, áp đè)
@@ -683,13 +769,7 @@ async function pqGoTV(nhom, loai, ma){
 function pqSetScope(id){ pqScope = id; pqRender(); }
 function pqOnTenInput(v){ pqTenEdit = v; }
 function pqToggleKhuVuc(kv){ if(pqKhuVuc.has(kv)) pqKhuVuc.delete(kv); else pqKhuVuc.add(kv); pqRender(); }
-function pqToggleQuyen(id){
-  if (pqTick.has(id)){
-    pqTick.delete(id);
-    PQ_ALL_IDS.forEach(other => { const o = PQ_MAP[other]; if (o.can && o.can.includes(id) && pqTick.has(other)) pqTick.delete(other); });
-  } else { pqTick.add(id); const q = PQ_MAP[id]; if (q.can) q.can.forEach(dep => pqTick.add(dep)); }
-  pqRender();
-}
+function pqToggleQuyen(id){ pqBatTat(pqTick, id, !pqTick.has(id)); pqRender(); }
 function pqToggleNhomQuyen(gid){
   const g = PQ_GROUPS.find(x => x.id === gid); if (!g) return;
   const all = g.quyen.every(q => pqTick.has(q.id));
@@ -715,17 +795,23 @@ function pqOnSearch(v){
 function pqUpdateFooter(){
   const f = document.getElementById('pq-footer');
   if (!f) return;
+  if (pqView === 'matran'){
+    const ds = pqMTDoi(); f.style.display = ds.length ? 'flex' : 'none'; if (!ds.length) return;
+    document.getElementById('pq-footer-info').innerHTML = `<b>${ds.reduce((s,c)=>s+pqKhacMT(c),0)}</b> ô đổi ở <b>${ds.length}</b> chức danh`;
+    const r = document.getElementById('pq-footer-reset'), b = document.getElementById('pq-footer-save');
+    r.style.display = ''; r.textContent = 'Bỏ thay đổi'; b.disabled = false; b.textContent = 'Lưu thay đổi'; return;
+  }
   if (!pqShowPanel || !pqGio.length){ f.style.display = 'none'; return; }
   f.style.display = 'flex';
   const scopeTen = (PQ_SCOPES.find(s => s.id === pqScope) || {}).ten || '';
   const info = document.getElementById('pq-footer-info');
   if (info) info.innerHTML = `<b>${pqTick.size}</b> quyền · ${scopeTen} · áp cho <b>${pqGio.length}</b> mục`;
   const btn = document.getElementById('pq-footer-save');
-  if (btn){ btn.disabled = false; btn.textContent = 'Áp quyền'; }
+  if (btn){ btn.disabled = pqDangNap || pqLoiNap; btn.textContent = pqDangNap ? 'Đang đọc quyền…' : 'Áp quyền'; }
   const resetBtn = document.getElementById('pq-footer-reset');
   if (resetBtn){
     const donCN = pqGio.length===1 && pqGio[0].loai==='ca_nhan';
-    resetBtn.style.display = donCN ? '' : 'none';
+    resetBtn.style.display = donCN ? '' : 'none'; resetBtn.textContent = 'Về theo chức danh';
   }
 }
 
@@ -733,6 +819,7 @@ function pqUpdateFooter(){
 //  LƯU — áp quyền cho cả giỏ
 // ═══════════════════════════════════════════════════════════════════════
 async function pqSave(){
+  if (pqView === 'matran') return pqMTLuu();
   if (!pqShowPanel || !pqGio.length) return;
   const btn = document.getElementById('pq-footer-save');
   const quyenArr = Array.from(pqTick);
@@ -759,6 +846,7 @@ async function pqSave(){
 
 // Gỡ quyền riêng cá nhân (chỉ khi giỏ 1 cá nhân)
 async function pqResetCaNhan(){
+  if (pqView === 'matran'){ pqMT = {}; pqVeMaTran(); return; }
   if (pqGio.length!==1 || pqGio[0].loai!=='ca_nhan') return;
   const g = pqGio[0];
   if (!(await appConfirm('Người này về theo quyền chức danh.', { title:'Gỡ quyền riêng của '+(g.ten||g.ma)+'?', okLabel:'Gỡ quyền riêng', danger:true }))) return;
@@ -770,7 +858,7 @@ async function pqResetCaNhan(){
 }
 
 // ─── Expose ───
-window.pqInit = pqInit;
+window.pqInit = pqInit; window.pqSetView = pqSetView; window.pqVeMaTran = pqVeMaTran;
 window.pqOnTreeSearch = pqOnTreeSearch;
 window.pqToggleExpNhom = pqToggleExpNhom; window.pqToggleExpCD = pqToggleExpCD;
 window.pqToggleGio = pqToggleGio; window.pqBoMuc = pqBoMuc; window.pqXoaGio = pqXoaGio; window.pqMoPanelQuyen = pqMoPanelQuyen;

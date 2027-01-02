@@ -2530,6 +2530,7 @@ function renderTaiKhoan(){
   const elVt=document.getElementById('acc-vaitro');
   elVt.textContent=vt==='ADMIN'?'Admin':vt==='QLNS'?'Quản lý nhân sự':vt.indexOf('QLBH')===0?'Quản lý bán hàng':vt==='CUA_HANG'?'Cửa hàng':vt==='CTV'?'Cộng tác viên':'Nhân viên';
   elVt.style.display='';
+  { const b=document.getElementById('tk-ban'); if(b) b.textContent=String(window.APP_SETTINGS_DEFAULTS['sys.cache_version']||''); }   // đúng bản đang chạy, không gõ cứng
   _tkLocLoiVao();
 
   // [v16.95] Thẻ tải ứng dụng
