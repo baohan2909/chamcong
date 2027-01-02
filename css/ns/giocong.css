@@ -97,7 +97,6 @@
 :is(#lcql-search-wrap,.gcql-filter)::before,:is(#lcql-search-wrap,.gcql-filter)::after,:is(#lcql-search-wrap,.gcql-filter) > svg{display:none!important}
 
 /* ───── 4. LỊCH CA CỦA TÔI ───── */
-#lc-meta-txt{font-size:12.5px!important;line-height:18px!important;color:var(--chu-3)!important;text-align:center!important}
 
 /* ô nhập một ca */
 .gcx-ca{margin:0 0 14px!important;padding:0 0 14px!important;border:0!important;border-bottom:1px solid var(--vien)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}

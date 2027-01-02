@@ -15,7 +15,7 @@
 .lcx-tuan-o input{position:absolute!important;inset:-8px 0!important;width:100%!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;cursor:pointer!important}
 .nsq-nut.lcx-nay{height:44px!important;padding:0 14px!important;border-radius:var(--bo-o)!important}
 .lcx-cu > :is(#lcql-kv,#lcql-ch,#lhdql-kv){flex:1 1 140px!important;min-width:0!important}.lcx-cu > .nsh-o.tim{flex:1 1 164px!important;min-width:0!important}
-.lcx-han{display:flex!important;flex:1 1 auto!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 10px!important;min-width:0!important}
+.lcx-han{display:flex!important;flex:1 1 auto!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 10px!important;min-width:0!important}.lcx-han .nsh-muc-phu{font-size:12.5px!important;line-height:18px!important}
 /* số liệu tuần: một dải thấp */
 .lcx-so{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .lcx-so > *{grid-column:span 2!important;padding:9px 12px!important}.lcx-so > :nth-child(-n+2){grid-column:span 3!important}
@@ -165,7 +165,7 @@
 #page-lichca .gcx-ca:has(+ .lc-ca-nut){border-bottom:0!important;padding-bottom:0!important}
 #page-lichca .lcx-doi{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:10px 16px!important;margin:0 0 var(--cach)!important;padding:12px 14px!important;border:1px solid var(--n-200)!important;border-radius:var(--bo-the)!important;background:var(--n-50)!important}
 #page-lichca .lcx-doi[style*="none"]{display:none!important}
-.lcx-doi-chu{flex:1 1 260px!important;min-width:0!important}.lcx-doi-chu b{display:block!important;font-size:14px!important;line-height:20px!important;font-weight:700!important;color:var(--chu)!important}.lcx-doi-chu span{display:block!important;font-size:12.5px!important;line-height:18px!important;color:var(--chu-2)!important}.lcx-doi-chu .lcx-doi-cho{margin-top:3px!important;font-weight:600!important;color:var(--cho)!important}.lcx-doi-chu span[style*="none"]{display:none!important}
+.lcx-doi-chu{flex:1 1 260px!important;min-width:0!important}.lcx-doi-chu b{display:block!important;font-size:14px!important;line-height:20px!important;font-weight:700!important;color:var(--chu)!important}.lcx-doi-chu span{display:block!important;font-size:12.5px!important;line-height:18px!important;color:var(--chu-2)!important}.lcx-doi-chu .lcx-doi-cho{margin-top:3px!important;padding:0!important;background:none!important;font-weight:600!important;color:var(--cho)!important}.lcx-doi-chu span[style*="none"]{display:none!important}
 .lcx-doi-nut{display:flex!important;gap:8px!important}
 #page-lichca .lc-footer{max-width:none!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 16px!important;position:static!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 #page-lichca .lc-btn-send{margin:0!important}#page-lichca .lc-footer.an{display:none!important}
@@ -215,6 +215,7 @@
 .lhd-ngay .gio{text-align:right!important}.lhd-ngay em{font-style:normal!important;font-size:14px!important;font-weight:700!important;font-variant-numeric:tabular-nums!important}
 .lhd-ngay.dau{padding:9px 14px!important;background:var(--n-50)!important;font-size:12.5px!important;line-height:17px!important;font-weight:600!important;color:var(--chu-2)!important}.lhd-ngay.dau > *{font-size:12.5px!important;line-height:17px!important;font-weight:600!important;color:var(--chu-2)!important}.lhd-ngay.dau > :last-child{text-align:right!important;white-space:nowrap!important}
 .lhd-gui{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 16px!important}.lhd-gui > span{flex:1 1 260px!important}.lhd-gui > .nsh-nut{flex:1 1 100%!important}
+@media (max-width:374px){.lhd-ngay{gap:6px!important}.lhd-ngay .nsh-o,.lhd-nhanh > .nsh-o{padding:0 6px!important}.lhd-nhanh{gap:6px!important;padding:12px 10px!important}.lhd-nhanh > .nsh-nut{padding:0 10px!important}}
 @media (min-width:900px){
   .lhd-nhanh{display:flex!important;flex:0 0 auto!important;margin-left:auto!important;padding:0!important;border:0!important;background:none!important}.lhd-nhanh > .nsh-o{width:124px!important}.lhd-nhanh > .nsh-nut{min-height:38px!important}
   .lhd-bang{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}.lhd-ngay.dau{display:none!important}

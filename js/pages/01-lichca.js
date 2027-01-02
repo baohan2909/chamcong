@@ -683,7 +683,7 @@ function _updateLCSendBtn(conHan){
   const duoc=n>0&&(han||toanNghi);
   btn.disabled=!duoc;
   btn.textContent=!n ? (Object.keys(lcEdit).length?'Chưa có thay đổi để gửi':'Chọn ít nhất 1 ngày để gửi') : !duoc ? 'Đã qua hạn gửi lịch đi làm' : toanNghi ? `Gửi ${n} đơn nghỉ phép` : `Gửi lịch ${n} ngày`;
-  if(txt) txt.textContent=n?`Đã sửa ${n} ngày, chưa gửi`:'';
+  if(txt) txt.textContent=n?`${n} ngày chưa gửi`:'';
   const c=btn.closest('.lc-footer'); if(c) { c.classList.toggle('an',!n&&(!han||Object.keys(lcEdit).length>0)); c.classList.toggle('co',n>0); }   // đã gửi hết thì ẩn nút; có sửa thì thanh gửi dính đáy màn
 }
 

@@ -214,9 +214,9 @@ function renderLichHDQL(){
   const I=[0,1,2,3,4,5,6];
   bang.innerHTML=`<div class="lcx nsq-ds hd" data-d="${_lcxNgayMo('hd',lhdqlTuan)}" onclick="_lhdqlBam(event)">${_lcxDai('hd',lhdqlTuan)}${_lcxDau(lhdqlTuan,'Cửa hàng','','Tổng giờ','TB/ngày')}${
     Object.keys(nhom).sort(_lcxSoKV).map(k=>{ const ds=nhom[k].sort((a,b)=>String(a.ten_ch||a.ma_ch).localeCompare(String(b.ten_ch||b.ma_ch),'vi')), g=ds.filter(r=>r.submitted_at).length;
-      return `<div class="nsq-nhom"><div class="ten">${escHtml(k)}<small>${g}/${ds.length} đã gửi</small></div>${I.map(i=>`<div class="o d${i}">${dem(ds,i)} mở cửa</div>`).join('')}${tongO(ds)}</div>`+ds.map(r=>{ const t=r.submitted_at?_lhdTong(r.lich,ngay):{ph:0,n:0};
+      return `<div class="nsq-nhom"><div class="ten">${escHtml(k)}<small>${g}/${ds.length} đã gửi</small></div>${I.map(i=>`<div class="o d${i}">${(x=>x?x+' mở cửa':'–')(dem(ds,i))}</div>`).join('')}${tongO(ds)}</div>`+ds.map(r=>{ const t=r.submitted_at?_lhdTong(r.lich,ngay):{ph:0,n:0};
         return `<div class="nsq-dong${r.submitted_at?'':' chua'}" data-ch="${escHtml(r.ma_ch)}"><button type="button" class="ten"><span class="nsq-ten"><b>${escHtml(r.ten_ch||r.ma_ch)}</b><span>${escHtml(r.ma_ch)}${r.submitted_at?'':' · <em>Chưa gửi</em>'}</span></span></button>${I.map(i=>`<div class="o d${i}">${r.submitted_at?_lhdVien(_lhdNgay(r.lich,i,ngay[i])):'<i>–</i>'}</div>`).join('')}${_lcxTong(t.ph,t.n)}</div>`; }).join(''); }).join('')}
-    <div class="lcx-tong"><div class="ten">Mở cửa theo ngày<small>${rows.length} cửa hàng</small></div>${I.map(i=>`<div class="o d${i}"><b>${dem(rows,i)}</b><small>cửa hàng</small></div>`).join('')}${tongO(rows)}</div></div>`;
+    <div class="lcx-tong"><div class="ten">Mở cửa theo ngày<small>${rows.length} cửa hàng</small></div>${I.map(i=>`<div class="o d${i}">${(x=>x?`<b>${x}</b><small>cửa hàng</small>`:'<b>–</b>')(dem(rows,i))}</div>`).join('')}${tongO(rows)}</div></div>`;
 }
 // Bấm một cửa hàng → hộp nhỏ giờ mở cửa cả tuần
 function _lhdqlBam(e){
