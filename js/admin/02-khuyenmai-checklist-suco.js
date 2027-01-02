@@ -195,128 +195,45 @@ function ctRecalc(){
 }
 
 function _ctRenderResult(r, validCount, totalRows){
-  const box = document.getElementById('ct-result');
-  // [v10.85] Reset card TB ở trên — chỉ hiện khi n=2 (xử lý dưới)
-  const _tbCardEl = document.getElementById('ct-tb-card');
-  if (_tbCardEl && r.n !== 2) _tbCardEl.style.display = 'none';
-  if (validCount === 0) {
-    box.innerHTML = `<div class="nsh-the nsh-trong">Nhập giá ít nhất 1 sản phẩm để xem gợi ý chương trình.</div>`;
-    return;
-  }
-  const best = r.best;
-  if (!best.applicable) {
-    box.innerHTML = `<div class="nsh-the nsh-trong">${escHtml(best.ten)}. Khách thanh toán nguyên giá <b>${_ctFmtVN(r.total)} ₫</b>.</div>`;
-    return;
-  }
-
-  // Build nhóm + lẻ
-  let arrangeHtml = '';
-  let rankGlobal = 1;
-  (best.groups||[]).forEach((g, gi) => {
-    const muaItems = g.mua.map((mIdx) => {
-      const p = _ctFmtVN(g.pNhan === undefined ? 0 : 0); // placeholder
-      return `<div class="nsb-xep">
-        <i>${rankGlobal++}</i>
-        <span class="nsh-nhan-tt mo">SP mua ${g.mua.indexOf(mIdx)+1}</span>
-        <div>${_ctFmtVN(_ctPriceAt(r, mIdx))} ₫</div>
-      </div>`;
-    }).join('');
-    const isBu = g.bu > 0.5;
-    const nhanPrice = _ctFmtVN(g.pNhan);
-    const nhanHtml = isBu
-      ? `<s>${nhanPrice}</s> KH bù <b>${_ctFmtVN(g.bu)} ₫</b>`
-      : `<s>${nhanPrice}</s> <b>Tặng</b>`;
-    const giftLine = `<div class="nsb-xep">
-      <i>${rankGlobal++}</i>
-      <span class="nsh-nhan-tt dat">SP nhận</span>
-      <div>${nhanHtml}</div>
-    </div>`;
-    const hint = `TB(2 SP mua) = <b>${_ctFmtVN(g.tb)} ₫</b>` + (isBu
-      ? ` · KH chọn SP <b>${nhanPrice} ₫</b> nên bù thêm <b>${_ctFmtVN(g.bu)} ₫</b>`
-      : ` · SP nhận ${nhanPrice} ₫ ≤ TB → tặng nguyên`);
-    arrangeHtml += `<div class="nsb-nhom">
-      <div class="nsb-nhom-dau">
-        <b>Nhóm ${gi+1}: Mua 2 Tặng 1</b>
-        <span>-${_ctFmtVN(g.savingGroup)} ₫</span>
-      </div>
-      ${muaItems}${giftLine}
-      <div class="nsb-nhom-chu">${hint}</div>
-    </div>`;
-  });
-
-  if (best.singles && best.singles.length) {
-    const sumSav = best.singles.reduce((s,x)=>s+x.saving, 0);
-    const isFullPrice = best.singles.every(s => s.rate === 0); // case n=1 không có KM
-    const titleLine = best.key === 'A' ? 'Giảm 20% tất cả' : (isFullPrice ? 'Sản phẩm chưa áp khuyến mãi' : 'Sản phẩm còn lại — Giảm 20%');
-    const headSavingHtml = sumSav > 0 ? `<span>-${_ctFmtVN(sumSav)} ₫</span>` : '';
-    const lines = best.singles.map(s => {
-      if (s.rate === 0) {
-        return `<div class="nsb-xep">
-          <i>${rankGlobal++}</i>
-          <span class="nsh-nhan-tt mo">Nguyên giá</span>
-          <div>${_ctFmtVN(s.p)} ₫</div>
-        </div>`;
-      }
-      const pct = (s.rate*100).toFixed(0);
-      return `<div class="nsb-xep">
-        <i>${rankGlobal++}</i>
-        <span class="nsh-nhan-tt">-${pct}%</span>
-        <div><s>${_ctFmtVN(s.p)}</s> ${_ctFmtVN(s.paid)} ₫</div>
-      </div>`;
-    }).join('');
-    arrangeHtml += `<div class="nsb-nhom">
-      <div class="nsb-nhom-dau">
-        <b>${titleLine}</b>
-        ${headSavingHtml}
-      </div>
-      ${lines}
-    </div>`;
-  }
-
-  // Compare
-  const aSav = r.optA && r.optA.applicable ? _ctFmtVN(r.optA.saving) : null;
-  const bSav = r.optB && r.optB.applicable ? _ctFmtVN(r.optB.saving) : null;
-  const aIsBest = best.key === 'A';
-  const bIsBest = best.key === 'B';
-  const compareHtml = (r.n >= 2) ? `
-    <div class="nsh-the nsb-ss">
-      <div class="nsh-muc-ten">So sánh các phương án</div>
-      <div class="nsb-ss-o ${aIsBest?'on':''}">
-        <div>Giảm 20% tổng bill</div>
-        ${r.optA.applicable ? `<b>-${aSav} ₫</b>` : `<small>Không áp dụng</small>`}
-      </div>
-      <div class="nsb-ss-o ${bIsBest?'on':''}">
-        <div>Ghép nhóm Mua 2 Tặng 1 tối ưu</div>
-        ${r.optB && r.optB.applicable ? `<b>-${bSav} ₫</b>` : `<small>${r.n<3?'Cần ≥ 3 SP':'Không lợi hơn'}</small>`}
-      </div>
-    </div>` : '';
-
-  // [v10.85] Cập nhật card giá trung bình ở trên (chỉ hiện khi n=2)
-  const tbCard = document.getElementById('ct-tb-card');
+  const box = document.getElementById('ct-result'), tbCard = document.getElementById('ct-tb-card'), best = r.best, tien = n => _ctFmtVN(n) + ' ₫';
+  // [v10.85] Giá trung bình 2 sản phẩm: chỉ hiện khi nhập đúng 2 giá
   if (tbCard) {
-    if (r.n === 2) {
-      const pp = ctRows.filter(v => v > 0);
-      const tb = (pp[0] + pp[1]) / 2;
-      document.getElementById('ct-tb-val').innerHTML = `${_ctFmtVN(tb)} <span>₫</span>`;
-      tbCard.style.display = '';
-    } else {
-      tbCard.style.display = 'none';
-    }
+    tbCard.style.display = r.n === 2 ? '' : 'none';
+    if (r.n === 2) document.getElementById('ct-tb-val').textContent = tien(r.total / 2);
   }
+  if (validCount === 0) { box.innerHTML = '<div class="nsh-the nsh-trong">Nhập giá ít nhất 1 sản phẩm để xem gợi ý chương trình.</div>'; return; }
+  if (!best.applicable) { box.innerHTML = `<div class="nsh-the nsh-trong">${escHtml(best.ten)}. Khách thanh toán nguyên giá <b>${tien(r.total)}</b>.</div>`; return; }
 
+  // [v19.5] Cách xếp trên máy bán hàng = một bảng: thứ tự · cách tính · giá gốc · khách trả, dòng cuối cộng khớp
+  let stt = 1;
+  const dong = (nhan, lop, goc, tra) => `<tr><td><i class="stt">${stt++}</i></td><td class="trai"><em class="nsh-nhan-tt ${lop}">${nhan}</em></td><td class="tien">${goc === tra ? tien(goc) : '<s>' + tien(goc) + '</s>'}</td><td class="tien"><b>${tra > 0.5 ? tien(tra) : 'Tặng'}</b></td></tr>`;
+  const nhom = (ten, phu, giam) => `<tr class="nhom"><td colspan="3"><b>${ten}</b>${phu ? `<span class="nsq-phu">${phu}</span>` : ''}</td><td>−${tien(giam)}</td></tr>`;
+  let hang = '';
+  (best.groups || []).forEach((g, i) => {
+    hang += nhom(`Nhóm ${i + 1}: Mua 2 Tặng 1`, `Trung bình 2 sản phẩm mua ${tien(g.tb)}` + (g.bu > 0.5 ? `, khách bù thêm ${tien(g.bu)}` : ', sản phẩm nhận không cao hơn nên được tặng'), g.savingGroup)
+      + g.mua.map((m, k) => dong('Mua thứ ' + (k + 1), 'mo', _ctPriceAt(r, m), _ctPriceAt(r, m))).join('')
+      + dong(g.bu > 0.5 ? 'Nhận, bù thêm' : 'Được tặng', 'dat', g.pNhan, g.bu > 0.5 ? g.bu : 0);
+  });
+  if (best.singles && best.singles.length) {
+    hang += nhom(best.key === 'A' ? 'Giảm 20% tất cả sản phẩm' : 'Sản phẩm còn lại: giảm 20%', '', best.singles.reduce((t, x) => t + x.saving, 0))
+      + best.singles.map(x => dong('Giảm ' + Math.round(x.rate * 100) + '%', '', x.p, x.paid)).join('');
+  }
+  const ss = (ten, pa, on, khong) => `<div class="nsb-ss-o ${on ? 'on' : ''}"><div>${ten}</div>${on ? '<em class="nsh-nhan-tt dat">Lợi nhất</em>' : ''}${pa && pa.applicable ? `<b>−${tien(pa.saving)}</b>` : `<small>${khong}</small>`}</div>`;
   box.innerHTML = `
     <div class="nsh-the">
-      <div class="nsb-best-dau"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-        <div class="nsh-dong-chu"><span>Phương án tối ưu</span><b>${escHtml(best.ten)}</b></div></div>
-      <div class="nsb-best-so">
-        <div><span>KH tiết kiệm</span><b>-${_ctFmtVN(best.saving)} ₫</b><small>≈ ${best.pct.toFixed(1)}%</small></div>
-        <div class="chinh"><span>KH thanh toán</span><b>${_ctFmtVN(best.paid)} ₫</b><small>từ ${_ctFmtVN(r.total)} ₫</small></div>
+      <div class="nsb-pa-ten">Phương án lợi nhất cho khách<b>${escHtml(best.ten)}</b></div>
+      <div class="nsb-pa-so">
+        <div class="chinh"><span>Khách thanh toán</span><b>${tien(best.paid)}</b></div>
+        <div class="lai"><span>Khách tiết kiệm</span><b>${tien(best.saving)}</b><small>${best.pct.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% giá gốc</small></div>
+        <div><span>Tổng giá gốc</span><b>${tien(r.total)}</b><small>${r.n} sản phẩm</small></div>
       </div>
-      <div class="nsh-muc-ten">Cách sắp xếp trên máy bán hàng</div>
-      ${arrangeHtml}
+      <div class="nsb-xep">
+        <h4>Cách sắp xếp trên máy bán hàng</h4>
+        <table class="nsh-bang"><thead><tr><th>Thứ tự</th><th class="trai">Cách tính</th><th class="tien">Giá gốc</th><th class="tien">Khách trả</th></tr></thead>
+        <tbody>${hang}<tr class="tong"><td></td><td class="trai">Tổng</td><td class="tien">${tien(r.total)}</td><td class="tien">${tien(best.paid)}</td></tr></tbody></table>
+      </div>
     </div>
-    ${compareHtml}
-  `;
+    ${r.n >= 2 ? `<div class="nsh-the nsb-ss"><h4>So sánh các phương án</h4>${ss('Giảm 20% tổng bill', r.optA, best.key === 'A', 'Không áp dụng')}${ss('Ghép nhóm Mua 2 Tặng 1', r.optB, best.key === 'B', r.n < 3 ? 'Cần từ 3 sản phẩm' : 'Không lợi hơn')}</div>` : ''}`;
 }
 
 // Helper: tra giá của 1 SP theo index (dùng trong render)
