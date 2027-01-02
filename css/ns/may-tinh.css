@@ -109,13 +109,6 @@
 #muanon-admin-content > .mn-hang-tim:has(+ .nsh-chips){flex:1 1 0!important}
 #muanon-admin-content > .mn-hang-tim + .nsh-chips{flex:0 0 auto!important;margin:2px 0 var(--cach)!important;padding:0!important}
 #muanon-admin-content:has(> .mn-hang-tim + .nsh-chips) > .mn-thong-tin{margin:0 0 10px!important}
-/* TN / Tạm ứng / Hoa hồng quản lý: [kỳ][cấu hình] [đồng bộ] cùng hàng; mở phần đồng bộ thì nó chiếm cả hàng */
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body):has(> .tc-thanh){display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;column-gap:var(--cach)!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body):has(> .tc-thanh) > *{flex:0 0 100%;min-width:0!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-thanh{flex:0 0 auto!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]){flex:1 1 0!important;box-shadow:none!important;border-radius:var(--bo-o)!important;border-color:var(--vien-2)!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary{min-height:38px!important;padding:0 14px 0 6px!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic{width:28px!important;height:28px!important;border-radius:8px!important}:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic svg{width:16px!important;height:16px!important}
 /* Chia sẻ bán hàng: bộ câu hỏi xếp 2 cột, nhóm đang sửa chiếm cả hàng */
 #page-chiase-ql .csq-bo-th{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cach)!important;align-items:stretch!important}
 #page-chiase-ql .csq-bo-th > *{grid-column:1/-1;margin:0!important}

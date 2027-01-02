@@ -48,7 +48,6 @@ body.ns18-shell .page.ns18.active{animation:none!important}
   :is(.nsh-nut:not(.nho),.csq-chon-het,.csq-nghe,.csq-ngay-co button,.csq-cau-nut button,.bgql-hm-exp,.bgn-mk-sl,.bgql-xl-clear,.nsb-bxh-mo,.nsb-bo,.bsk-vien,.mn-sap-ds button,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.tc-gat,.hub-bell){position:relative}
   :is(.nsh-nut:not(.nho),.csq-chon-het,.csq-nghe,.csq-ngay-co button,.csq-cau-nut button,.bgql-hm-exp,.bgn-mk-sl,.nsb-bxh-mo,.nsb-bo,.bsk-vien,.mn-sap-ds button,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.hub-bell)::after{content:"";position:absolute;inset:-5px 0;background:none}
   .bgql-xl-clear::after{content:"";position:absolute;inset:-7px;background:none}
-  .tc-ten{position:relative}.tc-ten::after{content:"";position:absolute;inset:-5px 0}
   :is(#set-search-input,#pq-tree-search-inp,#pq-ac-inp){height:44px!important}
   .mn-cot input[type=range]{height:44px!important;background:transparent!important}
   .bgql-card-cbx{position:relative;width:22px!important;height:22px!important}

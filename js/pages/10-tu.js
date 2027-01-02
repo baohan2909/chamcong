@@ -4,7 +4,7 @@
 //  Nguồn: sheet "TU" (20 cột A→T). Khớp NV theo MÃ NS (cột T).
 // ═══════════════════════════════════════════════════════════════════════════
 const TU = { pw:null, ma:null, kyList:[], ky:null, phieu:null,
-             adKy:null, adData:null, adSearch:'', adCH:'',
+             adKy:null, adData:null,
              syncUrl:(localStorage.getItem('tn_sync_url')||'https://script.google.com/macros/s/AKfycbxKNNRjt0K3gM0k60bi3alHGEG-e6rFZwgicOXFXLjHtd9sNvuRSqVri8LAbRFvGzgLrQ/exec') };
 
 // 20 key theo cột A→T sheet TU. Cột B="MÃ NV"(BH)→ma_bh; cột T="Mã NS"→ma_nv (khớp login).
@@ -119,9 +119,8 @@ function _tuNoteHtml(p){
 function tuRenderPhieu(){
   const wrap=document.getElementById('tu-slip-wrap'); if(!wrap) return;
   const p=TU.phieu, d=p.duLieu||{};
-  wrap.innerHTML='<div class="nsh-the tc-phieu">'+_tuSlipCore(p,d)+_tuNoteHtml(p)+
-    TC.chan({luc:p.xacNhanLuc?_tuDt(p.xacNhanLuc):'',xn:'tuConfirm()',bat:'tuToggleFb()',gui:'tuSendFb()',id:'tu-fb',
-      goi:'Nếu có sai sót hoặc thắc mắc, nhập tại đây gửi quản trị...',td:tuThreadHtml(p.phanHoi)})+'</div>';
+  wrap.innerHTML=TC.nv(_tuSlipCore(p,d)+_tuNoteHtml(p),{luc:p.xacNhanLuc?_tuDt(p.xacNhanLuc):'',xn:'tuConfirm()',bat:'tuToggleFb()',gui:'tuSendFb()',id:'tu-fb',
+      goi:'Nếu có sai sót hoặc thắc mắc, nhập tại đây gửi quản trị...',td:tuThreadHtml(p.phanHoi)});
 }
 function tuThreadHtml(list){ return TC.traoDoi(list,_tuDt); }
 function tuToggleFb(){ const f=document.getElementById('tu-fb'); if(f){ f.style.display=f.style.display==='none'?'block':'none'; if(f.style.display==='block'){const i=document.getElementById('tu-fb-inp'); if(i)i.focus();} } }
@@ -130,7 +129,7 @@ function tuConfirm(){
   supa.rpc('fn_tu_confirm',{p_ma:TU.ma,p_password:TU.pw,p_phieu_id:TU.phieu.id}).then(({data})=>{
     if(data&&data.success){ if(typeof showToast==='function')showToast('✓ Đã xác nhận','ok'); tuLoadKy(TU.ky); }
     else if(typeof showToast==='function') showToast((data&&data.error)||'Lỗi','warn');
-  });
+  }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối, thử lại.','warn'); });
 }
 function tuSendFb(){
   const i=document.getElementById('tu-fb-inp'); const txt=i?i.value.trim():'';
@@ -138,7 +137,7 @@ function tuSendFb(){
   supa.rpc('fn_tu_feedback',{p_ma:TU.ma,p_password:TU.pw,p_phieu_id:TU.phieu.id,p_noi_dung:txt}).then(({data})=>{
     if(data&&data.success){ if(typeof showToast==='function')showToast('✓ Đã gửi ý kiến','ok'); tuLoadKy(TU.ky); }
     else if(typeof showToast==='function') showToast((data&&data.error)||'Lỗi','warn');
-  });
+  }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối, thử lại.','warn'); });
 }
 
 // ═══ ADMIN ═══════════════════════════════════════════════════════════════
@@ -169,19 +168,13 @@ function tuAdminVerify(){
   supa.rpc('fn_tu_admin_list',{p_ma:TU.ma,p_password:pw,p_ky:null}).then(({data,error})=>{
     if(error||!data||!data.success){ if(err)err.textContent=(data&&data.error)||'Thất bại.'; return; }
     TU.pw=pw; TU.adData=data; TU.adKy=data.ky||((data.kyList&&data.kyList[0])?data.kyList[0].ky:null); tuAdminShell();
-  });
+  }).catch(()=>{ if(err)err.textContent='Lỗi kết nối.'; });
 }
-function tuAdminShell(){
-  const root=document.getElementById('tu-ad-body'); if(!root) return;
-  const co=!!(TU.adData && (TU.adData.kyList||[]).length);
-  root.innerHTML=TC.thanhKy((TU.adData&&TU.adData.kyList)||[],TU.adKy,'tuAdminLoad',window.SLIPCFG?"SLIPCFG.open('tu')":'')+tuAdminSyncCardHtml(!co)+
-    '<div id="tu-ad-main">'+(co?'':TC.trong('Chưa có kỳ nào.','Cấu hình rồi bấm Đồng bộ / Tải CSV.'))+'</div>';
-  if(co) tuAdminRenderMain();
-}
-function tuAdminSyncCardHtml(moSan){
+function tuAdminShell(){ TC.qlKhung('tu'); }
+function _tuDongBoHtml(){
   const now=new Date(); const defM=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-  return TC.dongBo({p:'tu',moSan:moSan,ten:'Đồng bộ tạm ứng',thang:defM,nhanThang:'Tháng đồng bộ / hiển thị',giua:TC.secret('tu-secret'),dongBo:'tuAdminSyncNow',nhap:'tuAdminImportData',
-    mo:'Chọn <b>tháng</b> → kéo tất cả dòng sheet <b>TU</b> vào kỳ đó. Tải Excel/CSV chạy ngay; "Đồng bộ ngay" cần GAS hỗ trợ <code>?sheet=TU</code>.',
+  return TC.dongBo({p:'tu',thang:defM,nhanThang:'Tháng đồng bộ / hiển thị',giua:TC.secret('tu-secret'),dongBo:'tuAdminSyncNow',nhap:'tuAdminImportData',
+    mo:'Chọn tháng → kéo tất cả dòng sheet TU vào kỳ đó. Tải Excel/CSV chạy ngay; "Đồng bộ ngay" cần GAS hỗ trợ ?sheet=TU.',
     thay:'xóa sạch phiếu tháng này trước khi nạp'});
 }
 function _tuSyncKy(){ const m=(document.getElementById('tu-sync-month')||{}).value||nsHomNayVN().slice(0,7); return {ky:m, ten:'Tháng '+parseInt(m.slice(5))+', '+m.slice(0,4)}; }
@@ -189,26 +182,26 @@ function tuAdminSyncNow(){
   const sec=((document.getElementById('tu-secret')||{}).value||'').trim();
   if(!sec){ if(typeof showToast==='function')showToast('Nhập secret để đồng bộ','warn'); return; }
   const k=_tuSyncKy();
-  if(typeof showToast==='function')showToast('Đang lấy dữ liệu từ sheet TU...','ok');
+  TC.qlBan('Đang lấy dữ liệu từ sheet TU…');
   const url=TU.syncUrl+(TU.syncUrl.indexOf('?')>=0?'&':'?')+'secret='+encodeURIComponent(sec)+'&sheet=TU';
   fetch(url).then(r=>r.json()).then(res=>{
-    if(!res||!res.success){ if(typeof showToast==='function')showToast('Sheet: '+((res&&res.error)||'lỗi — kiểm secret'),'err'); return; }
+    if(!res||!res.success){ TC.qlHong('Sheet: '+((res&&res.error)||'lỗi — kiểm secret'),'err'); return; }
     tuAdminDoSync(k.ky,k.ten,res.rows||[]);
-  }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi lấy Sheet (kiểm secret/GAS ?sheet=TU)','err'); });
+  }).catch(()=>{ TC.qlHong('Lỗi lấy Sheet (kiểm secret/GAS ?sheet=TU)','err'); });
 }
 // [Excel/CSV] Nhập DATA tạm ứng từ .xlsx (ưu tiên) hoặc .csv — map theo cấu hình cột hiện hành.
 function tuAdminImportData(inp){
   const f=inp.files&&inp.files[0]; if(!f) return;
   const k=_tuSyncKy(); const name=(f.name||'').toLowerCase();
-  const go=(rows)=>{ inp.value=''; if(!rows.length){ if(typeof showToast==='function')showToast('Không có dòng hợp lệ (thiếu Mã NS/Mã NV?)','warn'); return; } tuAdminDoSync(k.ky,k.ten,rows,f.name); };
-  const fail=(m)=>{ inp.value=''; if(typeof showToast==='function')showToast(m,'err'); };
+  const go=(rows)=>{ inp.value=''; if(!rows.length){ TC.qlHong('Không có dòng hợp lệ (thiếu Mã NS/Mã NV?)'); return; } tuAdminDoSync(k.ky,k.ten,rows,f.name); };
+  const fail=(m)=>{ inp.value=''; TC.qlHong(m,'err'); };
   if(name.endsWith('.csv')){
     const rd=new FileReader();
     rd.onload=()=>{ try{ go(tuParseCsv(rd.result)); }catch(e){ fail('Lỗi đọc CSV: '+e.message); } };
     rd.onerror=()=>fail('Lỗi đọc CSV'); rd.readAsText(f,'utf-8'); return;
   }
   if(name.endsWith('.xlsx')||name.endsWith('.xls')){
-    if(typeof showToast==='function')showToast('Đang đọc Excel…','ok');
+    TC.qlBan('Đang đọc Excel…');
     _tuLoadSheetJS().then(XLSX=>{
       const rd=new FileReader();
       rd.onload=()=>{ try{
@@ -254,11 +247,11 @@ function _tuRowsFromMatrix(rows2d){
 function tuParseCsv(text){ const lines=String(text).replace(/\r/g,'').split('\n').filter(l=>l.length); return _tuRowsFromMatrix(lines.slice(1).map(tuCsvLine)); }
 function tuCsvLine(line){ const r=[]; let cur='',q=false; for(let i=0;i<line.length;i++){const ch=line[i]; if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; } else { if(ch==='"')q=true; else if(ch===','){r.push(cur);cur='';} else cur+=ch; } } r.push(cur); return r; }
 async function tuAdminDoSync(ky,ten,rows,fname){
-  if(!rows||!rows.length){ if(typeof showToast==='function')showToast('Không nhận được dòng nào — đã hủy để tránh mất dữ liệu.','err'); return; }
+  if(!rows||!rows.length){ TC.qlHong('Không nhận được dòng nào — đã hủy để tránh mất dữ liệu.','err'); return; }
   // [v18.66] Chặn nạp bậy: rows phải có shape TU (muc_ung / ma_bh). GAS chưa hỗ trợ ?sheet=TU
   //   sẽ trả về data sheet TN (thiếu 2 key này) → báo rõ thay vì lưu sai.
   if(rows[0] && rows[0].muc_ung===undefined && rows[0].ma_bh===undefined){
-    if(typeof showToast==='function')showToast('Nguồn trả sai sheet (không phải TU). GAS chưa nhận ?sheet=TU — hãy dùng "Tải CSV", hoặc deploy lại GAS (đảm bảo chỉ 1 hàm doGet).','err');
+    TC.qlHong('Nguồn trả sai sheet (không phải TU). GAS chưa nhận ?sheet=TU — hãy dùng "Tải CSV", hoặc deploy lại GAS (đảm bảo chỉ 1 hàm doGet).','err');
     return;
   }
   const replace=!!(document.getElementById('tu-sync-replace')||{}).checked;
@@ -270,128 +263,58 @@ async function tuAdminDoSync(ky,ten,rows,fname){
     const s0=rows[0]||{}; if(s0.ho_ten||s0.muc_ung) msg+='\n\nVD dòng đầu'+(fname?(' ('+fname+')'):'')+': '+(s0.ho_ten||'(trống)')+(s0.ma_bh?(' · '+s0.ma_bh):'')+(s0.muc_ung?(' · Ứng '+_tuMoney(s0.muc_ung)+'₫'):'');
     msg+='\n\nThao tác không hoàn tác được. Tiếp tục?';
     const ok=await appConfirm(msg,{title:'Thay dữ liệu cũ — xác nhận',okLabel:'Xóa & ghi mới',danger:true});
-    if(!ok){ if(typeof showToast==='function')showToast('Đã hủy — không thay đổi gì','ok'); return; }
+    if(!ok){ TC.qlBan(''); return; }
   }
   const _write=()=>{
     supa.rpc('fn_tu_sync',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky,p_ten:ten,p_rows:rows}).then(({data,error})=>{
-      if(error||!data||!data.success){ if(typeof showToast==='function')showToast('Đồng bộ lỗi: '+((data&&data.error)||(error&&error.message)),'err'); return; }
-      if(typeof showToast==='function')showToast('✓ Đã đồng bộ '+data.so_phieu+' phiếu kỳ '+ky,'ok');
-      TU.adKy=ky; supa.rpc('fn_tu_admin_list',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky}).then(({data:d2})=>{ if(d2&&d2.success){TU.adData=d2; tuAdminShell();} });
-    });
+      if(error||!data||!data.success){ TC.qlHong('Đồng bộ lỗi: '+((data&&data.error)||(error&&error.message)),'err'); return; }
+      TU.adKy=ky; supa.rpc('fn_tu_admin_list',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky}).then(({data:d2})=>{ if(d2&&d2.success){TU.adData=d2; tuAdminShell();} else TC.qlHong('Đã nạp dữ liệu nhưng chưa tải lại được danh sách, bấm chọn lại kỳ.'); });
+    }).catch(()=>TC.qlHong('Lỗi kết nối khi ghi dữ liệu.','err'));
   };
-  if(typeof showToast==='function')showToast((replace?'Đang thay dữ liệu cũ + ghi ':'Đang ghi ')+rows.length+' phiếu...','ok');
+  TC.qlBan((replace?'Đang thay dữ liệu cũ + ghi ':'Đang ghi ')+rows.length+' phiếu…');
   if(replace){
     // [AN TOÀN] fn_tu_sync là UPSERT (ky+ma_nv), KHÔNG tự xóa → chỉ ghi mới KHI xóa cũ THÀNH CÔNG.
     //   Clear lỗi mà vẫn ghi → NV vắng trong file mới còn giữ phiếu cũ (trộn dữ liệu, sai hợp đồng "thay").
     supa.rpc('fn_tu_admin_clear',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky,p_mode:'all'}).then(({data,error})=>{
       if(error || !data || !data.success){
         const nf = error && /find the function|does not exist|schema cache/i.test(error.message||'');
-        if(typeof showToast==='function')showToast(nf ? 'Chưa có hàm xóa (chạy SQL v18.65_tam_ung) — đã hủy ghi để tránh trộn dữ liệu' : ('Xóa dữ liệu cũ thất bại — đã hủy ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
+        TC.qlHong(nf ? 'Chưa có hàm xóa (chạy SQL v18.65_tam_ung) — đã hủy ghi để tránh trộn dữ liệu' : ('Xóa dữ liệu cũ thất bại — đã hủy ghi mới để tránh trộn cũ/mới. '+((data&&data.error)||(error&&error.message)||'')),'err');
         return;
       }
       _write();
-    }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối khi xóa dữ liệu cũ — đã hủy ghi mới (tránh trộn dữ liệu).','err'); });
+    }).catch(()=>{ TC.qlHong('Lỗi kết nối khi xóa dữ liệu cũ — đã hủy ghi mới (tránh trộn dữ liệu).','err'); });
   } else _write();
 }
 function tuAdminLoad(ky){
-  TU.adKy=ky;
-  supa.rpc('fn_tu_admin_list',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky}).then(({data,error})=>{
-    if(error||!data||!data.success){ if(typeof showToast==='function')showToast('Lỗi tải','err'); return; }
-    TU.adData=data; tuAdminRenderMain();
-  });
+  const cu=TU.adKy; TU.adKy=ky; TC.qlDangTai('tu');
+  supa.rpc('fn_tu_admin_list',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky}).then(({data,error})=>{ if(TU.adKy===ky && TC.qlTaiXong('tu',cu,data,error)) TC.qlVe('tu'); })
+    .catch(()=>TC.qlTaiXong('tu',cu,null,true));
 }
-function tuAdminRenderMain(){
-  const root=document.getElementById('tu-ad-main'); if(!root) return;
-  const list=TU.adData.danhSach||[];
-  const c={xem:0,xn:0,yk:0}; list.forEach(p=>{ if(p.xemLuc)c.xem++; if(p.xacNhanLuc)c.xn++; if(p.coYkien&&p.chuaTraLoi)c.yk++; });
-  const den=TU.adData.hienAllDen? new Date(TU.adData.hienAllDen):null;
-  const hienAllEff=!!TU.adData.hienAll && (!den||den.getTime()>Date.now());
-  const chSet=[...new Set(list.map(p=>p.cuaHang||p.maCH).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
-  root.innerHTML='<div class="nsh-so-luoi">'+
-      _tuStat(list.length,'Phiếu','')+_tuStat(c.xem,'Đã xem','xem')+_tuStat(c.xn,'Đã xác nhận','xn')+_tuStat(c.yk,'Ý kiến chờ','yk',c.yk>0)+'</div>'+
-    // [v18.133] Gia hạn thời gian mở phiếu (giống Quản lý TN) — DB tu_ky.hien_all_den đã có sẵn
-    TC.moPhieu({p:'tu',on:hienAllEff,bat:'tuAdOpenAll('+(!hienAllEff)+')',st:tuOpenAllStatus(hienAllEff,den),dur:'tuAdDurChange',
-      them:TC.o('Ngày nhận','<input type="date" id="tu-ngaynhan" class="nsh-o" value="'+_tuEsc((TU.adData.ngayNhan||'').slice(0,10))+'" onchange="tuAdSetNgayNhan()">')+
-        TC.o('Hạn hỏi','<input type="text" id="tu-han" class="nsh-o" placeholder="17h30 ngày…" value="'+_tuEsc(TU.adData.hanHoi||'')+'" onchange="tuAdSetNgayNhan()">',true)+
-        TC.o('Zalo','<input type="text" id="tu-zalo" class="nsh-o" value="'+_tuEsc(TU.adData.zalo||'0902753345')+'" onchange="tuAdSetNgayNhan()">')})+
-    TC.loc('tu',TU.adSearch,TU.adCH,chSet,'tuAdApplyFilter')+
-    '<div id="tu-ad-tbl"></div>'+TC.xoa(TU.adKy,'tuAdClearResponses','tuAdClearData');
-  tuAdRenderTable();
-  tuStartCountdown();   // [v18.133] đồng hồ đếm ngược tới lúc tự ẩn
-}
-function _tuStat(n,l,key,alert){ return TC.so(n,l,(TU.adFilter||'')===key,alert,"tuAdStatFilter('"+key+"')"); }
-function tuAdStatFilter(key){ TU.adFilter=(TU.adFilter===key?'':key); tuAdminRenderMain(); }   // [v19] thẻ số bấm lọc được như TN / Hoa hồng
-function tuAdApplyFilter(){
-  const s=document.getElementById('tu-ad-search'), ch=document.getElementById('tu-ad-ch');
-  TU.adSearch=s?s.value:''; TU.adCH=ch?ch.value:''; tuAdRenderTable();
-  if(s){ const v=s.value; const el=document.getElementById('tu-ad-search'); if(el){el.focus(); try{el.setSelectionRange(v.length,v.length);}catch(e){}} }
-}
-function tuAdRenderTable(){
-  const box=document.getElementById('tu-ad-tbl'); if(!box||!TU.adData) return;
-  const den=TU.adData.hienAllDen? new Date(TU.adData.hienAllDen):null;
-  const hienAllEff=!!TU.adData.hienAll && (!den||den.getTime()>Date.now());
-  let list=TU.adData.danhSach||[];
-  const q=(TU.adSearch||'').trim().toLowerCase();
-  if(q) list=list.filter(p=>String(p.hoTen||'').nsCo(q) || String(p.maNV||'').nsCo(q) || String(p.maBH||'').nsCo(q));
-  if(TU.adCH) list=list.filter(p=>(p.cuaHang||p.maCH)===TU.adCH);
-  const sf=TU.adFilter||'';
-  if(sf==='xem') list=list.filter(p=>p.xemLuc); else if(sf==='xn') list=list.filter(p=>p.xacNhanLuc); else if(sf==='yk') list=list.filter(p=>p.coYkien&&p.chuaTraLoi);
-  if(!list.length){ const co=(TU.adData.danhSach||[]).length; box.innerHTML=TC.trong(co?'Không có phiếu khớp bộ lọc':'Kỳ này chưa có phiếu.',co?'':'Đồng bộ / Tải CSV để nạp.'); return; }
-  box.innerHTML=TC.bang('<th class="trai">Nhân viên</th><th>Cửa hàng</th><th class="tien">Mức ứng</th><th>Trạng thái</th><th>Hiện</th>',
-    list.map(p=>TC.hang({ten:p.hoTen||p.maNV,ma:p.maBH||p.maNV,ch:p.cuaHang||p.maCH,tien:_tuMoney(p.mucUng),nhan:tuPill(p),mo:"tuAdminViewPhieu('"+p.id+"')",
-        gat:TC.gat(p.hien||hienAllEff,hienAllEff?'':"tuAdminToggleOne('"+p.maNV+"',"+(!p.hien)+")",'Hiện phiếu của '+(p.hoTen||p.maNV))})+
-      (p.coYkien?TC.hangYk('tu',p.id,p.hoTen||p.maNV,p.chuaTraLoi,'tuAdminToggleThread'):'')).join(''));
-}
-function tuPill(p){ return TC.tt(p); }
-// [v18.133] Đổi dropdown gia hạn → hiện/ẩn ô "Đến ngày…"
-function tuAdDurChange(v){ TC.anNgay('tu-openall-date',v); }
-// [v18.133] Trạng thái mở/ẩn + neo đồng hồ đếm ngược (giống Quản lý TN)
-function tuOpenAllStatus(eff,den){ return TC.tinhTrang(eff,den,'tu-countdown'); }
-// [v18.133] Đồng hồ đếm ngược tới lúc "Mở tất cả" tự tắt (nhảy giờ:phút:giây)
-function tuStartCountdown(){
-  if(TU.cdTimer){ clearInterval(TU.cdTimer); TU.cdTimer=null; }
-  if(!document.getElementById('tu-countdown')) return;
-  const pad=n=>('0'+n).slice(-2);
-  const tick=()=>{
-    const e=document.getElementById('tu-countdown');
-    if(!e){ if(TU.cdTimer){clearInterval(TU.cdTimer);TU.cdTimer=null;} return; }
-    let ms=new Date(e.getAttribute('data-den')).getTime()-Date.now();
-    if(ms<=0){ e.innerHTML='Đã hết hạn — đang tự ẩn…'; clearInterval(TU.cdTimer); TU.cdTimer=null; setTimeout(()=>{try{tuAdminLoad(TU.adKy);}catch(x){}},1500); return; }
-    const d=Math.floor(ms/86400000); ms-=d*86400000;
-    const hh=Math.floor(ms/3600000); ms-=hh*3600000;
-    const mm=Math.floor(ms/60000); ms-=mm*60000;
-    const ss=Math.floor(ms/1000);
-    e.innerHTML='Đang mở · còn <b>'+(d>0?d+' ngày ':'')+pad(hh)+':'+pad(mm)+':'+pad(ss)+'</b>';
-  };
-  tick(); TU.cdTimer=setInterval(tick,1000);
-}
+// ── bản mô tả cho màn quản lý dùng chung (js/pages/09-tn.js) ──
+TC.qlKhai({p:'tu',S:TU,ten:'Tạm ứng',sheet:true,tien:['mucUng','Mức ứng','Tổng tạm ứng'],tai:'tuAdminLoad',moHet:'tuAdOpenAll',gio:_tuDt,cauHinh:'tu',
+  trongMo:'Đồng bộ từ Sheet hoặc tải tệp Excel/CSV để nạp phiếu.',
+  cot:[['chuyenKhoan','Chuyển khoản','chuyen_khoan'],['tienMat','Tiền mặt','tien_mat']].map(c=>({k:c[0],nhan:c[1],lay:r=>r[c[0]]!=null?r[c[0]]:(r.duLieu||{})[c[2]]})),
+  moMot:(r,v)=>TC.goi(supa.rpc('fn_tu_admin_toggle',{p_ma:TU.ma,p_password:TU.pw,p_ky:TU.adKy,p_ma_nv:r.maNV,p_hien:!!v})),
+  phieu:r=>TC.goi(supa.rpc('fn_tu_admin_thread',{p_ma:TU.ma,p_password:TU.pw,p_phieu_id:parseInt(r.id,10)})).then(data=>({html:_tuSlipCore(data,data.duLieu||{})+_tuNoteHtml(data),td:data.phanHoi})),
+  traLoi:(r,txt)=>TC.goi(supa.rpc('fn_tu_admin_reply',{p_ma:TU.ma,p_password:TU.pw,p_phieu_id:parseInt(r.id,10),p_noi_dung:txt})),
+  dongBo:_tuDongBoHtml,luu:'tuAdSetNgayNhan',xoaPH:'tuAdClearResponses',xoaDL:'tuAdClearData',
+  ttin:()=>TC.o('Ngày nhận','<input type="date" id="tu-ngaynhan" class="nsh-o" value="'+_tuEsc((TU.adData.ngayNhan||'').slice(0,10))+'">')+
+    TC.o('Hạn hỏi','<input type="text" id="tu-han" class="nsh-o" placeholder="17h30 ngày…" value="'+_tuEsc(TU.adData.hanHoi||'')+'">')+
+    TC.o('Zalo Nhân sự','<input type="text" id="tu-zalo" class="nsh-o" value="'+_tuEsc(TU.adData.zalo||'0902753345')+'">')});
+// [v18.133] p_den = thời điểm tự ẩn (null = vĩnh viễn)
 function tuAdOpenAll(v){
-  // [v18.133] Đọc thời hạn từ dropdown → truyền p_den (thời điểm tự ẩn); '0'/Vĩnh viễn → null
-  let den=null;
-  if(v){
-    const dur=((document.getElementById('tu-openall-dur')||{}).value)||'0';
-    if(dur==='date'){ const dv=(document.getElementById('tu-openall-date')||{}).value; if(!dv){ if(typeof showToast==='function')showToast('Chọn ngày giờ tự tắt','warn'); return; } den=new Date(dv).toISOString(); }
-    else if(dur!=='0'){ den=new Date(Date.now()+parseInt(dur)*3600000).toISOString(); }
-  }
+  const den=v?TC.qlDen('tu'):null; if(den===undefined) return;
   supa.rpc('fn_tu_admin_toggle',{p_ma:TU.ma,p_password:TU.pw,p_ky:TU.adKy,p_all:!!v,p_den:den}).then(({data})=>{
-    if(data&&data.success){ if(typeof showToast==='function')showToast(v?'✓ Đã mở tất cả':'Đã ẩn tất cả','ok'); tuAdminLoad(TU.adKy); }
+    if(data&&data.success){ TC.qlHopDong(); tuAdminLoad(TU.adKy); }
     else if(typeof showToast==='function')showToast((data&&data.error)||'Lỗi','warn');
-  });
-}
-function tuAdminToggleOne(maNV,v){
-  supa.rpc('fn_tu_admin_toggle',{p_ma:TU.ma,p_password:TU.pw,p_ky:TU.adKy,p_ma_nv:maNV,p_hien:!!v}).then(({data})=>{
-    if(data&&data.success) tuAdminLoad(TU.adKy);
-    else if(typeof showToast==='function')showToast((data&&data.error)||'Lỗi','warn');
-  });
+  }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối','warn'); });
 }
 function tuAdSetNgayNhan(){
-  const nn=((document.getElementById('tu-ngaynhan')||{}).value)||null;
-  const han=((document.getElementById('tu-han')||{}).value)||null;
-  const zalo=((document.getElementById('tu-zalo')||{}).value)||null;
+  const o=id=>((document.getElementById(id)||{}).value)||null, nn=o('tu-ngaynhan'), han=o('tu-han'), zalo=o('tu-zalo'); TC.qlBan('Đang lưu…');
   supa.rpc('fn_tu_admin_ngaynhan',{p_ma:TU.ma,p_password:TU.pw,p_ky:TU.adKy,p_ngay_nhan:nn,p_han:han,p_zalo:zalo}).then(({data})=>{
-    if(data&&data.success){ if(typeof showToast==='function')showToast('✓ Đã lưu','ok'); if(TU.adData){TU.adData.ngayNhan=nn;TU.adData.hanHoi=han;TU.adData.zalo=zalo;} }
-    else if(typeof showToast==='function')showToast((data&&data.error)||'Lỗi','warn');
-  });
+    if(data&&data.success){ if(TU.adData){TU.adData.ngayNhan=nn;TU.adData.hanHoi=han;TU.adData.zalo=zalo;} TC.qlBan('Đã lưu thông tin trên phiếu',true); }
+    else TC.qlHong((data&&data.error)||'Không lưu được');
+  }).catch(()=>TC.qlHong('Lỗi kết nối'));
 }
 function tuAdClearData(){ tuAdClear('all'); }
 function tuAdClearResponses(){ tuAdClear('responses'); }
@@ -402,51 +325,14 @@ async function tuAdClear(mode){
   if(!ok) return;
   supa.rpc('fn_tu_admin_clear',{p_ma:TU.ma,p_password:TU.pw,p_ky:ky,p_mode:mode}).then(({data,error})=>{
     if(error && /find the function|does not exist|schema cache/i.test(error.message||'')){ if(typeof showToast==='function')showToast('Hãy chạy SQL v18.65_tam_ung.sql trước','warn'); return; }
-    if(data&&data.success){ if(typeof showToast==='function')showToast(mode==='all'?('✓ Đã xóa '+(data.so_phieu||0)+' phiếu'):('✓ Đã reset '+(data.so_phieu||0)+' phiếu'),'ok'); tuAdminLoad(ky); }
+    if(data&&data.success){ TC.qlHopDong(); tuAdminLoad(ky); }
     else if(typeof showToast==='function')showToast((data&&data.error)||'Không xóa được','warn');
   }).catch(()=>{ if(typeof showToast==='function')showToast('Lỗi kết nối','warn'); });
 }
-// Admin xem phiếu 1 NV (modal body-level .tn-apv-*)
-function tuAdminViewPhieu(id){
-  supa.rpc('fn_tu_admin_thread',{p_ma:TU.ma,p_password:TU.pw,p_phieu_id:parseInt(id,10)}).then(({data})=>{
-    if(!data||!data.success){ if(typeof showToast==='function')showToast((data&&data.error)||'Không tải được','warn'); return; }
-    const ov=TC.hop('tu-apv-ov',()=>tuAdminCloseView());
-    const d=data.duLieu||{}, td=tuThreadHtml(data.phanHoi);
-    ov.innerHTML=TC.hopPhieu('Phiếu tạm ứng · '+_tuEsc(d.ho_ten||data.id),'tuAdminCloseView()',_tuSlipCore(data,d)+_tuNoteHtml(data)+(td?'<div class="tc-ph-chan">'+td+'</div>':''));
-    ov.classList.add('show');
-  });
-}
-function tuAdminCloseView(){ const ov=document.getElementById('tu-apv-ov'); if(ov) ov.classList.remove('show'); }
-function tuAdminToggleThread(id,btn){
-  const box=document.getElementById('tu-thr-'+id); if(!box) return;
-  const open=box.style.display!=='none' && box.getAttribute('data-loaded');
-  document.querySelectorAll('#tu-ad-tbl .tc-yk-than').forEach(b=>{b.style.display='none';});
-  document.querySelectorAll('#tu-ad-tbl .tc-yk-mo').forEach(b=>b.classList.remove('on'));
-  if(open){ box.style.display='none'; return; }
-  if(btn)btn.classList.add('on'); box.style.display='block';
-  if(!box.innerHTML) box.innerHTML='<div class="nsh-muc-phu">Đang tải ý kiến...</div>';
-  supa.rpc('fn_tu_admin_thread',{p_ma:TU.ma,p_password:TU.pw,p_phieu_id:parseInt(id,10)}).then(({data})=>{
-    if(!data||!data.success){ box.innerHTML=nsLoiHtml('Lỗi tải'); return; }
-    box.setAttribute('data-loaded','1');
-    box.innerHTML=tuThreadHtml(data.phanHoi)+TC.traLoi('tu-rep-'+id,"tuAdReply('"+id+"')");
-  });
-}
-function tuAdReply(id){
-  const i=document.getElementById('tu-rep-'+id); const txt=i?i.value.trim():'';
-  if(!txt){ if(typeof showToast==='function')showToast('Nhập nội dung','warn'); return; }
-  supa.rpc('fn_tu_admin_reply',{p_ma:TU.ma,p_password:TU.pw,p_phieu_id:parseInt(id,10),p_noi_dung:txt}).then(({data})=>{
-    if(data&&data.success){ if(typeof showToast==='function')showToast('✓ Đã trả lời','ok'); tuAdminLoad(TU.adKy); }
-    else if(typeof showToast==='function')showToast((data&&data.error)||'Lỗi','warn');
-  });
-}
-
 /* Globals */
 window.tuInitPage=tuInitPage; window.tuVerify=tuVerify; window.tuLoadKy=tuLoadKy;
 window.tuToggleFb=tuToggleFb; window.tuConfirm=tuConfirm; window.tuSendFb=tuSendFb;
 window.tuAdminInitPage=tuAdminInitPage; window.tuAdminVerify=tuAdminVerify;
 window.tuAdminSyncNow=tuAdminSyncNow; window.tuAdminImportData=tuAdminImportData; window.tuAdminLoad=tuAdminLoad;
-window.tuAdOpenAll=tuAdOpenAll; window.tuAdminToggleOne=tuAdminToggleOne; window.tuAdSetNgayNhan=tuAdSetNgayNhan;
-window.tuAdDurChange=tuAdDurChange; window.tuAdStatFilter=tuAdStatFilter;   // [v18.133]
-window.tuAdApplyFilter=tuAdApplyFilter; window.tuAdClearData=tuAdClearData; window.tuAdClearResponses=tuAdClearResponses;
-window.tuAdminViewPhieu=tuAdminViewPhieu; window.tuAdminCloseView=tuAdminCloseView;
-window.tuAdminToggleThread=tuAdminToggleThread; window.tuAdReply=tuAdReply;
+window.tuAdOpenAll=tuAdOpenAll; window.tuAdSetNgayNhan=tuAdSetNgayNhan;
+window.tuAdClearData=tuAdClearData; window.tuAdClearResponses=tuAdClearResponses;
