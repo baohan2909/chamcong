@@ -1091,3 +1091,13 @@ Anh (12:44, đang chạy thật 21 cửa hàng): chữ máy nghe sai làm nhân 
 - v19.3: một khối tên trang cố định cho cả app trên điện thoại (#ns-khoi, js/core/18-bang-trang.js), cao bằng nhau, hết giật/lằn trắng khi đổi trang; bỏ nút Trang chủ ở đầu app; công tắc Quản lý / Của tôi ra ngoài khối xanh (#ns-vai-cho); giờ ca đang làm thành thẻ riêng (.ccx-ca).
 - v19.4: iOS 26 phủ lớp mờ sáng lên vùng đồng hồ khi mở app từ biểu tượng → bỏ thẻ black-translucent cho iOS 26+ (iOS cũ vẫn đặt bằng script), thêm mép #ns-mep, html.ios-app nền navy. Máy đã cài phải XOÁ biểu tượng rồi thêm lại mới hết hẳn (iOS đọc thẻ lúc thêm).
 - v19.5: (1) điện thoại: đầu app nền SÁNG đứng yên, tên trang là thẻ navy có lề (#ns-khoi) — hợp lớp mờ iOS 26; (2) CẬP NHẬT viết lại một đường duy nhất trong 03-router.js (coBan/nap): so bản đang chạy với bản mới nhất, chỉ mới hơn thật mới hiện; bấm là nạp lại ngay; cùng bản tự nạp tối đa 2 lần/10 phút; (3) nút Vào ca sáng ngay, cổng biên bản hỏi sẵn khi mở màn (bscHoiSan); (4) nsGio/nsGioPhut: số giờ thập phân dấu phẩy; (5) css/51-quan-tri.css: khung quản trị máy tính `.nsq-*` (QUY_TAC mục 7, 8).
+
+
+## v19.6 (02/01/2027) — Giờ công mới + back-office máy tính
+- **Giờ công** (`js/pages/20-giocong.js`, `css/ns/giocong.css`): thẻ khu vực · danh sách cửa hàng + bảng nhân viên · "Bảng ngày" · ngăn phải lịch tháng. Tổng giờ chỉ ghi số có dấu phẩy: `nsGio(h)`, `nsGioPhut(p)` (02-system.js), không "g", không phút.
+- **Khuôn quản trị máy tính**: `css/51-quan-tri.css` lớp `.nsq-*` (thanh công cụ 1 hàng, dải số bấm lọc, bảng, ngăn phải, thanh chọn nhiều). Nút duyệt/từ chối nhỏ ở cuối dòng. Quy tắc: `QUY_TAC_GIAO_DIEN.md` mục 7, 8.
+- Thanh bên có ô tìm (Ctrl K), nhóm gập, thu gọn; Trang chủ máy tính có "Việc cần xử lý".
+- Đơn hàng Online: Tạo đơn / Quản lý chỉ hiện với quyền `donhang.quanly`; người khác vào thẳng Đơn về CH.
+- Quản trị: mỗi thẻ theo đúng quyền của thẻ đó (trước đây có quyền vào Quản trị là thấy hết).
+- Máy chủ (chỉ thêm, không đổi trường cũ): `fn_diem_tat_ca` thêm `dem_loai`; `fn_get_dashboard` thêm `nvDangLam, nguoiNgay, cbChoDuyet, theoNgay`; `fn_tn_admin_list` thêm `tongThuNhap, tongPhaiTru`; `fn_tu_admin_list` thêm `chuyenKhoan, tienMat`; mới `fn_hh_admin_thread`, `fn_hh_admin_reply`.
+- Chưa làm, chờ quyết: màn cửa hàng chưa gọi được `fn_bh_auto_close_phien` (thiếu await); Đơn nghỉ phép mặc định "Mọi ngày" tải toàn bộ đơn.
