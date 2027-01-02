@@ -116,10 +116,6 @@
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]){flex:1 1 0!important;box-shadow:none!important;border-radius:var(--bo-o)!important;border-color:var(--vien-2)!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary{min-height:38px!important;padding:0 14px 0 6px!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic{width:28px!important;height:28px!important;border-radius:8px!important}:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic svg{width:16px!important;height:16px!important}
-/* Chia sẻ bán hàng: bộ câu hỏi xếp 2 cột, nhóm đang sửa chiếm cả hàng */
-#page-chiase-ql .csq-bo-th{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cach)!important;align-items:stretch!important}
-#page-chiase-ql .csq-bo-th > *{grid-column:1/-1;margin:0!important}
-#page-chiase-ql .csq-bo-th > .csq-bn:not(.mo){grid-column:auto!important}
 /* Nhân sự: [khu vực] ........ [cập nhật lúc][tải lại] cùng một hàng, trên các ô số */
 #ns-sub-nhansu{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
 #ns-sub-nhansu > *{flex:0 0 100%;min-width:0!important;order:1}
