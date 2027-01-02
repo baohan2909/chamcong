@@ -177,7 +177,7 @@ textarea.dh-ta.nsh-o{min-height:72px!important}
   :is(.dh-o-pt,.dh-cot-pt,.dh-o-gio,.dh-cot-gio){display:none!important}
   .dh-hang > div > :is(b,span):where(:not(.nsh-nhan-tt)){display:block!important}.dh-hang .dh-sl-phu.dh-sl-phu{display:none!important}
   .dh-hang > .dh-o-sp > b{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important}
-  .dh-hang-ql > .dh-o-kh > span{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  .dh-hang-ql > .dh-o-kh > span{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;white-space:normal!important;overflow:hidden!important}
   .dh-hang-nhan > .dh-o-ma > span{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
   .dh-hang-nhan > .dh-o-kh > span{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;font-size:13.5px!important;line-height:19px!important;color:var(--chu)!important}
   .dh-o-tien i{display:none!important}

@@ -107,7 +107,7 @@
   .bgn-bsv.co-chon{--cot:18px 88px minmax(0,1fr) minmax(0,1.75fr) 72px minmax(0,.85fr) 116px 118px}
   .bgn-bsv.hai{--cot:88px minmax(0,1fr) minmax(0,1.6fr) 72px minmax(0,.85fr) 116px 200px}
   :is(.bgn-bsv,.bgn-bbb) > :is(.nsq-dau,.nsq-dong){column-gap:14px!important}
-  .bgn-dsv .nsq-ten > span{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  .bgn-dsv .nsq-ten > span{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;white-space:normal!important;overflow:hidden!important}
   .bgn-dsv > :is(.bgn-c-ng,.bgn-c-tt){display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important}
   .bgn-c-ng{font-variant-numeric:tabular-nums!important}.bgn-c-ng b{font-weight:600!important}.bgn-c-ng span{font-size:12.5px!important;line-height:16px!important;color:var(--chu-3)!important}
   .bgn-khung .nsq-dong .nsh-nhan-tt{height:22px!important;padding:0 9px!important}.bgn-dsv.nsq-dong{padding-top:6px!important;padding-bottom:6px!important}

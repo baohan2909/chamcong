@@ -115,6 +115,7 @@ button.chq-box{position:relative!important}button.chq-box::after{content:""!impo
 .chq-loat .nsq-nut{border-color:transparent!important;background:rgba(255,255,255,.13)!important;color:#fff!important}.chq-loat .nsq-nut:hover{background:rgba(255,255,255,.24)!important}
 .chq-loat #chq-in{background:#fff!important;color:var(--n-900)!important}
 @media (max-width:899px){.chq-loat{z-index:45!important}.chq-loat .nsq-nut{height:38px!important}}
+@media (max-width:899px){.chq-o .chq-tt > b{display:block!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important}}
 @media (min-width:900px){.chq-loat.chq-loat{width:fit-content!important}.chq-loat > span{padding-right:12px!important;white-space:nowrap!important}}
 /* ảnh lớn + thông tin */
 .chq-ct-dau{flex:1 1 0!important;min-width:0!important}

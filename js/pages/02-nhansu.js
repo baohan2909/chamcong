@@ -1700,8 +1700,8 @@ async function xoaDonNghi(idsStr){
   _silentUpdateAccBadges();
   // [v18.213] Tải lại ĐÚNG trang đang mở: Nhân sự (dnp-list) hoặc trang "Đơn nghỉ phép" sidebar (accdnp-list)
   try {
-    if (document.getElementById('accdnp-list') && typeof taiDonNghiACC === 'function') taiDonNghiACC();
-    else if (typeof taiDonNghiPhep === 'function') taiDonNghiPhep(true);
+    if (currentPage === 'nhansu' && typeof taiDonNghiPhep === 'function') taiDonNghiPhep(true);   // [v19.6] #accdnp-list luôn có sẵn nên xét theo trang đang mở
+    else if (typeof taiDonNghiACC === 'function') taiDonNghiACC();
   } catch(e){}
 }
 if (typeof window !== 'undefined') window.xoaDonNghi = xoaDonNghi;
