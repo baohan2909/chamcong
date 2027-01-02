@@ -213,7 +213,8 @@ function adm2VeSo() {
 // Cảnh báo mới nhất đang chờ (8 dòng) — duyệt ngay tại Tổng quan
 async function adm2TqCanhBao() {
   const el = document.getElementById('adm2-tq-cb'); if (!el) return;
-  if (!adm2CanTab('canhbao')) { el.closest('.qt-tq').classList.add('mot'); el.innerHTML = ''; return; }
+  const co = adm2CanTab('canhbao'); el.closest('section').style.display = co ? '' : 'none';   // không được cấp thì ẩn cả khối, không để tiêu đề trống
+  el.closest('.qt-tq').classList.toggle('mot', !co || !adm2CanTab('caidat')); if (!co) return;
   adm2Cho(el);
   try {
     const ds = await adm2LayCB('CHO_DUYET', 8);
@@ -224,7 +225,7 @@ async function adm2TqCanhBao() {
 async function adm2TqNhatKy() {
   const el = document.getElementById('adm2-tq-nk'); if (!el) return;
   const hop = el.closest('section');
-  if (!adm2CanTab('caidat')) { hop.style.display = 'none'; el.closest('.qt-tq').classList.add('mot'); return; }
+  if (!adm2CanTab('caidat')) { hop.style.display = 'none'; return; }
   hop.style.display = ''; adm2Cho(el);
   try { const ds = await adm2LayNhatKy(12); el.classList.remove('qt-tai-lai'); el.innerHTML = adm2NhatKyGon(ds); }
   catch (e) { el.classList.remove('qt-tai-lai'); el.innerHTML = adm2Loi(e, 'adm2TqNhatKy()'); }
