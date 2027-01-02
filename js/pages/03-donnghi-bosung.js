@@ -308,11 +308,11 @@ function dashDi(viec,x){
     if(viec==='loai') dat('lsd-loaicb',x); else { const n=(_dash.tq.top||[]).find(t=>t.maNV===x); dat('lsd-nv-ma',x); dat('lsd-nv-inp',(n&&n.tenNV)||x); }
     goToPage('nhansu'); setNSSubTab('lichsu'); return;
   }
-  if(viec==='tc'){                           // Giám sát trưởng ca: 'chua' | 'loi' | mã cửa hàng
-    pdMoTab('gs'); if(x==='chua'||x==='loi') _tcGsQuick=x; else if(x) _tcGsCh=x; return;
+  if(viec==='tc'){                           // Giám sát trưởng ca: 'chua' | 'trung' | mã cửa hàng. Tab vừa mở còn đang tải → đặt bộ lọc ngay, tải xong là vẽ đúng
+    pdMoTab('gs'); if(x==='chua'||x==='trung') _tcGsQuick=x; else if(x) _tcGsTim=x; return;
   }
   pdMoTab('diem');                           // Điểm hệ thống: theo nhân viên / khu vực / loại lỗi
-  if(viec==='diem') _diemHub.nv=x||null; else if(viec==='khu') _diemHub.khu=x; else if(viec==='loi') _diemHub.loai=x;
+  if(viec==='diem'){ _diemHub.tim=x||''; dat('diem-tim',x||''); } else if(viec==='khu') _diemHub.khu=x; else if(viec==='loi') _diemHub.loai=x;
   if(thang && thang!==_diemHub.thang){ _diemHub.thang=thang; diemHubLoad(); }
 }
 
@@ -346,7 +346,7 @@ function _dashVeViec(){
     v('lich','Đơn nghỉ chờ duyệt','Mọi ngày',dem(t,t=>t.dnChoDuyet||0),'donnghi'),
     v('canh',coDuyet?'Cảnh báo chờ duyệt':'Cảnh báo chưa giải trình',ky,dem(t,t=>(coDuyet?t.cbChoDuyet:t.cbChuaXuLy)||0),'canhbao'),
     v('cuaHang','Cửa hàng chưa có trưởng ca','Hôm nay',dem(c,c=>c.filter(s=>!s.so_tc).length),'tc','chua'),
-    v('nguoi2','Cửa hàng có từ 2 trưởng ca','Hôm nay',dem(c,c=>c.filter(s=>s.so_tc>1).length),'tc','loi'),
+    v('nguoi2','Cửa hàng có từ 2 trưởng ca','Hôm nay',dem(c,c=>c.filter(s=>s.so_tc>1).length),'tc','trung'),
     v('bang','Nhân viên dưới 7 điểm',d?_dashThang(d.thang):'',dem(d,d=>d.ds.filter(n=>n.diem<=6).length),'ks'),
     v('gio','Nhân viên thiếu lịch ca',d?_dashThang(d.thang):'',dem(d,d=>d.ds.filter(n=>(n.cac_loai||[]).includes('THIEU_LICH')).length),'loi','THIEU_LICH')
   ].filter(x=>x.di!=='ks'||_dashDuoc('ks'));
