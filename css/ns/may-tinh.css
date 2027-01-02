@@ -132,29 +132,6 @@
 #bsk-root > :is(.nsh-dau,.cc-hero-page){order:0!important}
 #bsk-root > .bsk-loc{flex:1 1 0!important;order:1!important}
 #bsk-root > #bsk-filter{flex:0 0 auto!important;order:2!important;margin:2px 0 var(--cach)!important;padding:0!important}
-/* Bàn giao ca: [tab] ........ [cửa hàng]; trái là các phần kiểm tra, phải là tiến độ + ghi chú + nút gửi (đi theo khi cuộn) */
-#page-bangiao > .bgn-khung{display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:var(--cach)!important}
-#page-bangiao > .bgn-khung > *{flex:0 0 100%;min-width:0!important;order:3}
-#page-bangiao > .bgn-khung > .nsh-tabs{flex:0 0 auto!important;order:1!important}
-#page-bangiao > .bgn-khung > .bgn-ch{flex:1 1 0!important;order:2!important;justify-content:flex-end!important;margin:0 0 var(--cach)!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-#page-bangiao > .bgn-khung > .bgn-ch > .nsh-dong-chu{flex:0 1 auto!important}
-#bg-sub-new:has(#bg-progress-wrap:not([style*="none"])){display:grid!important;grid-template-columns:minmax(0,1fr) 320px!important;grid-template-rows:auto auto 1fr!important;column-gap:var(--cach-muc)!important;align-items:start!important}
-#bg-sub-new[style*="none"]:not(#_){display:none!important}
-#bg-sub-new > *{grid-column:1;min-width:0!important}
-#bg-sub-new > #bg-handover{grid-column:1/-1!important;grid-row:1!important}
-#bg-sub-new > #bg-groups{grid-row:2/4!important}
-#bg-sub-new > #bg-progress-wrap{grid-column:2!important;grid-row:2!important}
-#bg-sub-new > #bg-submit-zone{grid-column:2!important;grid-row:3!important;position:sticky!important;top:24px!important}
-#page-bangiao #bg-submit-zone > #bg-submit-btn{width:100%!important;min-width:0!important}
-/* Bàn giao quản lý: nút công cụ nằm cùng hàng với dải tab */
-#page-bangiao-ql .bgn-khung{position:relative!important}
-#page-bangiao-ql .bgn-cong-cu{position:absolute!important;z-index:3!important;top:4px!important;right:0!important;margin:0!important;gap:8px!important;flex-wrap:nowrap!important}
-#page-bangiao-ql .bgn-cong-cu > .nsh-nut{min-height:38px!important;padding:0 13px!important}
-#bgql-stats-content{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:10px!important}
-#bgql-stats-content > *{flex:0 0 100%;min-width:0!important}
-#bgql-stats-content > .bgn-loc{flex:1 1 0!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)!important}
-#bgql-stats-content > .bgn-cong-cu{position:static!important;flex:0 0 auto!important;margin:0 0 var(--cach)!important}#bgql-stats-content > .bgn-cong-cu > .nsh-nut{min-height:40px!important}
-#page-bangiao-ql .bgn-tabs-ql > .nsh-tab{min-width:0!important;padding:0 15px!important}
 
 /* ───── 5. TRANG CHỦ: dải số hôm nay trong băng ───── */
 #page-home.ns18 .hub-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr auto auto 1fr!important;column-gap:24px!important;align-items:center!important;min-height:112px!important;padding:16px 22px!important}
