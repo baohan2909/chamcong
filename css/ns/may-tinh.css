@@ -2,7 +2,6 @@
    Việc của tệp này: tab + bộ lọc nằm gọn MỘT hàng công cụ, dải "Quản lý / Của tôi" nằm trong băng tên trang,
    ô nhập không kéo hết màn, lưới nhiều cột. Điện thoại KHÔNG bị ảnh hưởng. */
 @layer ns{
-.hub-nhanh{display:none!important}
 @media (min-width:900px){
 
 /* băng có một dòng cũng cao bằng băng hai dòng → đổi trang không bị giật */
@@ -24,45 +23,6 @@
 :is(#page-giocong,#page-giocong-ql,#page-duyetyc,#page-donnghi-acc).active > *{flex:0 0 100%;min-width:0!important;order:9}
 :is(#page-giocong,#page-giocong-ql,#page-duyetyc,#page-donnghi-acc).active > .cc-hero-page{order:0}
 
-/* Duyệt yêu cầu: [tab] ... [khoảng thời gian]; [trạng thái][sắp][tìm] ... [từ chối tất cả][duyệt tất cả] */
-#page-duyetyc > .nsh-tabs{flex:0 0 auto!important;order:1!important}
-#page-duyetyc > .nsh-tabs > .nsh-tab{min-width:0!important}
-:is(#page-duyetyc,#page-donnghi-acc) > .dyc-khoang{flex:0 0 auto!important;order:2!important;margin:5px 0 var(--cach)!important}
-#page-duyetyc > .dyc-khoang{margin-left:auto!important}
-:is(#page-duyetyc,#page-donnghi-acc) > .dyc-tu-den{flex:0 0 330px!important;order:3!important;margin:0 0 var(--cach)!important}
-#page-duyetyc > .nsh-loc{flex:1 1 440px!important;order:4!important;flex-wrap:nowrap!important}
-#page-duyetyc > .nsh-loc > select{flex:0 1 170px!important;min-width:0!important}#page-duyetyc > .nsh-loc > .full{flex:1 1 0!important;min-width:0!important}
-#page-duyetyc > .dyc-loat{flex:0 0 auto!important;order:5!important;margin:0 0 var(--cach)!important}
-/* đang chọn khoảng ngày: [từ – đến] ........ [từ chối][duyệt]; hàng dưới là bộ lọc */
-#page-duyetyc > .dyc-tu-den:not([style*="none"]) ~ .dyc-loat{order:3!important;margin-left:auto!important}
-#page-duyetyc > .dyc-tu-den:not([style*="none"]) ~ .nsh-loc{flex:0 0 100%!important;order:5!important}
-#page-duyetyc > .dyc-loat > .nsh-nut{min-height:40px!important;padding:0 16px!important}
-/* Đơn nghỉ: [khoảng thời gian] [trạng thái] [tìm] */
-#page-donnghi-acc > .dyc-khoang{margin-top:2px!important}
-#page-donnghi-acc > #accdnp-qlns-filter{flex:1 1 300px!important;order:4!important}
-#page-donnghi-acc #accdnp-qlns-filter .nsh-loc{flex-wrap:nowrap!important}
-#page-donnghi-acc #accdnp-qlns-filter .nsh-loc > select{flex:0 0 168px!important}#page-donnghi-acc #accdnp-qlns-filter .nsh-loc > .full{flex:1 1 0!important;min-width:0!important}
-/* TN / Tạm ứng / Hoa hồng quản lý: [kỳ][cấu hình] [đồng bộ] cùng hàng; mở phần đồng bộ thì nó chiếm cả hàng */
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body):has(> .tc-thanh){display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;column-gap:var(--cach)!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body):has(> .tc-thanh) > *{flex:0 0 100%;min-width:0!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-thanh{flex:0 0 auto!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]){flex:1 1 0!important;box-shadow:none!important;border-radius:var(--bo-o)!important;border-color:var(--vien-2)!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary{min-height:38px!important;padding:0 14px 0 6px!important}
-:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic{width:28px!important;height:28px!important;border-radius:8px!important}:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic svg{width:16px!important;height:16px!important}
-
-/* ───── 5. TRANG CHỦ: dải số hôm nay trong băng ───── */
-#page-home.ns18 .hub-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr auto auto 1fr!important;column-gap:24px!important;align-items:center!important;min-height:112px!important;padding:16px 22px!important}
-#page-home.ns18 .hub-head > :not(.hub-nhanh){grid-column:1!important}
-#page-home.ns18 .hub-head > .hub-head-title{grid-row:2!important}#page-home.ns18 .hub-head > .hub-ngay{grid-row:3!important}#page-home.ns18 .hub-head > .hub-dx{grid-row:4!important;align-self:start!important}
-#page-home.ns18 .hub-head > .hub-head-title{font-size:23px!important;line-height:30px!important}
-.hub-nhanh:not(:empty){grid-column:2!important;grid-row:1/-1!important;display:flex!important;gap:10px!important}
-.hub-nhanh > button{-webkit-appearance:none!important;appearance:none!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:flex-start!important;gap:10px!important;width:122px!important;min-height:92px!important;margin:0!important;padding:13px 14px!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:14px!important;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.07))!important;-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important;color:#fff!important;text-align:left!important;cursor:pointer!important;transition:background .16s ease,border-color .16s ease!important}
-.hub-nhanh > button:hover{border-color:rgba(255,255,255,.45)!important;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.12))!important}
-.hub-nhanh > button:focus-visible{outline:2px solid #9DBFE3!important;outline-offset:2px!important}
-.hub-nhanh span{text-wrap:balance;font-size:12.5px!important;line-height:17px!important;font-weight:600!important;color:rgba(255,255,255,.8)!important}
-.hub-nhanh b{font-size:26px!important;line-height:30px!important;font-weight:800!important;letter-spacing:-.02em!important;color:#fff!important;font-variant-numeric:tabular-nums}
-.hub-nhanh b small{margin-left:5px!important;font-size:12px!important;font-weight:400!important;letter-spacing:0!important;color:rgba(255,255,255,.72)!important}
-.hub-nhanh .cho b{color:#FFD58A!important}
 
 /* ───── 6. BẢN ĐỒ: trái tìm + cửa hàng đang chọn, phải danh sách gần đây ───── */
 #page-bandochidung.active{display:grid!important;grid-template-columns:minmax(0,380px) minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important;column-gap:var(--cach-muc)!important;align-items:start!important}
@@ -73,19 +33,5 @@
 #page-bandochidung .map-nearby-list{grid-template-columns:minmax(0,1fr)!important}
 #page-bandochidung .map-nearby-item.map-nearby-item{border-right:0!important;border-bottom:1px solid var(--vien)!important}#page-bandochidung .map-nearby-item.map-nearby-item:last-child{border-bottom:0!important}
 
-/* ───── 7. QUẢN TRỊ, ĐƠN HÀNG ───── */
-#page-admin .adm2-stats{grid-template-columns:repeat(12,minmax(0,1fr))!important}
-#page-admin .adm2-stats > .adm2-stat{grid-column:span 3!important}
-#page-admin .adm2-stats > .adm2-stat:nth-child(4n+1):nth-last-child(3),#page-admin .adm2-stats > .adm2-stat:nth-child(4n+1):nth-last-child(3) ~ .adm2-stat{grid-column:span 4!important}
-#xkc-root{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:var(--cach)!important;align-items:start!important}
-#xkc-root > *{grid-column:1/-1;min-width:0!important}
-#xkc-root > .xkc-grp:not(.danger){grid-column:auto!important}
-#page-admin .adm2-stats > .adm2-stat:nth-child(4n+1):nth-last-child(2),#page-admin .adm2-stats > .adm2-stat:nth-child(4n+1):nth-last-child(2) ~ .adm2-stat{grid-column:span 6!important}
-}
-/* màn rộng từ 1400 */
-@media (min-width:1400px){
-#page-home.ns18 .hub-head{min-height:118px!important;padding:16px 26px!important}
-#page-home.ns18 .hub-head > .hub-head-title{font-size:26px!important;line-height:33px!important}
-.hub-nhanh > button{width:148px!important;min-height:84px!important;padding:11px 15px!important}
 }
 }

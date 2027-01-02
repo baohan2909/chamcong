@@ -36,16 +36,10 @@ body.ns18-shell .page.ns18.active{animation:none!important}
   :is(.nsh-nut:not(.nho),.csq-nghe,.csq-ngay-co button,.bgql-hm-exp,.bgn-mk-sl,.bgql-xl-clear,.nsb-bxh-mo,.nsb-bo,.bsk-vien,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.tc-gat,.hub-bell){position:relative}
   :is(.nsh-nut:not(.nho),.csq-nghe,.csq-ngay-co button,.bgql-hm-exp,.bgn-mk-sl,.nsb-bxh-mo,.nsb-bo,.bsk-vien,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.hub-bell)::after{content:"";position:absolute;inset:-5px 0;background:none}
   .bgql-xl-clear::after{content:"";position:absolute;inset:-7px;background:none}
-  .tc-ten{position:relative}.tc-ten::after{content:"";position:absolute;inset:-5px 0}
   :is(#set-search-input,#pq-tree-search-inp,#pq-ac-inp){height:44px!important}
 }
 
 /* ───── 4. TỪNG MÀN ───── */
-/* Duyệt yêu cầu: khoảng ngày một hàng lướt ngang thay vì hai hàng */
-@media (max-width:899px){
-  #page-duyetyc .dyc-khoang,#page-donnghi-acc .dyc-khoang{display:flex!important;margin:0 calc(-1*var(--le)) var(--cach)!important;padding:1px var(--le)!important}
-  :is(#page-duyetyc,#page-donnghi-acc) .dyc-khoang > .nsh-chip{width:auto!important;padding:0 15px!important}
-}
 
 /* bảng xếp hạng: vạch ngăn thẳng mép với bục và dải tab */
 #bxh-modal-body > .nsb-hang-ds{margin:12px 18px!important}

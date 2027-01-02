@@ -83,27 +83,17 @@ async function luuSuaCB(){
     }
     // 2) Duyệt luôn
     const cbId = _suaCBData.cbId;
-    const maNV = _suaCBData.maNV || '';
-    await supa.rpc('fn_duyet_canh_bao', {
-      p_ma_nv: maNV, p_ngay: ngay, p_quyet_dinh: 'Duyệt',
+    const { data: r2, error: e2 } = await supa.rpc('fn_duyet_canh_bao', {
+      p_ma_nv: _suaCBData.maNV || '', p_ngay: ngay, p_quyet_dinh: 'Duyệt',
       p_ma_nguoi_duyet: SESSION.ma,
       p_cb_id: cbId, p_loai_cb: null, p_gio: null
     });
-    dongModalSuaCB();
+    if (e2 || !r2 || !r2.success) throw new Error('Đã sửa nhưng chưa duyệt được: ' + ((r2 && r2.error) || (e2 && e2.message) || 'lỗi máy chủ'));   // [v19.5] trước đây vẫn báo "đã duyệt"
+    dongModalSuaCB(); dycDongCT();
     showToast('✓ Đã sửa & duyệt', 'ok');
-    // Remove item khỏi UI
-    if (_ycData) {
-      _ycData.giaiTrinh = (_ycData.giaiTrinh||[]).filter(x => x.cbId !== cbId);
-      _updateYCDayCounts();
-      const rGT=(_ycData.giaiTrinh||[]).length, rDN=(_ycData.donNghi||[]).length;
-      const gtB=document.getElementById('yc-gt-badge');
-      if(gtB){gtB.textContent=rGT>0?String(rGT):'';gtB.style.display=rGT>0?'flex':'none';}
-      const aB=document.getElementById('acc-duyetyc-badge');
-      if(aB){const t=rGT+rDN;aB.textContent=t>0?String(t):'';aB.style.display=t>0?'flex':'none';}
-    }
-    const itemEl = document.querySelector(`[data-gtitem="${cbId}"]`);
-    if (itemEl) { itemEl.style.opacity='0'; setTimeout(()=>{try{itemEl.remove();}catch(e){}},260); }
+    _dycBoDong('yc', String(cbId));
     _silentUpdateAccBadges();
+    btn.disabled = false; btn.textContent = 'Lưu & duyệt';   // [v19.5] trước đây nút kẹt "Đang lưu..." → lần sửa thứ hai không bấm được
   } catch(ex) {
     err.textContent = '⚠ ' + ex.message;
     err.style.display = 'block';
