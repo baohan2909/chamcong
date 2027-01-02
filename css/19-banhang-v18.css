@@ -73,12 +73,6 @@
 #page-banhang.ns18 .bh-ql-bulk-text{color:#8a6a1f!important}
 #page-banhang.ns18 .bh-ql-bulk-text strong{color:var(--magenta)!important}
 
-/* ─── VIEW QLBH: nội dung (live / lịch sử / dashboard) ─── */
-
-#page-banhang.ns18 .bh-live-card{background:var(--surface)!important;border:1px solid var(--line)!important;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent)!important;background-image:linear-gradient(color-mix(in srgb,var(--teal) 7%,transparent),color-mix(in srgb,var(--teal) 7%,transparent))!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
-#page-banhang.ns18 .bh-live-card.hot{border-left-color:var(--magenta)!important;background:var(--pink-card)!important}
-#page-banhang.ns18 .bh-live-card.has-yc{border-left-color:var(--gold)!important;background:#FCF6E9!important}
-
 /* ─── BỐ CỤC MÁY TÍNH (>=900px) — full-width, KPI dàn ngang ─── */
 @media (min-width:900px){
   /* VIEW CH: header/nút bắt đầu/cảnh báo full-width (row 1-3); BXH trái | phiên phải (row 4) */
@@ -91,7 +85,6 @@
   #page-banhang.ns18 #bh-view-ch > .bh-sessions > .bh-empty{grid-column:1/-1!important}
   /* VIEW QLBH: header/lọc/thống kê/bulk full-width (row 1-5); BXH trái | phiên phải (row 6) */
 
-  #page-banhang.ns18 #bh-view-qlbh > #bxh-mini-ql{align-self:start;position:sticky;top:12px;margin:0!important}
   #page-banhang.ns18 #bh-view-qlbh > #bh-ql-content-live,
   #page-banhang.ns18 #bh-view-qlbh > #bh-ql-content-history{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-content:start}
 

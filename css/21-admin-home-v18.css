@@ -87,57 +87,7 @@
   #page-admin.ns18 .adm2-tab.active svg{stroke:#fff!important}
 }
 
-/* ---- KPI Tổng quan: thẻ trắng, số magenta, icon teal ---- */
-
-#page-admin.ns18 .adm2-stat::after{
-  content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;
-  background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.15),rgba(var(--td-rgb,63,182,168),.03) 70%);pointer-events:none;
-}
-
-/* icon: bỏ hộp tint, CHỈ SVG teal */
-#page-admin.ns18 .adm2-stat-icon{
-  background:none!important;width:auto!important;height:auto!important;
-  margin-bottom:10px!important;color:var(--teal-deep)!important;position:relative;
-}
-#page-admin.ns18 .adm2-stat-icon svg{width:24px!important;height:24px!important;stroke:var(--teal-deep)!important;stroke-width:2;fill:none}
-#page-admin.ns18 .adm2-stat-label{position:relative}
-#page-admin.ns18 .adm2-stat-value{position:relative;font-variant-numeric:tabular-nums;
-}
-
-#page-admin.ns18 .adm2-stat-suffix{color:var(--ink-3)!important;font-size:14px!important}
-#page-admin.ns18 .adm2-stat-chev{color:var(--ink-3)!important}
-
-/* ---- Action cards (Phiên BH / Chấm công) ---- */
-#page-admin.ns18 .adm2-action-card{
-  background:var(--surface)!important;border:1px solid var(--line)!important;
-  border-radius:var(--r)!important;box-shadow:var(--shadow)!important;padding:16px 18px!important;
-}
-#page-admin.ns18 .adm2-action-icon{
-  background:none!important;width:auto!important;height:auto!important;color:var(--teal-deep)!important;
-}
-#page-admin.ns18 .adm2-action-icon svg{width:22px!important;height:22px!important;stroke:var(--teal-deep)!important;fill:none;stroke-width:2}
-#page-admin.ns18 .adm2-action-icon.danger svg{stroke:var(--red)!important}
-#page-admin.ns18 .adm2-action-icon.success svg{stroke:var(--green)!important}
-#page-admin.ns18 .adm2-action-icon.warn svg{stroke:var(--gold-d,#A9863F)!important}
-
-/* ---- Nút adm2 (primary/danger đã do 15-pages lo; bổ sung secondary/ghost/warn) ---- */
-#page-admin.ns18 .adm2-btn-secondary,
-#page-admin.ns18 .adm2-btn-ghost{
-  background:var(--surface)!important;color:var(--ink-2)!important;
-  border:1.5px solid var(--line)!important;border-radius:10px!important;
-}
-#page-admin.ns18 .adm2-btn-secondary:hover,
-#page-admin.ns18 .adm2-btn-ghost:hover{border-color:var(--teal)!important;color:var(--teal-deep)!important}
-
-/* ---- Tài khoản: filter bar ---- */
-
-#page-admin.ns18 .adm2-select,
-#page-admin.ns18 .adm2-date{background:var(--teal-tint)!important;color:var(--ink)!important;border-radius:9px!important}
-#page-admin.ns18 .adm2-input-text{color:var(--ink)!important}
-
 /* ---- Detail panel (khung; nội dung động giữ nguyên) ---- */
-
-#page-admin.ns18 .adm2-detail-close:hover{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
 
 #page-admin.ns18 .adm2-empty{color:var(--ink-3)!important}
 

@@ -126,11 +126,6 @@
 }
 .bg-hang-row:last-child { border-bottom:0; }
 
-/* Sự vụ card (kế thừa chk-rec) */
-
-.bg-sv-deadline { font-size:11px; color:#92400E; font-weight:600;
-}
-
 /* ═══════════════════════════════════════════════════════════════════════
  *  [v13.23] BÀN GIAO CA — Override scoped #page-bangiao
  *  Font text: KẾ THỪA hệ thống mặc định (apple-system) — KHÔNG Plus Jakarta
@@ -203,26 +198,6 @@
   width: 4px; height: 14px;
   background: linear-gradient(180deg, #047857, #10B981);
   border-radius: 2px;
-}
-
-/* [v13.34] Deadline — block thay vì inline-flex để KHÔNG tràn */
-.bgql-deadline {
-  display: block;
-  margin-top: 8px;
-  padding: 7px 11px;
-  border-radius: 8px;
-  font-size: 12px; font-weight: 600;
-  background: #FEF3C7;
-  color: #92400E;
-  border: 1px solid #FDE68A;
-  word-break: break-word;
-  line-height: 1.45;
-}
-.bgql-deadline svg { display: none; } /* Bỏ icon đồng hồ — anh không thích icon */
-.bgql-deadline.past {
-  background: #FEE2E2;
-  color: #991B1B;
-  border-color: #FCA5A5;
 }
 
 /* Modal phản hồi */
@@ -485,7 +460,6 @@
 }
 
 /* Autocomplete người xử lý — wrap + dropdown */
-.bgql-xl-wrap { position: relative; }
 
 .bgql-xl-dropdown {
   top: 100%; left: 0; right: 0;
@@ -510,19 +484,6 @@
 }
 
 /* Stats search gộp KV/CH */
-
-.bgql-stats-search-dd {
-  position: absolute;
-  top: 100%; left: 0; right: 0;
-  background: #fff;
-  border: 1px solid #E2E8F0;
-  border-radius: 14px;
-  box-shadow: 0 12px 32px rgba(0,0,0,.18);
-  margin-top: 4px;
-  max-height: 280px;
-  overflow-y: auto;
-  z-index: 500;
-}
 
 .bgql-stats-dd-it small { margin-left: 4px; }
 
@@ -562,13 +523,6 @@
 /* ═══════════════════════════════════════════════════════════════════════
  *  [v13.36] Multi-select delete (ADMIN)
  * ═══════════════════════════════════════════════════════════════════════ */
-
-.bgql-card-cbx {
-  width: 22px; height: 22px;
-  cursor: pointer;
-  accent-color: #DC2626;
-  z-index: 2;
-}
 
 .bgql-multiselect-bar {
   position: fixed;
@@ -715,11 +669,7 @@
   margin-bottom: 12px;
 }
 .nvai-new-btn:active { background: #1E3A8A; }
-.nvai-sec-ttl {
-  font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
-  text-transform: uppercase; color: #94A3B8;
-  margin: 4px 0 6px 2px;
-}
+
 .nvai-sess-row {
   position: relative;
   padding: 9px 28px 9px 10px;
@@ -1079,6 +1029,3 @@ body.nvai-active #bottom-nav { display: none !important; }
 .bgql-hm-con { border-radius: 8px; }
 
 .bgql-hm-con input { width: 16px; height: 16px; accent-color: #0F6E56; flex-shrink: 0; cursor: pointer; }
-
-/* [v13.94] Chừa chỗ cho thanh chọn nhiều — không che sự vụ cuối */
-.bgql-suvu-list.bgql-ms-on { padding-bottom: 270px; }

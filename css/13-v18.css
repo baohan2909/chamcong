@@ -76,13 +76,12 @@
 .ns18 .kt-pct{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#fff;font-size:11px;font-weight:800}
 
 /* ===== APP SHELL — sidebar desktop cố định (mục 7) ===== */
-#ns18-sidebar{display:none;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:246px;z-index:60;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink)}
+#ns18-sidebar{display:none;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:60;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink)}
 #ns18-sidebar .brand{display:flex;}
 #ns18-sidebar .brand .lg{display:flex;align-items:center;justify-content:center;flex-shrink:0}
 #ns18-sidebar .brand b{font-weight:800;display:block;}
 #ns18-sidebar .brand small{display:block;}
-#ns18-sidebar .side-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
-#ns18-sidebar .spacer{height:4px}
+#ns18-sidebar .side-scroll{overflow-y:auto;flex-direction:column;}
 
 /* menu dùng chung sidebar + drawer */
 .ns18-nav{display:flex;flex-direction:column;gap:2px}
@@ -95,10 +94,10 @@
 
 /* khối user + nút — dùng chung sidebar + drawer */
 
-#ns18-sidebar .who b,#ns18-drawer .who b{font-weight:800;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ns18-drawer .who b{font-weight:800;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ns18-sidebar .who small,#ns18-drawer .who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ns18-sidebar .side-btn,#ns18-drawer .side-btn{display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit}
-#ns18-sidebar .side-btn svg,#ns18-drawer .side-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+#ns18-drawer .side-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
 #ns18-sidebar .sb-dl,#ns18-drawer .sb-dl{background:var(--grad);color:#fff;box-shadow:var(--glow)}
 #ns18-sidebar .sb-out,#ns18-drawer .sb-out{background:transparent;color:var(--ink-2);border:1.5px solid var(--line);margin-top:8px}
 
@@ -153,7 +152,6 @@
    Điện thoại (<900px): bottom-nav v18. Ẩn bottom-nav CŨ cả 2 khổ.
    ============================================================ */
 @media (min-width:900px){
-  body.ns18-shell{padding-left:246px}
   body.ns18-shell #ns18-sidebar{display:flex}
   body.ns18-shell #ns18-bnav{display:none}
   body.ns18-shell #bottom-nav{display:none !important}
@@ -165,9 +163,8 @@
 }
 /* Chuông thông báo trong sidebar (thay cho header đã ẩn) */
 #ns18-sidebar .brand{justify-content:space-between}
-#ns18-sidebar .ns18-bell{position:relative;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+#ns18-sidebar .ns18-bell{cursor:pointer;}
 
-#ns18-sidebar .ns18-bell svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 #ns18-sidebar .ns18-bell-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--magenta);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
 /* Topbar cũ nền trắng v18 khi shell bật (cả 2 khổ) */
 body.ns18-shell #main-header{background:var(--surface);border-bottom:1px solid var(--line);box-shadow:none}

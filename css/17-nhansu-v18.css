@@ -141,9 +141,6 @@
   background:var(--surface)!important;border:1px solid var(--line);border-radius:var(--r)!important;
   box-shadow:var(--shadow)!important;overflow:hidden}
 
-#page-nhansu.ns18 .ns-group-sep{
-  background:var(--bg)!important;color:var(--ink-3)!important;border-bottom:1px solid var(--line)!important}
-
 /* Nút duyệt/từ chối cảnh báo trong list (ns-btn-ok/no) + wrap */
 #page-nhansu.ns18 .ns-btn-ok{
   background:var(--grad)!important;color:#fff!important;border:none!important;
@@ -170,17 +167,7 @@
 /* FAB làm mới + dòng cập nhật */
 
 #page-nhansu.ns18 .ns-updated{color:var(--ink-3)!important}
-#page-nhansu.ns18 .ns-empty,
-#page-donnghi-acc.ns18 .dnp-empty,
-#page-duyetyc.ns18 .dnp-empty{color:var(--ink-3)!important}
-
-/* ============================================================
-   I. ĐƠN NGHỈ + DUYỆT YC — thẻ ngày/đơn (.dnp-* / .yc-day-*)
-   Dùng chung 3 trang. Reskin card + badge + phụ kiện.
-   ============================================================ */
-#page-duyetyc.ns18 .yc-day-header{color:var(--ink)!important;font-weight:600}
-
-#page-duyetyc.ns18 .yc-day-count{background:var(--magenta)!important;color:#fff!important}
+#page-nhansu.ns18 .ns-empty{color:var(--ink-3)!important}
 
 /* item */
 #page-nhansu.ns18 .dnp-item,
@@ -227,9 +214,6 @@
 #page-nhansu.ns18 #ns-sub-chuyenma [style*="#FEF3C7"]{
   background:#FCF6E9!important;border:1px solid var(--gold)!important;border-radius:var(--r)!important;color:#6b531f!important}
 
-/* flow box */
-#page-nhansu.ns18 .cdm-flow-from{background:#FCF6E9!important;color:#6b531f!important}
-#page-nhansu.ns18 .cdm-flow-to{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
 /* input/textarea (inline border) */
 #page-nhansu.ns18 #cdm-cu-inp,
 #page-nhansu.ns18 #cdm-moi-inp,
@@ -254,7 +238,6 @@
     background:transparent!important;border:none!important;box-shadow:none!important;
     border-radius:0!important;overflow:visible!important;margin:12px 0 0!important}
 
-  #page-nhansu.ns18 .ns-list .ns-group-sep{grid-column:1/-1;border-bottom:none!important;padding:10px 2px 2px!important}
   #page-nhansu.ns18 .ns-list .ns-empty{grid-column:1/-1}
 
   /* [v18.32] Đơn nghỉ ACC desktop — Aroma Hình 4: "dồn cục về bên trái". GỐC: grid đặt ở
@@ -265,7 +248,6 @@
   #page-donnghi-acc.ns18 #accdnp-list .dnp-item{
     background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;
     box-shadow:var(--shadow)!important;margin:0!important}
-  #page-donnghi-acc.ns18 #accdnp-list .dnp-empty{width:100%;grid-column:1/-1}
 
   /* [v18.26] Duyệt yêu cầu desktop — Aroma: "thẻ dồn trái, lề lớn không đều" +
      "cho 4 NV/hàng đều nhau, gọn đẹp". GỐC: grid đặt ở #yc-content nhưng items nằm
@@ -275,8 +257,7 @@
   #page-duyetyc.ns18 #yc-content .dnp-list{
     display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
     gap:12px!important;align-items:start!important}
-  #page-duyetyc.ns18 #yc-content .dnp-list .yc-day-header{grid-column:1/-1;margin:8px 0 0!important}
-  #page-duyetyc.ns18 #yc-content .dnp-list .dnp-empty{grid-column:1/-1}
+
   /* item = thẻ trắng đều tầm (bọc trong .dnp-list nên rule #yc-content>.dnp-item cũ không tới) */
   #page-duyetyc.ns18 #yc-content .dnp-list .dnp-item{
     background:var(--surface)!important;border:1px solid var(--line)!important;
@@ -317,7 +298,7 @@
 
   /* Đơn nghỉ acc + Duyệt YC: card gọn 12px, header ngày ink-2 uppercase */
   #page-donnghi-acc.ns18 .dnp-item,#page-duyetyc.ns18 .dnp-item{padding:12px 14px!important;margin-bottom:8px!important}
-  #page-duyetyc.ns18 .yc-day-header{color:var(--ink-2)!important;font-size:11px!important;letter-spacing:.05em;text-transform:uppercase;padding:8px 2px 6px!important}
+
   /* Toolbar bar: 42px cao đều */
   #page-nhansu.ns18 .ns-search{height:42px}
 }

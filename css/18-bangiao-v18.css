@@ -73,10 +73,3 @@
 
 #page-bangiao.ns18 .bg-tl-daysep,
 #page-bangiao-ql.ns18 .bg-tl-daysep{color:var(--ink-2)}
-
-/* Ô tìm cửa hàng / khu vực (bgql-stats-search) */
-#page-bangiao-ql.ns18 .bgql-stats-search-dd{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg)}
-
-/* badge deadline: amber legacy → gold; quá hạn → đỏ */
-#page-bangiao-ql.ns18 .bgql-deadline{background:rgba(203,164,90,.18)!important;color:#8a6a1f!important;border-color:rgba(203,164,90,.4)!important}
-#page-bangiao-ql.ns18 .bgql-deadline.past{background:rgba(198,55,60,.12)!important;color:var(--red)!important}

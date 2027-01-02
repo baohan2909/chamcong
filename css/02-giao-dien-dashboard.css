@@ -20,10 +20,6 @@
 
 .lc-day-dot.nghi     { background:var(--pink-lt); }
 .lc-day-dot.nghi .lc-day-dow, .lc-day-dot.nghi .lc-day-num { color:var(--pink,#C2185B); }
-/* [v10 Yc #2] Form nghỉ phép inline trong lịch ca */
-
-.lc-mini-day.nghi { background:var(--pink-lt,#FCE4EC); color:var(--pink,#C2185B); }
-.lc-type-btn.sel-nghi { border-color:#C2185B; background:#FCE4EC; color:#C2185B; }
 
 /* ── TAB CON TRONG NHÂN SỰ (QLNS) ── */
 .ns-subtabs { display:flex; margin:10px 14px 0; background:white; border-radius:12px; padding:4px; gap:4px; box-shadow:var(--shadow); }
@@ -35,12 +31,6 @@
 .lcql-mode-tab  { flex:1; padding:8px 4px; border-radius:9px; border:none; font-size:12px; font-weight:600; cursor:pointer; text-align:center; color:var(--text-m); background:transparent; transition:all .15s; -webkit-tap-highlight-color:transparent; }
 .lcql-mode-tab.active { background:var(--green); color:white; }
 
-/* Thẻ thống kê mode */
-
-.lcql-mstat { background:white; border-radius:12px; padding:10px 6px; text-align:center; box-shadow:var(--shadow); }
-.lcql-mstat-val { font-size:18px; font-weight:800; }
-.lcql-mstat-lbl { font-size:9px; color:var(--text-m); margin-top:2px; line-height:1.3; }
-
 /* ── ĐƠN NGHỈ PHÉP QLNS ── */
 .dnp-list    { margin:10px 14px 0; }
 
@@ -51,7 +41,6 @@
 
 .dnp-note-inp  { width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid var(--border); font-size:12px; outline:none; resize:none; }
 .dnp-note-inp:focus { border-color:var(--green); }
-.dnp-empty     { padding:40px 20px; text-align:center; color:var(--text-m); font-size:13px; }
 
 /* ── FORM XIN NGHỈ PHÉP (NV) ── */
 
@@ -63,11 +52,6 @@
 .dash-time-tab { flex-shrink:0; padding:7px 12px; border-radius:99px; border:1.5px solid var(--border); font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; color:var(--text-m); background:white; -webkit-tap-highlight-color:transparent; transition:all .15s; }
 .dash-time-tab.active { border-color:var(--green); background:var(--green-lt); color:#085041; }
 .dash-date-range { display:flex; align-items:center; gap:8px; margin-top:8px; }
-
-/* lcql-mstat active filter state */
-.lcql-mstat.active { border:1.5px solid var(--green); background:var(--green-lt); }
-.lcql-mstat { transition:all .15s; -webkit-tap-highlight-color:transparent; border:1.5px solid transparent; }
-.lcql-mstat:active { transform:scale(.97); }
 
 /* ── SLOT CA trong lịch NV [FIX v9 #4] ── */
 .lc-day-editor { overflow:visible !important; } /* quan trọng: cho suggest tràn ra ngoài */

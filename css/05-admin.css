@@ -38,73 +38,9 @@
 .adm2-pane.active { display:block; animation: adm2FadeIn 0.2s ease; }
 @keyframes adm2FadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
 
-/* Stat cards (clickable) */
-
-.adm2-stat {
-  cursor:pointer; transition:all 0.15s; overflow:hidden;
-}
-
-.adm2-stat-icon {
-  width:34px; height:34px; border-radius:9px;
-  display:flex; align-items:center; justify-content:center;
-  background:#F3F4F6; color:#4B5563; margin-bottom:10px;
-}
-.adm2-stat-icon svg { width:18px; height:18px; }
-
-.adm2-stat-icon.teal { background:#F0FDFA; color:#0F766E; }
-
-.adm2-stat-suffix { font-size:12px; color:#9CA3AF; font-weight:400; margin-left:4px; }
-.adm2-stat-chev { position:absolute; top:14px; right:14px; color:#D1D5DB; }
-.adm2-stat-chev svg { width:14px; height:14px; }
-
 /* Detail panel */
-.adm2-detail { animation: adm2SlideIn 0.25s ease; }
-@keyframes adm2SlideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
-
-.adm2-detail-close { background:none; border:none; cursor:pointer; width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#6B7280; }
-.adm2-detail-close:hover { background:rgba(0,0,0,0.05); color:#111827; }
-.adm2-detail-close svg { width:16px; height:16px; }
 
 .adm2-empty { text-align:center; color:#9CA3AF; padding:40px 20px; font-size:13px; }
-
-/* List items */
-.adm2-row { justify-content:space-between; align-items:flex-start; }
-
-.adm2-row-actions { flex-shrink:0; flex-wrap:wrap; }
-
-/* Filter row */
-.adm2-filter { align-items:center; }
-.adm2-select, .adm2-input-text, .adm2-date { border:none; outline:none; background:transparent; padding:6px 10px; font-size:13px; color:#111827; border-radius:8px; min-width:0; }
-.adm2-select { background:#F3F4F6; flex:0 0 auto; }
-.adm2-input-text { flex:1; }
-.adm2-date { background:#F3F4F6; }
-
-/* Buttons */
-.adm2-btn { cursor:pointer; transition:all 0.15s; }
-
-.adm2-btn-primary { background:var(--green); color:#fff; }
-.adm2-btn-primary:hover { background:var(--green-m); }
-.adm2-btn-secondary { background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; }
-.adm2-btn-secondary:hover { background:#E2E8F0; }
-
-.adm2-btn-danger { background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; }
-.adm2-btn-danger:hover { background:#FECACA; }
-.adm2-btn-ghost { background:transparent; color:#64748B; padding:6px 10px; }
-.adm2-btn-ghost:hover { background:#F1F5F9; color:#0F172A; }
-.adm2-btn-sm { padding:5px 10px; font-size:11px; }
-.adm2-btn-sm svg { width:12px; height:12px; }
-
-/* Action cards */
-.adm2-action-card { background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:14px; padding:16px; margin-bottom:12px; }
-
-.adm2-action-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.adm2-action-icon svg { width:16px; height:16px; }
-.adm2-action-icon.warn { background:#FFF7ED; color:#EA580C; }
-.adm2-action-icon.danger { background:#FEF2F2; color:#E11D48; }
-.adm2-action-icon.success { background:#F0FDF4; color:#16A34A; }
-
-/* Password pill */
-.adm2-pw { gap:4px; }
 
 /* Custom modal */
 

@@ -29,11 +29,10 @@
 
 /* ===== BẢNG chung (.gc-table + generic table) ===== */
 .ns18 table{width:100%;border-collapse:collapse;font-size:13.5px}
-.ns18 .gc-table th,.ns18 table thead th{text-align:center;vertical-align:middle;font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2);padding:12px 12px;background:#FBFAF7;border-bottom:1px solid var(--line);white-space:nowrap}
+.ns18 table thead th{text-align:center;vertical-align:middle;font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2);padding:12px 12px;background:#FBFAF7;border-bottom:1px solid var(--line);white-space:nowrap}
 .ns18 table thead th:first-child{text-align:left}
-.ns18 .gc-table td,.ns18 table tbody td{padding:11px 12px;text-align:center;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
-.ns18 .gc-table td:first-child,.ns18 table tbody td:first-child{text-align:left;font-weight:600}
-.ns18 .gc-table{border-radius:var(--r);overflow:hidden}
+.ns18 table tbody td{padding:11px 12px;text-align:center;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+.ns18 table tbody td:first-child{text-align:left;font-weight:600}
 
 /* ===== TOOLBAR / SEARCH chung ===== */
 .ns18 [class$="-filter"],.ns18 [class$="-search"]{border-radius:12px}
@@ -43,5 +42,5 @@
 #page-taikhoan.ns18 .tk-inst-btn{background:var(--grad)!important;box-shadow:var(--glow)!important;border-radius:10px!important}
 
 /* ===== NÚT chung: gom nhiều họ nút legacy về gradient teal ===== */
-.ns18 .btn-primary,.ns18 .adm2-btn-primary,.ns18 .bh-btn-primary,.ns18 .ns-btn-ok{background:var(--grad)!important;color:#fff!important;border:none!important;box-shadow:var(--glow)!important;border-radius:10px!important}
-.ns18 .adm2-btn-danger,.ns18 .ns-btn-no{background:transparent!important;color:var(--red)!important;border:1.5px solid rgba(198,55,60,.35)!important;border-radius:10px!important}
+.ns18 .btn-primary,.ns18 .bh-btn-primary,.ns18 .ns-btn-ok{background:var(--grad)!important;color:#fff!important;border:none!important;box-shadow:var(--glow)!important;border-radius:10px!important}
+.ns18 .ns-btn-no{background:transparent!important;color:var(--red)!important;border:1.5px solid rgba(198,55,60,.35)!important;border-radius:10px!important}

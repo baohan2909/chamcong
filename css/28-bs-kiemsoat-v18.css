@@ -1,17 +1,6 @@
 /* ===== BẢNG ===== */
 
-.ns18 .bsk-nv{font-weight:600;color:var(--ink);font-size:13.5px}
-.ns18 .bsk-nv small{display:block;font-weight:400;color:var(--ink-3);font-size:11.5px;margin-top:2px}
 .ns18 .bsk-diem{font-variant-numeric:tabular-nums;}
-
-/* Thân modal — vùng cuộn duy nhất */
-
-.ns18 .bsk-sec{margin-bottom:18px}
-.ns18 .bsk-sec:last-child{margin-bottom:0}
-
-/* Thẻ tường trình / biên bản */
-.ns18 .bsk-bb{margin-bottom:10px}
-.ns18 .bsk-bb:last-child{margin-bottom:0}
 
 /* ===== [v18.76] MỖI LỖI 1 THẺ + HÌNH THỨC XỬ LÝ ===== */
 

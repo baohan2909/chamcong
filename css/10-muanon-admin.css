@@ -52,8 +52,6 @@
   padding: 6px;
 }
 
-.mna-ft-nv { background: #0F6E56; }
-
 /* ─── ZOOM SLIDER ─── */
 
 .mna-zoom-slider::-moz-range-thumb {
@@ -63,15 +61,6 @@
   border: 2px solid #0F6E56;
   border-radius: 50%;
   cursor: grab;
-}
-
-/* ─── TAB 2: GALLERY GRID ─── */
-
-.mna-gallery-nv {
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* ─── LIGHTBOX ─── */
@@ -86,8 +75,6 @@
   transition: background .25s ease;
 }
 .mna-lightbox.open { background: rgba(0,0,0,0.92); }
-
-.mna-lb-nv { font-weight: 600; font-size: 14px; }
 
 /* ─── FAB Nhắc ─── */
 .mna-cg-fab {
@@ -108,27 +95,12 @@
   pointer-events: none;
 }
 
-/* ─── TAB 4: COMPLIANCE ─── */
-.mna-comp-list {
-  padding: 0 14px;
-}
-
 /* Custom date range inputs trong filter sheet */
 .mna-fs-date-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 10px;
-}
-
-/* Ảnh grid trong drill-down */
-
-.mna-tq-anh-nv {
-  font-size: 10.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* FAB cảnh báo: nổi bật + cao hơn bottom nav */

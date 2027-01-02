@@ -630,37 +630,6 @@ body.cc-redesign-active .lc-day-card {
   position: relative;
 }
 
-/* Week nav card (Tuần 23...) */
-body.cc-redesign-active .lc-header {
-  background: #fff !important;
-  border: 1px solid rgba(0,0,0,0.05) !important;
-  border-radius: 18px !important;
-  margin: 10px 14px 0 !important;
-  padding: 14px 16px !important;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.03) !important;
-  position: relative;
-  overflow: hidden;
-}
-body.cc-redesign-active .lc-header::before {
-  position: absolute;
-  right: -40px; top: -40px;
-  width: 130px; height: 130px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(29,158,117,0.08) 0%, rgba(29,158,117,0.02) 50%, transparent 75%);
-  pointer-events: none;
-}
-body.cc-redesign-active .lc-header > * { position: relative; z-index: 1; }
-body.cc-redesign-active .thang-btn {
-  background: #fff !important;
-  border: 1px solid rgba(0,0,0,0.08) !important;
-  border-radius: 50% !important;
-  width: 32px; height: 32px;
-  color: #0F6E56 !important;
-  font-weight: 600 !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05) !important;
-}
-body.cc-redesign-active .thang-btn:active { background: #E1F5EE !important; transform: scale(0.95); }
-
 /* Badge "Chờ duyệt" và similar */
 body.cc-redesign-active .ns-subtab-badge,
 body.cc-redesign-active .nav-badge {
@@ -671,32 +640,6 @@ body.cc-redesign-active .nav-badge {
 /* SVG color cho login-logo-icon */
 body.cc-redesign-active .login-logo-icon { color: #0F6E56; }
 body.cc-redesign-active .login-logo-icon svg { width: 36px; height: 36px; }
-
-/* ═══════════════════════════════════════════════════════════════
-   [v10.97] Phase D — Admin row + Hero universal + Sub-tab fixes
-   ═══════════════════════════════════════════════════════════════ */
-
-/* ═══ FIX: ADMIN ROW (.adm2-row) — stack dọc trên mobile khi nhiều actions ═══ */
-body.cc-redesign-active .adm2-row {
-  align-items: stretch !important;
-}
-body.cc-redesign-active .adm2-row-main {
-  word-wrap: break-word;
-  overflow-wrap: anywhere;
-}
-
-body.cc-redesign-active .adm2-row-actions {
-  flex-wrap: wrap !important;
-}
-body.cc-redesign-active .adm2-row-actions > button {
-  flex: 1 1 auto !important;
-  min-width: 70px !important;
-  font-size: 11.5px !important;
-  padding: 7px 8px !important;
-  border-radius: 9px !important;
-  white-space: nowrap;
-  font-weight: 600 !important;
-}
 
 /* ═══ HERO CARD UNIVERSAL — áp dụng mọi page có .cc-hero-page ═══ */
 body.cc-redesign-active .cc-hero-page {
@@ -791,160 +734,6 @@ body.cc-redesign-active .cc-hero-page-sub {
   margin-top: 3px !important;
 }
 
-/* ═══ Button Admin SECONDARY (Mở Lịch sử duyệt) ═══ */
-body.cc-redesign-active .adm2-btn.adm2-btn-secondary {
-  position: relative;
-  overflow: hidden;
-}
-body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before {
-  position: absolute;
-  right: -20px; top: -20px;
-  width: 70px; height: 70px;
-  border-radius: 50%;
-  background: rgba(29,158,117,0.1);
-  pointer-events: none;
-}
-
-/* ═══ Button Admin DANGER (Xóa trong khoảng, etc) ═══ */
-body.cc-redesign-active .adm2-btn.adm2-btn-danger {
-  position: relative;
-  overflow: hidden;
-}
-body.cc-redesign-active .adm2-btn.adm2-btn-danger::before {
-  content: '';
-  position: absolute;
-  right: -20px; top: -20px;
-  width: 70px; height: 70px;
-  border-radius: 50%;
-  background: rgba(226,75,74,0.1);
-  pointer-events: none;
-}
-
-/* ═══ Button Primary chung (.adm2-btn-primary, .lsd-action-primary) ═══ */
-body.cc-redesign-active .adm2-btn.adm2-btn-primary {
-  position: relative;
-  overflow: hidden;
-}
-body.cc-redesign-active .adm2-btn.adm2-btn-primary::before {
-  content: '';
-  position: absolute;
-  right: -25px; top: -25px;
-  width: 80px; height: 80px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.13);
-  pointer-events: none;
-}
-
-/* ═══ Adm2 action card (Quản lý chấm công, Quản lý tài khoản, ...) ═══ */
-body.cc-redesign-active .adm2-action-card {
-  background: #fff !important;
-  border: 1px solid rgba(0,0,0,0.05) !important;
-  border-radius: 18px !important;
-  padding: 16px !important;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.03) !important;
-}
-body.cc-redesign-active .adm2-action-card::before {
-  position: absolute;
-  right: -30px; top: -30px;
-  width: 100px; height: 100px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(29,158,117,0.08) 0%, rgba(29,158,117,0.02) 50%, transparent 75%);
-  pointer-events: none;
-}
-body.cc-redesign-active .adm2-action-card > * { position: relative; z-index: 1; }
-body.cc-redesign-active .adm2-action-icon {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 12px !important;
-  background: linear-gradient(135deg, #E1F5EE, #D0EDDD) !important;
-  color: #0F6E56 !important;
-  flex-shrink: 0;
-}
-body.cc-redesign-active .adm2-action-title {
-  letter-spacing: -0.2px;
-}
-
-/* ═══ Giờ công + Lịch ca redesign ═══ */
-body.cc-redesign-active #page-giocong .gc-header,
-body.cc-redesign-active #page-lichca .lc-header {
-  border-radius: 18px !important;
-  padding: 14px 16px !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  position: relative;
-  overflow: hidden;
-}
-body.cc-redesign-active #page-giocong .gc-header::before,
-body.cc-redesign-active #page-lichca .lc-header::before {
-  position: absolute;
-  right: -40px; top: -40px;
-  width: 130px; height: 130px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(29,158,117,0.08) 0%, rgba(29,158,117,0.02) 50%, transparent 75%);
-  pointer-events: none;
-}
-body.cc-redesign-active #page-giocong .gc-header > *,
-body.cc-redesign-active #page-lichca .lc-header > * { position: relative; z-index: 1; }
-
-body.cc-redesign-active #page-giocong .stat-card,
-body.cc-redesign-active #page-lichca .stat-card {
-  background: #fff !important;
-  border: 1px solid rgba(0,0,0,0.05) !important;
-  border-radius: 16px !important;
-  padding: 14px 12px !important;
-  text-align: center !important;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.03) !important;
-  position: relative;
-  overflow: hidden;
-}
-body.cc-redesign-active #page-giocong .stat-card::before,
-body.cc-redesign-active #page-lichca .stat-card::before {
-  position: absolute;
-  right: -25px; top: -25px;
-  width: 75px; height: 75px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(29,158,117,0.08) 0%, rgba(29,158,117,0.02) 50%, transparent 75%);
-  pointer-events: none;
-}
-body.cc-redesign-active #page-giocong .stat-val,
-body.cc-redesign-active #page-lichca .stat-val {
-  font-size: 24px !important;
-  font-weight: 800 !important;
-  color: #0F6E56 !important;
-  letter-spacing: -0.5px !important;
-  position: relative;
-  z-index: 1;
-}
-body.cc-redesign-active #page-giocong .stat-lbl,
-body.cc-redesign-active #page-lichca .stat-lbl {
-  font-size: 11px !important;
-  color: #6b7280 !important;
-  margin-top: 3px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.3px;
-  position: relative;
-  z-index: 1;
-}
-
-/* Page-giocong table */
-body.cc-redesign-active #page-giocong .gc-table-wrap {
-  overflow: hidden !important;
-}
-
-/* Thang label */
-body.cc-redesign-active #page-giocong .thang-label,
-body.cc-redesign-active #page-lichca .thang-label {
-  font-size: 16px !important;
-  font-weight: 600 !important;
-  color: #0F6E56 !important;
-  letter-spacing: -0.3px !important;
-  flex: 1 !important;
-  text-align: center !important;
-}
-
 /* ═══════════════════════════════════════════════════════════════
    [v10.99] HOÀN NGUYÊN bubble cho các thẻ TRẮNG / XANH NHẠT
    Quy tắc: CHỈ thẻ background GRADIENT MÀU CHỦ ĐẠO (teal đậm hero,
@@ -954,23 +743,6 @@ body.cc-redesign-active #page-lichca .thang-label {
 
 /* Thẻ trong page Chấm công (Info NV, Cửa hàng, GPS card) — nền trắng */
 body.cc-redesign-active #page-chamcong > .card::before { content: none !important; }
-
-/* Lịch ca header card "Tuần 23" — nền trắng */
-body.cc-redesign-active .lc-header::before { content: none !important; }
-
-/* Giờ công header + Lịch ca header — nền trắng */
-body.cc-redesign-active #page-giocong .gc-header::before,
-body.cc-redesign-active #page-lichca .lc-header::before { content: none !important; }
-
-/* Stat cards trong giờ công + lịch ca — nền trắng */
-body.cc-redesign-active #page-giocong .stat-card::before,
-body.cc-redesign-active #page-lichca .stat-card::before { content: none !important; }
-
-/* Admin action card — nền trắng */
-body.cc-redesign-active .adm2-action-card::before { content: none !important; }
-
-/* Button SECONDARY teal nhạt (Mở Lịch sử duyệt, etc) — BỎ bubble */
-body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !important; }
 
 /* GIỮ bubble cho:
    - .cc-hero, .cc-hero-page (gradient teal đậm)
@@ -1107,20 +879,6 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
   margin-top: 22px;
 }
 
-/* [v13.43] Nút về Hub trong header (ADMIN) */
-.cc-header-home-btn {
-  width: 38px; height: 38px; flex-shrink: 0;
-  border-radius: 11px;
-  background: rgba(203,164,90,.14);
-  border: none;
-  display: flex; align-items: center; justify-content: center;
-  color: #B45309; cursor: pointer;
-  margin-right: 9px;
-  padding: 0;
-}
-.cc-header-home-btn svg { width: 19px; height: 19px; }
-.cc-header-home-btn:active { background: rgba(203,164,90,.26); transform: scale(.94); }
-
 /* ═══════════════════════════════════════════════════════════════════════
  *  [v13.44] ĐƠN HÀNG ONLINE - Màn điều phối (dark theme)
  * ═══════════════════════════════════════════════════════════════════════ */
@@ -1195,10 +953,6 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 #page-donhang-nhan { min-height: 100vh; margin: 0 !important; padding: 0 !important;
 }
 
-.dh-nhan-live-dot { animation: dhPulse 1.6s ease-in-out infinite;
-}
-@keyframes dhPulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-
 /* Popup nhận đơn */
 .dh-nhan-popup {
   position: fixed; inset: 0; z-index: 9000;
@@ -1248,20 +1002,9 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
   border-radius:9px; padding:9px; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer;
 }
 
-.dh-ql-loading {
-  text-align:center; padding:24px 12px; font-size:12.5px; border-radius:12px;
-}
-
-/* Chips lọc */
-.dh-ql-chips { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:11px; }
-.dh-ql-chip {
-  border-radius:20px; padding:6px 13px; font-size:12px; font-family:inherit; cursor:pointer;
-}
-
 /* Cài đặt */
-.dh-cd-warn { border-radius:11px; padding:11px 13px; font-size:11.5px; line-height:1.4; margin-bottom:16px; }
 
-.dh-cd-toggle { justify-content:space-between; border-radius:12px; margin-bottom:9px; }
+.dh-cd-toggle { border-radius:12px; margin-bottom:9px; }
 
 .dh-seg { display:flex; border-radius:9px; padding:3px; flex-shrink:0; }
 .dh-seg-btn { background:transparent; border:none; border-radius:7px; padding:6px 11px; font-size:11px; font-weight:600; font-family:inherit; cursor:pointer; }
@@ -1275,15 +1018,8 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 /* Overlay chi tiết */
 .dh-ql-detail { position:fixed; inset:0; z-index:9000; background:rgba(6,15,24,.82); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); display:flex; align-items:flex-end; justify-content:center; }
 
-.dh-det-sec { font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; font-weight:600; margin:15px 0 7px; }
-
 .dh-det-row b { font-weight:400; text-align:right; }
-.dh-det-dp { border-radius:9px; margin-bottom:5px; font-size:12px; }
-
-/* [v13.47] Chi tiết đơn: hoa hồng + nút hành động */
-.dh-det-hh { border-radius:10px; padding:11px 12px; margin-top:4px; }
-
-.dh-det-paid { text-align:center; border-radius:11px; padding:11px; font-size:13px; font-weight:600; }
+.dh-det-dp { border-radius:9px; margin-bottom:5px; }
 
 /* [v13.47] Overlay QR VietQR */
 .dh-qr-overlay { position:fixed; inset:0; z-index:9100; background:rgba(6,15,24,.85); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:18px; }
@@ -1398,7 +1134,7 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 #page-donhang .dh-qr-box { background:#fff; border:1px solid #E2E5E2; border-radius:14px; padding:16px; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
 #page-donhang .dh-qr-bank { text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px; }
 #page-donhang .dh-qr-img { width:210px; max-width:100%; }
-#page-donhang .dh-qr-info { margin-top:13px; text-align:left; }
+#page-donhang .dh-qr-info { margin-top:13px; }
 
 #page-donhang .dh-qr-line b { color:var(--text); font-weight:600; text-align:right; }
 #page-donhang .dh-qr-line.total { border-top:1px dashed #E2E5E2; margin-top:6px; }
@@ -1414,10 +1150,6 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
   padding-top: 0 !important;
 }
-
-/* Nhận đơn — list */
-
-.dh-nhan-scope-bar svg { color: #0F6E56 !important; }
 
 /* Popup nhận đơn */
 .dh-pop-card { background: #fff !important; border: 1px solid rgba(15,110,86,.25) !important; color: var(--text) !important; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
@@ -1440,19 +1172,14 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 .dh-ql-tabs { background: #EEF2F1 !important; }
 .dh-ql-tab { color: var(--text-m) !important; }
 .dh-ql-tab.active { background: var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56)) !important; color: #fff !important; }
-.dh-ql-loading { background: #fff !important; color: var(--text-m) !important; border: 1px solid var(--line); }
-.dh-ql-chip { background: #fff !important; border: 1px solid #E2E5E2 !important; color: var(--text-m) !important; }
-.dh-ql-chip.active { background: rgba(15,110,86,.1) !important; border-color: rgba(15,110,86,.4) !important; color: #0F6E56 !important; }
 
 /* Cài đặt */
-.dh-cd-warn { background: #FEF2F2 !important; border: 1px solid rgba(220,38,38,.25) !important; color: #DC2626 !important; }
 
 .dh-cd-toggle { background: #fff !important; border: 1px solid #E2E5E2 !important; }
 
 .dh-seg { background: #EEF2F1 !important; }
 .dh-seg-btn { color: var(--text-m) !important; }
 .dh-seg-btn.active { background: var(--td-grad,linear-gradient(135deg,#1D9E75,#0F6E56)) !important; color: #fff !important; }
-.dh-seg-btn.dh-seg-live.active { background: #1D9E75 !important; }
 
 .dh-cd-inp { background: #fff !important; border: 1px solid #E2E5E2 !important; color: var(--text) !important; }
 .dh-cd-inp:focus { border-color: #0F6E56 !important; }
@@ -1460,14 +1187,9 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 
 /* Overlay chi tiết đơn */
 
-.dh-det-sec { color: var(--text-m) !important; }
 .dh-det-row { border-bottom: 1px solid #F1F3F1 !important; }
 .dh-det-row b { color: var(--text) !important; }
 .dh-det-dp { background: #F7F7F4 !important; }
-
-.dh-det-hh { background: #F4FBF8 !important; }
-
-.dh-det-paid { background: #DCFCE7 !important; color: #047857 !important; }
 
 /* Overlay QR (CH nhận đơn) */
 
@@ -1540,18 +1262,6 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 .dh-pop-nv-item:last-child { border-bottom: none; }
 .dh-pop-nv-item:active { background: #F4FBF8; }
 
-/* [v13.90] Tab Khách Online: thẻ thống kê */
-.ko-stats { display: flex; gap: 10px; margin-bottom: 14px; }
-
-/* [v13.98] GỘP cảnh báo chấm công theo NV + ngày — 1 dòng/nhóm */
-
-.lsd-group-nv { font-size:11px; font-weight:400; color:#94A3B8; margin-left:2px; }
-
-/* [v13.99] Bộ chọn hướng + sơ đồ chuyển đổi mã */
-
-.cdm-flow-from { background:#FEF3C7; color:#92400E; }
-.cdm-flow-to { background:#DCF3E8; color:#0F6E56; }
-
 /* ═══════════════════════════════════════════════════════════════════════
  *  [v15.4] PHÂN QUYỀN THEO CHỨC DANH
  * ═══════════════════════════════════════════════════════════════════════ */
@@ -1560,13 +1270,6 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 
 #pq-root { animation: pqFade .2s ease; }
 @keyframes pqFade { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
-
-.pq-err { border-radius:12px; }
-
-/* Đầu trang */
-
-.pq-head-title { font-size:17px; font-weight:800; color:#0F172A; letter-spacing:-.2px; }
-.pq-head-sub { font-size:12.5px; color:#64748B; line-height:1.5; }
 
 /* Trạng thái chưa chọn */
 
@@ -1651,29 +1354,7 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 
 .pq-kv-check { transition:all .15s; }
 
-/* [v16.4] Đếm ngược deadline sự vụ */
-.bg-sv-deadline { display:flex; align-items:center; gap:9px; margin-top:8px; padding:8px 11px; background:#F0FDFA; border:1px solid #99F6E4; border:1px solid color-mix(in srgb,#0F766E 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#0F766E 7%,transparent),color-mix(in srgb,#0F766E 7%,transparent)); border-radius:8px; }
-
-.bg-sv-dl-count { font-size:13px; font-weight:600; color:#0F766E; font-variant-numeric:tabular-nums; letter-spacing:.2px; }
-.bg-sv-deadline.soon { background:#FFF7ED; border-color:#FED7AA; border-left-color:#F97316; }
-
-.bg-sv-deadline.soon .bg-sv-dl-count { color:#EA580C; }
-.bg-sv-deadline.overdue { background:#FEF2F2; border-color:#FECACA; border-left-color:#DC2626; }
-
-.bg-sv-deadline.overdue .bg-sv-dl-count { color:#DC2626; }
-
 /* [v15.9] Xóa dữ liệu khẩn cấp */
-.xkc-lock { padding:30px; text-align:center; color:#94A3B8; font-size:13px; }
-
-.xkc-grp-head { cursor:pointer; }
-.xkc-chk { position:relative; }
-
-.xkc-chk.on::after { inset:0; color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; }
-
-.xkc-q { cursor:pointer; }
-
-.xkc-f-row input { width:100%; box-sizing:border-box; padding:11px 13px; border:1.5px solid #E2E8F0; border-radius:9px; font-size:14px; outline:none; }
-.xkc-f-row input:focus { border-color:#DC2626; }
 
 .xkc-del-btn { cursor:pointer; }
 .xkc-del-btn:disabled { cursor:default; }
@@ -1782,7 +1463,3 @@ body.cc-redesign-active .adm2-btn.adm2-btn-secondary::before { content: none !im
 .pq-target-x { cursor:pointer; font-size:14px; line-height:1; }
 
 .pq-nhom-ic-plain { color:#94A3B8 !important; }
-
-/* [v16.74] Countdown deadline phía QL */
-.bgql-dl-count { font-weight:600; white-space:nowrap; }
-.bgql-deadline.soon { color:#C2410C; }

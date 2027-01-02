@@ -77,10 +77,6 @@ input.ns-ngay-o::-webkit-date-and-time-value{opacity:0}
 
 .ns-hop-loi-noi{font-weight:400;}
 
-@media (min-width:900px){
-  .ns-hop-loi-nut{justify-content:flex-end}
-
-}
 /* Nút chung trong thành phần (chính = dải chuyển màu + quầng sáng; phụ = viền) */
 .ns-nut-chinh,.ns-nut-phu{-webkit-appearance:none;appearance:none;height:44px;padding:0 18px;border-radius:12px;font:600 14px/1 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:filter .16s ease,transform .16s ease,box-shadow .16s ease,background .16s ease}
 .ns-nut-chinh{border:none;background:var(--tp-grad);color:#fff;box-shadow:var(--tp-glow)}

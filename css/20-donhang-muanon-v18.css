@@ -86,7 +86,7 @@
 
 /* Danh sách cửa hàng AI đề xuất */
 
-.ns18 .dh-loading,.ns18 .dh-empty,.ns18 .dh-ql-loading{
+.ns18 .dh-loading,.ns18 .dh-empty{
   background:var(--surface)!important;color:var(--ink-2)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;
 }
 .ns18 .dh-empty{color:var(--red)!important}
@@ -131,20 +131,8 @@
 
 /* DESKTOP: form 2 cột (form | CH đề xuất) */
 @media (min-width:900px){
-  #page-donhang.ns18 .dh-shell{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
-  #page-donhang.ns18 .dh-form{margin:0!important}
-  #page-donhang.ns18 .dh-ch-section{margin:0!important}
   #page-donhang.ns18 .dh-send-wrap{grid-column:1 / -1}
 }
-
-/* ════════════════════════════════════════════════════════════
-   3) KHÁCH ONLINE (page-donhang-nhan) — thống kê, thẻ, popup
-   ════════════════════════════════════════════════════════════ */
-
-.ns18 .dh-nhan-scope-bar svg{color:var(--teal-deep)!important;stroke:var(--teal-deep)!important}
-
-/* Thẻ thống kê Khách Online */
-.ns18 .ko-stats{margin:0 0 14px!important}
 
 /* Popup nhận đơn */
 .ns18 .dh-pop-card{background:#fff!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:var(--shadow-lg)!important}
@@ -179,19 +167,13 @@
 .ns18 .dh-ql-tab{color:var(--ink-2)!important;font-family:inherit!important}
 .ns18 .dh-ql-tab.active{background:var(--grad)!important;color:#fff!important;box-shadow:0 0 14px rgba(var(--td-rgb,63,182,168),.4)!important}
 
-/* Chip lọc */
-.ns18 .dh-ql-chip{background:var(--surface)!important;border:1.5px solid var(--line)!important;color:var(--ink-2)!important;border-radius:20px!important}
-.ns18 .dh-ql-chip.active{background:var(--teal-tint)!important;border-color:var(--teal)!important;color:var(--teal-deep)!important}
-
 /* Cài đặt */
-.ns18 .dh-cd-warn{background:var(--pink-card)!important;border:1px solid var(--pink-line)!important;color:var(--magenta)!important}
 
 .ns18 .dh-cd-toggle{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important}
 
 .ns18 .dh-seg{background:var(--track)!important;border-radius:10px!important}
 .ns18 .dh-seg-btn{color:var(--ink-2)!important;font-family:inherit!important}
 .ns18 .dh-seg-btn.active{background:var(--teal-deep)!important;color:#fff!important}
-.ns18 .dh-seg-btn.dh-seg-live.active{background:var(--green)!important}
 
 .ns18 .dh-cd-inp{background:#fff!important;border:1.5px solid var(--line)!important;color:var(--ink)!important;font-family:inherit!important}
 .ns18 .dh-cd-inp:focus{border-color:var(--teal)!important}
@@ -199,14 +181,9 @@
 
 /* Overlay chi tiết đơn */
 
-.ns18 .dh-det-sec{color:var(--ink-2)!important}
 .ns18 .dh-det-row{border-bottom:1px solid var(--line)!important}
 .ns18 .dh-det-row b{color:var(--ink)!important}
 .ns18 .dh-det-dp{background:#FBFAF7!important}
-
-.ns18 .dh-det-hh{background:var(--teal-tint)!important}
-
-.ns18 .dh-det-paid{background:rgba(46,139,87,.14)!important;color:var(--green)!important}
 
 /* Overlay QR VietQR (dùng chung) — chỉ đổi màu, giữ ảnh QR */
 
@@ -230,8 +207,6 @@
 
 .ns18 .mna-facet-input{background:#fff!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-family:inherit!important}
 .ns18 .mna-tuan-panel,.ns18 .mna-facet-dropdown{background:#fff!important;border:1px solid var(--line)!important;box-shadow:var(--shadow-lg)!important}
-
-.ns18 .mna-ft-nv{background:var(--teal-deep)!important}
 
 /* Zoom slider → teal */
 

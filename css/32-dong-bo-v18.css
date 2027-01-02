@@ -109,10 +109,6 @@ body.ns18-shell .page.ns18 select:not(#_){padding-right:30px!important;text-over
 body.ns18-shell .ns18 :is(.stat-val,.dash-kpi-val,.ns-stat-val,.bh-ql-stat .n,.the-g-n,.ko-stat-num,.adm2-stat-value,.lcql-mstat-val):not(#_){
   font-family:'Be Vietnam Pro',system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important;
   font-variant-numeric:tabular-nums;line-height:1.1!important}
-/* Nhãn thẻ số: KHÔNG cắt "..." — cho xuống 2 dòng, các thẻ cùng hàng vẫn thẳng */
-body.ns18-shell .ns18 :is(.stat-lbl,.dash-kpi-lbl,.ns-stat-lbl,.bh-ql-stat .l,.lcql-mstat-lbl,.adm2-stat-label):not(#_){
-  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;
-  display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:anywhere}
 
 /* ───────── G. SỬA RIÊNG TỪNG MÀN ───────── */
 
@@ -150,10 +146,6 @@ body.ns18-shell #page-huongdan .hd-warn:not(#_){font-weight:600}
 body.ns18-shell #page-huongdan .hd-warn::before{content:'';display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:currentColor;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cline x1='12' y1='9' x2='12' y2='13'/%3E%3Cline x1='12' y1='17' x2='12.01' y2='17'/%3E%3C/svg%3E") center/contain no-repeat;
           mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cline x1='12' y1='9' x2='12' y2='13'/%3E%3Cline x1='12' y1='17' x2='12.01' y2='17'/%3E%3C/svg%3E") center/contain no-repeat}
-
-/* Giờ công: 3 thẻ (Ngày công · Tổng giờ · TB/ngày) — số không gãy dòng, đơn vị g/p nhỏ */
-
-body.ns18-shell .ns18 .stat-val small.u{font-size:.6em;font-weight:600;margin-left:1px;opacity:.85}
 
 /* Ô tìm cửa hàng (Chấm công) + mọi ô tìm: kính lúp nét thay emoji 🔍 */
 body.ns18-shell :is(#input-ch-display,#input-sale-target-display,#lcql-search,#gcql-search,#ns-search,#dash-search,#dnp-f-search,#accdnp-f-search,.lc-ch-inp,input[id^="xdl-ch-inp"]):not(#_){padding-left:38px!important;

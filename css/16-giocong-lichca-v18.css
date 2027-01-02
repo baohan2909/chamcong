@@ -19,71 +19,18 @@
    (page đã max-width:none + padding 28px ở 15-pages-v18.css)
    ============================================================ */
 @media (min-width:900px){
-  #page-giocong-ql.ns18 .gcql-daterange,#page-lichca.ns18 #lc-xdl-banner,#page-lichca.ns18 #lcnv-nghi-list{
+  #page-lichca.ns18 #lc-xdl-banner,#page-lichca.ns18 #lcnv-nghi-list{
     margin-left:0!important;margin-right:0!important;
   }
   /* tận dụng bề ngang: lịch tuần NV 2 cột; đơn nghỉ đã 2 cột từ legacy */
   #page-lichca.ns18 .lc-week{grid-template-columns:1fr 1fr;}
 }
 
-/* ============================================================
-   1) THÁNG NAV dùng chung (giocong / giocong-ql / lichca / lichca-ql)
-   ============================================================ */
-#page-giocong.ns18 .thang-btn,
-#page-giocong-ql.ns18 .thang-btn,
-#page-lichca.ns18 .thang-btn,
-#page-lichca-ql.ns18 .thang-btn{transition:.15s;
-}
-#page-giocong.ns18 .thang-btn:hover,
-#page-giocong-ql.ns18 .thang-btn:hover,
-#page-lichca.ns18 .thang-btn:hover,
-#page-lichca-ql.ns18 .thang-btn:hover{border-color:var(--teal)!important;color:var(--teal-deep)!important}
-
-/* ============================================================
-   2) PAGE-GIOCONG
-   ============================================================ */
-#page-giocong.ns18 .gc-header{
-  border-radius:var(--r)!important;
-}
-
-#page-giocong.ns18 .stat-card{
-  position:relative;overflow:hidden;
-}
-#page-giocong.ns18 .stat-card::after,
-#page-giocong-ql.ns18 .stat-card::after{
-  content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;
-  background:radial-gradient(circle at 40% 40%,rgba(var(--td-rgb,63,182,168),.16),rgba(var(--td-rgb,63,182,168),.04) 70%);pointer-events:none;
-}
-#page-giocong.ns18 .stat-val{position:relative;z-index:1;
-}
-#page-giocong.ns18 .stat-lbl{position:relative;z-index:1;
-}
-
-/* bảng: dùng chung 15-pages-v18; số giờ teal-deep, dòng tổng magenta */
-#page-giocong.ns18 .gc-tong{color:var(--teal-deep)!important;font-weight:800!important;}
-#page-giocong.ns18 .gc-total td{color:var(--magenta)!important;border-top:2px solid var(--line)!important;background:#FBFAF7!important}
-#page-giocong.ns18 .gc-total td:first-child{color:var(--ink-2)!important}
-#page-giocong.ns18 .gc-ngay{color:var(--ink)!important}
-
-/* ============================================================
-   3) PAGE-GIOCONG-QL
-   ============================================================ */
-#page-giocong-ql.ns18 .gc-header{
-  border-radius:var(--r)!important;
-}
-/* segmented: Theo tháng / Khoảng ngày */
-#page-giocong-ql.ns18 .gcql-mode-tabs{background:transparent!important;}
-#page-giocong-ql.ns18 .gcql-mode-tab{background:#fff!important;color:var(--ink-2)!important;font-weight:600!important;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-
 /* [v18.14] BELT-BRACES viền đen cứng (Aroma còn thấy trên iPhone): ép literal
    (không var) + appearance + bỏ mọi bóng lạ trên 2 nút Theo tháng/Khoảng ngày. */
-#page-giocong-ql.ns18 .gcql-mode-tab,
 #page-lichca-ql.ns18 .lcql-mode-tab{
   -webkit-appearance:none!important;appearance:none!important;
   border:1.5px solid #E6E2D8!important;box-shadow:none!important;outline:none!important;
-  background-clip:padding-box!important;
 }
 
 /* tìm + khoảng ngày */
@@ -96,23 +43,6 @@
   box-shadow:none!important;color:var(--ink)!important;
 }
 #page-giocong-ql.ns18 .gcql-date-inp:focus{border-color:var(--teal)!important}
-
-/* KPI 3 thẻ */
-
-#page-giocong-ql.ns18 .stat-card{
-  position:relative;overflow:hidden;
-}
-#page-giocong-ql.ns18 .stat-val{position:relative;z-index:1;
-}
-#page-giocong-ql.ns18 .stat-lbl{position:relative;z-index:1;
-}
-#page-giocong-ql.ns18 .gc-table-wrap{
-  border-radius:var(--r)!important;
-}
-/* accordion KV -> CH -> NV: giữ màu vùng (categorical), recolor số giờ NV */
-
-#page-giocong-ql.ns18 .gc-tong{color:var(--teal-deep)!important;font-weight:800!important}
-#page-giocong-ql.ns18 .gc-total td{color:var(--magenta)!important;border-top:2px solid var(--line)!important;background:#FBFAF7!important}
 
 /* ============================================================
    4) PAGE-LICHCA (NV)
@@ -131,16 +61,6 @@
   box-shadow:0 6px 16px -4px rgba(var(--td-rgb2,30,95,99),.4)!important;
 }
 #page-lichca.ns18 .lcnv-subtab svg{stroke:currentColor}
-/* header tuần */
-#page-lichca.ns18 .lc-header{
-  border-radius:var(--r)!important;
-}
-#page-lichca.ns18 .lc-han-ok{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
-#page-lichca.ns18 .lc-han-het{background:rgba(198,55,60,.13)!important;color:var(--red)!important}
-
-/* thẻ ngày */
-
-#page-lichca.ns18 .lcs-ok{background:var(--teal-tint)!important;color:var(--teal-deep)!important}
 
 /* nút gửi lịch tuần */
 #page-lichca.ns18 .lc-btn-send{
@@ -159,12 +79,6 @@
 #page-lichca.ns18 .gcql-date-inp{border:1.5px solid var(--line)!important;background:#fff!important;box-shadow:none!important;border-radius:10px!important}
 #page-lichca.ns18 .gcql-date-inp:focus{border-color:var(--teal)!important}
 
-/* ============================================================
-   5) PAGE-LICHCA-QL (QLNS)
-   ============================================================ */
-#page-lichca-ql.ns18 .lc-header{
-  border-radius:var(--r)!important;
-}
 /* segmented: Khu vực / Cửa hàng / Nhân sự */
 #page-lichca-ql.ns18 .lcql-mode-tabs{
   background:var(--surface)!important;border:1px solid var(--line)!important;
@@ -176,11 +90,6 @@
 
 #page-lichca-ql.ns18 .lcql-mode-tab svg{stroke:currentColor}
 
-/* màu số 4 thẻ (đè inline HTML: ms2 green / ms3 amber / ms4 blue) */
-#page-lichca-ql.ns18 #lcql-ms1{color:var(--teal-deep)!important}
-#page-lichca-ql.ns18 #lcql-ms2{color:var(--green)!important}
-#page-lichca-ql.ns18 #lcql-ms3{color:var(--gold)!important}
-#page-lichca-ql.ns18 #lcql-ms4{color:var(--magenta)!important}
 /* ô tìm kiếm (inline styled) */
 #page-lichca-ql.ns18 #lcql-search{
   border:1.5px solid var(--line)!important;background:#fff!important;border-radius:10px!important;
@@ -257,30 +166,10 @@
 #page-lichhd-ch.ns18 .ns-empty,
 #page-lichhd-ql.ns18 .ns-empty{color:var(--ink-3)!important}
 
-/* ============================================================
-   8) BOOSTER ĐẶC HIỆU — thắng legacy 08-redesign khối giờ-công/lịch-ca
-   dùng selector (body.cc-redesign-active #page-giocong .X = 1,2,1).
-   Thêm tiền tố body.ns18-shell -> (1,3,1) để đè chắc chắn.
-   (body.ns18-shell luôn có khi v18 bật; page hiện khi .active)
-   ============================================================ */
-body.ns18-shell #page-giocong.ns18 .gc-header{border-radius:var(--r)!important;}
-
-body.ns18-shell #page-giocong.ns18 .thang-label{color:var(--ink)!important}
-
-body.ns18-shell #page-lichca.ns18 .lc-header{border-radius:var(--r)!important;}
-
 /* [v18.09] FIX FONT: <button> KHÔNG kế thừa font-family → các nút reskin cụm này
    render Arial (base + override đều quên set). Ép Be Vietnam Pro (inherit) cho mọi nút.
    Xác minh runtime: .lcnv-subtab/.thang-btn/.lc-btn-send ra Arial. */
-#page-giocong.ns18 .thang-btn,
-#page-giocong-ql.ns18 .thang-btn,
-#page-giocong-ql.ns18 .gcql-mode-tab,
-#page-lichca.ns18 .lcnv-subtab,
-#page-lichca.ns18 .lc-btn-send,
-#page-lichca.ns18 .ns-time-tab,
-#page-lichca.ns18 .thang-btn,
-#page-lichca-ql.ns18 .lcql-mode-tab,
-#page-lichca-ql.ns18 .thang-btn{font-family:inherit!important}
+#page-lichca.ns18 .lcnv-subtab,#page-lichca.ns18 .lc-btn-send,#page-lichca.ns18 .ns-time-tab,#page-lichca-ql.ns18 .lcql-mode-tab{font-family:inherit!important}
 
 /* [v18.09] Banner "Xin đổi lịch" (#lc-xdl-banner): nền + nút chính đã teal, nhưng
    NỘI DUNG con còn cam legacy (icon/tiêu đề/phụ đề/nút Hủy) → kéo về teal/ink. */
@@ -298,7 +187,7 @@ body.ns18-shell #page-lichca.ns18 .lc-header{border-radius:var(--r)!important;}
 /* ── U0. MOBILE <900px: ĐỒNG BỘ LỀ — bỏ margin ngang 14px legacy của MỌI
    khối con, ăn theo gutter 10px của trang (22-polish) → thẳng mép hero. ── */
 @media (max-width:899px){
-  #page-giocong-ql.ns18 .gcql-daterange,#page-lichca.ns18 #lc-xdl-banner,#page-lichca.ns18 #lcnv-nghi-list{
+  #page-lichca.ns18 #lc-xdl-banner,#page-lichca.ns18 #lcnv-nghi-list{
     margin-left:0!important;margin-right:0!important;
   }
 }
@@ -310,59 +199,17 @@ body.ns18-shell #page-lichca.ns18 .lc-header{border-radius:var(--r)!important;}
 }
 #page-lichca.ns18 #lcnv-sub-nghi > div[style*="border:1px solid color-mix(in srgb,#C2185B 32%,transparent);background-image:linear-gradient(color-mix(in srgb,#C2185B 7%,transparent),color-mix(in srgb,#C2185B 7%,transparent))"] strong{color:var(--magenta)!important}
 
-/* ── U1. NAV THÁNG/TUẦN "TRẦN" đồng bộ cả cụm (pattern 23-fix của trang QL)
-   — trang NV cũng bỏ card to, căn giữa, nút vuông-bo 34px. ── */
-body.ns18-shell #page-giocong.ns18 .gc-header{min-height:0!important;
-}
-body.ns18-shell #page-lichca.ns18 .lc-header{
-  padding:0!important;
-}
-
-#page-giocong.ns18 .thang-btn,
-#page-lichca.ns18 .thang-btn{
-  width:34px!important;height:34px!important;min-height:0!important;border-radius:9px!important;
-  background:var(--surface)!important;border:1px solid var(--line)!important;
-  color:var(--teal-deep)!important;font-size:18px!important;font-weight:800!important;
-  box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;padding:0!important;
-}
-#page-giocong.ns18 .thang-btn:hover,
-#page-lichca.ns18 .thang-btn:hover{background:var(--teal-tint)!important;border-color:var(--line)!important}
-#page-giocong.ns18 .thang-label{font-size:15px!important;font-weight:800!important;color:var(--ink)!important;min-width:140px;text-align:center}
-
-/* ── U2. GIỜ CÔNG NV: KPI đều tầm + thứ bậc màu + bảng gọn ── */
-
-#page-giocong.ns18 #gc-so-ngay{color:var(--teal-deep)!important}   /* đếm = teal; Tổng giờ giữ magenta = chỉ số chính */
-
-#page-giocong.ns18 .gc-thu{font-size:10.5px;color:var(--ink-3)}
-#page-giocong.ns18 .gc-gio,#page-giocong.ns18 .gc-tong{font-variant-numeric:tabular-nums}
-
-/* ── [v18.168] MOBILE hẹp (≤480px): bảng Giờ công fit đủ, cột Cửa hàng không bị cắt.
-   Giảm padding + bỏ max-width cứng 140px của ô cuối để tên CH wrap đầy đủ, bảng vừa khung. ── */
-@media (max-width:480px){
-  #page-giocong.ns18 .gc-table{font-size:11px}
-
-  #page-giocong.ns18 .gc-table th:last-child{max-width:none!important;word-break:break-word}
-}
-
 /* ── U3. GIỜ CÔNG QL: control cân xứng + nhịp dọc 10–12px + KPI đều tầm ── */
-#page-giocong-ql.ns18 .gcql-mode-tabs{display:flex!important;gap:8px!important;margin-top:12px!important}
-#page-giocong-ql.ns18 .gcql-mode-tab{flex:1;padding:10px 8px!important;border-radius:10px!important;font-size:13px!important}
-#page-giocong-ql.ns18 #gcql-filter-thang{margin:0!important}
-#page-giocong-ql.ns18 .gcql-daterange{margin-top:10px!important;gap:8px!important}
+
 #page-giocong-ql.ns18 .gcql-date-inp{flex:1;min-width:0;height:42px}
 
 #page-giocong-ql.ns18 .gcql-search{height:42px}
-
-#page-giocong-ql.ns18 #gcql-nv,
-#page-giocong-ql.ns18 #gcql-ngay{color:var(--teal-deep)!important} /* Tổng giờ giữ magenta */
-#page-giocong-ql.ns18 .gc-table-wrap{margin-top:12px!important}
 
 /* ── U4. LỊCH CA NV: subtabs + progress + thẻ ngày + editor + form nghỉ ── */
 #page-lichca.ns18 .lcnv-subtabs{padding:5px!important;gap:5px!important;display:flex}
 #page-lichca.ns18 .lcnv-subtab{flex:1;padding:10px 4px!important;font-size:13px!important;border-radius:9px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #page-lichca.ns18 .ns-subtab-badge{background:var(--magenta)!important;color:#fff!important}
 
-#page-lichca.ns18 .lc-prog-day{flex:1;}
 #page-lichca.ns18 .lc-week{gap:10px!important}
 
 /* editor */
@@ -391,11 +238,6 @@ body.ns18-shell #page-lichca.ns18 .lc-header{
 
 /* ── U6. LỊCH CA QL: 4 thẻ thống kê đều tầm + active-filter rõ ── */
 #page-lichca-ql.ns18 .lcql-mode-tabs{margin-top:10px!important}
-
-body.ns18-shell #page-lichca-ql.ns18 .lcql-mstat{position:relative;overflow:hidden;
-}
-
-#page-lichca-ql.ns18 .lcql-mstat-lbl{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 #page-lichca-ql.ns18 #lcql-search{height:42px}
 #page-lichca-ql.ns18 #lcql-list{margin:12px 0 0!important}
@@ -439,24 +281,10 @@ body.ns18-shell #gcql-detail-modal [style*="color:var(--green)"]{color:var(--tea
 /* ── U11. DESKTOP >=900px: CAP BỀ NGANG NỘI DUNG ĐỌC ĐƯỢC (thẳng mép trái,
    không kéo card 1600px) + footer gửi lịch căn giữa dưới lưới 2 cột ── */
 @media (min-width:900px){
-  #page-giocong-ql.ns18 .gcql-mode-tabs{max-width:420px}
-  #page-giocong-ql.ns18 .gcql-daterange,
-  #page-giocong-ql.ns18 .gcql-filter{max-width:560px}
-  #page-giocong-ql.ns18 .gcql-stats{max-width:760px}
   #page-lichca.ns18 .lcnv-subtabs{max-width:480px}
-  #page-lichca.ns18 .lc-footer{max-width:520px;}
+
   #page-lichca-ql.ns18 .lcql-mode-tabs{max-width:560px}
-  #page-lichca-ql.ns18 .lcql-mode-stats{max-width:820px}
-  #page-lichca-ql.ns18 #lcql-search-wrap{max-width:560px}
 
   #page-lichhd-ch.ns18 #lhd-subtabs,
   #page-lichhd-ch.ns18 #lhd-content{max-width:720px}
 }
-
-/* [FIX #3] Cột "Cửa hàng" (ô cuối) bảng Giờ công cá nhân: cho XUỐNG DÒNG, hiện đủ tên.
-   Đè rule v18 toàn cục 15-pages-v18.css:36 (.ns18 .gc-table td{white-space:nowrap}) vốn cắt tên dài. */
-#page-giocong.ns18 .gc-table td:last-child{white-space:normal;word-break:break-word}
-
-/* [v18.103] Ô "Giờ công" (chứa badge "Bị từ chối"): cho XUỐNG DÒNG để hiện ĐẦY ĐỦ lý do từ chối.
-   Cũng đè 15-pages-v18.css:36 (.ns18 .gc-table td{white-space:nowrap}). */
-#page-giocong.ns18 .gc-table td.gc-tong{white-space:normal;word-break:break-word}

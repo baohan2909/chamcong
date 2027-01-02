@@ -65,22 +65,13 @@
   /* History list 2 cột */
   #bh-ql-content-history { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
   #bh-ql-content-live { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .bh-live-card { transition: transform 0.15s, box-shadow 0.15s; }
-  .bh-live-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-
-  /* ─── TAB LỊCH CA (PC: 2 cột, mỗi tuần 4 ngày 1 hàng) ─── */
-
-  .lc-day { font-size: 14px; }
 
   /* ─── TAB NHÂN SỰ - 2 cột ─── */
 
   .dnp-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .yc-day-header { grid-column: 1 / -1; }
+
   .dnp-item { transition: box-shadow 0.15s, transform 0.15s; }
   .dnp-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); transform: translateY(-1px); }
-
-  /* ─── TAB GIỜ CÔNG ─── */
-  .gc-table { font-size: 14px; }
 
   /* ─── PHONE-STYLE PAGES: cùng 1 khổ 600px để head các trang bằng nhau ─── */
   #page-chamcong, #page-lichca, #page-giocong, #page-muanon, #page-chuongtrinh { max-width: 600px; margin: 0 auto; }
@@ -106,7 +97,7 @@
   input:hover, textarea:hover, select:hover { border-color: rgba(0,0,0,0.25); }
 
   /* ─── Cursor pointer trên các element clickable ─── */
-  .nav-item,.bh-btn-primary,.bh-live-card,.ns-btn-ok,.ns-btn-no,.lc-day,.gt-opt,.gt-btn { cursor: pointer; }
+  .nav-item,.bh-btn-primary,.ns-btn-ok,.ns-btn-no,.gt-opt,.gt-btn { cursor: pointer; }
 
 }
 
