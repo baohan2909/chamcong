@@ -41,17 +41,6 @@
 #page-donnghi-acc > #accdnp-qlns-filter{flex:1 1 300px!important;order:4!important}
 #page-donnghi-acc #accdnp-qlns-filter .nsh-loc{flex-wrap:nowrap!important}
 #page-donnghi-acc #accdnp-qlns-filter .nsh-loc > select{flex:0 0 168px!important}#page-donnghi-acc #accdnp-qlns-filter .nsh-loc > .full{flex:1 1 0!important;min-width:0!important}
-/* Mẫu nón: [tab] ... [chọn tuần] */
-#page-muanon-admin > .mn-dau-loc{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;justify-content:space-between!important;gap:0 var(--cach)!important}
-#page-muanon-admin > .mn-dau-loc > .nsh-tabs{flex:0 1 auto!important}
-#page-muanon-admin > .mn-dau-loc > .nsh-tabs > .nsh-tab{min-width:0!important;padding:0 16px!important}
-#page-muanon-admin > .mn-dau-loc > :not(.nsh-tabs){flex:0 1 230px!important;min-width:0!important}
-#page-muanon-admin .mn-dau-loc .mn-tuan{width:100%!important;margin:0!important}#page-muanon-admin .mn-dau-loc .mn-tuan-nut{height:46px!important}
-#muanon-admin-content:has(> .mn-hang-tim + .nsh-chips){display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
-#muanon-admin-content:has(> .mn-hang-tim + .nsh-chips) > *{flex:0 0 100%;min-width:0!important}
-#muanon-admin-content > .mn-hang-tim:has(+ .nsh-chips){flex:1 1 0!important}
-#muanon-admin-content > .mn-hang-tim + .nsh-chips{flex:0 0 auto!important;margin:2px 0 var(--cach)!important;padding:0!important}
-#muanon-admin-content:has(> .mn-hang-tim + .nsh-chips) > .mn-thong-tin{margin:0 0 10px!important}
 /* TN / Tạm ứng / Hoa hồng quản lý: [kỳ][cấu hình] [đồng bộ] cùng hàng; mở phần đồng bộ thì nó chiếm cả hàng */
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body):has(> .tc-thanh){display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;column-gap:var(--cach)!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body):has(> .tc-thanh) > *{flex:0 0 100%;min-width:0!important}
@@ -59,12 +48,6 @@
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]){flex:1 1 0!important;box-shadow:none!important;border-radius:var(--bo-o)!important;border-color:var(--vien-2)!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary{min-height:38px!important;padding:0 14px 0 6px!important}
 :is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic{width:28px!important;height:28px!important;border-radius:8px!important}:is(#tn-ad-body,#tu-ad-body,#hh-ad-body) > .tc-db:not([open]) > summary .nsh-dong-ic svg{width:16px!important;height:16px!important}
-/* Kiểm soát bổ sung: [tháng][làm mới] ........ [lọc trạng thái] */
-#bsk-root{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
-#bsk-root > *{flex:0 0 100%;min-width:0!important;order:3}
-#bsk-root > :is(.nsh-dau,.cc-hero-page){order:0!important}
-#bsk-root > .bsk-loc{flex:1 1 0!important;order:1!important}
-#bsk-root > #bsk-filter{flex:0 0 auto!important;order:2!important;margin:2px 0 var(--cach)!important;padding:0!important}
 /* Bàn giao ca: [tab] ........ [cửa hàng]; trái là các phần kiểm tra, phải là tiến độ + ghi chú + nút gửi (đi theo khi cuộn) */
 #page-bangiao > .bgn-khung{display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:var(--cach)!important}
 #page-bangiao > .bgn-khung > *{flex:0 0 100%;min-width:0!important;order:3}

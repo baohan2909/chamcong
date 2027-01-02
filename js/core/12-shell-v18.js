@@ -168,6 +168,12 @@
     var cho = document.getElementById('ns-vai-cho'), dt = !!(cho && window.nsLaDienThoai && window.nsLaDienThoai());
     function dua(d) { if (!cho) return; if (d && dt) cho.replaceChildren(d); else cho.textContent = ''; }
     var san = trang.querySelector('.ns-vai:not(.ns-tabs-vai)');   // Đơn hàng Online: công tắc viết sẵn trong HTML
+    // [v19.6] Tạo đơn / Quản lý chỉ hiện với người có quyền điều phối; còn một mục thì bỏ cả công tắc
+    if (san && /^donhang/.test(page)) {
+      var ql = _q('donhang.quanly'), con = 0;
+      san.querySelectorAll('button').forEach(function (b) { var an = !ql && b.textContent.trim() !== 'Đơn về CH'; b.hidden = an; b.style.display = an ? 'none' : ''; if (!an) con++; });
+      san.style.display = con > 1 ? '' : 'none'; if (con < 2) san = null;
+    }
     dua(san ? san.cloneNode(true) : null);
     if (_ngheTab) { _ngheTab.disconnect(); _ngheTab = null; }
     var cu = trang.querySelector('.ns-tabs-vai'); if (cu) cu.remove();

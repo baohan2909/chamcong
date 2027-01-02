@@ -1514,7 +1514,7 @@ function renderLCQL(){
       const dsK=[]; const than=nhom[k].map(c=>{
         const ds=c.ds, r=gop(ds), co=r.some(a=>a.ng.size); dsK.push(...ds); hangMa.add(c.ma);
         const nha=theoCH[c.ma].filter(p=>p.nha===c.ma), ch1=nha.filter(p=>!p.co).length;
-        return `<div class="nsq-dong" data-ch="${escHtml(c.ma)}"><button type="button" class="ten" data-i="-1"><span class="nsq-ten"><b>${escHtml(c.ten)}</b><span>${escHtml(c.ma)} · ${nha.length} nhân viên${ch1?` · <em>${ch1} chưa đăng ký</em>`:''}</span></span></button>${r.map((a,i)=>`<button type="button" class="o d${i}" data-i="${i}">${a.ng.size?`<span class="lcx-k${a.cho?' cho':''}"><b>${a.ng.size} người</b><small>${nsGioPhut(a.ph)}${a.nghi?` · ${a.nghi} nghỉ`:''}</small></span>`:co?'<span class="lcx-k loi"><b>Trống</b><small>chưa có người</small></span>':'<i>–</i>'}</button>`).join('')}${tongHang(r)}</div>`;
+        return `<div class="nsq-dong" data-ch="${escHtml(c.ma)}"><button type="button" class="ten" data-i="-1"><span class="nsq-ten"><b>${escHtml(c.ten)}</b><span>${escHtml(c.ma)} · ${nha.length} nhân viên${ch1?` <em>${ch1} chưa đăng ký</em>`:''}</span></span></button>${r.map((a,i)=>`<button type="button" class="o d${i}" data-i="${i}">${a.ng.size?`<span class="lcx-k${a.cho?' cho':''}"><b>${a.ng.size} người</b><small>${nsGioPhut(a.ph)}${a.nghi?` · ${a.nghi} nghỉ`:''}</small></span>`:co?'<span class="lcx-k loi"><b>Trống</b><small>chưa có người</small></span>':'<i>–</i>'}</button>`).join('')}${tongHang(r)}</div>`;
       }).join('');
       const rk=gop(dsK); dsTong.push(...dsK);
       hang+=`<div class="nsq-nhom"><div class="ten">${escHtml(k)}<small>${nhom[k].length} cửa hàng</small></div>${oDem(rk)}${tongHang(rk)}</div>${than}`;

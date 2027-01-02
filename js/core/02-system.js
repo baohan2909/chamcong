@@ -475,6 +475,7 @@ function goToPage(page){
   else { if(typeof nvaiPageLeave==='function') nvaiPageLeave(); }
   if(page==='bs-kiemsoat')  { if(typeof bskInitPage==='function') bskInitPage(); }    // [v18.71] Kiểm soát bổ sung
   if(page==='theodoi')      { if(typeof tddInitPage==='function') tddInitPage(); }    // [v18.86] Theo dõi phong độ (NV)
+  if((page==='donhang'||page==='donhang-ql') && !coQuyen('donhang.quanly')) { goToPage('donhang-nhan'); return; }   // [v19.6]
   if(page==='donhang')      { if(typeof dhDieuPhoiInit==='function') dhDieuPhoiInit(); }  // [v13.44] Đơn hàng Online
   if(page==='donhang-nhan') { if(typeof dhNhanInit==='function') dhNhanInit(); }  // [v13.45] CH nhận đơn
   else { if(typeof dhNhanLeave==='function') dhNhanLeave(); }
@@ -732,7 +733,7 @@ function hubCloseGroup(){
 }
 // Thẻ Đơn hàng Online — mở màn điều phối (page tự kiểm tra công tắc demo + quyền)
 function hubOpenDonhang(){
-  goToPage('donhang');
+  goToPage(coQuyen('donhang.quanly') ? 'donhang' : 'donhang-nhan');   // [v19.6] cửa hàng vào thẳng Đơn về CH
 }
 
 // ─── LOGIN ──────────────────────────────────────────────────
