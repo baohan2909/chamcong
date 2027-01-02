@@ -520,14 +520,17 @@ function _chaVeTien(){
   const f = document.querySelector('#cha-root .cha-tien-fill'); if (f) f.style.width = _cha.tien + '%';
   const s = document.querySelector('#cha-root .cha-tien-so'); if (s) s.textContent = _cha.tien + '%';
 }
+window.chaXemLs = function(i){   // [v19.5] xem ngay trong app (trước mở ra trình duyệt ngoài)
+  nsXemAnh((_cha.ls || []).map(x => ({ src: CHA.url(x.path_in), ten: CHA.ngayGio(x.gui_luc) + ' · ' + (x.nguoi_gui_ten || x.nguoi_gui_ma || '') })), i);
+};
 function _chaVeLs(){
   const box = document.getElementById('cha-ls'); if (!box) return;
   const ds = _cha.ls;
   if (!ds) { box.innerHTML = ''; return; }
   const e = CHA.esc, dau = '<h3 class="nsh-muc-ten">Ảnh đã gửi</h3>';
   if (!ds.length) { box.innerHTML = dau + '<div class="nsh-trong">' + CHA.ic.anh + 'Chưa có ảnh nào.</div>'; return; }
-  box.innerHTML = dau + '<div class="cha-ls-luoi">' + ds.map(x =>
-    '<a class="cha-ls-o" href="' + e(CHA.url(x.path_in)) + '" target="_blank" rel="noopener">' +
+  box.innerHTML = dau + '<div class="cha-ls-luoi">' + ds.map((x, i) =>
+    '<a class="cha-ls-o" href="' + e(CHA.url(x.path_in)) + '" target="_blank" rel="noopener" onclick="if(window.nsXemAnh){event.preventDefault();chaXemLs(' + i + ');}">' +
       '<img loading="lazy" src="' + e(CHA.url(x.path_nho)) + '" alt="">' +
       '<span><b>' + e(CHA.tuongDoi(x.gui_luc)) + '</b>' + e(x.nguoi_gui_ten || x.nguoi_gui_ma || '') + '</span></a>').join('') + '</div>';
 }

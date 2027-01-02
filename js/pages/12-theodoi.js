@@ -22,32 +22,17 @@ const _TDD_LOAI = { QUEN_RA:'Quên ra ca', QUEN_VAO:'Quên vào ca', THIEU_LICH:
 const _TDD_HF = { NHAC_NHO:['Nhắc nhở',''], NHAC_NHO_BB:['Nhắc nhở + biên bản','cho'], KY_LUAT:['Xử lý kỷ luật','loi'] };
 
 function _tddJs(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
-// [v18.88/93] Giải trình + biên bản gắn ĐÚNG 1 lỗi. ĐÃ nộp → luôn hiện (kể cả lỗi Nhắc nhở);
-//   chưa nộp → chỉ hiện nút với lỗi "Chờ" (bắt buộc).
-function _tddGiaiTrinh(e){
-  const gt = e.giai_trinh || [];
-  const stMap = { DA_NOP:['Chờ QLNS duyệt','cho'], DA_DUYET:['Đã duyệt','dat'], MIEN:['Đã miễn','mo'] };
-  const mo = "bsBienBanMo('"+_tddJs(e.event_key)+"')";
-  if(gt.length){
-    return '<div class="pd-gt"><div class="nsh-nhan">Giải trình / biên bản đã nộp</div>'+
-      gt.map(function(b){
-        const anhs=(b.anh_urls&&b.anh_urls.length)?b.anh_urls:[];
-        const st=stMap[b.trang_thai]||[b.trang_thai||'','mo'];
-        return '<div class="pd-gt-muc">'+
-          '<div class="pd-hai-dau"><span class="nsh-nhan-tt '+st[1]+'">'+_tddEsc(st[0])+'</span><small>'+_tddEsc(b.khi||'')+'</small></div>'+
-          (b.noi_dung?'<p>'+_tddEsc(b.noi_dung)+'</p>':'')+
-          (anhs.length?'<div class="pd-anh">'+anhs.map(function(u){return '<a href="'+_tddEsc(u)+'" target="_blank" rel="noopener"><img src="'+_tddEsc(u)+'" alt="Ảnh biên bản" loading="lazy"></a>';}).join('')+'</div>':'')+
-          (b.ghi_chu_ql?'<p><b>QLNS:</b> '+_tddEsc(b.ghi_chu_ql)+'</p>':'')+
-        '</div>';
-      }).join('')+
-      // [v18.124] Đã nộp rồi VẪN cho gửi THÊM ảnh/biên bản vào đúng lỗi này (RPC insert thêm dòng, không ghi đè)
-      '<button type="button" class="nsh-nut phu nho full" onclick="'+mo+'">Gửi thêm ảnh / biên bản</button></div>';
-  }
-  // chưa nộp: chỉ hiện nút với lỗi BẮT BUỘC (Chờ); lỗi Nhắc nhở chưa nộp → không hiện gì
-  if(!e.can_giai_trinh) return '';
-  return '<div class="pd-gt"><div class="nsh-bao loi"><div><b>Cần nộp giải trình + biên bản giấy (có ảnh)</b> cho lỗi này.</div></div>'+
-    '<button type="button" class="nsh-nut full" onclick="'+mo+'">Nộp giải trình + biên bản</button></div>';
+const _TDD_GT = { DA_NOP:['Chờ duyệt','cho'], DA_DUYET:['Đã duyệt','dat'], MIEN:['Đã miễn','mo'] };
+// một giải trình / biên bản đã nộp: dùng ở Của tôi và ở ngăn chi tiết của quản lý
+function pdGiaiTrinhHtml(b){
+  const anhs=(b.anh_urls&&b.anh_urls.length)?b.anh_urls:(b.anh_url?[b.anh_url]:[]), st=_TDD_GT[b.trang_thai];
+  return '<div class="pd-gt-muc"><div class="pd-hai-dau"><b>Giải trình</b><small>'+_tddEsc(b.khi||'')+'</small>'+(st?'<span class="nsh-nhan-tt '+st[1]+'">'+st[0]+'</span>':'')+'</div>'+
+    (b.noi_dung?'<p>'+_tddEsc(b.noi_dung)+'</p>':'')+
+    (anhs.length?'<div class="pd-anh">'+anhs.map(function(u){return '<a href="'+_tddEsc(u)+'" target="_blank" rel="noopener"><img src="'+_tddEsc(u)+'" alt="Ảnh biên bản" loading="lazy"></a>';}).join('')+'</div>':'')+
+    (b.ghi_chu_ql?'<p><b>QLNS:</b> '+_tddEsc(b.ghi_chu_ql)+'</p>':'')+'</div>';
 }
+// màu điểm theo quy chế: từ 5 trở xuống kỷ luật · 6 biên bản · từ 7 đạt (cùng luật với Kiểm soát bổ sung)
+function pdMauDiem(d){ return d==null?'':d<=5?'loi':d<=6?'cho':'dat'; }
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  [v19] KHUNG TRANG (pd*): băng đầu + tab theo quyền.
@@ -77,7 +62,7 @@ function pdXongTai(el, html){ el.classList.remove('pd-cho'); if(html!=null) el.i
 
 const PD_TAB = {
   toi:  { ten:'Của tôi', tieu:'Theo dõi phong độ', mo:'Điểm & xử lý lỗi của bạn', menu:'theodoi', khoi:'tdd-root', nap:function(){ tddLoad(); }, tai:function(){ tddLoad(); } },
-  diem: { ten:'Toàn hệ thống', tieu:'Điểm hệ thống', mo:'Toàn bộ nhân viên · trừ điểm theo lỗi', menu:'diem', khoi:'pd-diem', quyen:'diem.xem', nap:function(){ diemHubKhoiTao(); }, tai:function(){ diemHubLoad(); } },
+  diem: { ten:'Toàn hệ thống', tieu:'Điểm hệ thống', mo:'Điểm và lỗi của từng nhân viên trong tháng', menu:'theodoi', khoi:'pd-diem', quyen:'diem.xem', nap:function(){ diemHubKhoiTao(); }, tai:function(){ diemHubLoad(); } },
   gs:   { ten:'Giám sát trưởng ca', tieu:'Trưởng ca toàn chuỗi', mo:'Hôm nay', menu:'giamsat', khoi:'pd-gs', quyen:'nhansu.giamsat', nap:function(){ tcGsKhoiTao(); }, tai:function(){ tcGsReload(); } }
 };
 const _pd = { tab:null, cho:null, nap:{}, ai:null };
@@ -89,7 +74,7 @@ function _pdCoQuyen(quyen){
 }
 function _pdDsTab(){
   const ds=[];
-  if(SESSION.vaiTro!=='CUA_HANG') ds.push('toi');   // điểm của chính mình: trang này xưa nay mở được cho mọi tài khoản cá nhân
+  if(SESSION.vaiTro!=='CUA_HANG') ds.push('toi');   // điểm của chính mình: mở được cho mọi tài khoản cá nhân
   if(_pdCoQuyen('diem.xem')) ds.push('diem');
   if(_pdCoQuyen('nhansu.giamsat')) ds.push('gs');
   return ds.length?ds:['toi'];
@@ -120,7 +105,7 @@ function tddInitPage(){
   if(!_tddThang) _tddThang=_tddThangMax();
   if(_tddThang<_TDD_MIN) _tddThang=_TDD_MIN;
   if(_pd.ai!==SESSION.ma){   // đổi tài khoản → bỏ sạch số liệu của người trước
-    _pd.ai=SESSION.ma; _diemHub.list=[]; _diemHub.tk={}; _tcGsData=null; _pd.tab=null;
+    _pd.ai=SESSION.ma; _diemHub.list=[]; _diemHub.tk={}; _diemHub.ks=null; _tcGsData=null; _pd.tab=null;
     ['tdd-root','diem-hub-controls','diem-hub-body','tcgs-controls','tcgs-body'].forEach(function(id){ document.getElementById(id).innerHTML=''; });
   }
   const ds=_pdDsTab();
@@ -134,9 +119,6 @@ function tddInitPage(){
 // Nút lùi: cơ chế chung js/core/17-quay-lai.js nhớ tab của trang này qua hai hàm dưới
 window.nsTabTrang=window.nsTabTrang||{};
 window.nsTabTrang.theodoi={ lay:function(){ return _pd.tab; }, chon:function(tab, dangO){ if(dangO) pdChonTab(tab); else _pd.cho=tab; } };
-// Bấm ra ngoài → đóng gợi ý tìm
-document.addEventListener('click', function(e){ document.querySelectorAll('#page-theodoi .pd-goi-y').forEach(function(d){ if(!d.parentElement.contains(e.target)) d.style.display='none'; }); });
-
 function tddDoiThang(delta){
   const moi=_tddAddMonth(_tddThang, delta);
   if(moi<_TDD_MIN || moi>_tddThangMax()) return;
@@ -157,43 +139,37 @@ async function tddLoad(){
 }
 function _tddThangNav(){ return pdThangHtml(_tddThangLabel(_tddThang), 'tddDoiThang', _tddAddMonth(_tddThang,-1)>=_TDD_MIN, _tddAddMonth(_tddThang,1)<=_tddThangMax()); }
 
+// Một lỗi = một dòng. ĐÃ nộp giải trình → hiện + cho gửi thêm; chưa nộp → chỉ lỗi bắt buộc mới có nút.
+function _tddDong(e){
+  const hf=e.hinh_thuc?_TDD_HF[e.hinh_thuc]:null, gt=e.giai_trinh||[], can=!gt.length && e.can_giai_trinh;
+  const nut=(gt.length||can)?'<button type="button" class="nsq-nut'+(can?' chinh':'')+'" onclick="bsBienBanMo(\''+_tddJs(e.event_key)+'\')">'+(can?'Nộp giải trình':'Gửi thêm ảnh')+'</button>':'';
+  const them=(e.phan_hoi?'<p class="pd-phan-hoi"><b>Quản lý phản hồi:</b> '+_tddEsc(e.phan_hoi)+'</p>':'')+gt.map(pdGiaiTrinhHtml).join('');
+  return '<article class="nsq-dong pd-loi-toi'+(can?' can':'')+'"><time>'+_tddEsc(String(e.ngay||'').slice(0,5))+'</time>'+
+    '<div class="nsq-ten"><b>'+_tddEsc(_TDD_LOAI[e.loai]||e.loai)+((e.loai==='BO_SUNG'&&e.bs_lan)?' · Lần '+e.bs_lan:'')+'</b><span>'+_tddEsc(e.mo_ta||'')+'</span></div>'+
+    '<div class="pd-o-hf"><span class="nsh-nhan-tt '+(hf?hf[1]:'mo')+'">'+(hf?hf[0]:'Chờ quản lý xử lý')+'</span></div>'+
+    '<div class="nsq-viec">'+nut+'</div>'+(them?'<div class="pd-them">'+them+'</div>':'')+'</article>';
+}
+
 function _tddRender(d){
   const root=document.getElementById('tdd-root'); if(!root) return;
-  const sk=(d.su_kien||[]).filter(e=>!e.da_mien);
-  const daXL=sk.filter(e=>e.hinh_thuc).length;
-  const mau=d.diem==null?'':d.diem<=5?'loi':d.diem<=6?'cho':'dat';
-  const so=(v,t)=>'<div><b>'+v+'</b><span>'+t+'</span></div>';
-
-  let h='<div class="pd-toi"><aside>'+_tddThangNav()+
-    '<div class="nsh-the pd-tom">'+pdVong(d.diem, mau, true)+
+  const sk=(d.su_kien||[]).filter(e=>!e.da_mien), n=sk.length;
+  const daXL=sk.filter(e=>e.hinh_thuc).length, chua=sk.filter(e=>e.can_giai_trinh && !(e.giai_trinh||[]).length).length;
+  const so=(v,t)=>'<div><b>'+v+'</b><span>'+t+'</span></div>', c=d.chot, cf=c&&c.hinh_thuc?(_TDD_HF[c.hinh_thuc]||['—','mo']):null;
+  root.innerHTML='<div class="pd-toi"><div class="pd-toi-trai">'+_tddThangNav()+
+    '<div class="nsh-the pd-tom">'+pdVong(d.diem, pdMauDiem(d.diem), true)+
       '<div class="pd-tom-chu"><h3 class="nsh-muc-ten">'+_tddEsc(d.ten_nv||d.ma_nv)+'</h3><div class="nsh-muc-phu">'+_tddEsc(d.ma_nv||'')+'</div></div>'+
-      '<div class="pd-tom-so">'+so(d.so_lan_bs||0,'Bổ sung công')+so(sk.length,'Số lỗi')+so(daXL+'/'+sk.length,'Đã xử lý')+'</div>'+
-    '</div></aside><section>';
-
-  if(!sk.length){
-    h+='<div class="nsh-ds">'+pdTrong('<b>Tháng này bạn chưa bị trừ điểm nào</b>Giữ vững nhé!')+'</div>';
-  } else {
-    h+='<div class="nsh-bao"><div><div>Quản lý đã xử lý <b>'+daXL+'/'+sk.length+'</b> lỗi. Bạn được thông báo mỗi khi quản lý xử lý một lỗi.</div>'+
-       '<div class="pd-bao-2">Nhân viên phải giải trình riêng cho từng trường hợp vi phạm bị trừ điểm. Nếu đã có tường trình nhưng tiếp tục vi phạm, nhân viên phải gửi biên bản mới để giải trình cho lỗi phát sinh.</div></div></div>';
-    h+='<div class="nsh-muc pd-muc"><h3>Các lỗi trong tháng ('+sk.length+')</h3></div>';
-    sk.forEach(e=>{
-      const hf=e.hinh_thuc?_TDD_HF[e.hinh_thuc]:null;
-      h+='<article class="nsh-the pd-loi">'+
-        '<div class="pd-hai-dau"><b>'+_tddEsc(_TDD_LOAI[e.loai]||e.loai)+((e.loai==='BO_SUNG'&&e.bs_lan)?(' · Lần '+e.bs_lan):'')+'</b>'+
-          '<span class="nsh-nhan-tt '+(hf?hf[1]:'mo')+'">'+(hf?hf[0]:'Chờ quản lý xử lý')+'</span></div>'+
-        '<div class="nsh-muc-phu">'+[e.ngay,e.mo_ta,hf?(e.mac_dinh?'Mặc định':'Quản lý đã xử lý'):''].filter(Boolean).map(_tddEsc).join(' · ')+'</div>'+
-        (e.phan_hoi?'<p class="pd-phan-hoi"><b>Phản hồi:</b> '+_tddEsc(e.phan_hoi)+'</p>':'')+
-        _tddGiaiTrinh(e)+
-      '</article>';
-    });
-    // chốt cuối
-    const c=d.chot;
-    if(c && c.hinh_thuc){
-      const cf=_TDD_HF[c.hinh_thuc]||['—','mo'];
-      h+='<article class="nsh-the pd-loi pd-chot"><div class="pd-hai-dau"><b>Kết luận của quản lý</b><span class="nsh-nhan-tt '+cf[1]+'">'+cf[0]+'</span></div>'+
-        (c.khi?'<div class="nsh-muc-phu">'+_tddEsc(c.khi)+'</div>':'')+
-        (c.phan_hoi?'<p class="pd-phan-hoi">'+_tddEsc(c.phan_hoi)+'</p>':'')+'</article>';
-    }
-  }
-  root.innerHTML=h+'</section></div>';
+      '<div class="pd-tom-so">'+so(n,'Số lỗi')+so(n?daXL+'/'+n:0,'Đã xử lý')+so(d.so_lan_bs||0,'Bổ sung công')+'</div>'+
+    '</div></div>'+
+    '<section>'+
+      (cf?'<div class="nsh-the pd-chot"><div class="pd-hai-dau"><b>Kết luận của quản lý</b><span class="nsh-nhan-tt '+cf[1]+'">'+cf[0]+'</span></div><p>'+[c.khi,c.phan_hoi].filter(Boolean).map(_tddEsc).join(' · ')+'</p></div>':'')+
+      (chua?'<div class="nsh-bao loi"><div><b>Còn '+chua+' lỗi chưa nộp giải trình.</b> Mỗi lỗi nộp riêng, kèm ảnh biên bản giấy.</div></div>':'')+
+      (n?'<div class="nsq-ds pd-bang-toi"><div class="nsq-dau"><span>Ngày</span><span>Lỗi bị trừ điểm</span><span class="giua">Quản lý xử lý</span><span class="giua">Giải trình</span></div>'+sk.map(_tddDong).join('')+'</div>'
+        :'<div class="nsq-ds">'+pdTrong('<b>Tháng này bạn chưa bị trừ điểm nào</b>Giữ vững nhé!')+'</div>')+
+    '</section>'+
+    '<div class="nsh-the pd-luat"><h3 class="nsh-muc-ten">Cách tính điểm</h3><ul>'+
+      '<li>Mỗi tháng bắt đầu từ <b>10 điểm</b>, mỗi lỗi trừ <b>1 điểm</b>. Sang tháng mới tính lại từ đầu.</li>'+
+      '<li>Còn <b>6 điểm</b>: làm biên bản. Từ <b>5 điểm</b> trở xuống: xử lý kỷ luật.</li>'+
+      '<li>Bổ sung ca tối đa <b>2 lần</b> mỗi tháng. Lần 3 làm biên bản, lần 4 xử lý kỷ luật.</li>'+
+      '<li>Mỗi lỗi giải trình riêng. Đã có tường trình mà vi phạm tiếp thì gửi biên bản mới cho lỗi phát sinh.</li>'+
+      '<li>Quản lý xử lý lỗi nào, bạn nhận thông báo lỗi đó.</li></ul></div></div>';
 }
