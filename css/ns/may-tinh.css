@@ -120,12 +120,6 @@
 #page-chiase-ql .csq-bo-th{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cach)!important;align-items:stretch!important}
 #page-chiase-ql .csq-bo-th > *{grid-column:1/-1;margin:0!important}
 #page-chiase-ql .csq-bo-th > .csq-bn:not(.mo){grid-column:auto!important}
-/* Nhân sự: [khu vực] ........ [cập nhật lúc][tải lại] cùng một hàng, trên các ô số */
-#ns-sub-nhansu{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
-#ns-sub-nhansu > *{flex:0 0 100%;min-width:0!important;order:1}
-#ns-sub-nhansu > #ns-kv-tabs{flex:1 1 0!important;order:2!important}
-#ns-sub-nhansu > .nsd-cap-nhat{flex:0 0 auto!important;order:3!important;margin:0 0 var(--cach)!important}
-#ns-sub-nhansu > :is(.nsd-so-luoi,.nsd-nv){order:4!important}
 /* Kiểm soát bổ sung: [tháng][làm mới] ........ [lọc trạng thái] */
 #bsk-root{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;column-gap:var(--cach)!important}
 #bsk-root > *{flex:0 0 100%;min-width:0!important;order:3}

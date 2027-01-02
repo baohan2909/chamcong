@@ -3930,7 +3930,7 @@ function startNSPolling(){
     const _maCH = (SESSION && SESSION.vaiTro === 'CUA_HANG') ? SESSION.cuaHangMa : null;
     // [v12-P2] Supabase RPC
     supa.rpc('fn_get_nhan_su_overview', {
-      p_q: nsSearchQ || null,
+      p_q: null,   // [v19.5] luôn tải ĐỦ rồi lọc tại máy (trước: đang gõ tìm mà màn tự làm mới → xóa chữ tìm vẫn thiếu người)
       p_cua_hang: _maCH, p_khu_vuc: null,
       p_tu_ngay: nsTu, p_den_ngay: nsDen
     }).then(({ data: d, error }) => {
@@ -3951,6 +3951,7 @@ function startNSPolling(){
         const banner=document.getElementById('ns-loi-banner');
         if(banner){if(newCount>0){const el=document.getElementById('ns-loi-count');if(el)el.textContent=newCount;banner.style.display='flex';}else banner.style.display='none';}
         _capNhatBadgeNS(newCount);
+        document.getElementById('ns-list').dataset.co='1';
         renderNhanSu();
         const now=new Date();
         document.getElementById('ns-updated').textContent='Cập nhật lúc '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+' (tự động)';
@@ -3989,42 +3990,30 @@ const NS_IC={
   dat:_nsSvg('<circle cx="12" cy="12" r="9"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/>')
 };
 
-// ─── MAP KHU VỰC VIẾT TẮT [SỬA v8] ─────────────────────────
-const KV_VIET_TAT = {
-  'hồ chí minh':'HCM', 'ho chi minh':'HCM', 'hcm':'HCM',
-  'hà nội':'HN', 'ha noi':'HN', 'hn':'HN',
-  'tây nam bộ':'MT', 'tay nam bo':'MT', 'miền tây':'MT', 'mt':'MT',
-  'đông nam bộ':'MĐ', 'dong nam bo':'MĐ', 'miền đông':'MĐ', 'mđ':'MĐ',
-  'bắc trung bộ':'TB', 'bac trung bo':'TB', 'tb':'TB',
-  'trung tây nguyên':'TTN', 'trung tay nguyen':'TTN', 'tây nguyên':'TTN', 'ttn':'TTN',
-};
-function _viTatKV(kv){
-  if(!kv)return kv;
-  const lower=kv.toLowerCase();
-  for(const [k,v] of Object.entries(KV_VIET_TAT))
-    if(lower.includes(k))return v;
-  // Tự viết tắt: lấy chữ cái đầu mỗi từ, tối đa 3 ký tự
-  return kv.split(/\s+/).map(w=>w[0]||'').join('').toUpperCase().substring(0,3);
-}
-
 let nsKhuVucFilter=''; // filter khu vực riêng (khác nsFilter)
 
 function buildKVTabs(){
   const kvSet=new Set(CH_LIST.map(ch=>ch.khuVuc).filter(Boolean));
   const tabsEl=document.getElementById('ns-kv-tabs');
   if(!tabsEl)return;
-  tabsEl.hidden=_laCuaHang();   // [v19] tài khoản cửa hàng chỉ có một khu vực: hàng lọc khu vực không có tác dụng
-  // Xóa tab cũ trừ "Tất cả"
+  const selEl=document.getElementById('ns-kv-sel');   // [v19.5] máy tính: ô chọn; điện thoại: hàng viên
+  tabsEl.hidden=_laCuaHang(); if(selEl) selEl.hidden=_laCuaHang();   // [v19] tài khoản cửa hàng chỉ có một khu vực: lọc khu vực không có tác dụng
+  // Xóa mục cũ trừ "Tất cả"
   Array.from(tabsEl.children).slice(1).forEach(el=>el.remove());
-  [...kvSet].sort().forEach(kv=>{
+  if(selEl) selEl.length=1;
+  [...kvSet].sort((a,b)=>a.localeCompare(b,'vi')).forEach(kv=>{
     const btn=document.createElement('button');
-    btn.className='ns-tab';
-    btn.textContent=_viTatKV(kv);
-    btn.title=kv; // tooltip tên đầy đủ
+    btn.type='button';
+    btn.className='nsh-chip ns-tab';
+    btn.textContent=_tenKV(kv);
+    btn.title=kv; // tên đầy đủ — setNSKhuVuc so theo title
     btn.onclick=()=>setNSKhuVuc(kv);
     tabsEl.appendChild(btn);
+    if(selEl) selEl.add(new Option(_tenKV(kv),kv));
   });
+  if(nsKhuVucFilter) setNSKhuVuc(nsKhuVucFilter);
 }
+function _tenKV(kv){ return String(kv||'').replace(/^\s*khu vực\s+/i,''); }
 
 function setNSKhuVuc(kv){
   nsKhuVucFilter=kv;
@@ -4034,6 +4023,7 @@ function setNSKhuVuc(kv){
       (kv!==''&&b.title===kv)
     );
   });
+  const sel=document.getElementById('ns-kv-sel'); if(sel&&sel.value!==kv) sel.value=kv;
   renderNhanSu();
 }
 
@@ -4283,9 +4273,7 @@ function _getNSRange(){
 }
 function setNSRange(r){
   _nsRange=r;
-  document.querySelectorAll('.ns-time-tab[data-nsrange]').forEach(b=>{
-    b.classList.toggle('active',b.dataset.nsrange===r);
-  });
+  const ky=document.getElementById('ns-ky'); if(ky&&ky.value!==r) ky.value=r;
   document.getElementById('ns-daterange').style.display=r==='tuy'?'flex':'none';
   if(r==='tuy'){
     const def=_thangNay();
@@ -4310,9 +4298,7 @@ function _getDNPRange(){
 }
 function setDNPRange(r){
   _dnpRange=r;
-  document.querySelectorAll('.ns-time-tab[data-dnprange]').forEach(b=>{
-    b.classList.toggle('active',b.dataset.dnprange===r);
-  });
+  const ky=document.getElementById('dnp-f-ky'); if(ky&&ky.value!==r) ky.value=r;
   document.getElementById('dnp-daterange').style.display=r==='tuy'?'flex':'none';
   if(r==='tuy'){
     const def=_thangNay();
@@ -4337,16 +4323,14 @@ function taiNhanSu(forceRefresh){
     if(coCu) showToast('Chưa tải được danh sách mới — đang hiện danh sách cũ.','err');
     else _nsVeDS(list,nsLoiHtml('Lỗi tải.','taiNhanSu(true)'));
   };
-  const q=nsSearchQ?'&q='+encodeURIComponent(nsSearchQ):'';
   // [v10 Yc #3] Phạm vi thời gian cho "Nghỉ phép"
   const [nsTu,nsDen]=_getNSRange();
-  const timeParam='&tuNgay='+nsTu+'&denNgay='+nsDen;
   // [v10.85 FIX YC#5] CUA_HANG chỉ thấy NS của CH mình
   const _maCH = (SESSION && SESSION.vaiTro === 'CUA_HANG') ? SESSION.cuaHangMa : null;
   // [v12-P2] Supabase RPC thay nhansu
   Promise.all([
     supa.rpc('fn_get_nhan_su_overview', {
-      p_q: nsSearchQ || null,
+      p_q: null,   // [v19.5] luôn tải ĐỦ rồi lọc tại máy (trước: đang gõ tìm mà màn tự làm mới → xóa chữ tìm vẫn thiếu người)
       p_cua_hang: _maCH, p_khu_vuc: null,
       p_tu_ngay: nsTu, p_den_ngay: nsDen
     }),
@@ -4397,7 +4381,35 @@ function _silentCheckDonNghi(){
 
 // [v19] PHẦN NHÌN danh sách nhân sự (không đụng dữ liệu)
 // Nội dung y như cũ thì không vẽ lại → ảnh đại diện không chớp khi màn tự làm mới 30 giây/lần
-function _nsVeDS(el,html){ if(el._nsHtml===html) return; el._nsHtml=html; el.innerHTML=html; }
+function _nsVeDS(el,html){ el._lo=null; if(el._nsHtml===html) return; el._nsHtml=html; el.innerHTML=html; }
+// [v19.5] DANH SÁCH DÀI vẽ theo lô: 60 dòng đầu, cuộn gần tới cuối thì nối thêm → 852 người không làm giật máy.
+//   nsVeLo(el, ds, dong, {dau, khoa, dv}) — dong(x, i, truoc) → html một dòng (kèm đầu nhóm) · khoa: bộ lọc; cùng khoa thì giữ số dòng đang hiện.
+const NS_LO=60;
+function _nsDoanLo(lo,a,b){ let h=''; for(let i=a;i<b;i++) h+=lo.dong(lo.ds[i],i,lo.ds[i-1]); return h; }
+function _nsChanLo(lo){
+  const n=lo.ds.length, dv=lo.o.dv||'dòng'; if(n<=NS_LO) return '';
+  return '<div class="nsq-chan nsd-chan">'+(lo.so<n?'<span>Đang hiện '+lo.so.toLocaleString('vi-VN')+' / '+n.toLocaleString('vi-VN')+' '+dv+'</span><button type="button" class="nsq-nut" onclick="nsThemLo(this.parentElement.parentElement)">Xem thêm</button>'
+    :'<span>Đã hiện đủ '+n.toLocaleString('vi-VN')+' '+dv+'</span>')+'</div>';
+}
+function nsVeLo(el,ds,dong,o){
+  o=o||{}; const khoa=o.khoa||'', giu=el._khoaLo===khoa?(el._soLo||0):0;
+  const lo={ds,dong,o,so:Math.min(ds.length,Math.max(NS_LO,giu))};
+  _nsVeDS(el,(o.dau||'')+_nsDoanLo(lo,0,lo.so)+_nsChanLo(lo));
+  el._lo=lo; el._khoaLo=khoa; el._soLo=lo.so; _nsNgheLo(el);
+}
+function nsThemLo(el){
+  const lo=el&&el._lo, chan=el&&el.lastElementChild; if(!lo||lo.so>=lo.ds.length||!chan||!chan.classList.contains('nsd-chan')) return;
+  const cu=_nsChanLo(lo), a=lo.so; lo.so=el._soLo=Math.min(lo.ds.length,a+NS_LO);
+  const moi=_nsDoanLo(lo,a,lo.so), chanMoi=_nsChanLo(lo);
+  el._nsHtml=el._nsHtml.slice(0,-cu.length)+moi+chanMoi;
+  chan.insertAdjacentHTML('beforebegin',moi); chan.outerHTML=chanMoi; _nsNgheLo(el);
+}
+function _nsNgheLo(el){
+  if(el._ngheLo){ el._ngheLo.disconnect(); el._ngheLo=null; }
+  const lo=el._lo, chan=el.lastElementChild; if(!window.IntersectionObserver||!lo||lo.so>=lo.ds.length||!chan) return;
+  el._ngheLo=new IntersectionObserver(r=>{ if(r.some(x=>x.isIntersecting)) nsThemLo(el); },{rootMargin:'700px 0px'});
+  el._ngheLo.observe(chan);
+}
 // "THIẾU CA" → "Thiếu ca" (giữ chữ viết tắt)
 // [v19.5] SỐ GIỜ kiểu mới: chỉ số thập phân, dấu phẩy, không chữ. 7 giờ 30 phút → "7,5". Dùng ở MỌI nơi hiện số giờ (màn, bản in, Excel dạng chữ).
 //   nsGio(7.5) → "7,5" · nsGio(1234.25) → "1.234,3" · nsGio(null) → "–" · nsGioPhut(450) → "7,5"
@@ -4412,7 +4424,9 @@ function _nsHoa(s){
 function _nsNgayVN(s){ const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[3]+'/'+m[2]+'/'+m[1]:String(s||''); }
 const _nsTrong=(ic,chu)=>'<div class="nsh-trong">'+ic+chu+'</div>';
 
-function renderNhanSu(){
+function renderNhanSu(){ _nsVeBang(); if(typeof _nsNganVe==='function') _nsNganVe(); }   // [v19.5] vẽ bảng rồi cập nhật ngăn chi tiết đang mở
+function _nsVeBang(){
+  if(document.getElementById('ns-list').dataset.co!=='1') return;   // chưa tải được lần nào: giữ thông báo lỗi, không hiện "không có nhân sự"
   const q=nsSearchQ.toLowerCase();
   // Lọc theo tab khu vực trước
   const byKV = nsKhuVucFilter
@@ -4472,43 +4486,25 @@ function renderNhanSu(){
   const isQL=SESSION&&(SESSION.vaiTro==='QLNS'||SESSION.vaiTro==='ADMIN');
   const el=document.getElementById('ns-list');
 
+  const khoa=[nsFilter,nsKhuVucFilter,q,nsSuggestType].join('|');
+
   // Tab "Cần duyệt": hiển thị từng CẢNH BÁO riêng lẻ
+  el.classList.toggle('cb',nsFilter==='__loi__'); el.classList.toggle('xem',!isQL);   // cửa hàng chỉ xem: không có cột chọn và cột nút
+  if(nsFilter!=='__loi__') _nsChon.clear();
   if(nsFilter==='__loi__'){
-    const cbShow=cbFiltered;
-    if(!cbShow.length){_nsVeDS(el,_nsTrong(NS_IC.dat,'Không có trường hợp cần duyệt.'));return;}
-    // [v10.8] Bulk bar "Duyệt tất cả" — chỉ đếm các CB đã giải trình (eligible)
-    const daGT = cbShow.filter(cb=>!!cb.giaiTrinh);
-    const bulkHtml = (isQL && daGT.length > 0) ? `
-      <div class="nsh-hang-nut nsn-loat">
-        <button type="button" class="nsh-nut nguy-phu" onclick="duyetTatCaCBNS('no')">Từ chối tất cả</button>
-        <button type="button" class="nsh-nut" onclick="duyetTatCaCBNS('ok')">Duyệt tất cả (${daGT.length})</button>
-      </div>` : '';
-    _nsVeDS(el, bulkHtml + cbShow.map(cb=>{
-      const daDaGT=!!cb.giaiTrinh;
-      // [v9.45] Hiển thị đầy đủ thông tin giống Admin cảnh báo chưa duyệt
-      const isRequireFix = (cb.loaiCB === 'SAI CA' || cb.loaiCB === 'THIẾU CA');
-      const noiDung = String(cb.noiDung||'').replace(/^[\s·]+/,'');
-      const btnDuyet=isQL?`<div class="nsn-cb-nut ns-duyet-wrap">
-        ${isRequireFix ? `<button type="button" class="nsh-nut nho phu" onclick="adm2OpenSuaLog('${cb.maNV}','${cb.ngay||''}','${cb.id||cb.cbRowIdx}')">Sửa lịch</button>` : ''}
-        <button type="button" class="nsh-nut nho nguy-phu ns-btn-no" onclick="duyetCB(event,'${cb.cbRowIdx}','${cb.maNV}','Không duyệt','${cb.ngay||''}')">Từ chối</button>
-        <button type="button" class="nsh-nut nho ns-btn-ok" onclick="duyetCB(event,'${cb.cbRowIdx}','${cb.maNV}','Duyệt','${cb.ngay||''}')">Duyệt</button>
-      </div>`:'';
-      return `<div class="nsn-cb" id="cb-row-${cb.cbRowIdx}">
-        <div class="nsn-cb-dau">
-          ${_renderAvatar(cb.maNV, cb.tenNV, 40)}
-          <div class="nsh-dong-chu"><b>${escHtml(cb.tenNV)}</b><span>${escHtml(cb.maNV)}</span></div>
-          <span class="nsh-nhan-tt ${daDaGT?'':'cho'}">${daDaGT?'Đã giải trình':'Chưa giải trình'}</span>
-        </div>
-        <div class="nsn-cb-than">
-          <div class="nsn-cb-loai"><b>${escHtml(_nsHoa(cb.loaiCB))}</b><span>${[_nsNgayVN(cb.ngay),escHtml(cb.gio)].filter(Boolean).join(' · ')}</span>${isRequireFix?'<i>Cần sửa giờ</i>':''}</div>
-          ${noiDung?`<p>${escHtml(noiDung)}</p>`:''}
-          ${daDaGT?`<p><b>Giải trình:</b> ${escHtml(cb.giaiTrinh)}</p>`:''}
-        </div>
-        ${btnDuyet}
-      </div>`;
-    }).join(''));
+    const daGT=cbFiltered.filter(cb=>!!cb.giaiTrinh);
+    _nsChon.forEach(id=>{ if(!daGT.some(cb=>String(cb.cbRowIdx)===id)) _nsChon.delete(id); });
+    _nsLoatVe(daGT.length);
+    if(!cbFiltered.length){_nsVeDS(el,_nsTrong(NS_IC.dat,'Không có trường hợp cần duyệt.'));return;}
+    const theoMa={}; nsData.forEach(nv=>{theoMa[nv.ma]=nv;});
+    // Duyệt nhiều: chỉ các cảnh báo đã giải trình (đúng quy tắc cũ của "Duyệt tất cả")
+    const dau=`<div class="nsq-dau"><span></span><span>Nhân viên</span><span>Cảnh báo</span><span>Nội dung và giải trình</span><span class="giua">Trạng thái</span><span></span></div>`
+      +(isQL&&daGT.length?`<div class="nsq-nhom"><label class="nsn-chon-het"><input type="checkbox" id="nsn-chon-het" onchange="nsChonHetCB(this.checked)"> Chọn cả ${daGT.length} đã giải trình</label><span>${cbFiltered.length} chờ duyệt</span></div>`:'');
+    nsVeLo(el,cbFiltered,cb=>_nsDongCB(cb,theoMa[cb.maNV],isQL),{dau,khoa,dv:'cảnh báo'});
+    _nsLoatVe(daGT.length);
     return;
   }
+  _nsLoatVe(0);
 
   // Các tab khác: hiển thị theo NV, sắp xếp Khu vực → Cửa hàng → Tên
   const list=filtered.filter(nv=>{
@@ -4520,37 +4516,129 @@ function renderNhanSu(){
     // [v18.147] Thiếu ra ca = còn ca treo ngày đã qua (cờ thieuRaCa từ RPC)
     if(nsFilter==='THIẾU RA CA') return !!nv.thieuRaCa;
     return nv.trangThai===nsFilter;
-  }).sort((a,b)=>{
-    const kv=(a.khuVuc||'').localeCompare(b.khuVuc||'');
-    if(kv!==0)return kv;
-    const ch=(a.cuaHang||'').localeCompare(b.cuaHang||'');
-    if(ch!==0)return ch;
-    return (a.ten||'').localeCompare(b.ten||'');
-  });
+  }).sort((a,b)=>(a.khuVuc||'').localeCompare(b.khuVuc||'','vi')||(a.cuaHang||'').localeCompare(b.cuaHang||'','vi')||(a.ten||'').localeCompare(b.ten||'','vi'));
   if(!list.length){_nsVeDS(el,_nsTrong(NS_IC.nhom,'Không có nhân sự phù hợp.'));return;}
 
-  const ttCls={'ĐANG LÀM VIỆC':'dat','RA NGOÀI':'','KẾT THÚC':'mo','CHƯA CHẤM':'mo'};
-  const ttLbl={'ĐANG LÀM VIỆC':'Đang làm','RA NGOÀI':'Ra ngoài','KẾT THÚC':'Hết ca','CHƯA CHẤM':'Chưa chấm'};
-  const nghiMode=nsFilter==='NGHỈ PHÉP'; // [v10 Yc #3]
   const soCB={}; nsCBList.forEach(cb=>{soCB[cb.maNV]=(soCB[cb.maNV]||0)+1;});
-  const soKV={}; list.forEach(nv=>{const k=nv.khuVuc||'Chưa phân khu'; soKV[k]=(soKV[k]||0)+1;});
+  const soKV={}; list.forEach(nv=>{const k=nv.khuVuc||''; soKV[k]=(soKV[k]||0)+1;});
+  const nghi=nsFilter==='NGHỈ PHÉP', hn=nsHomNayVN();
+  const dau='<div class="nsq-dau"><span>Nhân viên</span><span>Cửa hàng</span><span>Chức vụ</span><span class="giua">Hôm nay</span><span class="giua">Chấm gần nhất</span><span class="giua">Cảnh báo</span><span></span></div>';
+  nsVeLo(el,list,(nv,i,truoc)=>{
+    const kv=nv.khuVuc||'', nhom=!truoc||(truoc.khuVuc||'')!==kv?`<div class="nsq-nhom">${escHtml(kv||'Chưa phân khu vực')}<span>${soKV[kv]} người</span></div>`:'';
+    return nhom+_nsDongNV(nv,soCB[nv.ma]||0,nghi,isQL,hn);
+  },{dau,khoa,dv:'người'});
+}
 
-  let lastKV='';
-  _nsVeDS(el,list.map(nv=>{
-    const isLoi=nv.xacNhan==='KHÔNG HỢP LỆ';
-    const badgeCls=isLoi?'cho':(nghiMode?'mo':(ttCls[nv.trangThai]!=null?ttCls[nv.trangThai]:'mo'));
-    const badgeLbl=isLoi?'Cần duyệt':(nghiMode?'Nghỉ phép':(ttLbl[nv.trangThai]||_nsHoa(nv.trangThai)));
-    const ch=typeof _fmtChVoiDoiSale === 'function' ? _fmtChVoiDoiSale(nv.ma, nv.cuaHang) : escHtml(nv.cuaHang);
-    // Group separator khi khu vực thay đổi
-    let sep='';
-    const kv=nv.khuVuc||'Chưa phân khu';
-    if(kv!==lastKV){sep=`<div class="ns-group-sep nsn-kv"><span>${escHtml(kv)}</span><i>${soKV[kv]} người</i></div>`;lastKV=kv;}
-    return sep+`<div class="nsh-dong nsn-nv">
-      ${_renderAvatar(nv.ma, nv.ten, 40)}
-      <div class="nsh-dong-chu"><b>${escHtml(nv.ten)}${soCB[nv.ma]?` <em>(${soCB[nv.ma]} CB)</em>`:''}</b><span>${[escHtml(nv.ma),ch].filter(Boolean).join(' · ')}</span></div>
-      <span class="nsn-phai"><span class="nsh-nhan-tt ${badgeCls}">${escHtml(badgeLbl)}</span>${(nv.gio||nv.gioLog)?`<small>${escHtml(String(nv.gio||nv.gioLog).slice(0,5))}</small>`:''}</span>
-    </div>`;
-  }).join(''));
+// ─── [v19.5] Dòng bảng nhân sự ───
+const NS_CHUC_VU={NV:'Nhân viên',TC:'Trưởng ca','CĐ':'Cơ động',CD:'Cơ động',CTV:'Cộng tác viên'};
+function _nsChucVu(cv){ const k=String(cv||'').trim(); return NS_CHUC_VU[k.toUpperCase()]||_nsHoa(k); }
+function _nsNhanTT(nv,nghi){
+  const t=nghi?'NGHỈ PHÉP':nv.trangThai, lop={'ĐANG LÀM VIỆC':'dat','RA NGOÀI':''}[t], chu={'ĐANG LÀM VIỆC':'Đang làm','RA NGOÀI':'Ra ngoài','KẾT THÚC':'Hết ca','CHƯA CHẤM':'Chưa chấm'}[t];
+  return `<span class="nsh-nhan-tt ${lop==null?'mo':lop}">${escHtml(chu||_nsHoa(t))}</span>`;
+}
+function _nsGioGan(nv){ return String(nv.gio||nv.gioLog||'').slice(0,5); }
+function _nsCuaHang(nv){ return typeof _fmtChVoiDoiSale==='function'?_fmtChVoiDoiSale(nv.ma,nv.cuaHang):escHtml(nv.cuaHang); }
+function _nsDongNV(nv,soCB,nghi,isQL,hn){
+  const cb=[nv.thieuRaCa?'<i class="nsn-nho loi">Thiếu ra ca</i>':'', soCB?`<i class="nsn-nho cho">${soCB} chờ duyệt</i>`:(nv.xacNhan==='KHÔNG HỢP LỆ'?'<i class="nsn-nho cho">Cần duyệt</i>':'')].join('');
+  const ma=escHtml(nv.ma), cv=escHtml(_nsChucVu(nv.chucVu)), gio=escHtml(_nsGioGan(nv));
+  return `<div class="nsq-dong nsn-nv" data-nv="${ma}" tabindex="0" onclick="nsMoNguoi('${ma}')" onkeydown="if(event.target===this&&event.key==='Enter')nsMoNguoi('${ma}')">
+    <div class="nsq-nguoi">${_renderAvatar(nv.ma,nv.ten,34)}<div class="nsq-ten"><b>${escHtml(nv.ten)}</b><span>${ma}<span class="nsd-dt">${cv?' · '+cv:''}</span></span></div></div>
+    <div class="nsn-ch">${_nsCuaHang(nv)}</div>
+    <div class="nsn-cv nsq-phu">${cv||'–'}</div>
+    <div class="nsn-tt giua">${_nsNhanTT(nv,nghi)}</div>
+    <div class="nsn-gio nsq-so giua">${gio||'–'}</div>
+    <div class="nsn-canh giua${cb?'':' trong'}">${cb||'–'}</div>
+    <div class="nsq-viec"><button type="button" class="nsq-nut hinh" title="Giờ công tháng này" aria-label="Giờ công tháng này của ${escHtml(nv.ten)}" onclick="event.stopPropagation();_openGioCongChiTiet('${ma}','${escHtml(String(nv.ten||'').replace(/['\\]/g,''))}','${hn}')">${nsIc('gio')}</button>${isQL?`<button type="button" class="nsq-nut hinh" title="Sửa lịch hôm nay" aria-label="Sửa lịch hôm nay của ${escHtml(nv.ten)}" onclick="event.stopPropagation();adm2OpenSuaLog('${ma}','${hn}','')">${nsIc('but')}</button>`:''}</div>
+  </div>`;
+}
+function _nsCbNut(cb,isQL){
+  if(!isQL) return '';
+  const suaTruoc=cb.loaiCB==='SAI CA'||cb.loaiCB==='THIẾU CA', id=escHtml(cb.cbRowIdx), ma=escHtml(cb.maNV), ng=escHtml(cb.ngay||'');
+  return `<div class="nsq-viec ns-duyet-wrap">${suaTruoc?`<button type="button" class="nsq-nut hinh" title="Sửa lịch" aria-label="Sửa lịch" onclick="event.stopPropagation();adm2OpenSuaLog('${ma}','${ng}','${escHtml(cb.id||cb.cbRowIdx)}')">${nsIc('but')}</button>`:''}<button type="button" class="nsq-nut do ns-btn-no" onclick="duyetCB(event,'${id}','${ma}','Không duyệt','${ng}')">Từ chối</button><button type="button" class="nsq-nut chinh ns-btn-ok" onclick="duyetCB(event,'${id}','${ma}','Duyệt','${ng}')">Duyệt</button></div>`;
+}
+function _nsCbLoai(cb){
+  return `<div class="nsn-cb-loai"><b>${escHtml(_nsHoa(cb.loaiCB))}</b>${cb.loaiCB==='SAI CA'||cb.loaiCB==='THIẾU CA'?'<i class="nsn-nho cho">Cần sửa giờ</i>':''}<span>${[_nsNgayVN(cb.ngay),escHtml(String(cb.gio||'').slice(0,5))].filter(Boolean).join(' · ')}</span></div>`;
+}
+function _nsCbNoiDung(cb){
+  const nd=String(cb.noiDung||'').replace(/^[\s·]+/,'');
+  return `<div class="nsn-cb-nd">${nd?`<p>${escHtml(nd)}</p>`:''}${cb.giaiTrinh?`<p><b>Giải trình:</b> ${escHtml(cb.giaiTrinh)}</p>`:''}</div>`;
+}
+function _nsDongCB(cb,nv,isQL){
+  const id=escHtml(cb.cbRowIdx), gt=!!cb.giaiTrinh, chon=_nsChon.has(String(cb.cbRowIdx));
+  return `<div class="nsq-dong nsn-cb${chon?' on':''}" id="cb-row-${id}">
+    <label class="nsn-o-chon">${isQL?`<input type="checkbox" aria-label="Chọn cảnh báo của ${escHtml(cb.tenNV)}" data-cb="${id}" ${chon?'checked':''} ${gt?'':'disabled title="Chưa giải trình: duyệt riêng từng cảnh báo"'} onchange="nsChonCB(this)">`:''}</label>
+    <div class="nsq-nguoi bam" onclick="nsMoNguoi('${escHtml(cb.maNV)}')">${_renderAvatar(cb.maNV,cb.tenNV,34)}<div class="nsq-ten"><b>${escHtml(cb.tenNV)}</b><span>${escHtml(cb.maNV)}${nv&&nv.cuaHang?' · '+escHtml(nv.cuaHang):''}</span></div></div>
+    ${_nsCbLoai(cb)}${_nsCbNoiDung(cb)}
+    <span class="nsh-nhan-tt giua ${gt?'':'cho'}">${gt?'Đã giải trình':'Chưa giải trình'}</span>
+    ${_nsCbNut(cb,isQL)}
+  </div>`;
+}
+
+// ─── [v19.5] Chọn nhiều cảnh báo ───
+const _nsChon=new Set();   // cbRowIdx đang chọn
+function nsChonCB(o){ const id=o.dataset.cb; if(o.checked) _nsChon.add(id); else _nsChon.delete(id); o.closest('.nsq-dong').classList.toggle('on',o.checked); _nsLoatVe(); }
+function nsChonHetCB(on){
+  _nsChon.clear(); const lo=document.getElementById('ns-list')._lo;
+  if(on&&lo) lo.ds.forEach(cb=>{ if(cb.giaiTrinh) _nsChon.add(String(cb.cbRowIdx)); });
+  renderNhanSu();
+}
+let _nsSoDuocChon=0;
+function _nsLoatVe(tong){
+  if(tong!=null) _nsSoDuocChon=tong;
+  const n=_nsChon.size, ds=document.getElementById('ns-list'); let t=document.getElementById('ns-loat');
+  const het=document.getElementById('nsn-chon-het'); if(het){ het.checked=n>0&&n>=_nsSoDuocChon; het.indeterminate=n>0&&n<_nsSoDuocChon; }
+  if(!n){ if(t) t.remove(); return; }
+  if(!t){ t=document.createElement('div'); t.id='ns-loat'; t.className='nsq-loat'; ds.after(t); }
+  t.innerHTML=`<span>Đã chọn ${n} cảnh báo</span><button type="button" class="nsq-nut nsn-bo" onclick="nsChonHetCB(false)">Bỏ chọn</button><button type="button" class="nsq-nut do" onclick="duyetTatCaCBNS('no',[..._nsChon])">Từ chối</button><button type="button" class="nsq-nut" onclick="duyetTatCaCBNS('ok',[..._nsChon])">Duyệt</button>`;
+}
+
+// ─── [v19.5] Ngăn chi tiết một người ───
+let _nsNgan=null;   // {ma, log: null|mảng, loi}
+function nsMoNguoi(ma){
+  let m=document.getElementById('nsn-ngan');
+  if(!m){
+    m=document.createElement('div'); m.id='nsn-ngan'; m.className='nsh-nen'; m.style.cssText='display:none;z-index:8900';
+    m.addEventListener('click',e=>{ if(e.target===m) nsDongNguoi(); });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&_nsNgan&&![...document.querySelectorAll('.nsh-nen,#app-confirm.show')].some(h=>h!==m&&h.getClientRects().length)) nsDongNguoi(); });
+    document.body.appendChild(m);
+  }
+  _nsNgan={ma,log:null,loi:''}; m._nsHtml=null; m.style.display='flex';
+  _nsNganVe(); _nsNganTai();
+}
+function nsDongNguoi(){ const m=document.getElementById('nsn-ngan'); if(m) m.style.display='none'; _nsNgan=null; }
+// Nhật ký chấm công hôm nay của MỘT người (một câu hỏi nhẹ, theo mã + ngày)
+function _nsNganTai(){
+  const g=_nsNgan; if(!g) return;
+  supa.from('cham_cong').select('id, loai, thoi_gian, ten_ch_snapshot, xac_nhan, ghi_chu, nguon, device_info').eq('ma_nv',g.ma).eq('ngay',nsHomNayVN()).order('thoi_gian',{ascending:true})
+  .then(({data,error})=>{ if(_nsNgan!==g) return; if(error) g.loi='Chưa tải được nhật ký.'; else { g.loi=''; g.log=(data||[]).filter(r=>r.nguon!=='AUTO_CHUYEN_TC'); } _nsNganVe(); })
+  .catch(()=>{ if(_nsNgan===g){ g.loi='Chưa tải được nhật ký.'; _nsNganVe(); } });
+}
+function _nsNganVe(){
+  const g=_nsNgan, m=document.getElementById('nsn-ngan'); if(!g||!m||m.style.display==='none') return;
+  const nv=nsData.find(n=>n.ma===g.ma)||{ma:g.ma,ten:(nsCBList.find(c=>c.maNV===g.ma)||{}).tenNV||g.ma};
+  const isQL=SESSION&&(SESSION.vaiTro==='QLNS'||SESSION.vaiTro==='ADMIN'), hn=nsHomNayVN(), ma=escHtml(nv.ma);
+  const cbs=nsCBList.filter(c=>c.maNV===g.ma), gio=_nsGioGan(nv);
+  const LOAI={VAO_CA:'Vào ca',RA_CA:'Ra ca',VAO_GIUA_CA:'Vào giữa ca',RA_GIUA_CA:'Ra giữa ca'};
+  const dong=(nhan,gt)=>gt?`<div><dt>${nhan}</dt><dd>${gt}</dd></div>`:'';
+  const nhatKy=g.loi?`<div class="nsn-trong">${g.loi} <button type="button" class="nsq-nut" onclick="_nsNganTai()">Tải lại</button></div>`
+    :!g.log?'<div class="nsn-trong">Đang tải nhật ký...</div>'
+    :!g.log.length?'<div class="nsn-trong">Hôm nay chưa có lần chấm công nào.</div>'
+    :'<div class="nsn-nk">'+g.log.map(r=>{ const x=nsXacNhan(r.xac_nhan); return `<div><b>${escHtml(nsGioNhapVN(r.thoi_gian).slice(11,16))}</b><span><strong>${escHtml(LOAI[r.loai]||_nsHoa(r.loai))}</strong><small>${typeof _fmtChPerLog==='function'?_fmtChPerLog(r.ten_ch_snapshot,_nhanDoiSaleLog(r)):escHtml(r.ten_ch_snapshot)}${r.ghi_chu?' · '+escHtml(r.ghi_chu):''}</small></span><i class="nsh-nhan-tt ${x[1]}">${escHtml(x[0])}</i></div>`; }).join('')+'</div>';
+  _nsVeDS(m,`<div class="nsh-hop ngan nsn-hop" role="dialog" aria-modal="true" aria-label="Chi tiết nhân sự">
+    <div class="nsh-hop-dau"><div class="nsq-nguoi">${_renderAvatar(nv.ma,nv.ten,44)}<div><h3>${escHtml(nv.ten)}</h3><div class="nsh-muc-phu">${[ma,escHtml(_nsChucVu(nv.chucVu))].filter(Boolean).join(' · ')}</div></div></div><button type="button" class="nsh-icon" aria-label="Đóng" onclick="nsDongNguoi()">${nsIc('x')}</button></div>
+    <div class="nsh-hop-than">
+      <dl class="nsn-tin">
+        ${nv.trangThai?dong('Hôm nay',_nsNhanTT(nv)+(nv.thieuRaCa?'<i class="nsh-nhan-tt loi">Thiếu ra ca</i>':'')):''}
+        ${dong('Chấm gần nhất',gio?`${escHtml(gio)}${nv.tenCHLog?' · '+escHtml(nv.tenCHLog):''}`:'')}
+        ${dong('Cửa hàng',nv.cuaHang?_nsCuaHang(nv):'')}
+        ${dong('Khu vực',escHtml(_tenKV(nv.khuVuc)))}
+        ${nsNghiMaSet.has(nv.ma)?dong('Nghỉ phép','Có đơn đã duyệt trong kỳ đang xem'):''}
+      </dl>
+      ${cbs.length?`<h4>Cảnh báo chờ duyệt<span>${cbs.length}</span></h4><div class="nsn-cbs">${cbs.map(cb=>`<div>${_nsCbLoai(cb)}${_nsCbNoiDung(cb)}${_nsCbNut(cb,isQL)}</div>`).join('')}</div>`:''}
+      <h4>Nhật ký hôm nay<span>${_nsNgayVN(hn)}</span></h4>${nhatKy}
+    </div>
+    <div class="nsh-hop-chan"><button type="button" class="nsh-nut phu" onclick="_openGioCongChiTiet('${ma}','${escHtml(String(nv.ten||'').replace(/['\\]/g,''))}','${hn}')">${nsIc('gio')}<span>Giờ công tháng ${hn.slice(5,7)}</span></button>${isQL?`<button type="button" class="nsh-nut" onclick="adm2OpenSuaLog('${ma}','${hn}','')">${nsIc('but')}<span>Sửa lịch hôm nay</span></button>`:''}</div>
+  </div>`);
 }
 
 // Duyệt từng cảnh báo riêng lẻ theo cbRowIdx
@@ -4563,7 +4651,7 @@ function duyetCB(event,cbRowIdx,maNV,quyetDinh,ngayParam){
   btns.forEach(b=>{b.disabled=true;});
   const okBtn=event.target.closest('.ns-btn-ok')||event.target.closest('.ns-btn-no');
   const chuCu=okBtn?okBtn.textContent:'';
-  if(okBtn){okBtn.textContent='Đang xử lý...';}
+  if(okBtn){okBtn.textContent='Đang lưu...';}
   // Xóa row khỏi UI ngay (optimistic update)
   const row=document.getElementById('cb-row-'+cbRowIdx);
   if(row){row.style.opacity='0.4';row.style.pointerEvents='none';}
@@ -4583,6 +4671,7 @@ function duyetCB(event,cbRowIdx,maNV,quyetDinh,ngayParam){
       showToast(quyetDinh==='Duyệt'?`✓ Đã duyệt cảnh báo — đã thông báo NV`:`✗ Đã từ chối — đã thông báo NV`,'ok');
       const idx=nsCBList.findIndex(cb=>cb.cbRowIdx===cbRowIdx);
       if(idx>=0)nsCBList.splice(idx,1);
+      _nsChon.delete(String(cbRowIdx));
       if(quyetDinh==='Duyệt'){
         const nvIdx=nsData.findIndex(n=>n.ma===maNV);
         if(nvIdx>=0&&!nsCBList.find(cb=>cb.maNV===maNV))
