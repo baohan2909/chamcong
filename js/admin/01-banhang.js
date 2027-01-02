@@ -56,8 +56,9 @@ const BH = {
   // [v11.7 BH-7c/d] Filter status + sort
   qlStatusFilter: 'all',
   qlSort: 'time_desc',
-  qlLastLive: [],
-  qlLastFinished: [],
+  qlLastLive: [],       // phiên đang mở
+  qlLastFinished: [],   // phiên đã xong theo kỳ của tab Lịch sử
+  qlFinNay: [],         // phiên đã xong HÔM NAY (dải số liệu của tab LIVE)
   qlAutoRefresh: null,
 };
 
@@ -148,18 +149,6 @@ function bhGiaSP(maCu) {
   const sp = (BH.spCache && BH.spCache[maCu]) || BH_SP_CACHE[maCu];
   if (!sp) return 0;
   return (sp.giaSale > 0) ? sp.giaSale : (sp.giaNY || 0);
-}
-
-// [v12] Đếm TỔNG SỐ LƯỢNG sản phẩm từ list dòng text dạng "MÃ_TC (x3)"
-// spDaMua là array các dòng; mỗi dòng có thể có hậu tố " (xN)", không có = 1
-function bhCountSpQty(spList) {
-  if (!Array.isArray(spList) || !spList.length) return 0;
-  let total = 0;
-  spList.forEach(line => {
-    const m = String(line || '').match(/\(x\s*(\d+)\)\s*$/i);
-    total += m ? parseInt(m[1], 10) : 1;
-  });
-  return total;
 }
 
 // [v19] Khuôn trống/đang tải + nhãn nhân viên đã chọn (một nguồn, không style viết thẳng)
@@ -388,8 +377,9 @@ function bhInitPage() {
   const isQLBH = !isCH && (SESSION.vaiTro === 'QLBH' || SESSION.vaiTro === 'ADMIN'
                  || String(SESSION.vaiTro || '').startsWith('QLBH') || _canSales);
 
-  // Load SP data (async, không block UI)
-  bhLoadSpData();
+  // Load SP data (async, không block UI); xong thì thay mã bằng tên sản phẩm
+  const _spTruoc = BH.spCache;
+  bhLoadSpData().then(() => { if (BH.spCache === _spTruoc) return; if (isQLBH) { bhQlRenderLive(); bhQlRenderHistory(); } else if (isCH) bhRenderSessions(); });
 
   // [v9.45] Load bảng xếp hạng (mọi role đều xem được)
   bxhLoad();
@@ -431,6 +421,7 @@ async function bxhLoad(force) {
   // Cache 4 phút — nếu chưa có subscription event báo có data mới thì giữ cache
   if (!force && Date.now() - BXH.lastFetch < 240000 && BXH.data.NGAY.length) {
     bxhRenderMini();
+    bxhVeQl();
     return;
   }
   try {
@@ -464,6 +455,7 @@ async function bxhLoad(force) {
     // [v9.45] Flag để animation chỉ chạy 1 lần khi data mới đến, không phải mỗi render
     BXH._justUpdated = !!(hadPrevData && updatedAt && prevUpdatedAt && updatedAt !== prevUpdatedAt);
     bxhRenderMini();
+    bxhVeQl();
     BXH._justUpdated = false;
     
     // [v9.45] Flash khi vừa có update mới (updatedAt thay đổi)
@@ -476,9 +468,8 @@ async function bxhLoad(force) {
     }
   } catch (e) {
     console.warn('[BXH] Lỗi:', e);
-    const els = [document.getElementById('bxh-mini-list'), document.getElementById('bxh-mini-list-ql')].filter(Boolean);
     if (!BXH.data.NGAY.length) {
-      els.forEach(el => el.innerHTML = '<div class="nsh-trong">Chưa có dữ liệu</div>');
+      ['bxh-mini-list', 'bh-ql-content-bxh'].forEach(id => { const el = document.getElementById(id); if (el) { el.innerHTML = nsLoiHtml('', 'bxhLoad(true)'); el._ky = null; } });
     }
   }
 }
@@ -532,6 +523,7 @@ function _bxhRankChangeHtml(loai, maNV, currentRank) {
   const prevKey = loai + ':' + maNV;
   const prevRank = BXH.prevRanks[prevKey];
   if (prevRank === undefined) {
+    if (!Object.keys(BXH.prevRanks).some(k => k.startsWith(loai + ':'))) return `<span class="nsb-doi">${BXH_DASH}</span>`;   // [v19.5] máy này chưa từng xem bảng → không ghi cả loạt 'Mới'
     return `<span class="nsb-doi moi">Mới</span>`;
   }
   if (prevRank === currentRank) {
@@ -554,10 +546,10 @@ function bxhRenderMini() {
   // Dùng setting top_n để cắt list
   const topN = Number(_getSetting('ui.bxh_top_n', 10));
   const top = (BXH.data.NGAY || []).slice(0, topN);
-  const els = [document.getElementById('bxh-mini-list'), document.getElementById('bxh-mini-list-ql')].filter(Boolean);
-  if (!els.length) return;
+  const el = document.getElementById('bxh-mini-list');
+  if (!el) return;
   if (!top.length) {
-    els.forEach(el => el.innerHTML = '<div class="nsh-trong">Chưa có dữ liệu xếp hạng</div>');
+    el.innerHTML = '<div class="nsh-trong">Chưa có dữ liệu xếp hạng</div>';
     return;
   }
   const meCode = SESSION && SESSION.ma ? String(SESSION.ma).toUpperCase() : '';
@@ -612,20 +604,23 @@ function bxhRenderMini() {
 
   const html = podiumHtml + (listHtml ? `<div class="nsb-hang-ds">${listHtml}</div>` : '');
   // [v19] Cùng nội dung thì không vẽ lại (hết nháy ảnh đại diện mỗi 60 giây)
-  els.forEach(el => { if (el._nsbHtml !== html || !el.querySelector('.nsb-buc')) { el.innerHTML = html; el._nsbHtml = html; } });
+  if (el._nsbHtml !== html || !el.querySelector('.nsb-buc')) { el.innerHTML = html; el._nsbHtml = html; }
   try { if (window._avatarLoadedAll) _patchAvatars(); } catch(e){}
   
-  // Lưu rank vào localStorage
+  _bxhLuuHang('NGAY', top);
+}
+// Nhớ hạng đã xem trong máy để lần sau hiện tăng/giảm (đọc lại kho trước khi ghi → các khoảng không đè nhau)
+function _bxhLuuHang(loai, ds) {
   try {
-    const newPrev = { ...BXH.prevRanks };
-    top.forEach(e => { newPrev['NGAY:' + e.ma_nv] = e.xep_hang; });
-    localStorage.setItem('bxh_prev_ranks', JSON.stringify(newPrev));
+    const kho = JSON.parse(localStorage.getItem('bxh_prev_ranks') || '{}');
+    ds.forEach(e => { kho[loai + ':' + e.ma_nv] = e.xep_hang; });
+    localStorage.setItem('bxh_prev_ranks', JSON.stringify(kho));
   } catch(e) {}
 }
 
 // [v9.45] Flash banner + LIVE badge khi vừa cập nhật
 function bxhFlashUpdate() {
-  ['bxh-mini', 'bxh-mini-ql'].forEach(id => {
+  ['bxh-mini'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.classList.remove('flash');
@@ -633,7 +628,7 @@ function bxhFlashUpdate() {
       el.classList.add('flash');
     }
   });
-  ['bxh-live-badge', 'bxh-live-badge-ql'].forEach(id => {
+  ['bxh-live-badge'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.classList.remove('just-updated');
@@ -756,12 +751,7 @@ function bxhRenderFull() {
 
   body.innerHTML = podiumHtml + listHtml;
 
-  // Lưu rank cho loai hiện tại
-  try {
-    const newPrev = { ...BXH.prevRanks };
-    top.forEach(e => { newPrev[BXH.currentLoai + ':' + e.ma_nv] = e.xep_hang; });
-    localStorage.setItem('bxh_prev_ranks', JSON.stringify(newPrev));
-  } catch(e) {}
+  _bxhLuuHang(BXH.currentLoai, top);
 }
 
 function bxhEsc(s) {
@@ -998,8 +988,8 @@ function bhStartRealtimeSubQL() {
     if (!SESSION) return;
     if (currentPage !== 'banhang') return;
     if (BH.qlTab !== 'live' && BH.qlTab !== 'history') return;
-    if (document.querySelector('.bh-modal.show')) return;
-    bhQlLoadPhien();
+    if (document.querySelector('.bh-modal.show,#app-confirm.show')) return;
+    bhQlLoadPhien({ im: true });
   }, 30000);
 }
 function bhStopRealtimeSubQL() {
@@ -1166,132 +1156,59 @@ function bhSetFilter(status) {
 }
 
 function bhRenderSessions() {
-  const wrap = document.getElementById('bh-sessions');
-  const empty = document.getElementById('bh-empty');
-  const filter = BH.filterStatus || 'selling';
+  const wrap = document.getElementById('bh-sessions'), empty = document.getElementById('bh-empty'), filter = BH.filterStatus || 'selling';
+  // selling: phiên đang bán · bought: đã mua hôm nay · notbought: chưa mua/tự đóng hôm nay + tự đóng cũ cần điền · all: đang bán + đã xong hôm nay
+  const chiXong = filter === 'bought' || filter === 'notbought', homNay = BH.historyToday || [];
+  const active = chiXong ? [] : BH.sessions.filter(s => s.status !== 'finished');
+  let hist = filter === 'bought' ? homNay.filter(p => p.trangThai === 'Đã mua')
+    : filter === 'notbought' ? homNay.filter(p => p.trangThai !== 'Đã mua').concat(BH.historyTuDongCu || [])
+    : filter === 'all' ? homNay.slice() : [];
+  const luc = p => (p.ngay || '') + (p.gioBD || '');
+  hist.sort((a, b) => luc(b).localeCompare(luc(a)));
 
-  // [v11.8] 4 chế độ filter:
-  //  selling (default): chỉ phiên đang bán
-  //  bought: phiên đã mua hôm nay
-  //  notbought: phiên chưa mua + tự đóng hôm nay
-  //  all: tất cả (đang bán + đã kết thúc hôm nay)
-
-  // Xóa hết history-card cũ để render lại
-  [...wrap.querySelectorAll('.bh-hist-card-ch')].forEach(c => c.remove());
-
-  // ── Chế độ chỉ history (bought / notbought) ──
-  if (filter === 'bought' || filter === 'notbought') {
-    // Ẩn cards selling
-    [...wrap.querySelectorAll('.bh-card')].forEach(c => c.remove());
-    let hist;
-    if (filter === 'bought') {
-      hist = (BH.historyToday || []).filter(p => p.trangThai === 'Đã mua');
-    } else {
-      // notbought: chưa mua/tự đóng HÔM NAY + đơn tự đóng CŨ (≤7 ngày) cần bổ sung
-      hist = (BH.historyToday || []).filter(p => p.trangThai === 'Chưa mua' || p.trangThai === 'Tự đóng' || p.trangThai === 'Admin đã đóng')
-             .concat(BH.historyTuDongCu || []);
-    }
-    if (!hist.length) {
-      if (empty) {
-        empty.style.display = 'block';
-        empty.querySelector('.bh-empty-title').textContent =
-          filter === 'bought' ? 'Chưa có phiên đã mua hôm nay' : 'Chưa có phiên chưa mua hôm nay';
-        empty.querySelector('.bh-empty-sub').textContent = 'Bấm "Đang bán" để quay lại danh sách phiên live';
-      }
-      return;
-    }
-    if (empty) empty.style.display = 'none';
-    // Sort mới-cũ
-    hist.sort((a, b) => (b.gioBD || '').localeCompare(a.gioBD || ''));
-    hist.forEach(p => {
-      const card = bhBuildHistCardCh(p);
-      wrap.appendChild(card);
-    });
-    return;
-  }
-
-  // ── Chế độ 'all': hiện cả selling + history ──
-  let active = BH.sessions.filter(s => s.status !== 'finished');
-  let renderedAny = active.length > 0;
-
-  // Selling cards (giữ logic cũ)
-  [...wrap.querySelectorAll('.bh-card')].forEach(c => {
-    const id = c.dataset.sid;
-    if (!BH.sessions.find(s => s.idPhien === id && s.status !== 'finished')) {
-      c.classList.add('finished');
-      setTimeout(() => c.remove(), 500);
-    }
+  // Thẻ phiên đang bán
+  wrap.querySelectorAll('.bh-card').forEach(c => {
+    if (active.some(s => s.idPhien === c.dataset.sid)) return;
+    if (chiXong) c.remove(); else { c.classList.add('finished'); setTimeout(() => c.remove(), 500); }
   });
+  const moc = document.getElementById('bh-ls-ch');
   active.forEach(s => {
-    let card = wrap.querySelector('[data-sid="' + s.idPhien + '"]');
+    let card = wrap.querySelector('.bh-card[data-sid="' + s.idPhien + '"]');
     if (!card) {
       card = document.createElement('div');
       card.className = 'bh-card';
       card.dataset.sid = s.idPhien;
-      wrap.appendChild(card);
+      wrap.insertBefore(card, moc);
     }
     bhRenderCardContent(card, s);
   });
 
-  // [v11.8] Nếu filter='all' → thêm history cards bên dưới
-  if (filter === 'all') {
-    const hist = BH.historyToday || [];
-    if (hist.length) {
-      hist.sort((a, b) => (b.gioBD || '').localeCompare(a.gioBD || ''));
-      hist.forEach(p => {
-        const card = bhBuildHistCardCh(p);
-        wrap.appendChild(card);
-      });
-      renderedAny = true;
-    }
+  // [v19.5] Phiên đã xong: một bảng gọn bên dưới
+  moc.style.display = hist.length ? '' : 'none';
+  if (hist.length) {
+    _bhDatHtml(document.getElementById('bh-ls-ch-dau'), (filter === 'bought' ? 'Khách đã mua' : filter === 'notbought' ? 'Khách chưa mua' : 'Đã xong hôm nay') + '<span>' + hist.length + ' phiên</span>');
+    _bhGhepDong(document.getElementById('bh-ls-ch-ds'), hist.map(bhDongLsCh));
   }
 
-  if (!renderedAny) {
-    if (empty) {
-      empty.style.display = 'block';
-      empty.querySelector('.bh-empty-title').textContent = 'Chưa có phiên nào';
-      empty.querySelector('.bh-empty-sub').textContent = 'Bấm nút bên trên khi có khách vào';
-    }
-  } else if (empty) {
-    empty.style.display = 'none';
+  empty.style.display = active.length || hist.length ? 'none' : 'block';
+  if (!active.length && !hist.length) {
+    empty.querySelector('.bh-empty-title').textContent = filter === 'bought' ? 'Chưa có khách mua hôm nay' : filter === 'notbought' ? 'Không có phiên chưa mua hôm nay' : 'Chưa có phiên nào';
+    empty.querySelector('.bh-empty-sub').textContent = chiXong ? 'Bấm "Đang bán" để quay lại các phiên đang mở' : 'Bấm "Bắt đầu phiên mới" khi có khách vào';
   }
 }
 
-// [v11.8] Build card history cho view CH (đã mua / chưa mua / tự đóng)
-// [v11.8] Build card history cho view CH (đã mua / chưa mua / tự đóng)
-function bhBuildHistCardCh(p) {
-  const card = document.createElement('div');
-  card.className = 'bh-hist-card-ch nsb-ls';
-  let cls = 'dat';
-  let label = 'Đã mua';
-  let detail = '';
-  if (p.trangThai === 'Đã mua') {
-    // [v16.0] Bỏ tổng tiền (doanh thu) — chỉ giữ số lượng SP
-    if (p.spDaMua && p.spDaMua.length) {
-      detail = bhCountSpQty(p.spDaMua) + ' SP';
-    }
-  } else {
-    cls = (p.trangThai === 'Tự đóng' || p.trangThai === 'Admin đã đóng') ? 'cho' : 'mo';
-    label = p.trangThai === 'Tự đóng' ? 'Tự đóng'
-          : p.trangThai === 'Admin đã đóng' ? 'Admin đã đóng'
-          : 'Chưa mua';
-    if (p.lyDo) detail = bhEscHtml(p.lyDo);
-  }
-  // [v13.50] Nhãn ngày khi phiên KHÔNG phải hôm nay (xem phiên 7 ngày để bổ sung)
-  const _hnStr = (function(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
-  let ngayBadge = '';
-  if (p.ngay && p.ngay !== _hnStr) {
-    const _pr = String(p.ngay).split('-');
-    if (_pr.length === 3) ngayBadge = ' · ' + _pr[2] + '/' + _pr[1];
-  }
-  card.innerHTML = `
-    <div class="nsh-dong-chu">
-      <b>#${p.stt || '?'}${ngayBadge}${p.tenNV ? ' · ' + bhEscHtml(p.tenNV) : ''}</b>
-      <span>${p.gioBD || '--'} → ${p.gioKT || '--'}${p.thoiLuong ? ' · ' + bhEscHtml(p.thoiLuong) : ''}${detail ? ' · ' + detail : ''}</span>
-    </div>
-    <span class="nsh-nhan-tt ${cls}">${bhEscHtml(label)}</span>
-  `;
-  return card;
+// [v11.8] Một dòng phiên đã xong của cửa hàng (v16.0: không hiện doanh thu, chỉ sản phẩm)
+function bhDongLsCh(p) {
+  const mua = p.trangThai === 'Đã mua', sp = mua ? (p.spDaMua || []).map(_bhSpMua) : [];
+  const ngay = p.ngay && p.ngay !== nsHomNayVN() ? _bhNgayGon(p.ngay) + ' · ' : '';   // [v13.50] phiên ngày trước cần điền kết quả
+  return {
+    k: p.idPhien, cls: 'nsq-dong nsb-d',
+    html: `<span class="giua nsb-c-so nsq-so">#${p.stt || '?'}</span>
+      <div class="nsq-ten nsb-c-ch"><b>${p.tenNV ? bhEscHtml(p.tenNV) : 'Chưa chọn nhân viên'}</b><span><i class="nsb-dt">#${p.stt || '?'} · ${ngay}${p.gioBD || '--'} – ${p.gioKT || '--'} · </i>${bhEscHtml(p.maNV || '')}</span></div>
+      <span class="giua nsb-c-gio">${ngay}${p.gioBD || '--'} – ${p.gioKT || '--'}</span><span class="giua nsb-c-ph nsq-so">${p.thoiLuong ? nsGio(bhParseThoiLuong(p.thoiLuong)) : '–'}</span>
+      <div class="nsb-c-sp">${mua ? _bhOSp(sp.map(x => x.ten + (x.sl > 1 ? ' × ' + x.sl : ''))) : p.trangThai === 'Tự đóng' ? `<button type="button" class="nsq-nut chinh" onclick="bhMoModalDienKetQua('${p.idPhien}')">Điền kết quả</button>` : p.lyDo ? '<span>' + bhEscHtml(p.lyDo) + '</span>' : '<span class="nsb-chua">Chưa ghi lý do</span>'}</div>
+      <span class="giua nsb-c-tt">${_bhNhanKq(p)}</span>`
+  };
 }
 
 // [v11.8] CH: Hủy yêu cầu xóa
@@ -1370,6 +1287,7 @@ function bhRenderCardContent(card, s) {
   // [v11.1 BH-06] Closing state
   const isClosing = s.status === 'closing';
   if (isClosing) {
+    card._ky = null;
     card.innerHTML = `
       <div class="nsb-the-dau">
         <div class="nsh-dong-chu"><b>Phiên #${s.num}</b><span>đang lưu kết quả...</span></div>
@@ -1401,33 +1319,29 @@ function bhRenderCardContent(card, s) {
     card.classList.remove('bh-card-xinxoa');
   }
 
-  card.innerHTML = `
+  const html = `
     <div class="nsb-the-dau">
       <div class="nsh-dong-chu"><b>Phiên #${s.num}${s.xinXoa ? ' <em class="nsh-nhan-tt cho">chờ xóa</em>' : ''}</b><span>bắt đầu ${timeLabel}</span></div>
-      <div class="bh-timer${tc}" data-timer="${s.idPhien}">${bhFormatTimeCs(elapsedMs)}</div>
+      <div class="bh-timer" data-timer="${s.idPhien}"></div>
     </div>
     <!-- [v11.7 BH-3] Nhân viên trực phiên (nằm trên SP) -->
     <button type="button" class="nsb-nv-dong" ${locked ? 'disabled' : `onclick="bhOpenSessionNVModal('${s.idPhien}')"`}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      ${s.nv ? `<span><b>${bhEscHtml(s.nv.ma)}</b> · ${bhEscHtml(s.nv.ten)}</span>${locked ? '' : '<u>đổi</u>'}` : '<span class="nsb-chua">Chọn nhân viên tư vấn (tùy chọn)</span>'}
+      ${s.nv ? `<span><b>${bhEscHtml(s.nv.ma)}</b> · ${bhEscHtml(s.nv.ten)}</span>${locked ? '' : '<u>đổi</u>'}` : '<span class="nsb-chua">Chọn nhân viên tư vấn (không bắt buộc)</span>'}
     </button>
     <div class="nsb-sp-ds"><div class="nsh-nhan">Sản phẩm khách quan tâm</div>${spListHtml}${addBtnHtml}</div>
     ${locked
       ? `<div class="nsh-bao cho nsb-khoa"><span><b>Phiên đang chờ xóa</b><br>Đã khóa thao tác. Hủy yêu cầu xóa để tiếp tục bán.</span></div>`
-      : `<div class="nsb-the-nut">
-      <button type="button" class="nsh-nut phu" onclick="bhOpenNotBoughtModal('${s.idPhien}')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        Chưa mua
-      </button>
-      <button type="button" class="nsh-nut" onclick="bhOpenBoughtModal('${s.idPhien}')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        Đã mua
-      </button>
-    </div>`
-    }
-    <!-- [v18.158] CH xóa phiên TRỰC TIẾP (chỉ phiên đang dở dang) -->
-    ${locked ? `<button type="button" class="nsh-nut phu" onclick="bhHuyYeuCauXoa('${s.idPhien}')">Hủy yêu cầu xóa</button>` : ''}
-    <button type="button" class="nsb-xoa" onclick="bhXoaPhienCH('${s.idPhien}')">Xóa phiên này</button>`;
+      : ''}
+    <div class="nsb-the-nut${locked ? ' khoa' : ''}">
+      <button type="button" class="nsb-xoa" onclick="bhXoaPhienCH('${s.idPhien}')">Xóa phiên</button>
+      ${locked ? `<button type="button" class="nsh-nut phu" onclick="bhHuyYeuCauXoa('${s.idPhien}')">Hủy yêu cầu xóa</button>` : `<button type="button" class="nsh-nut phu" onclick="bhOpenNotBoughtModal('${s.idPhien}')">${nsIc('x')}Chưa mua</button>
+      <button type="button" class="nsh-nut" onclick="bhOpenBoughtModal('${s.idPhien}')">${nsIc('chon')}Đã mua</button>`}
+    </div>`;
+  // [v19.5] Cùng nội dung thì giữ nguyên thẻ (trước đây 30 giây vẽ lại một lần → nháy)
+  _bhDatHtml(card, html);
+  const dh = card.querySelector('.bh-timer');
+  if (dh) { dh.textContent = bhFormatTimeCs(elapsedMs); dh.className = 'bh-timer' + tc; }
 }
 
 // [v11.2 BH-02] Tick mỗi 50ms cho centiseconds mượt
@@ -1754,6 +1668,7 @@ function bhCloseModal(name) {
   document.getElementById('bh-md-' + name).classList.remove('show');
   document.getElementById('bh-md-' + name + '-bd').classList.remove('show');
   BH.currentModal = null;
+  if (name === 'detail') _bhQlDanhDau(null);
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1916,7 +1831,7 @@ async function bhLoadAllNV() {
     }));
   } catch(e) {
     console.error('[BH NV all]', e);
-    _bhNvCacheAll = [];
+    return [];   // [v19.5] không nhớ danh sách rỗng khi lỗi mạng → lần mở sau tải lại được
   }
   return _bhNvCacheAll;
 }
@@ -1951,10 +1866,9 @@ async function bhOpenBoughtModal(sid) {
   bhRenderBoughtTotal();
   bhUpdateBoughtConfirmBtn();
 
-  // [v11.7 BH-3] Load NV toàn hệ thống (cache lifetime của session)
-  await bhLoadAllNV();
-
+  // [v19.5] Mở hộp NGAY, danh sách nhân viên tải ngầm (trước đây đợi tải xong mới mở → bấm mà như đơ)
   bhOpenModal('bought');
+  bhLoadAllNV().then(() => { if (document.activeElement === nvInp) bhRenderNvSuggest(); });
 
   // NV input handler (dùng lại biến nvInp đã khai báo phía trên)
   nvInp.oninput = bhRenderNvSuggest;
@@ -1989,8 +1903,8 @@ async function bhOpenSessionNVModal(sid) {
     document.getElementById('bh-sessnv-nv-info').innerHTML = BH_NV_CHUA;
   }
   bhUpdateSessNVConfirmBtn();
-  await bhLoadAllNV();
   bhOpenModal('sessnv');
+  bhLoadAllNV().then(() => { if (document.activeElement === inp) bhRenderSessNvSuggest(); });
   inp.oninput = bhRenderSessNvSuggest;
   inp.onfocus = bhRenderSessNvSuggest;
   inp.onblur = function() { setTimeout(() => {
@@ -2034,7 +1948,8 @@ function bhUpdateSessNVConfirmBtn() {
 function _bhRenderNvSuggestGeneric(suffix, onSelectFn) {
   const inp = document.getElementById('bh-' + suffix + '-nv-input');
   const sug = document.getElementById('bh-' + suffix + '-nv-sug');
-  if (!inp || !sug || !_bhNvCacheAll) return;
+  if (!inp || !sug) return;
+  if (!_bhNvCacheAll) { sug.innerHTML = bhTrong('Đang tải danh sách nhân viên...'); sug.style.display = 'block'; return; }
   const q = inp.value.trim().toUpperCase();
   let matched;
   if (!q) {
@@ -2410,8 +2325,8 @@ async function bhOpenNotBoughtModal(sid) {
   document.getElementById('bh-notbought-note').value = '';
   [...document.querySelectorAll('.bh-reason-item')].forEach(r => r.classList.remove('selected'));
   bhUpdateNotBoughtConfirmBtn();
-  await bhLoadAllNV();
   bhOpenModal('notbought');
+  bhLoadAllNV().then(() => { if (document.activeElement === nvInp) bhRenderNotBoughtNvSuggest(); });
 
   // NV input handler
   nvInp.oninput = bhRenderNotBoughtNvSuggest;
@@ -2523,8 +2438,97 @@ async function bhNotboughtConfirm() {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// VIEW QLBH (giữ logic v11, chỉnh để dùng maCu thay sku)
+// [v19.5] VIEW QUẢN LÝ — khung quản trị (.nsq-*): máy tính là bảng, điện thoại là dòng, cùng một HTML.
+//   LIVE · Lịch sử · Dashboard · Xếp hạng. Danh sách vẽ TẠI CHỖ (_bhGhepDong): không nháy, không mất vị trí cuộn.
 // ═══════════════════════════════════════════════════════════════════
+const BH_LAU_GIAY = 900;      // phiên mở quá 15 phút → nhắc "Đang lâu"
+const BH_LS_MOI_LAN = 50;     // Lịch sử: số dòng mỗi lần hiện thêm
+const BH_DB_DONG = 12;        // Dashboard: số dòng đầu của bảng cửa hàng / xếp hạng
+const BH_DB_THANH = 8;        // Dashboard: số thanh đầu của lý do / sản phẩm
+
+function _bhSo(n) { return Number(n || 0).toLocaleString('vi-VN'); }
+function _bhKv(kv) { return String(kv || '').replace(/^khu vực\s+/i, ''); }
+function _bhThu(ngay) { return ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][new Date(ngay + 'T00:00:00').getDay()] || ''; }
+function _bhNgayGon(ngay) { return ngay ? ngay.slice(8, 10) + '/' + ngay.slice(5, 7) : ''; }
+function _bhCongNgay(ngay, n) { const d = new Date(ngay + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function _bhTyLe(mua, chua) { return mua + chua > 0 ? Math.round(mua / (mua + chua) * 100) : null; }
+function _bhQlLaQuanLy() { const v = String(SESSION && SESSION.vaiTro || ''); return v === 'ADMIN' || v.startsWith('QLBH'); }
+// Dòng "MÃ_TC (x2)" → { ma, ten, sl }
+function _bhSpMua(dong) {
+  const m = String(dong || '').match(/\(x\s*(\d+)\)\s*$/i);
+  const ma = String(dong || '').replace(/\s*\(x\s*\d+\)\s*$/i, '').trim();
+  const i = BH.spIndex && BH.spIndex.byMaThamChieu[ma.toLowerCase()];
+  const sp = i != null ? BH.spList[i] : (BH.spCache && BH.spCache[ma]);
+  return { ma, ten: sp ? sp.ten : ma, sl: m ? parseInt(m[1], 10) : 1 };
+}
+// Một dòng bảng phien_ban_hang → dạng dùng trên màn (một nguồn cho LIVE, Lịch sử, chi tiết)
+function _bhChuanPhien(r, dangMo) {
+  const gio = ts => { const d = ts ? new Date(ts) : null; return d && !isNaN(d) ? bhPad(d.getHours()) + ':' + bhPad(d.getMinutes()) : ''; };
+  const dong = t => t ? String(t).split('\n').filter(Boolean) : [];
+  const phut = parseFloat(r.thoi_luong_phut) || 0, giay = Math.round(phut * 60);
+  const batDau = new Date(r.gio_mo).getTime();
+  return {
+    idPhien: r.id, maCH: r.ma_ch, tenCH: r.ten_ch_snapshot || r.ma_ch, khuVuc: r.khu_vuc || '',
+    maNV: r.ma_nv, tenNV: r.ten_nv_snapshot,
+    gioBD: gio(r.gio_mo), gioKT: gio(r.gio_dong), ngay: r.ngay, stt: r.stt_trong_ngay, sttToanCuc: r.stt_toan_cuc,
+    phut, thoiLuong: giay ? bhPad(Math.floor(giay / 60)) + ':' + bhPad(giay % 60) : '',
+    trangThai: dangMo ? 'Đang bán' : r.ket_qua === 'CHUA_MUA' ? 'Chưa mua' : r.ket_qua === 'TU_DONG' ? 'Tự đóng' : r.ket_qua === 'ADMIN_DONG' ? 'Admin đã đóng' : 'Đã mua',
+    lyDo: r.ly_do_khong_mua, tongGiaTri: r.tong_gia_tri, ghiChu: r.ghi_chu,
+    spQuanTam: dong(r.sp_quan_tam_text), spDaMua: dong(r.sp_da_mua_text),
+    yeuCauXoa: r.yeu_cau_xoa ? { co: true, lyDo: r.ly_do_xoa, maNguoi: r.nguoi_yeu_cau_xoa, ts: r.thoi_gian_yeu_cau_xoa } : null,
+    _gioMoIso: r.gio_mo, batDau: isNaN(batDau) ? Date.now() : batDau,   // giờ mở đủ giây cho đồng hồ
+  };
+}
+function _bhCoYc(p) { return !!(p.yeuCauXoa && p.yeuCauXoa.co); }
+function _bhLau(p) { return !_bhCoYc(p) && Date.now() - p.batDau >= BH_LAU_GIAY * 1000; }
+const _BH_LS_CHUA = { 'Chưa mua': 1, 'Tự đóng': 1, 'Admin đã đóng': 1 };
+function _bhNhanKq(p) {
+  const t = _bhCoYc(p) ? 'Yêu cầu xóa' : p.trangThai;
+  const c = { 'Đã mua': ' dat', 'Chưa mua': ' mo', 'Tự đóng': ' cho', 'Admin đã đóng': ' cho', 'Yêu cầu xóa': ' loi' }[t] || '';
+  return '<em class="nsh-nhan-tt' + c + '">' + (t === 'Admin đã đóng' ? 'Quản lý đóng' : t) + '</em>';
+}
+// Ô sản phẩm trong bảng: tên đầu + "+N" (đủ danh sách nằm ở ngăn chi tiết)
+function _bhOSp(ten) {
+  if (!ten.length) return '<span class="nsb-chua">Chưa ghi sản phẩm</span>';
+  return '<span>' + bhEscHtml(ten[0]) + (ten.length > 1 ? ' <em class="nsb-con" title="' + bhEscHtml(ten.slice(1).join(', ')) + '">+' + (ten.length - 1) + '</em>' : '') + '</span>';
+}
+function _bhOCh(p, dauDt, cuoiDt) {
+  return '<div class="nsq-ten nsb-c-ch"><b>' + bhEscHtml(p.tenCH) + '</b><span>' + (dauDt ? '<i class="nsb-dt">' + dauDt + ' · </i>' : '') + bhEscHtml(p.maCH) + (p.khuVuc ? ' · ' + bhEscHtml(_bhKv(p.khuVuc)) : '') + (cuoiDt ? '<i class="nsb-dt"> · ' + cuoiDt + '</i>' : '') + '</span></div>';
+}
+function _bhONv(p) {
+  return '<div class="nsq-ten nsb-c-nv' + (p.tenNV || p.maNV ? '' : ' rong') + '">' + (p.tenNV || p.maNV ? '<span class="t">' + bhEscHtml(p.tenNV || p.maNV) + '</span><span class="nsq-phu">' + bhEscHtml(p.maNV || '') + '</span>' : '<span class="nsb-chua">Chưa chọn nhân viên</span>') + '</div>';
+}
+// Đầu cột bấm được để sắp xếp. cot: [nhãn, khóa | '', lớp]
+function _bhDauCot(cot, dang, ham) {
+  const [k0, huong] = String(dang || '').split(/_(?=asc$|desc$)/);
+  return '<div class="nsq-dau">' + cot.map(([nhan, k, lop]) => {
+    if (!k) return '<span class="' + (lop || '') + '">' + nhan + '</span>';
+    const on = k === k0;
+    return '<button type="button" class="nsb-sap ' + (lop || '') + (on ? ' on' : '') + '" onclick="' + ham + '(\'' + k + '\')" title="Bấm để sắp xếp"><span>' + nhan + '</span>' + nsIc(on ? (huong === 'asc' ? 'len' : 'xuong') : 'sapXep') + '</button>';
+  }).join('') + '</div>';
+}
+// Vẽ danh sách TẠI CHỖ. ds: [{ k: khóa, cls, attr, html }] — dòng giống hệt thì giữ nguyên, khác thì thay đúng dòng đó.
+function _bhGhepDong(khung, ds) {
+  const con = new Map(ds.map(d => [String(d.k), d])), cu = new Map();
+  Array.from(khung.children).forEach(e => { if (con.has(e.dataset.k)) cu.set(e.dataset.k, e); else e.remove(); });
+  let truoc = null;
+  ds.forEach(d => {
+    const ky = d.cls + '|' + (d.attr || '') + '|' + d.html;
+    let e = cu.get(String(d.k));
+    if (!e || e._ky !== ky) {
+      const t = document.createElement('div');
+      t.innerHTML = '<div class="' + d.cls + '" data-k="' + bhEscHtml(d.k) + '" ' + (d.attr || '') + '>' + d.html + '</div>';
+      const m = t.firstChild; m._ky = ky;
+      if (e) e.replaceWith(m);
+      e = m;
+    }
+    const sau = truoc ? truoc.nextSibling : khung.firstChild;
+    if (sau !== e) khung.insertBefore(e, sau);
+    truoc = e;
+  });
+}
+function _bhDatHtml(el, html) { if (el && el._ky !== html) { el.innerHTML = html; el._ky = html; } }
+function _bhDatChu(id, chu) { const e = document.getElementById(id); if (e && e.textContent !== String(chu)) e.textContent = chu; }
 
 function bhInitViewQLBH() {
   if (typeof CH_LIST !== 'undefined' && CH_LIST && CH_LIST.length) {
@@ -2535,827 +2539,618 @@ function bhInitViewQLBH() {
     sel.innerHTML = '<option value="">Tất cả khu vực</option>' + [...kvSet].sort().map(kv => `<option value="${bhEscHtml(kv)}">${bhEscHtml(kv)}</option>`).join('');
     if (current) sel.value = current;
   }
-
-  const hn = new Date();
-  const hnStr = hn.getFullYear() + '-' + bhPad(hn.getMonth()+1) + '-' + bhPad(hn.getDate());
-  document.getElementById('bh-ql-tu').value = hnStr;
-  document.getElementById('bh-ql-den').value = hnStr;
-  BH.qlFilterTuNgay = hnStr;
-  BH.qlFilterDenNgay = hnStr;
-
-  BH.qlTab = 'live';
+  BH.qlLocLive = 'live';
+  BH.qlStatusFilter = 'all';
+  BH.qlSapLive = BH.qlSapLive || 'bd_desc';
+  _bhQlDatKhoang('homnay');
   bhQlSwitchTab('live', true);
 
-  if (BH.qlAutoRefresh) clearInterval(BH.qlAutoRefresh);
-  // [v12-P1] Backup polling 60s — chính chủ là Realtime sub bên dưới
-  BH.qlAutoRefresh = setInterval(() => {
-    if (BH.qlTab === 'live' && currentPage === 'banhang' && !document.querySelector('.bh-modal.show')) {
-      bhQlReload();
-    }
-  }, 60000);
-  // Realtime sub: nhận INSERT/UPDATE/DELETE từ DB ngay lập tức
+  // Tự làm mới mỗi 30 giây (LIVE, Lịch sử) — một nhịp duy nhất, xem bhStartRealtimeSubQL
+  if (BH.qlAutoRefresh) { clearInterval(BH.qlAutoRefresh); BH.qlAutoRefresh = null; }
   bhStartRealtimeSubQL();
 
-  // [v19] Lần mở đầu chưa có dữ liệu → báo đang tải thay vì để trống
-  ['live','history'].forEach(t => { const el = document.getElementById('bh-ql-content-' + t); if (el && !el.innerHTML.trim()) el.innerHTML = bhTrong('Đang tải...'); });
+  ['live', 'history'].forEach(t => { const el = document.getElementById('bh-ql-content-' + t); if (el && !el.innerHTML.trim()) el.innerHTML = bhTrong('Đang tải...'); });
   bhQlReload();
 }
 
 function bhQlSwitchTab(tab, noReload) {
   BH.qlTab = tab;
-  const vu = document.getElementById('bh-view-qlbh'); if (vu) vu.dataset.tab = tab;   // [v19] css ẩn ô lọc không dùng ở Dashboard
-  ['live','history','dashboard'].forEach(t => {
+  const vu = document.getElementById('bh-view-qlbh'); if (vu) vu.dataset.tab = tab;   // css ẩn ô lọc không dùng ở từng tab
+  ['live', 'history', 'dashboard', 'bxh'].forEach(t => {
     const btn = document.getElementById('bh-ql-tab-' + t);
     const content = document.getElementById('bh-ql-content-' + t);
     if (btn) btn.classList.toggle('active', t === tab);
     if (content) content.style.display = (t === tab) ? '' : 'none';
   });
-  const dr = document.getElementById('bh-ql-daterange');
-  if (dr) dr.style.display = (tab === 'live') ? 'none' : 'block';
+  _bhQlSoLieu();
+  BH.qlFilterQ = document.getElementById('bh-ql-q').value.trim();
+  if (tab === 'history') bhQlRenderHistory(); else if (tab === 'bxh') bxhVeQl();   // có sẵn trong máy thì hiện ngay
   if (!noReload) bhQlReload();
 }
 
+// ─── KỲ XEM ───
+function _bhKhoang(ky) {
+  const hn = nsHomNayVN();
+  if (ky === 'homqua') { const q = _bhCongNgay(hn, -1); return [q, q]; }
+  if (ky === '7ngay') return [_bhCongNgay(hn, -6), hn];
+  if (ky === '30ngay') return [_bhCongNgay(hn, -29), hn];
+  if (ky === 'thangnay') return [hn.slice(0, 8) + '01', hn];
+  if (ky === 'thangtruoc') { const c = _bhCongNgay(hn.slice(0, 8) + '01', -1); return [c.slice(0, 8) + '01', c]; }
+  return [hn, hn];
+}
+function _bhQlDatKhoang(ky, tu, den) {
+  if (ky !== 'tuy') [tu, den] = _bhKhoang(ky);
+  const o = id => document.getElementById(id);
+  if (o('bh-ql-ky').value !== ky) o('bh-ql-ky').value = ky;
+  if (tu != null && o('bh-ql-tu').value !== tu) o('bh-ql-tu').value = tu;
+  if (den != null && o('bh-ql-den').value !== den) o('bh-ql-den').value = den;
+  o('bh-view-qlbh').dataset.ky = ky;
+  BH.qlFilterTuNgay = o('bh-ql-tu').value;
+  BH.qlFilterDenNgay = o('bh-ql-den').value;
+  BH.qlHien = BH_LS_MOI_LAN;
+}
+function bhQlDatKy(ky) { _bhQlDatKhoang(ky); if (ky !== 'tuy') bhQlReload(); }
+function bhQlDoiNgay() {
+  const tu = document.getElementById('bh-ql-tu').value, den = document.getElementById('bh-ql-den').value;
+  if (tu && den && tu > den) { bhShowToast('Từ ngày đang sau đến ngày', null); return; }
+  const ky = ['homnay', 'homqua', '7ngay', '30ngay', 'thangnay', 'thangtruoc'].find(k => { const [a, b] = _bhKhoang(k); return a === tu && b === den; });
+  _bhQlDatKhoang(ky || 'tuy', tu, den);
+  bhQlReload();
+}
+
 function bhQlDebouncedReload() {
-  // [v11.7+ fix] Search CH instant client-side (không gọi server mỗi keystroke)
-  // Chỉ debounce nhẹ 80ms để khỏi giật
   clearTimeout(BH.qlReloadTimer);
-  BH.qlReloadTimer = setTimeout(() => {
-    BH.qlFilterQ = document.getElementById('bh-ql-q').value.trim().toLowerCase();
+  BH.qlReloadTimer = setTimeout(() => {   // lọc ngay trong máy, không gọi máy chủ mỗi lần gõ
+    BH.qlFilterQ = document.getElementById('bh-ql-q').value.trim();
+    BH.qlHien = BH_LS_MOI_LAN;
     bhQlRenderHistory();
     bhQlRenderLive();
+    bxhVeQl();
   }, 80);
 }
-
-// [v11.7+ fix] Render Live với filter q client-side
-function bhQlRenderLive() {
-  const liveEl = document.getElementById('bh-ql-content-live');
-  if (!liveEl) return;
-  let live = (BH.qlLastLive || []).slice();
-  // [v11.8+] Filter chỉ phiên có YC xóa (khi user click thẻ "YC xóa")
-  // [v18.111] 'đang bán' KHÔNG hiện phiên đang YC xóa (tách riêng 2 nhóm)
-  const sf = BH.qlStatusFilter || 'all';
-  if (sf === 'yc') {
-    live = live.filter(p => p.yeuCauXoa && p.yeuCauXoa.co);
-  } else {
-    live = live.filter(p => !(p.yeuCauXoa && p.yeuCauXoa.co));
-  }
-  const q = (BH.qlFilterQ || '').toLowerCase();
-  if (q) {
-    live = live.filter(p => {
-      const hay = ((p.tenCH || '') + ' ' + (p.maCH || '') + ' ' + (p.tenNV || '') + ' ' + (p.spQuanTam || []).map(bhTenSP).join(' ')).toLowerCase();
-      return hay.indexOf(q) >= 0;
-    });
-  }
-  document.getElementById('bh-ql-count-live').textContent = live.length;
-  if (!live.length) {
-    let emptyMsg = 'Hiện không có phiên nào đang diễn ra';
-    if (sf === 'yc') emptyMsg = 'Hiện không có yêu cầu xóa nào';
-    else if (q) emptyMsg = 'Không tìm thấy CH/SP/NV nào khớp';
-    liveEl.innerHTML = bhTrong(emptyMsg);
-    return;
-  }
-  liveEl.innerHTML = '<div class="nsb-live-luoi">' + live.map(p => {
-    // [v5.1 fix BH-4] Dùng _gioMoIso (timestamp ISO đầy đủ có giây + ms)
-    // KHÔNG dùng ngay+gioBD (chỉ HH:MM → mất giây → tất cả phiên cùng phút có startMs giống nhau)
-    let startMs;
-    try {
-      startMs = p._gioMoIso ? new Date(p._gioMoIso).getTime() : new Date(p.ngay + 'T' + p.gioBD).getTime();
-      if (isNaN(startMs)) startMs = Date.now();
-    } catch(e){ startMs = Date.now(); }
-    const elapsed = Math.floor((Date.now() - startMs) / 1000);
-    const hot = elapsed >= 900 ? ' lau' : '';
-    const sttTC = p.stt ? '#' + p.stt + ' · ' : '';
-    // [v11.8] Badge yêu cầu xóa
-    const hasYC = p.yeuCauXoa && p.yeuCauXoa.co;
-    return `
-      <div class="nsb-live-the${hot}${hasYC ? ' yc' : ''}" role="button" tabindex="0" onclick="bhQlOpenDetail('${p.idPhien}')" data-start="${startMs}" data-live="1">
-        <div class="nsb-the-dau">
-          <div class="nsh-dong-chu"><b>${sttTC}${bhEscHtml(p.tenCH)}</b><span>${bhEscHtml(p.maCH)} · ${bhEscHtml(p.khuVuc || '')} · bắt đầu ${p.gioBD}</span></div>
-          <div class="bh-timer" data-qltimer="${p.idPhien}">${bhFormatTimeShort(elapsed)}</div>
-        </div>
-        ${(p.tenNV || hasYC) ? `<div class="nsb-live-phu"><span>${p.tenNV ? 'NV: ' + bhEscHtml(p.tenNV) : ''}</span>${hasYC ? '<em class="nsh-nhan-tt loi">YC xóa</em>' : ''}</div>` : ''}
-        ${p.spQuanTam && p.spQuanTam.length ? '<div class="nsb-the-sp">' + p.spQuanTam.map(maCu => '<span>' + bhEscHtml(bhTenSP(maCu)) + '</span>').join('') + '</div>' : ''}
-      </div>
-    `;
-  }).join('') + '</div>';
-
-  // [v11.8] Hiển thị thanh xóa hàng loạt nếu có yêu cầu
-  // [v18.111] Banner YC luôn theo TOÀN BỘ live (không phụ thuộc filter 'đang bán' đã loại YC)
-  bhQlUpdateBulkBar(BH.qlLastLive || []);
+function _bhQlKhop(p) {
+  const q = BH.qlFilterQ || '';
+  return !q || [p.tenCH, p.maCH, p.tenNV, p.maNV, '#' + p.stt].concat((p.spQuanTam || []).map(bhTenSP), (p.spDaMua || []).map(d => { const s = _bhSpMua(d); return s.ten + ' ' + s.ma; })).join(' ').nsCo(q);
 }
 
-// [v11.8] Cập nhật thanh hiển thị số yêu cầu xóa + nút xóa hàng loạt
+// ─── LIVE ───
+function bhQlSapLive(k) {
+  const d = BH.qlSapLive || 'bd_desc', macDinh = k === 'bd' ? 'desc' : 'asc';
+  BH.qlSapLive = d.startsWith(k + '_') ? k + (d.endsWith('_asc') ? '_desc' : '_asc') : k + '_' + macDinh;
+  bhQlRenderLive();
+}
+function bhQlRenderLive() {
+  const liveEl = document.getElementById('bh-ql-content-live');
+  if (!liveEl || !BH.qlDaTai) return;
+  const loc = BH.qlLocLive || 'live', tatCa = BH.qlLastLive || [];
+  // [v18.111] 'Đang bán' KHÔNG gồm phiên đang yêu cầu xóa (2 nhóm tách riêng)
+  const live = tatCa.filter(p => (loc === 'yc' ? _bhCoYc(p) : loc === 'lau' ? _bhLau(p) : !_bhCoYc(p)) && _bhQlKhop(p));
+  const [k, huong] = (BH.qlSapLive || 'bd_desc').split('_'), chieu = huong === 'asc' ? 1 : -1;
+  const chu = { ch: p => p.tenCH, nv: p => p.tenNV || 'zzz' }[k];
+  live.sort((a, b) => chieu * (chu ? chu(a).localeCompare(chu(b), 'vi') : k === 'stt' ? (a.stt || 0) - (b.stt || 0) : a.batDau - b.batDau) || b.batDau - a.batDau);
+  _bhDatChu('bh-ql-count-live', tatCa.filter(p => !_bhCoYc(p)).length);
+  if (BH.qlTab === 'live') _bhDatHtml(document.getElementById('bh-ql-dem'), '<b>' + _bhSo(live.length) + '</b> phiên' + (BH.qlLuc ? ' · cập nhật ' + BH.qlLuc : ''));
+  if (!live.length) {
+    _bhDatHtml(liveEl, bhTrong(BH.qlFilterQ ? 'Không tìm thấy phiên nào khớp' : loc === 'yc' ? 'Không có yêu cầu xóa nào' : loc === 'lau' ? 'Không có phiên nào quá 15 phút' : 'Hiện không có phiên nào đang mở'));
+    bhQlUpdateBulkBar(tatCa);
+    return;
+  }
+  if (!document.getElementById('bh-ql-ds-live')) _bhDatHtml(liveEl, '<div class="nsq-ds nsb-ds nsb-ds-live"><div id="bh-ql-dau-live"></div><div id="bh-ql-ds-live"></div></div>');
+  const ql = _bhQlLaQuanLy();
+  _bhDatHtml(document.getElementById('bh-ql-dau-live'), _bhDauCot([['Phiên', 'stt', 'giua'], ['Cửa hàng', 'ch'], ['Nhân viên', 'nv'], ['Sản phẩm khách quan tâm', ''], ['Bắt đầu', 'bd', 'giua'], ['Đã trôi qua', '', 'giua'], ['Trạng thái', '', 'giua'], [ql ? 'Việc' : '', '', 'phai']], BH.qlSapLive, 'bhQlSapLive'));
+  _bhGhepDong(document.getElementById('bh-ql-ds-live'), live.map(p => {
+    const yc = _bhCoYc(p), id = bhEscHtml(p.idPhien);
+    return {
+      k: p.idPhien, cls: 'nsq-dong nsb-d' + (yc ? ' yc' : ''),
+      attr: `role="button" tabindex="0" data-start="${p.batDau}" onclick="bhQlOpenDetail('${id}')" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()"`,
+      html: `<span class="giua nsb-c-so nsq-so">#${p.stt || '–'}</span>${_bhOCh(p, '#' + (p.stt || '–'), p.gioBD)}${_bhONv(p)}
+        <div class="nsb-c-sp${p.spQuanTam.length ? '' : ' rong'}">${_bhOSp(p.spQuanTam.map(bhTenSP))}</div>
+        <span class="giua nsb-c-bd nsq-so">${p.gioBD}</span><b class="giua nsb-c-tg" data-dh></b><span class="giua nsb-c-tt">${yc ? _bhNhanKq(p) : '<em class="nsh-nhan-tt" data-tt>Đang bán</em>'}</span>
+        <div class="nsq-viec">${!ql ? nsIc('toi') : yc ? `<button type="button" class="nsq-nut do" onclick="bhQlViec(event,'${id}','xoa')">Xóa phiên</button>` : `<button type="button" class="nsq-nut" onclick="bhQlViec(event,'${id}','dong')" aria-label="Đóng phiên">Đóng<span class="nsb-rong"> phiên</span></button><button type="button" class="nsq-nut hinh do" onclick="bhQlViec(event,'${id}','xoa')" title="Xóa phiên" aria-label="Xóa phiên">${nsIc('rac')}</button>`}</div>`
+    };
+  }));
+  bhQlTick();
+  bhQlUpdateBulkBar(tatCa);
+}
+// Đồng hồ chạy giây: chỉ đổi chữ trong ô, không vẽ lại dòng
+function bhQlTick() {
+  const nay = Date.now();
+  if (BH.qlTab === 'live') {
+    document.querySelectorAll('#bh-ql-ds-live > .nsq-dong').forEach(e => {
+      const giay = Math.max(0, Math.floor((nay - Number(e.dataset.start)) / 1000)), o = e.querySelector('[data-dh]'), tt = e.querySelector('[data-tt]');
+      if (o) o.textContent = bhFormatTimeShort(giay);
+      const lau = giay >= BH_LAU_GIAY;
+      if (e.classList.contains('lau') !== lau) e.classList.toggle('lau', lau);
+      if (tt && tt.classList.contains('cho') !== lau) { tt.classList.toggle('cho', lau); tt.textContent = lau ? 'Đang lâu' : 'Đang bán'; }
+    });
+    if (BH.qlDaTai) _bhDatChu('bh-ql-stat-lau', _bhSo((BH.qlLastLive || []).filter(_bhLau).length));
+  }
+  const d = document.getElementById('bh-ct-dongho');
+  if (d) d.textContent = bhFormatTimeShort(Math.max(0, Math.floor((nay - Number(d.dataset.start)) / 1000)));
+}
+setInterval(() => { if (currentPage === 'banhang' && !document.hidden) bhQlTick(); }, 1000);
+
+// [v11.8] Thanh báo cửa hàng yêu cầu xóa phiên + nút xóa hàng loạt (v18.107: nêu TÊN cửa hàng)
 function bhQlUpdateBulkBar(live) {
   const bar = document.getElementById('bh-ql-bulk-bar');
   if (!bar) return;
-  const yc = live.filter(p => p.yeuCauXoa && p.yeuCauXoa.co);
-  if (!yc.length) {
-    bar.classList.remove('show');
-    return;
-  }
-  bar.classList.add('show');
-  // List CH có YC (unique) — [v18.107] hiện TÊN cửa hàng, không chỉ số lượng
-  const chSet = {};
-  yc.forEach(p => {
-    if (!chSet[p.maCH]) chSet[p.maCH] = { ten: p.tenCH || p.maCH, count: 0 };
-    chSet[p.maCH].count++;
-  });
-  const chArr = Object.values(chSet);
-  const chCount = chArr.length;
-  const tenList = chArr
-    .map(c => bhEscHtml(c.ten) + (c.count > 1 ? ' (' + c.count + ' phiên)' : ''))
-    .join(', ');
-  document.getElementById('bh-ql-bulk-text').innerHTML =
-    `<strong>${yc.length} phiên</strong> đã yêu cầu xóa từ <strong>${chCount} cửa hàng</strong>: ${tenList}`;
+  const yc = live.filter(_bhCoYc);
+  bar.classList.toggle('show', !!yc.length);
+  if (!yc.length) return;
+  const dem = {};
+  yc.forEach(p => { (dem[p.maCH] = dem[p.maCH] || { ten: p.tenCH || p.maCH, n: 0 }).n++; });
+  const ds = Object.values(dem), ten = ds.slice(0, 3).map(c => bhEscHtml(c.ten) + (c.n > 1 ? ' (' + c.n + ')' : '')).join(', ');
+  _bhDatHtml(document.getElementById('bh-ql-bulk-text'), '<b>' + _bhSo(yc.length) + ' phiên</b> cửa hàng yêu cầu xóa<span class="nsb-mt">: ' + ten + (ds.length > 3 ? ' và ' + (ds.length - 3) + ' cửa hàng khác' : '') + '</span>');
 }
 
-// [v11.8] QLBH xóa hàng loạt phiên đã yêu cầu (theo KV được phép)
+// [v11.8] Xóa hàng loạt phiên đã yêu cầu (theo khu vực được phép)
 async function bhQlXoaHangLoat() {
-  const live = BH.qlLastLive || [];
-  const yc = live.filter(p => p.yeuCauXoa && p.yeuCauXoa.co);
-  if (!yc.length) {
-    bhShowToast('Không có yêu cầu xóa nào', null);
-    return;
-  }
-  const ok1 = await appConfirm(`Xóa toàn bộ ${yc.length} phiên đã yêu cầu? Hành động không thể hoàn tác.`, {
-    title: 'Xóa hàng loạt',
-    okLabel: 'Xóa tất cả',
-    danger: true
-  });
-  if (!ok1) return;
-  const ok2 = await appConfirm(`Xác nhận lần cuối: xóa hẳn ${yc.length} phiên?`, {
-    title: 'Xác nhận lần cuối',
-    okLabel: 'Tôi đồng ý',
-    danger: true
-  });
-  if (!ok2) return;
-
-  // Optimistic UI: xóa khỏi list + DOM ngay
+  const yc = (BH.qlLastLive || []).filter(_bhCoYc);
+  if (!yc.length) { bhShowToast('Không có yêu cầu xóa nào', null); return; }
+  if (!await appConfirm(`Xóa toàn bộ ${yc.length} phiên đã yêu cầu? Hành động không thể hoàn tác.`, { title: 'Xóa hàng loạt', okLabel: 'Xóa tất cả', danger: true })) return;
+  if (!await appConfirm(`Xác nhận lần cuối: xóa hẳn ${yc.length} phiên?`, { title: 'Xác nhận lần cuối', okLabel: 'Tôi đồng ý', danger: true })) return;
   const idList = yc.map(p => p.idPhien);
-  BH.qlLastLive = (BH.qlLastLive || []).filter(p => !idList.includes(p.idPhien));
-  idList.forEach(id => {
-    const cards = document.querySelectorAll('[onclick*="' + id + '"]');
-    cards.forEach(c => {
-      c.style.transition = 'opacity .3s, transform .3s';
-      c.style.opacity = '0';
-      c.style.transform = 'scale(0.95)';
-      setTimeout(() => { try { c.remove(); } catch(e){} }, 320);
-    });
-  });
-  bhQlUpdateBulkBar(BH.qlLastLive);
-  bhShowToast('✓ Đang xóa ' + yc.length + ' phiên...', 'success');
-
-  // [v12-P1] Supabase RPC — [FIX BH-1] truyền danh sách ID cụ thể
+  _bhQlGoPhien(idList);
+  bhShowToast('Đang xóa ' + yc.length + ' phiên...', 'success');
   try {
-    const { data: d, error } = await supa.rpc('fn_bh_xoa_hang_loat', {
-      p_ma_nguoi_xoa: SESSION.ma,
-      p_ids: idList,
-    });
-    if (!error && d && d.success) {
-      bhShowToast('✓ Đã xóa ' + d.deleted + ' phiên', 'success');
-    } else {
-      bhShowToast('⚠ ' + ((d && d.error) || (error && error.message) || 'Lỗi xóa'), null);
-      bhQlReload();
-    }
-  } catch(e) {
-    bhShowToast('Mất kết nối', null);
-  }
+    const { data: d, error } = await supa.rpc('fn_bh_xoa_hang_loat', { p_ma_nguoi_xoa: SESSION.ma, p_ids: idList });   // [FIX BH-1] truyền danh sách ID cụ thể
+    if (!error && d && d.success) { bhShowToast('Đã xóa ' + d.deleted + ' phiên', 'success'); return; }
+    bhShowToast((d && d.error) || (error && error.message) || 'Lỗi xóa', null);
+  } catch (e) { bhShowToast('Mất kết nối', null); }
+  bhQlReload();   // chưa xóa được → lấy lại danh sách thật
+}
+// Gỡ ngay các phiên khỏi danh sách trong máy rồi vẽ lại tại chỗ
+function _bhQlGoPhien(ids) {
+  const bo = p => !ids.includes(p.idPhien);
+  BH.sessions = BH.sessions.filter(bo);
+  ['qlLastLive', 'qlLastFinished', 'qlFinNay'].forEach(k => { BH[k] = (BH[k] || []).filter(bo); });
+  _bhQlSoLieu();
+  bhQlRenderLive();
+  bhQlRenderHistory();
 }
 
 async function bhQlReload() {
   BH.qlFilterKV = document.getElementById('bh-ql-kv').value;
-  // [v11.7+ fix] q lưu lowercase để filter client-side instant
-  BH.qlFilterQ  = document.getElementById('bh-ql-q').value.trim().toLowerCase();
-  if (BH.qlTab !== 'live') {
-    BH.qlFilterTuNgay = document.getElementById('bh-ql-tu').value;
-    BH.qlFilterDenNgay = document.getElementById('bh-ql-den').value;
-  } else {
-    const hn = new Date();
-    const hnStr = hn.getFullYear() + '-' + bhPad(hn.getMonth()+1) + '-' + bhPad(hn.getDate());
-    BH.qlFilterTuNgay = hnStr;
-    BH.qlFilterDenNgay = hnStr;
-  }
-
-  if (BH.qlTab === 'dashboard') {
-    await bhQlLoadDashboard();
-  } else {
-    await bhQlLoadPhien();
-  }
+  BH.qlFilterQ = document.getElementById('bh-ql-q').value.trim();
+  return BH.qlTab === 'dashboard' ? bhQlLoadDashboard() : BH.qlTab === 'bxh' ? bxhLoad(true) : bhQlLoadPhien();   // false = chưa tải được
 }
+// Nút Tải lại trên băng đầu trang
+async function bhQlTaiLai() { if (await bhQlReload() !== false) bhShowToast('Đã cập nhật', 'success'); }
 
-// [v11.7 BH-7c/d] Filter status clickable + Sort options
+// Bấm ô số liệu để lọc. Ở LIVE: 'Đã mua' / 'Chưa mua' mở Lịch sử hôm nay.
 function bhQlSetStatusFilter(filter) {
-  // 'all' | 'live' | 'bought' | 'notbought' | 'yc'
-  BH.qlStatusFilter = filter;
-  // Update UI active state on stat cards
-  ['all','live','bought','notbought','yc'].forEach(f => {
-    const card = document.getElementById('bh-ql-stat-card-' + f);
-    if (card) card.classList.toggle('active', f === filter);
-  });
-  // [v18.110] Bỏ auto-chuyển tab Live cho 'yc' — nay ĐANG BÁN/YC XÓA hiện dạng thẻ log
-  //   ngay trên tab Lịch sử (bhQlRenderHistory) như Đã mua/Chưa mua.
+  if (BH.qlTab === 'live' && !['live', 'lau', 'yc'].includes(filter)) {
+    BH.qlStatusFilter = filter;
+    _bhQlDatKhoang('homnay');
+    bhQlSwitchTab('history');
+    return;
+  }
+  if (BH.qlTab === 'live') BH.qlLocLive = filter; else BH.qlStatusFilter = filter;
+  BH.qlHien = BH_LS_MOI_LAN;
+  _bhQlSoLieu();
   bhQlRenderLive();
   bhQlRenderHistory();
 }
 function bhQlSetSort(sortBy) {
   BH.qlSort = sortBy;
+  BH.qlHien = BH_LS_MOI_LAN;
+  const s = document.getElementById('bh-ql-sort'); if (s && s.value !== sortBy) s.value = sortBy;
   bhQlRenderHistory();
 }
+function bhQlSapLs(k) {
+  const d = BH.qlSort || 'time_desc', macDinh = k === 'time' || k === 'dur' ? 'desc' : 'asc';
+  bhQlSetSort(d.startsWith(k + '_') ? k + (d.endsWith('_asc') ? '_desc' : '_asc') : k + '_' + macDinh);
+}
+// Phiên đang mở nằm trong kỳ đang xem (kỳ đã qua thì không có)
+function _bhQlLiveTrongKy() {
+  return (BH.qlLastLive || []).filter(p => (!BH.qlFilterTuNgay || p.ngay >= BH.qlFilterTuNgay) && (!BH.qlFilterDenNgay || p.ngay <= BH.qlFilterDenNgay));
+}
+// Dải số liệu + số trên tab (LIVE: hôm nay · Lịch sử: theo kỳ). "Tất cả phiên" = đúng tổng số dòng của bảng.
+function _bhQlSoLieu() {
+  const laLive = BH.qlTab === 'live', on = laLive ? (BH.qlLocLive || 'live') : (BH.qlStatusFilter || 'all');
+  ['all', 'live', 'lau', 'bought', 'notbought', 'yc'].forEach(f => { const c = document.getElementById('bh-ql-stat-card-' + f); if (c) c.classList.toggle('on', f === on); });
+  document.getElementById('bh-view-qlbh').dataset.loc = on;
+  if (!BH.qlDaTai) return;
+  const live = laLive ? (BH.qlLastLive || []) : _bhQlLiveTrongKy(), fin = (laLive ? BH.qlFinNay : BH.qlLastFinished) || [];
+  const yc = live.filter(_bhCoYc).length, mua = fin.filter(p => p.trangThai === 'Đã mua').length, chua = fin.length - mua, tl = _bhTyLe(mua, chua);
+  _bhDatChu('bh-ql-stat-live', _bhSo(live.length - yc));
+  _bhDatChu('bh-ql-stat-yc', _bhSo(yc));
+  _bhDatChu('bh-ql-stat-bought', _bhSo(mua));
+  _bhDatChu('bh-ql-stat-notbought', _bhSo(chua));
+  _bhDatChu('bh-ql-stat-all', _bhSo(live.length + fin.length));
+  _bhDatChu('bh-ql-stat-rate', tl == null ? '–' : tl + '%');
+  document.getElementById('bh-ql-stat-card-yc').classList.toggle('has-yc', yc > 0);
+  const soNgay = laLive ? 1 : _bhQlSoNgay(fin), so = { bought: mua, notbought: chua, all: live.length + fin.length };
+  Object.keys(so).forEach(k => nsDatTb(document.getElementById('bh-ql-stat-' + k), soNgay > 1 ? so[k] : null, soNgay));   // kỳ 1 ngày thì bỏ dòng TB/ngày
+}
 
-async function bhQlLoadPhien() {
+// Lấy phiên theo kỳ + khu vực được xem, đủ mọi trang (1.000 dòng/trang; trang đầu rồi 4 trang một lượt)
+async function _bhLayPhien(cot, { tu, den, trangThai }) {
+  const kvDuocXem = SESSION && SESSION.vaiTro !== 'ADMIN' && SESSION.bhKVList && SESSION.bhKVList.length ? SESSION.bhKVList : null;   // ADMIN xem toàn hệ thống
+  const TRANG = 1000, TOI_DA = 200000;
+  const lay = async tuDong => {
+    let q = supa.from('phien_ban_hang').select(cot).order('gio_mo', { ascending: false }).order('id').range(tuDong, tuDong + TRANG - 1);
+    if (trangThai) q = q.eq('trang_thai', trangThai);
+    if (tu) q = q.gte('ngay', tu);
+    if (den) q = q.lte('ngay', den);
+    if (BH.qlFilterKV) q = q.eq('khu_vuc', BH.qlFilterKV);
+    else if (kvDuocXem) q = q.in('khu_vuc', kvDuocXem);
+    const { data, error } = await q;
+    if (error) throw error;
+    return data || [];
+  };
+  const ds = await lay(0);
+  let con = ds.length === TRANG;
+  for (let i = 1; con && i * TRANG < TOI_DA; i += 4) {
+    const lo = await Promise.all([0, 1, 2, 3].map(k => lay((i + k) * TRANG)));
+    lo.forEach(x => ds.push(...x));
+    con = lo.every(x => x.length === TRANG);
+  }
+  return ds;
+}
+
+async function bhQlLoadPhien(opts) {
+  const im = !!(opts && opts.im), laLive = BH.qlTab === 'live', lan = BH.qlLan = (BH.qlLan || 0) + 1;
+  const hn = nsHomNayVN(), tu = laLive ? hn : BH.qlFilterTuNgay, den = laLive ? hn : BH.qlFilterDenNgay;
+  const khoa = [tu, den, BH.qlFilterKV || ''].join('|'), o = document.getElementById('bh-ql-content-history');
+  o.classList.toggle('dang-tai', !laLive && BH.qlKhoa !== khoa);   // đổi kỳ/khu vực: làm mờ số cũ tới khi có số mới
   try {
-    // [v12] Auto đóng phiên quá 60 phút (DB tự xử lý, fire-and-forget)
-    try { await supa.rpc('fn_bh_auto_close_phien'); } catch(e){}
-    // [v12-P1] Query trực tiếp Supabase, build 2 query song song:
-    //   live: phiên DANG_MO trong toàn hệ thống (theo KV nếu có)
-    //   finished: phiên DA_DONG trong khoảng tu→den
-
-    const kvFilter = BH.qlFilterKV || '';
-    // kvAllowed: list KV nếu QLBH theo vùng cụ thể
-    // [v12-fix] ADMIN: xem toàn HT, bỏ qua bhKVList
-    const isAdminScope = SESSION && (SESSION.vaiTro === 'ADMIN');
-    let kvAllowed = null;
-    try {
-      if (!isAdminScope && SESSION && SESSION.bhKVList && SESSION.bhKVList.length) {
-        kvAllowed = SESSION.bhKVList;
-      }
-    } catch(e){}
-
-    // Helper apply filter KV chung
-    const applyKVFilter = (q) => {
-      if (kvFilter) q = q.eq('khu_vuc', kvFilter);
-      else if (kvAllowed) q = q.in('khu_vuc', kvAllowed);
-      return q;
-    };
-
-    // 1) LIVE: DANG_MO toàn hệ thống (không filter ngày, vì đang chạy)
-    let liveQ = supa.from('phien_ban_hang')
-      .select('id, ma_ch, ten_ch_snapshot, khu_vuc, ma_nv, ten_nv_snapshot, gio_mo, ngay, stt_trong_ngay, stt_toan_cuc, sp_quan_tam_text, yeu_cau_xoa, ly_do_xoa, nguoi_yeu_cau_xoa, thoi_gian_yeu_cau_xoa')
-      .eq('trang_thai', 'DANG_MO')
-      .order('gio_mo', { ascending: false })
-      .limit(500);
-    liveQ = applyKVFilter(liveQ);
-    const liveRes = await liveQ;
-    if (liveRes.error) throw liveRes.error;
-
-    // 2) FINISHED: DA_DONG trong khoảng tu→den
-    // [v12-fix] ADMIN: lấy HẾT phiên (pagination), QLBH thường: limit 1000
-    const isAdminBH = SESSION && (SESSION.vaiTro === 'ADMIN');
-    const FIN_SELECT = 'id, ma_ch, ten_ch_snapshot, khu_vuc, ma_nv, ten_nv_snapshot, gio_mo, gio_dong, ngay, stt_trong_ngay, stt_toan_cuc, ket_qua, ly_do_khong_mua, tong_gia_tri, thoi_luong_phut, sp_quan_tam_text, sp_da_mua_text, ghi_chu';
-
-    let finRes;
-    if (isAdminBH) {
-      // Pagination 1000/lần đến khi hết
-      const PAGE = 1000;
-      let from = 0, all = [], firstErr = null;
-      while (true) {
-        let q = supa.from('phien_ban_hang')
-          .select(FIN_SELECT)
-          .eq('trang_thai', 'DA_DONG')
-          .order('gio_mo', { ascending: false })
-          .range(from, from + PAGE - 1);
-        if (BH.qlFilterTuNgay) q = q.gte('ngay', BH.qlFilterTuNgay);
-        if (BH.qlFilterDenNgay) q = q.lte('ngay', BH.qlFilterDenNgay);
-        q = applyKVFilter(q);
-        const r = await q;
-        if (r.error) { firstErr = r.error; break; }
-        const rows = r.data || [];
-        all = all.concat(rows);
-        if (rows.length < PAGE) break;
-        from += PAGE;
-        if (from > 200000) break; // safety guard
-      }
-      finRes = { data: all, error: firstErr };
-    } else {
-      let finQ = supa.from('phien_ban_hang')
-        .select(FIN_SELECT)
-        .eq('trang_thai', 'DA_DONG')
-        .order('gio_mo', { ascending: false })
-        .limit(1000);
-      if (BH.qlFilterTuNgay) finQ = finQ.gte('ngay', BH.qlFilterTuNgay);
-      if (BH.qlFilterDenNgay) finQ = finQ.lte('ngay', BH.qlFilterDenNgay);
-      finQ = applyKVFilter(finQ);
-      finRes = await finQ;
-    }
-    if (finRes.error) throw finRes.error;
-
-    // Helper format
-    const fmtTime = ts => {
-      if (!ts) return '';
-      try { const d = new Date(ts); return bhPad(d.getHours()) + ':' + bhPad(d.getMinutes()); } catch(e){ return ''; }
-    };
-    const fmtThoiLuong = m => {
-      if (!m) return '';
-      const totalSec = Math.round(m * 60);
-      return bhPad(Math.floor(totalSec / 60)) + ':' + bhPad(totalSec % 60);
-    };
-    const trangThaiText = ket_qua => {
-      if (ket_qua === 'CHUA_MUA')   return 'Chưa mua';
-      if (ket_qua === 'TU_DONG')    return 'Tự đóng';
-      if (ket_qua === 'ADMIN_DONG') return 'Admin đã đóng';
-      return 'Đã mua';
-    };
-
-    // Convert live → format frontend
-    BH.qlLastLive = (liveRes.data || []).map(r => ({
-      idPhien: r.id,
-      maCH: r.ma_ch,
-      tenCH: r.ten_ch_snapshot || r.ma_ch,
-      khuVuc: r.khu_vuc || '',
-      maNV: r.ma_nv,
-      tenNV: r.ten_nv_snapshot,
-      gioBD: fmtTime(r.gio_mo),
-      ngay: r.ngay,
-      stt: r.stt_trong_ngay,
-      sttToanCuc: r.stt_toan_cuc,
-      spQuanTam: r.sp_quan_tam_text ? r.sp_quan_tam_text.split('\n').filter(Boolean) : [],
-      yeuCauXoa: r.yeu_cau_xoa ? {
-        co: true, lyDo: r.ly_do_xoa,
-        maNguoi: r.nguoi_yeu_cau_xoa,
-        ts: r.thoi_gian_yeu_cau_xoa
-      } : null,
-      _gioMoIso: r.gio_mo, // dùng cho timer
-    }));
-
-    // Convert finished → format frontend
-    BH.qlLastFinished = (finRes.data || []).map(r => ({
-      idPhien: r.id,
-      maCH: r.ma_ch,
-      tenCH: r.ten_ch_snapshot || r.ma_ch,
-      khuVuc: r.khu_vuc || '',
-      maNV: r.ma_nv,
-      tenNV: r.ten_nv_snapshot,
-      gioBD: fmtTime(r.gio_mo),
-      gioKT: fmtTime(r.gio_dong),
-      ngay: r.ngay,
-      stt: r.stt_trong_ngay,
-      sttToanCuc: r.stt_toan_cuc,
-      thoiLuong: fmtThoiLuong(r.thoi_luong_phut),
-      trangThai: trangThaiText(r.ket_qua),
-      lyDo: r.ly_do_khong_mua,
-      tongGiaTri: r.tong_gia_tri,
-      spQuanTam: r.sp_quan_tam_text ? r.sp_quan_tam_text.split('\n').filter(Boolean) : [],
-      spDaMua: r.sp_da_mua_text ? r.sp_da_mua_text.split('\n').filter(Boolean) : [],
-      ghiChu: r.ghi_chu,
-    }));
-
-    const live = BH.qlLastLive;
-    const fin = BH.qlLastFinished;
-    const bought = fin.filter(p => p.trangThai === 'Đã mua').length;
-    const nbought = fin.filter(p => p.trangThai === 'Chưa mua' || p.trangThai === 'Tự đóng' || p.trangThai === 'Admin đã đóng').length;
-    // [v18.111] Số "đang bán" KHÔNG gồm phiên đang YC xóa (tách riêng thẻ YC xóa)
-    const ycCount = live.filter(p => p.yeuCauXoa && p.yeuCauXoa.co).length;
-    document.getElementById('bh-ql-stat-live').textContent = live.length - ycCount;
-    document.getElementById('bh-ql-stat-bought').textContent = bought;
-    document.getElementById('bh-ql-stat-notbought').textContent = nbought;
-    const total = bought + nbought;
-    document.getElementById('bh-ql-stat-rate').textContent = total > 0 ? Math.round(bought / total * 100) + '%' : '–';
-    const totalCard = document.getElementById('bh-ql-stat-all');
-    if (totalCard) totalCard.textContent = live.length + bought + nbought;
-    _bhQlTbNgay(BH.qlTab === 'live' ? 1 : _bhQlSoNgay(fin), { bought, notbought: nbought, all: live.length + bought + nbought });
-
-    // [v11.8+] Update stat YC xóa (ycCount đã tính ở trên)
-    const ycEl = document.getElementById('bh-ql-stat-yc');
-    if (ycEl) ycEl.textContent = ycCount;
-    const ycCard = document.getElementById('bh-ql-stat-card-yc');
-    if (ycCard) ycCard.classList.toggle('has-yc', ycCount > 0);
-
+    // [v12] Tự đóng phiên quá 60 phút (máy chủ xử lý)
+    try { await supa.rpc('fn_bh_auto_close_phien'); } catch (e) {}
+    const layLive = _bhLayPhien('id, ma_ch, ten_ch_snapshot, khu_vuc, ma_nv, ten_nv_snapshot, gio_mo, ngay, stt_trong_ngay, stt_toan_cuc, sp_quan_tam_text, yeu_cau_xoa, ly_do_xoa, nguoi_yeu_cau_xoa, thoi_gian_yeu_cau_xoa', { trangThai: 'DANG_MO' });
+    const layXong = tuNgay => _bhLayPhien('id, ma_ch, ten_ch_snapshot, khu_vuc, ma_nv, ten_nv_snapshot, gio_mo, gio_dong, ngay, stt_trong_ngay, stt_toan_cuc, ket_qua, ly_do_khong_mua, tong_gia_tri, thoi_luong_phut, sp_quan_tam_text, sp_da_mua_text, ghi_chu', { trangThai: 'DA_DONG', tu: tuNgay, den }).then(ds => ds.map(r => _bhChuanPhien(r)));
+    // Nhịp tự làm mới của kỳ dài: chỉ lấy lại HÔM NAY, ngày cũ giữ trong máy; kỳ đã qua thì khỏi lấy
+    const coSan = im && !laLive && BH.qlKhoa === khoa, cu = BH.qlLastFinished || [];
+    const layFin = coSan && den && den < hn ? Promise.resolve(cu)
+      : coSan && tu !== hn ? layXong(hn).then(ds => ds.concat(cu.filter(p => p.ngay < hn)))
+      : layXong(tu);
+    const [live, fin] = await Promise.all([layLive, layFin]);
+    if (lan !== BH.qlLan) return;   // đã có lượt tải mới hơn
+    BH.qlLastLive = live.map(r => _bhChuanPhien(r, true));
+    if (laLive) BH.qlFinNay = fin; else { BH.qlLastFinished = fin; BH.qlKhoa = khoa; }
+    if (laLive && BH.qlFilterTuNgay === hn && BH.qlFilterDenNgay === hn) { BH.qlLastFinished = fin; BH.qlKhoa = khoa; }
+    const d = new Date(); BH.qlLuc = bhPad(d.getHours()) + ':' + bhPad(d.getMinutes());
+    BH.qlDaTai = true;
+    o.classList.remove('dang-tai');
+    _bhQlSoLieu();
     bhQlRenderLive();
     bhQlRenderHistory();
-  } catch(e) {
+  } catch (e) {
     console.error('[BH QL] Load lỗi:', e);
-    document.getElementById('bh-ql-content-live').innerHTML = nsLoiHtml('Lỗi tải dữ liệu: ' + ((e.message || 'unknown')));
+    if (lan !== BH.qlLan) return;
+    o.classList.remove('dang-tai');
+    if (BH.qlDaTai) { if (!im) bhShowToast('Chưa cập nhật được, đang giữ số liệu cũ', null); return false; }
+    ['live', 'history'].forEach(t => { const el = document.getElementById('bh-ql-content-' + t); el.innerHTML = nsLoiHtml('Lỗi tải dữ liệu: ' + (e.message || ''), 'bhQlReload()'); el._ky = null; });
+    return false;
   }
 }
 
-// [v11.7 BH-7c/d] Render History với filter clickable + sort
+// ─── LỊCH SỬ ───
 function bhQlRenderHistory() {
   const histEl = document.getElementById('bh-ql-content-history');
-  if (!histEl) return;
-  // Apply status filter
-  const sf = BH.qlStatusFilter || 'all';
-  let fin;
-  // [v18.110] ĐANG BÁN / YC XÓA: lấy từ phiên đang bán (live), hiện dạng thẻ log như Đã mua/Chưa mua
-  if (sf === 'live' || sf === 'yc') {
-    let src = (BH.qlLastLive || []).slice();
-    if (sf === 'yc') src = src.filter(p => p.yeuCauXoa && p.yeuCauXoa.co);
-    else src = src.filter(p => !(p.yeuCauXoa && p.yeuCauXoa.co));   // [v18.111] đang bán không gồm YC
-    fin = src.map(p => Object.assign({}, p, { trangThai: 'Đang bán' }));
-  } else {
-    fin = (BH.qlLastFinished || []).slice();
-    if (sf === 'bought') fin = fin.filter(p => p.trangThai === 'Đã mua');
-    else if (sf === 'notbought') fin = fin.filter(p => p.trangThai === 'Chưa mua' || p.trangThai === 'Tự đóng' || p.trangThai === 'Admin đã đóng');
-  }
-  // [v11.7+ fix] Filter q client-side - tìm theo CH/SP/NV
-  const q = (BH.qlFilterQ || '').toLowerCase();
-  if (q) {
-    fin = fin.filter(p => {
-      const hay = ((p.tenCH || '') + ' ' + (p.maCH || '') + ' ' + (p.tenNV || '') + ' ' + (p.spQuanTam || []).map(bhTenSP).join(' ') + ' ' + (p.spDaMua || []).join(' ')).toLowerCase();
-      return hay.indexOf(q) >= 0;
-    });
-  }
-  // Apply sort
-  const sb = BH.qlSort || 'time_desc';
-  fin.sort((a, b) => {
-    const tA = (a.ngay || '') + (a.gioBD || '');
-    const tB = (b.ngay || '') + (b.gioBD || '');
-    const dA = bhParseThoiLuong(a.thoiLuong);
-    const dB = bhParseThoiLuong(b.thoiLuong);
-    const vA = parseFloat(a.tongGiaTri) || 0;
-    const vB = parseFloat(b.tongGiaTri) || 0;
-    const sA = parseInt(a.stt) || 0;
-    const sB = parseInt(b.stt) || 0;
-    switch(sb) {
-      case 'time_asc':  return tA.localeCompare(tB);
-      case 'time_desc': return tB.localeCompare(tA);
-      case 'dur_desc':  return dB - dA;
-      case 'dur_asc':   return dA - dB;
-      case 'value_desc': return vB - vA;
-      // [v10.85 YC#2] Sort theo STT phiên trong ngày (kết hợp với ngày)
-      case 'stt_asc':   return tA.slice(0,10).localeCompare(tB.slice(0,10)) || (sA - sB);
-      case 'stt_desc':  return tB.slice(0,10).localeCompare(tA.slice(0,10)) || (sB - sA);
-      default: return tB.localeCompare(tA);
-    }
-  });
-  document.getElementById('bh-ql-count-history').textContent = fin.length;
-  if (!fin.length) {
-    histEl.innerHTML = bhTrong(q ? 'Không tìm thấy phiên nào khớp' : 'Không có phiên nào');
-    return;
-  }
-  histEl.innerHTML = '<div class="nsh-ds">' + fin.map(p => {
-    const cls = p.trangThai === 'Đã mua' ? 'dat' : (p.trangThai === 'Tự đóng' || p.trangThai === 'Admin đã đóng' ? 'cho' : (p.trangThai === 'Đang bán' ? '' : 'mo'));
-    const sttTC = p.stt ? '#' + p.stt + ' · ' : '';
-    // [v10.85 YC#2] Luôn hiển thị ngày dd/MM (trước đây ẩn nếu trùng ngày filter)
-    const ngayHienThi = p.ngay ? (p.ngay.slice(8,10) + '/' + p.ngay.slice(5,7)) : '';
-    return `
-      <button type="button" class="nsh-dong" onclick="bhQlOpenDetail('${p.idPhien}')">
-        <span class="nsh-dong-chu">
-          <b>${sttTC}${bhEscHtml(p.tenCH)}</b>
-          <span>${ngayHienThi ? ngayHienThi + ' · ' : ''}${bhEscHtml(p.maCH)} · ${p.gioBD} → ${p.gioKT || '--'} · ${p.thoiLuong || '--'}${p.tenNV ? ' · NV: ' + bhEscHtml(p.tenNV) : ''}</span>
-        </span>
-        <span class="nsh-nhan-tt ${cls}">${bhEscHtml(p.trangThai)}</span>
-      </button>
-    `;
-  }).join('') + '</div>';
-}
+  if (!histEl || !BH.qlDaTai) return;
+  const sf = BH.qlStatusFilter || 'all', live = _bhQlLiveTrongKy(), xong = BH.qlLastFinished || [];
+  // [v18.110] Đang bán / Yêu cầu xóa lấy từ phiên đang mở, hiện chung khuôn với Đã mua / Chưa mua
+  let ds = sf === 'live' ? live.filter(p => !_bhCoYc(p)) : sf === 'yc' ? live.filter(_bhCoYc)
+    : sf === 'bought' ? xong.filter(p => p.trangThai === 'Đã mua') : sf === 'notbought' ? xong.filter(p => _BH_LS_CHUA[p.trangThai]) : live.concat(xong);
+  ds = ds.filter(_bhQlKhop);
+  const sb = BH.qlSort || 'time_desc', luc = p => (p.ngay || '') + (p.gioBD || ''), phut = p => p.phut || (p.trangThai === 'Đang bán' ? (Date.now() - p.batDau) / 60000 : 0);
+  const so = {
+    time: (a, b) => luc(a).localeCompare(luc(b)), dur: (a, b) => phut(a) - phut(b), value: (a, b) => (parseFloat(a.tongGiaTri) || 0) - (parseFloat(b.tongGiaTri) || 0),
+    stt: (a, b) => (a.ngay || '').localeCompare(b.ngay || '') || (parseInt(a.stt) || 0) - (parseInt(b.stt) || 0),   // [v10.85 YC#2] theo ngày rồi số phiên
+    ch: (a, b) => a.tenCH.localeCompare(b.tenCH, 'vi'), nv: (a, b) => (a.tenNV || 'zzz').localeCompare(b.tenNV || 'zzz', 'vi'), kq: (a, b) => a.trangThai.localeCompare(b.trangThai, 'vi')
+  }[sb.replace(/_(asc|desc)$/, '')];
+  const chieu = sb.endsWith('_asc') ? 1 : -1;
+  ds.sort((a, b) => chieu * so(a, b) || luc(b).localeCompare(luc(a)));
 
-// Parse "5:30" → 5.5 phút
+  _bhDatChu('bh-ql-count-history', _bhSo(ds.length));
+  if (BH.qlTab === 'history') _bhDatHtml(document.getElementById('bh-ql-dem'), '<b>' + _bhSo(ds.length) + '</b> phiên');
+  if (!ds.length) { _bhDatHtml(histEl, bhTrong(BH.qlFilterQ ? 'Không tìm thấy phiên nào khớp' : 'Không có phiên nào trong kỳ này')); return; }
+  if (!document.getElementById('bh-ql-ds-ls')) _bhDatHtml(histEl, '<div class="nsq-ds nsb-ds nsb-ds-ls"><div id="bh-ql-dau-ls"></div><div id="bh-ql-ds-ls"></div><div class="nsq-chan" id="bh-ql-chan-ls"></div></div>');
+  _bhDatHtml(document.getElementById('bh-ql-dau-ls'), _bhDauCot([['Phiên', 'stt', 'giua'], ['Cửa hàng', 'ch'], ['Nhân viên', 'nv'], ['Thời gian', 'time', 'giua'], ['Số phút', 'dur', 'giua'], ['Sản phẩm mua / Lý do chưa mua', ''], ['Kết quả', 'kq', 'giua'], ['', '']], sb, 'bhQlSapLs'));
+  // Nhóm theo ngày khi xếp theo thời gian / số phiên
+  const nhieuNgay = ds.some(p => p.ngay !== ds[0].ngay), theoNgay = /^(time|stt)_/.test(sb) && nhieuNgay, tongNgay = {};
+  if (theoNgay) ds.forEach(p => { const t = tongNgay[p.ngay] = tongNgay[p.ngay] || { n: 0, mua: 0, chua: 0 }; t.n++; if (p.trangThai === 'Đã mua') t.mua++; else if (_BH_LS_CHUA[p.trangThai]) t.chua++; });
+  const hien = Math.min(BH.qlHien || BH_LS_MOI_LAN, ds.length), dong = [];
+  let ngayTruoc = null;
+  ds.slice(0, hien).forEach(p => {
+    if (theoNgay && p.ngay !== ngayTruoc) {
+      ngayTruoc = p.ngay;
+      const t = tongNgay[p.ngay], tl = _bhTyLe(t.mua, t.chua);
+      dong.push({ k: 'n' + p.ngay, cls: 'nsq-nhom', html: _bhThu(p.ngay) + ', ' + fmtNgay(p.ngay) + '<span>' + _bhSo(t.n) + ' phiên' + (tl == null ? '' : ' · mua ' + tl + '%') + '</span>' });
+    }
+    const mua = p.trangThai === 'Đã mua', dang = p.trangThai === 'Đang bán', id = bhEscHtml(p.idPhien);
+    const ngay = theoNgay || !nhieuNgay ? '' : _bhNgayGon(p.ngay);
+    const sp = mua ? p.spDaMua.map(_bhSpMua) : [];
+    const noiDung = mua ? _bhOSp(sp.map(s => s.ten + (s.sl > 1 ? ' × ' + s.sl : '')))
+      : dang ? _bhOSp(p.spQuanTam.map(bhTenSP))
+      : (p.lyDo ? '<span>' + bhEscHtml(p.lyDo) + '</span>' : '<span class="nsb-chua">Chưa ghi lý do</span>') + (p.spQuanTam.length ? '<span class="nsq-phu nsb-mt">Quan tâm: ' + bhEscHtml(bhTenSP(p.spQuanTam[0])) + (p.spQuanTam.length > 1 ? ' +' + (p.spQuanTam.length - 1) : '') + '</span>' : '');
+    dong.push({
+      k: p.idPhien, cls: 'nsq-dong nsb-d',
+      attr: `role="button" tabindex="0" onclick="bhQlOpenDetail('${id}')" onkeydown="if(event.key==='Enter')this.click()"`,
+      html: `<span class="giua nsb-c-so nsq-so">#${p.stt || '–'}</span>${_bhOCh(p, '#' + (p.stt || '–'))}${_bhONv(p)}
+        <span class="giua nsb-c-gio">${ngay ? ngay + ' · ' : ''}${p.gioBD} – ${p.gioKT || 'đang bán'}</span><span class="giua nsb-c-ph nsq-so">${p.phut ? nsGio(p.phut) : '–'}</span>
+        <div class="nsb-c-sp">${noiDung}</div><span class="giua nsb-c-tt">${_bhNhanKq(p)}</span><span class="nsb-c-mui">${nsIc('toi')}</span>`
+    });
+  });
+  _bhGhepDong(document.getElementById('bh-ql-ds-ls'), dong);
+  _bhDatHtml(document.getElementById('bh-ql-chan-ls'), '<span>Đang hiện ' + _bhSo(hien) + ' / ' + _bhSo(ds.length) + ' phiên</span>' + (hien < ds.length ? '<button type="button" class="nsq-nut" onclick="bhQlHienThem()">Xem thêm ' + Math.min(BH_LS_MOI_LAN, ds.length - hien) + ' phiên</button>' : ''));
+}
+function bhQlHienThem() { BH.qlHien = (BH.qlHien || BH_LS_MOI_LAN) + BH_LS_MOI_LAN; bhQlRenderHistory(); }
+
+// "5:30" → 5,5 phút
 function bhParseThoiLuong(s) {
   if (!s) return 0;
   const m = String(s).split(':').map(x => parseInt(x) || 0);
   return (m[0] || 0) + (m[1] || 0) / 60;
 }
 
-setInterval(() => {
-  if (currentPage !== 'banhang' || BH.qlTab !== 'live') return;
-  document.querySelectorAll('[data-qltimer]').forEach(el => {
-    const card = el.closest('.nsb-live-the');
-    if (!card) return;
-    const startMs = parseInt(card.dataset.start || '0');
-    if (!startMs) return;
-    const elapsed = Math.floor((Date.now() - startMs) / 1000);
-    el.textContent = bhFormatTimeShort(elapsed);
-  });
-}, 1000);
-
+// ─── CHI TIẾT PHIÊN (máy tính: ngăn bên phải · điện thoại: hộp từ dưới lên) ───
+function _bhQlTimPhien(id) { return (BH.qlLastLive || []).concat(BH.qlLastFinished || [], BH.qlFinNay || []).find(p => p.idPhien === id); }
+function _bhQlDanhDau(id) { document.querySelectorAll('#bh-view-qlbh .nsq-dong.on').forEach(e => e.classList.remove('on')); if (id) document.querySelectorAll('#bh-view-qlbh .nsq-dong[data-k="' + id + '"]').forEach(e => e.classList.add('on')); }
+function _bhQlVeChiTiet(p) {
+  const o = id => document.getElementById(id), dang = p.trangThai === 'Đang bán', ql = _bhQlLaQuanLy();
+  o('bh-md-detail-title').innerHTML = 'Phiên #' + (p.stt || '–') + ' ' + _bhNhanKq(p);
+  o('bh-md-detail-sub').textContent = p.tenCH + ' · ' + p.maCH;
+  o('bh-md-detail-delete').style.display = ql ? '' : 'none';
+  o('bh-md-detail-close').style.display = ql && dang ? '' : 'none';
+  const sp = (ten, ma, sl) => '<div class="nsb-ct-sp"><div class="nsq-ten"><b>' + bhEscHtml(ten) + '</b>' + (ma && ma !== ten ? '<span>' + bhEscHtml(ma) + '</span>' : '') + '</div>' + (sl ? '<b class="nsq-so">× ' + sl + '</b>' : '') + '</div>';
+  const quanTam = p.spQuanTam.map(m => { const s = (BH.spCache && BH.spCache[m]) || BH_SP_CACHE[m]; return sp(s ? s.ten : m, s ? (s.maThamChieu || s.maCu) : ''); }).join('');
+  const mua = p.spDaMua.map(_bhSpMua).map(s => sp(s.ten, s.ma, s.sl)).join('');
+  const yc = p.yeuCauXoa, lucYc = yc && yc.ts ? new Date(yc.ts) : null;
+  _bhDatHtml(o('bh-md-detail-body'), `
+    ${yc ? '<div class="nsh-bao loi nsb-ct-yc">' + nsIc('canh') + '<span><b>Cửa hàng yêu cầu xóa phiên này</b>' + (lucYc && !isNaN(lucYc) ? ' lúc ' + bhPad(lucYc.getHours()) + ':' + bhPad(lucYc.getMinutes()) : '') + (yc.lyDo ? '<br>Lý do: ' + bhEscHtml(yc.lyDo) : '') + '</span></div>' : ''}
+    <dl class="nsb-ct-luoi">
+      <div><dt>${dang ? 'Đã trôi qua' : 'Số phút'}</dt><dd class="lon">${dang ? '<b id="bh-ct-dongho" data-start="' + p.batDau + '"></b>' : '<b>' + (p.phut ? nsGio(p.phut) : '–') + '</b>'}</dd></div>
+      <div><dt>Thời gian</dt><dd>${p.gioBD} – ${p.gioKT || 'đang bán'}<br>${_bhThu(p.ngay)}, ${fmtNgay(p.ngay)}</dd></div>
+      <div><dt>Nhân viên tư vấn</dt><dd>${p.tenNV || p.maNV ? bhEscHtml(p.tenNV || '') + '<br><span class="nsq-phu">' + bhEscHtml(p.maNV || '') + '</span>' : '<span class="nsb-chua">Chưa chọn</span>'}</dd></div>
+      <div><dt>Khu vực</dt><dd>${bhEscHtml(_bhKv(p.khuVuc) || '–')}</dd></div>
+    </dl>
+    ${p.trangThai === 'Đã mua' ? '<section class="nsb-ct-muc"><h4>Sản phẩm đã mua</h4>' + (mua || '<div class="nsb-chua">Chưa ghi sản phẩm</div>') + '</section>' : ''}
+    ${p.lyDo || _BH_LS_CHUA[p.trangThai] ? '<section class="nsb-ct-muc"><h4>Lý do chưa mua</h4><p>' + (p.lyDo ? bhEscHtml(p.lyDo) : '<span class="nsb-chua">Chưa ghi lý do</span>') + '</p></section>' : ''}
+    <section class="nsb-ct-muc"><h4>Sản phẩm khách quan tâm</h4>${quanTam || '<div class="nsb-chua">Chưa ghi sản phẩm</div>'}</section>
+    ${p.ghiChu ? '<section class="nsb-ct-muc"><h4>Ghi chú</h4><p class="nsb-giudong">' + bhEscHtml(p.ghiChu) + '</p></section>' : ''}`);
+  bhQlTick();
+}
 function bhQlOpenDetail(idPhien) {
-  // [v11.7+ fix] Lưu idPhien hiện tại để dùng cho xóa
   BH.qlCurrentDetailId = idPhien;
-  document.getElementById('bh-md-detail-title').textContent = 'Chi tiết phiên';
-  document.getElementById('bh-md-detail-sub').textContent = String(idPhien).slice(0, 20);
-  document.getElementById('bh-md-detail-body').innerHTML = bhTrong('Đang tải...');
-  // [v11.7+ fix] Show nút xóa cho QLBH/ADMIN/QLBH theo KV
-  const delBtn = document.getElementById('bh-md-detail-delete');
-  const closeBtn = document.getElementById('bh-md-detail-close');
-  const isQLBH = SESSION && (SESSION.vaiTro === 'QLBH' || SESSION.vaiTro === 'ADMIN' || String(SESSION.vaiTro || '').startsWith('QLBH'));
-  if (delBtn) delBtn.style.display = isQLBH ? '' : 'none';
-  // [v12] Nút đóng phiên: ẩn ban đầu, chỉ show khi biết phiên DANG_MO
-  if (closeBtn) closeBtn.style.display = 'none';
+  const than = document.getElementById('bh-md-detail-body'), san = _bhQlTimPhien(idPhien);
+  than.scrollTop = 0;
+  if (san) _bhQlVeChiTiet(san);   // đã có trong danh sách → hiện ngay, máy chủ trả về thì cập nhật tại chỗ
+  else {
+    document.getElementById('bh-md-detail-title').textContent = 'Chi tiết phiên';
+    document.getElementById('bh-md-detail-sub').textContent = '';
+    _bhDatHtml(than, bhTrong('Đang tải...'));
+    ['delete', 'close'].forEach(n => { document.getElementById('bh-md-detail-' + n).style.display = 'none'; });
+  }
+  _bhQlDanhDau(idPhien);
   bhOpenModal('detail');
-
-  // [v12-P1] Query trực tiếp 1 phiên theo id từ Supabase
   supa.from('phien_ban_hang')
-    .select('id, ma_ch, ten_ch_snapshot, khu_vuc, ma_nv, ten_nv_snapshot, gio_mo, gio_dong, ngay, stt_trong_ngay, trang_thai, ket_qua, ly_do_khong_mua, tong_gia_tri, thoi_luong_phut, sp_quan_tam_text, sp_da_mua_text, ghi_chu')
+    .select('id, ma_ch, ten_ch_snapshot, khu_vuc, ma_nv, ten_nv_snapshot, gio_mo, gio_dong, ngay, stt_trong_ngay, trang_thai, ket_qua, ly_do_khong_mua, tong_gia_tri, thoi_luong_phut, sp_quan_tam_text, sp_da_mua_text, ghi_chu, yeu_cau_xoa, ly_do_xoa, nguoi_yeu_cau_xoa, thoi_gian_yeu_cau_xoa')
     .eq('id', idPhien)
     .maybeSingle()
     .then(({ data: r, error }) => {
+      if (BH.qlCurrentDetailId !== idPhien) return;
+      if (error && san) return;
       if (error || !r) {
-        document.getElementById('bh-md-detail-body').innerHTML = bhTrong('Không tìm thấy phiên');
+        _bhDatHtml(than, bhTrong(error ? 'Chưa tải được phiên này' : 'Phiên này không còn trong hệ thống'));
+        ['delete', 'close'].forEach(n => { document.getElementById('bh-md-detail-' + n).style.display = 'none'; });
         return;
       }
-      // Format
-      const fmtTime = ts => { if(!ts)return ''; try{const d=new Date(ts);return bhPad(d.getHours())+':'+bhPad(d.getMinutes());}catch(e){return '';} };
-      const fmtThoiLuong = m => { if(!m)return ''; const s=Math.round(m*60); return bhPad(Math.floor(s/60))+':'+bhPad(s%60); };
-      let trangThai = 'Đã mua';
-      if (r.trang_thai === 'DANG_MO')        trangThai = 'Đang bán';
-      else if (r.ket_qua === 'CHUA_MUA')     trangThai = 'Chưa mua';
-      else if (r.ket_qua === 'TU_DONG')      trangThai = 'Tự đóng';
-      else if (r.ket_qua === 'ADMIN_DONG')   trangThai = 'Admin đã đóng';
-      const p = {
-        idPhien: r.id, maCH: r.ma_ch, tenCH: r.ten_ch_snapshot || r.ma_ch, khuVuc: r.khu_vuc || '',
-        maNV: r.ma_nv, tenNV: r.ten_nv_snapshot,
-        gioBD: fmtTime(r.gio_mo), gioKT: fmtTime(r.gio_dong),
-        ngay: r.ngay, stt: r.stt_trong_ngay,
-        thoiLuong: fmtThoiLuong(r.thoi_luong_phut), trangThai,
-        lyDo: r.ly_do_khong_mua, tongGiaTri: r.tong_gia_tri,
-        spQuanTam: r.sp_quan_tam_text ? r.sp_quan_tam_text.split('\n').filter(Boolean) : [],
-        spDaMua:   r.sp_da_mua_text   ? r.sp_da_mua_text.split('\n').filter(Boolean)   : [],
-        ghiChu: r.ghi_chu,
-      };
-      document.getElementById('bh-md-detail-title').textContent = 'Phiên #' + p.stt + ' · ' + p.trangThai;
-      document.getElementById('bh-md-detail-sub').textContent = p.tenCH + ' (' + p.maCH + ')';
-      // [v12] Show nút "Đóng phiên" nếu phiên đang mở + user là QLBH/ADMIN
-      if (closeBtn && isQLBH && r.trang_thai === 'DANG_MO') closeBtn.style.display = '';
-      const spQTHtml = (p.spQuanTam && p.spQuanTam.length)
-        ? '<div class="nsb-the-sp">' + p.spQuanTam.map(s => '<span>' + bhEscHtml(bhTenSP(s)) + '</span>').join('') + '</div>'
-        : 'Không có';
-      const spMuaHtml = (p.spDaMua && p.spDaMua.length)
-        ? '<div class="nsb-the-sp">' + p.spDaMua.map(s => '<span>' + bhEscHtml(s) + '</span>').join('') + '</div>'
-        : '—';
-
-      document.getElementById('bh-md-detail-body').innerHTML = `
-        <dl class="nsb-ct-phien">
-          <div><dt>Thời gian</dt><dd>${fmtNgay(p.ngay)} · ${p.gioBD} → ${p.gioKT || 'đang bán'} · ${p.thoiLuong || '--'}</dd></div>
-          <div><dt>Khu vực</dt><dd>${bhEscHtml(p.khuVuc || '—')}</dd></div>
-          ${(p.maNV || p.tenNV) ? '<div><dt>Nhân viên trực phiên</dt><dd><b>' + bhEscHtml(p.maNV || '') + '</b> · ' + bhEscHtml(p.tenNV || '') + '</dd></div>' : ''}
-          <div><dt>Sản phẩm quan tâm</dt><dd>${spQTHtml}</dd></div>
-          <div><dt>Sản phẩm đã mua</dt><dd>${spMuaHtml}</dd></div>
-          ${p.lyDo ? '<div><dt>Lý do không mua</dt><dd>' + bhEscHtml(p.lyDo) + '</dd></div>' : ''}
-          ${p.ghiChu ? '<div><dt>Ghi chú</dt><dd class="nsb-giudong">' + bhEscHtml(p.ghiChu) + '</dd></div>' : ''}
-        </dl>
-      `;
-    })
-    .catch((e) => {
+      _bhQlVeChiTiet(_bhChuanPhien(r, r.trang_thai === 'DANG_MO'));
+    }, e => {
       console.error('[BH detail]', e);
-      document.getElementById('bh-md-detail-body').innerHTML = nsLoiHtml('Lỗi mạng');
+      if (!san && BH.qlCurrentDetailId === idPhien) { than.innerHTML = nsLoiHtml('Lỗi mạng', "bhQlOpenDetail('" + idPhien + "')"); than._ky = null; }
     });
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && BH.currentModal === 'detail' && !Array.from(document.querySelectorAll('#app-confirm.show,.nsh-nen')).some(x => x.getClientRects().length)) bhCloseModal('detail'); });
 
-// [v12] QLBH/ADMIN đóng phiên đang mở → KHONG_MUA
+// Nút ngay trên dòng của bảng LIVE
+function bhQlViec(ev, idPhien, viec) {
+  if (ev) ev.stopPropagation();
+  BH.qlCurrentDetailId = idPhien;
+  return viec === 'xoa' ? bhQlXoaPhien() : bhQlDongPhien();
+}
+function _bhQlTenPhien(id) { const p = _bhQlTimPhien(id); return p ? 'phiên #' + (p.stt || '–') + ' của ' + p.tenCH : 'phiên này'; }
+
+// [v12] QLBH/ADMIN đóng phiên đang mở → chưa mua
 async function bhQlDongPhien() {
   const idPhien = BH.qlCurrentDetailId;
   if (!idPhien) return;
-  const ok = await appConfirm('Phiên sẽ bị đóng ngay và tính là "Không mua". Nhân viên cửa hàng sẽ không thể thao tác tiếp trên phiên này.', {
-    title: 'Đóng phiên này?',
-    okLabel: 'Đóng phiên',
-    danger: true
-  });
+  const ok = await appConfirm('Phiên bị đóng ngay và tính là khách chưa mua. Nhân viên cửa hàng không thao tác tiếp được trên phiên này.', { title: 'Đóng ' + _bhQlTenPhien(idPhien) + '?', okLabel: 'Đóng phiên', danger: true });
   if (!ok) return;
-
   bhCloseModal('detail');
-  bhShowToast('✓ Đang đóng phiên...', 'success');
-
-  // Gỡ khỏi state local ngay
-  const idx = BH.sessions.findIndex(s => s.idPhien === idPhien);
-  if (idx >= 0) BH.sessions.splice(idx, 1);
-  if (BH.qlLastLive) BH.qlLastLive = BH.qlLastLive.filter(p => p.idPhien !== idPhien);
-
-  supa.rpc('fn_bh_dong_phien', {
-    p_phien_id: idPhien,
-    p_ma_nguoi_dong: SESSION.ma,
-  }).then(({ data: d, error }) => {
-    if (!error && d && d.success) {
-      bhShowToast('✓ ' + (d.message || 'Đã đóng phiên'), 'success');
-    } else {
-      bhShowToast('Server: ' + ((d && d.error) || (error && error.message) || 'Lỗi đóng phiên'), null);
-      console.error('[BH Đóng phiên] Server lỗi:', d || error);
-    }
-    // Reload lại danh sách
-    try { if (typeof bhQlLoadPhien === 'function' && BH.qlTab) bhQlLoadPhien(); } catch(e){}
-  }).catch(e => {
-    bhShowToast('Mất kết nối', null);
-    console.error('[BH Đóng phiên] Network error:', e);
-  });
+  bhShowToast('Đang đóng phiên...', 'success');
+  _bhQlGoPhien([idPhien]);
+  await _bhQlGui('fn_bh_dong_phien', { p_phien_id: idPhien, p_ma_nguoi_dong: SESSION.ma }, 'Đã đóng phiên', 'Lỗi đóng phiên');
 }
-
-// [v11.7+ fix] QLBH/ADMIN xóa phiên - confirm 2 lớp
-// [v11.7+ fix] QLBH/ADMIN xóa phiên - dùng appConfirm đẹp + fire-and-forget
+// [v11.7+] QLBH/ADMIN xóa phiên — hỏi 2 lớp, gỡ khỏi màn ngay, máy chủ báo lỗi thì lấy lại danh sách
 async function bhQlXoaPhien() {
   const idPhien = BH.qlCurrentDetailId;
   if (!idPhien) return;
-  // [v11.7+ fix] Dùng appConfirm thay native confirm để UI đồng nhất
-  const ok1 = await appConfirm('Hành động này KHÔNG thể hoàn tác. Phiên sẽ bị xóa hẳn khỏi hệ thống.', {
-    title: 'Xóa phiên này?',
-    okLabel: 'Xóa',
-    danger: true
-  });
-  if (!ok1) return;
-  const ok2 = await appConfirm('Bạn chắc chắn 100% muốn xóa phiên này?', {
-    title: 'Xác nhận lần cuối',
-    okLabel: 'Tôi đồng ý xóa',
-    danger: true
-  });
-  if (!ok2) return;
-
-  // ─── BƯỚC 1: DỪNG TIMER NGAY (xóa khỏi BH.sessions để bhTickTimers bỏ qua) ───
-  const idx = BH.sessions.findIndex(s => s.idPhien === idPhien);
-  if (idx >= 0) {
-    BH.sessions.splice(idx, 1);
-  }
-  // Cũng xóa khỏi qlLastLive/qlLastFinished nếu đang ở view QLBH
-  if (BH.qlLastLive) BH.qlLastLive = BH.qlLastLive.filter(p => p.idPhien !== idPhien);
-  if (BH.qlLastFinished) BH.qlLastFinished = BH.qlLastFinished.filter(p => p.idPhien !== idPhien);
-
-  // ─── BƯỚC 2: XÓA CARD KHỎI UI NGAY (fade out 250ms) ───
-  // Tìm card trong cả 2 view (CH có data-sid, QLBH có cards trong list)
-  const cardCH = document.querySelector('[data-sid="' + idPhien + '"]');
-  if (cardCH) {
-    cardCH.style.transition = 'opacity .25s, transform .25s, max-height .25s';
-    cardCH.style.opacity = '0';
-    cardCH.style.transform = 'scale(0.95)';
-    setTimeout(() => { try { cardCH.remove(); } catch(e){} }, 260);
-  }
-  // QLBH view - tìm trong live + history
-  const qlCards = document.querySelectorAll('[onclick*="' + idPhien + '"]');
-  qlCards.forEach(c => {
-    c.style.transition = 'opacity .25s, transform .25s';
-    c.style.opacity = '0';
-    c.style.transform = 'scale(0.95)';
-    setTimeout(() => { try { c.remove(); } catch(e){} }, 260);
-  });
-
-  // ─── BƯỚC 3: ĐÓNG MODAL NGAY ───
+  if (!await appConfirm('Hành động này KHÔNG thể hoàn tác. Phiên sẽ bị xóa hẳn khỏi hệ thống.', { title: 'Xóa ' + _bhQlTenPhien(idPhien) + '?', okLabel: 'Xóa', danger: true })) return;
+  if (!await appConfirm('Bạn chắc chắn 100% muốn xóa phiên này?', { title: 'Xác nhận lần cuối', okLabel: 'Tôi đồng ý xóa', danger: true })) return;
   bhCloseModal('detail');
-  bhShowToast('✓ Đang xóa phiên...', 'success');
-
-  // ─── BƯỚC 4: GỬI SERVER NGẦM (fire-and-forget) — Supabase RPC ───
-  supa.rpc('fn_bh_xoa_phien', {
-    p_phien_id: idPhien,
-    p_ma_nguoi_xoa: SESSION.ma,
-  }).then(({ data: d, error }) => {
-    if (!error && d && d.success) {
-      bhShowToast('✓ ' + (d.message || 'Đã xóa phiên'), 'success');
-    } else {
-      bhShowToast('Server: ' + ((d && d.error) || (error && error.message) || 'Lỗi xóa'), null);
-      console.error('[BH Xóa phiên] Server lỗi:', d || error);
-    }
-  }).catch(e => {
-    bhShowToast('Mất kết nối - đang đồng bộ', null);
-    console.error('[BH Xóa phiên] Network error:', e);
-  });
+  bhShowToast('Đang xóa phiên...', 'success');
+  _bhQlGoPhien([idPhien]);
+  await _bhQlGui('fn_bh_xoa_phien', { p_phien_id: idPhien, p_ma_nguoi_xoa: SESSION.ma }, 'Đã xóa phiên', 'Lỗi xóa');
+}
+async function _bhQlGui(ham, thamSo, xong, loi) {
+  try {
+    const { data: d, error } = await supa.rpc(ham, thamSo);
+    if (!error && d && d.success) bhShowToast(d.message || xong, 'success');
+    else { bhShowToast('Máy chủ: ' + ((d && d.error) || (error && error.message) || loi), null); console.error('[BH]', ham, d || error); }
+  } catch (e) { bhShowToast('Mất kết nối', null); console.error('[BH]', ham, e); }
+  if (BH.qlTab === 'live' || BH.qlTab === 'history') bhQlLoadPhien();
 }
 
+// ─── DASHBOARD ───
 const _BH_CHUA_MUA = { CHUA_MUA: 1, TU_DONG: 1, ADMIN_DONG: 1 };   // kết quả phiên tính là CHƯA MUA (một nguồn cho Dashboard)
-// [v19] TB/ngày dưới thẻ Đã mua / Chưa mua / Tất cả khi kỳ > 1 ngày (kỳ 1 ngày thì bỏ dòng này)
-function _bhQlTbNgay(soNgay, so) {
-  const nhieu = soNgay > 1;
-  Object.keys(so).forEach(k => nsDatTb(document.getElementById('bh-ql-stat-' + k), nhieu ? so[k] : null, soNgay));
-}
 // Số ngày của kỳ đang lọc; bỏ trống 'từ ngày' → tính từ phiên cũ nhất đã tải
 function _bhQlSoNgay(ds) {
   const tu = BH.qlFilterTuNgay || (ds || []).reduce((m, r) => (r.ngay && (!m || r.ngay < m)) ? r.ngay : m, '');
   return nsSoNgayKy(tu, BH.qlFilterDenNgay);
 }
+// Cộng dồn một lượt: tổng, khu vực, cửa hàng, lý do, sản phẩm, diễn biến
+function _bhTongHop(ds) {
+  const t = { tong: ds.length, dangBan: 0, ycXoa: 0, mua: 0, chua: 0, phut: 0, soPhut: 0 }, kv = {}, ch = {}, lyDo = {}, qt = {}, ban = {}, ngay = {}, gio = {};
+  const o = (kho, k, ten, them) => kho[k] = kho[k] || Object.assign({ k, ten, tong: 0, mua: 0, chua: 0, phut: 0, soPhut: 0 }, them);
+  ds.forEach(r => {
+    const kvTen = _bhKv(r.khu_vuc) || 'Chưa gắn khu vực', d = new Date(r.gio_mo), g = isNaN(d) ? 0 : d.getHours();
+    const nhom = [t, o(kv, kvTen, kvTen), o(ch, r.ma_ch, r.ten_ch_snapshot || r.ma_ch, { kv: kvTen }), o(ngay, r.ngay, r.ngay), o(gio, g, g)];
+    nhom.slice(1).forEach(x => x.tong++);
+    if (r.trang_thai === 'DANG_MO') { if (r.yeu_cau_xoa) t.ycXoa++; else t.dangBan++; }   // [v19] 'Đang bán' không gồm phiên đang yêu cầu xóa
+    else if (r.trang_thai === 'DA_DONG') {
+      const chua = _BH_CHUA_MUA[r.ket_qua], p = parseFloat(r.thoi_luong_phut) || 0;
+      nhom.forEach(x => { if (chua) x.chua++; else x.mua++; if (p) { x.phut += p; x.soPhut++; } });
+      if (chua) {
+        const l = r.ket_qua === 'ADMIN_DONG' ? 'Quản lý đóng phiên' : r.ly_do_khong_mua || (r.ket_qua === 'TU_DONG' ? 'Tự đóng, chưa điền kết quả' : 'Chưa ghi lý do');
+        lyDo[l] = (lyDo[l] || 0) + 1;
+      }
+    }
+    String(r.sp_quan_tam_text || '').split('\n').filter(Boolean).forEach(m => { qt[m] = (qt[m] || 0) + 1; });
+    String(r.sp_da_mua_text || '').split('\n').filter(Boolean).forEach(l => { const s = _bhSpMua(l); ban[s.ma] = (ban[s.ma] || 0) + s.sl; });
+  });
+  const xep = kho => Object.entries(kho).map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n);
+  return { t, kv: Object.values(kv).sort((a, b) => b.tong - a.tong), ch: Object.values(ch), lyDo: xep(lyDo), qt: xep(qt), ban: xep(ban), ngay, gio };
+}
 
 async function bhQlLoadDashboard() {
-  const el = document.getElementById('bh-ql-content-dashboard');
-  if (!el.querySelector('.nsb-db')) el.innerHTML = bhTrong('Đang tải dashboard...');   // [v19] tải lại: giữ nội dung cũ tới khi có mới
+  const el = document.getElementById('bh-ql-content-dashboard'), lan = BH.dbLan = (BH.dbLan || 0) + 1;
+  if (!el.querySelector('.nsb-db')) _bhDatHtml(el, bhTrong('Đang tải số liệu...'));   // tải lại: giữ nội dung cũ tới khi có mới
+  el.classList.add('dang-tai');
+  bxhLoad();
   try {
-    // [v12-P1] Query phiên trong khoảng → aggregate client-side
-    const kvFilter = BH.qlFilterKV || '';
-    // [v12-fix] ADMIN: xem toàn HT, bỏ qua bhKVList
-    const isAdminScope = SESSION && (SESSION.vaiTro === 'ADMIN');
-    let kvAllowed = null;
-    try {
-      if (!isAdminScope && SESSION && SESSION.bhKVList && SESSION.bhKVList.length) kvAllowed = SESSION.bhKVList;
-    } catch(e){}
-
-    // Pagination để lấy hết phiên trong khoảng (có thể nhiều)
-    const allPhien = [];
-    let offset = 0;
-    const PAGE = 1000;
-    while (true) {
-      let q = supa.from('phien_ban_hang')
-        .select('id, ma_ch, ten_ch_snapshot, khu_vuc, gio_mo, gio_dong, ngay, trang_thai, ket_qua, ly_do_khong_mua, tong_gia_tri, thoi_luong_phut, sp_quan_tam_text, sp_da_mua_text, yeu_cau_xoa')
-        .order('gio_mo', { ascending: false })
-        .range(offset, offset + PAGE - 1);
-      if (BH.qlFilterTuNgay) q = q.gte('ngay', BH.qlFilterTuNgay);
-      if (BH.qlFilterDenNgay) q = q.lte('ngay', BH.qlFilterDenNgay);
-      if (kvFilter) q = q.eq('khu_vuc', kvFilter);
-      else if (kvAllowed) q = q.in('khu_vuc', kvAllowed);
-      const { data: rows, error } = await q;
-      if (error) throw error;
-      if (!rows || !rows.length) break;
-      allPhien.push(...rows);
-      if (rows.length < PAGE) break;
-      offset += PAGE;
-      if (offset > 20000) break; // safety
-    }
-
-    // Aggregate
-    let dangBan = 0, ycXoa = 0, daMua = 0, chuaMua = 0, tongGiaTri = 0;
-    let totalThoiLuong = 0, soPhienCoThoiLuong = 0;
-    const sttSPQT = {};        // {maSP: count}
-    const sttSPDaMua = {};     // {tenSP_or_maSP: count}
-    const sttLyDo = {};        // {lyDo: count}
-    const sttCH = {};          // {maCH: {tenCH, tong, daMua}}
-
-    for (const r of allPhien) {
-      if (r.trang_thai === 'DANG_MO') {
-        if (r.yeu_cau_xoa) ycXoa++; else dangBan++;   // [v19] 'Đang bán' không gồm phiên đang YC xóa (như LIVE/Lịch sử)
-      } else if (r.trang_thai === 'DA_DONG') {
-        if (_BH_CHUA_MUA[r.ket_qua]) {                // [v19] 'Admin đã đóng' = chưa mua, như tab Lịch sử
-          chuaMua++;
-          if (r.ly_do_khong_mua && r.ket_qua !== 'ADMIN_DONG') {
-            sttLyDo[r.ly_do_khong_mua] = (sttLyDo[r.ly_do_khong_mua] || 0) + 1;
-          }
-        } else {
-          daMua++;
-          tongGiaTri += parseFloat(r.tong_gia_tri || 0);
-        }
-        if (r.thoi_luong_phut) {
-          totalThoiLuong += parseFloat(r.thoi_luong_phut);
-          soPhienCoThoiLuong++;
-        }
-      }
-      // Top SP quan tâm (split text)
-      if (r.sp_quan_tam_text) {
-        r.sp_quan_tam_text.split('\n').filter(Boolean).forEach(ma => {
-          sttSPQT[ma] = (sttSPQT[ma] || 0) + 1;
-        });
-      }
-      // Top SP đã mua (format: "MÃ_TC (xN)" — gom theo mã, cộng số lượng)
-      if (r.sp_da_mua_text) {
-        r.sp_da_mua_text.split('\n').filter(Boolean).forEach(line => {
-          const m = String(line).match(/\(x\s*(\d+)\)\s*$/i);
-          const qty = m ? parseInt(m[1], 10) : 1;
-          const key = String(line).replace(/\s*\(x\s*\d+\)\s*$/i, '').trim();
-          sttSPDaMua[key] = (sttSPDaMua[key] || 0) + qty;
-        });
-      }
-      // Top CH
-      const maCH = r.ma_ch;
-      if (!sttCH[maCH]) sttCH[maCH] = { maCH, tenCH: r.ten_ch_snapshot || maCH, tong: 0, daMua: 0 };
-      sttCH[maCH].tong++;
-      if (r.ket_qua && !_BH_CHUA_MUA[r.ket_qua] && r.trang_thai === 'DA_DONG') {
-        sttCH[maCH].daMua++;
-      }
-    }
-
-    const tongPhien = allPhien.length;
-    const tyLeChuyenDoi = (daMua + chuaMua) > 0 ? Math.round(daMua / (daMua + chuaMua) * 100) : 0;
-    const thoiLuongTB = soPhienCoThoiLuong > 0 ? Math.round(totalThoiLuong / soPhienCoThoiLuong) : 0;
-
-    const t = { tongPhien, dangBan, daMua, chuaMua, tongGiaTri, tyLeChuyenDoi, thoiLuongTB };
-
-    // Convert object → sorted array
-    const toSorted = (obj) => Object.entries(obj)
-      .map(([key, count]) => ({ key, count }))
-      .sort((a, b) => b.count - a.count);
-
-    const topSPQuanTam = toSorted(sttSPQT);
-    const topSPDaMua = toSorted(sttSPDaMua);
-    const topLyDo = toSorted(sttLyDo);
-    const theoCuaHang = Object.values(sttCH)
-      .map(c => ({ ...c, tyLe: c.tong > 0 ? Math.round(c.daMua / c.tong * 100) : 0 }))
-      .sort((a, b) => b.tong - a.tong);
-
-    const db = { tongHop: t, topSPQuanTam, topSPDaMua, topLyDo, theoCuaHang };
-
-    document.getElementById('bh-ql-stat-live').textContent = t.dangBan || 0;
-    document.getElementById('bh-ql-stat-bought').textContent = t.daMua || 0;
-    document.getElementById('bh-ql-stat-notbought').textContent = t.chuaMua || 0;
-    document.getElementById('bh-ql-stat-rate').textContent = (t.tyLeChuyenDoi || 0) + '%';
-    document.getElementById('bh-ql-stat-all').textContent = tongPhien;
-    document.getElementById('bh-ql-stat-yc').textContent = ycXoa;
-    document.getElementById('bh-ql-stat-card-yc').classList.toggle('has-yc', ycXoa > 0);
-    const soNgay = _bhQlSoNgay(allPhien), coTb = soNgay > 1;
-    _bhQlTbNgay(soNgay, { bought: daMua, notbought: chuaMua, all: tongPhien });
-
-    const renderBar = (items, title) => {
-      if (!items || !items.length) return '<section class="nsh-the"><div class="nsh-muc-ten">' + title + '</div><div class="nsb-chua">Chưa có dữ liệu</div></section>';
-      const max = Math.max(...items.map(i => i.count));
-      return '<section class="nsh-the"><div class="nsh-muc-ten">' + title + '</div>' +
-        items.slice(0, 10).map(i => {
-          const pct = Math.round(i.count / max * 100);
-          const label = bhTenSP(i.key) || i.key;
-          return `<div class="nsb-cot"><span>${bhEscHtml(label)}</span><b>${i.count}${coTb ? ` <small>· ${nsTbNgay(i.count, soNgay)}/ngày</small>` : ''}</b><i><u style="width:${pct}%"></u></i></div>`;
-        }).join('') + '</section>';
-    };
-
-    const renderCH = (dsCH) => {
-      if (!dsCH || !dsCH.length) return '';
-      return '<section class="nsh-the"><div class="nsh-muc-ten">Top cửa hàng theo số phiên</div><table class="nsh-bang"><thead><tr><th class="trai">Cửa hàng</th><th>Phiên</th>' + (coTb ? '<th>TB/ngày</th>' : '') + '<th>Tỷ lệ</th></tr></thead><tbody>' +
-        dsCH.slice(0, 15).map(c => `<tr><td class="trai">${bhEscHtml(c.tenCH)}</td><td>${c.tong}</td>${coTb ? `<td>${nsTbNgay(c.tong, soNgay)}</td>` : ''}<td><b>${c.tyLe}%</b></td></tr>`).join('') + '</tbody></table></section>';
-    };
-
-    el.innerHTML = `
-      <div class="nsb-db">
-        <div class="nsb-db-tong">
-          <div class="nsh-so"><span>Tổng phiên</span><b>${t.tongPhien || 0}</b>${coTb ? `<div class="ns-tb" title="Chia cho ${soNgay} ngày">TB/ngày <b>${nsTbNgay(t.tongPhien, soNgay)}</b></div>` : ''}</div>
-          <div class="nsh-so"><span>Tỷ lệ chuyển đổi</span><b>${t.tyLeChuyenDoi || 0}%</b></div>
-          <div class="nsh-so"><span>Thời lượng TB</span><b>${t.thoiLuongTB || '0'} <small>phút</small></b></div>
-        </div>
-        ${renderBar(db.topSPQuanTam, 'Top sản phẩm quan tâm')}
-        ${renderBar(db.topSPDaMua, 'Top sản phẩm đã bán')}
-        ${renderBar(db.topLyDo, 'Top lý do khách không mua')}
-        ${renderCH(db.theoCuaHang)}
-      </div>
-    `;
-  } catch(e) {
+    const ds = await _bhLayPhien('id, ma_ch, ten_ch_snapshot, khu_vuc, gio_mo, ngay, trang_thai, ket_qua, ly_do_khong_mua, thoi_luong_phut, sp_quan_tam_text, sp_da_mua_text, yeu_cau_xoa', { tu: BH.qlFilterTuNgay, den: BH.qlFilterDenNgay });
+    if (lan !== BH.dbLan) return;
+    BH.db = Object.assign(_bhTongHop(ds), { soNgay: _bhQlSoNgay(ds), tu: BH.qlFilterTuNgay || (ds.length ? ds[ds.length - 1].ngay : ''), den: BH.qlFilterDenNgay });
+    bhDbVe();
+  } catch (e) {
     console.error('[BH dashboard]', e);
-    el.innerHTML = nsLoiHtml('Lỗi tải dashboard: ' + ((e.message || 'unknown')));
+    el.classList.remove('dang-tai');
+    if (lan === BH.dbLan) { if (BH.db) bhShowToast('Chưa cập nhật được, đang giữ số liệu cũ', null); else { el.innerHTML = nsLoiHtml('Lỗi tải dashboard: ' + (e.message || ''), 'bhQlReload()'); el._ky = null; } }
+    return false;
   }
+  if (lan === BH.dbLan) el.classList.remove('dang-tai');
+}
+function bhDbMo(muc) { BH.dbMo = BH.dbMo || {}; BH.dbMo[muc] = !BH.dbMo[muc]; bhDbVe(); }
+function bhDbSapCh(k) { const d = BH.dbSap || 'tong_desc'; BH.dbSap = d.startsWith(k + '_') ? k + (d.endsWith('_desc') ? '_asc' : '_desc') : k + (k === 'ten' ? '_asc' : '_desc'); bhDbVe(); }
+// Bấm một cửa hàng → Lịch sử của đúng cửa hàng đó, giữ nguyên kỳ
+function bhDbXemCh(ma) { document.getElementById('bh-ql-q').value = ma; BH.qlStatusFilter = 'all'; BH.qlHien = BH_LS_MOI_LAN; bhQlSwitchTab('history'); window.scrollTo({ top: 0 }); }
+
+function bhDbVe() {
+  const el = document.getElementById('bh-ql-content-dashboard'), D = BH.db;
+  if (!el || !D) return;
+  const { t, soNgay } = D, coTb = soNgay > 1, mo = BH.dbMo || {}, tl = _bhTyLe(t.mua, t.chua), tb = n => nsTbNgay(n, soNgay);
+  const oSo = (nhan, so, phu) => '<div><span>' + nhan + '</span><b>' + so + '</b>' + (phu ? '<small>' + phu + '</small>' : '') + '</div>';
+  const tbPhu = n => coTb ? 'TB/ngày ' + tb(n) : '';
+  const phutTb = x => x.soPhut ? nsGio(x.phut / x.soPhut) : '–';
+  const thanhTl = x => { const p = _bhTyLe(x.mua, x.chua); return '<div class="nsb-tl"><i><u style="width:' + (p || 0) + '%"></u></i><b>' + (p == null ? '–' : p + '%') + '</b></div>'; };
+  const nutMo = (muc, tong, dau, ten) => tong > dau ? '<button type="button" class="nsq-nut nsb-db-mo" onclick="bhDbMo(\'' + muc + '\')">' + (mo[muc] ? 'Thu gọn' : 'Xem đủ ' + _bhSo(tong) + ' ' + ten) + '</button>' : '';
+
+  // Thanh ngang: lý do, sản phẩm. Dòng cuối gộp phần chưa hiện để cộng khớp tổng.
+  const thanh = (muc, ten, moTa, ds, tenMuc, nhan, cachTinh) => {
+    const tong = ds.reduce((s, x) => s + x.n, 0), dai = ds.length ? ds[0].n : 1, hien = mo[muc] || ds.length <= BH_DB_THANH + 1 ? ds : ds.slice(0, BH_DB_THANH), con = ds.slice(hien.length);
+    const mot = (chu, n, phu) => '<div class="nsb-cot' + (phu ? ' phu' : '') + '"><span>' + chu + '</span><b>' + _bhSo(n) + '<small>' + (n / tong < .005 ? '<1' : Math.round(n / tong * 100)) + '%' + (coTb ? ' · ' + tb(n) + '/ngày' : '') + '</small></b>' + (phu ? '' : '<i><u style="width:' + Math.max(1, Math.round(n / dai * 100)) + '%"></u></i>') + '</div>';
+    return '<section class="nsh-the nsb-db-the ' + muc + '"><header><h3>' + ten + '</h3><span>' + (ds.length ? _bhSo(tong) + ' ' + cachTinh : moTa) + '</span></header>' +
+      (ds.length ? hien.map(x => mot(bhEscHtml(nhan(x.k)), x.n)).join('') + (con.length ? mot(con.length + ' ' + tenMuc + ' còn lại', con.reduce((s, x) => s + x.n, 0), 1) : '') + nutMo(muc, ds.length, BH_DB_THANH + 1, tenMuc) : '<div class="nsb-chua">Chưa có dữ liệu trong kỳ này</div>') + '</section>';
+  };
+
+  const bangKv = '<section class="nsh-the nsb-db-the kv"><header><h3>Tỷ lệ mua theo khu vực</h3></header><div class="nsb-bang-cuon"><table class="nsh-bang"><thead><tr><th class="trai">Khu vực</th><th>Phiên</th>' + (coTb ? '<th>TB/ngày</th>' : '') + '<th class="nsb-mt nsb-rong">Đã mua</th><th>Tỷ lệ mua</th></tr></thead><tbody>' +
+    D.kv.map(x => '<tr><td class="trai">' + bhEscHtml(x.ten) + '</td><td>' + _bhSo(x.tong) + '</td>' + (coTb ? '<td>' + tb(x.tong) + '</td>' : '') + '<td class="nsb-mt nsb-rong">' + _bhSo(x.mua) + '</td><td>' + thanhTl(x) + '</td></tr>').join('') +
+    '<tr class="tong"><td class="trai">Tổng</td><td>' + _bhSo(t.tong) + '</td>' + (coTb ? '<td>' + tb(t.tong) + '</td>' : '') + '<td class="nsb-mt nsb-rong">' + _bhSo(t.mua) + '</td><td>' + thanhTl(t) + '</td></tr></tbody></table></div></section>';
+
+  const [sk, sh] = (BH.dbSap || 'tong_desc').split('_'), chieu = sh === 'asc' ? 1 : -1;
+  const giaTri = { tong: x => x.tong, mua: x => x.mua, chua: x => x.chua, tl: x => { const p = _bhTyLe(x.mua, x.chua); return p == null ? -1 : p; }, phut: x => x.soPhut ? x.phut / x.soPhut : 0 }[sk];
+  const ch = D.ch.slice().sort((a, b) => (sk === 'ten' ? chieu * a.ten.localeCompare(b.ten, 'vi') : chieu * (giaTri(a) - giaTri(b))) || b.tong - a.tong);
+  const th = (nhan, k, lop) => '<th class="' + (lop || '') + '"><button type="button" class="nsb-sap' + (k === sk ? ' on' : '') + '" onclick="bhDbSapCh(\'' + k + '\')"><span>' + nhan + '</span>' + nsIc(k === sk ? (sh === 'asc' ? 'len' : 'xuong') : 'sapXep') + '</button></th>';
+  const hienCh = mo.ch ? ch : ch.slice(0, BH_DB_DONG);
+  const bangCh = '<section class="nsh-the nsb-db-the ch"><header><h3>Tỷ lệ mua theo cửa hàng</h3><span>' + _bhSo(ch.length) + ' cửa hàng có phiên</span></header><div class="nsb-bang-cuon"><table class="nsh-bang"><thead><tr>' + th('Cửa hàng', 'ten', 'trai') + th('Phiên', 'tong') + (coTb ? '<th class="nsb-mt">TB/ngày</th>' : '') + th('Đã mua', 'mua', 'nsb-mt') + th('Chưa mua', 'chua', 'nsb-mt') + th('Tỷ lệ mua', 'tl') + th('Phút TB', 'phut', 'nsb-mt nsb-rong') + '</tr></thead><tbody>' +
+    hienCh.map(x => '<tr class="bam" onclick="bhDbXemCh(\'' + bhEscHtml(x.k) + '\')" title="Xem các phiên của cửa hàng này"><td class="trai"><b>' + bhEscHtml(x.ten) + '</b><span class="nsq-phu">' + bhEscHtml(x.k) + ' · ' + bhEscHtml(x.kv) + '</span></td><td>' + _bhSo(x.tong) + (coTb ? '<small class="nsb-dt">' + tb(x.tong) + '/ngày</small>' : '') + '</td>' + (coTb ? '<td class="nsb-mt">' + tb(x.tong) + '</td>' : '') + '<td class="nsb-mt">' + _bhSo(x.mua) + '</td><td class="nsb-mt">' + _bhSo(x.chua) + '</td><td>' + thanhTl(x) + '</td><td class="nsb-mt nsb-rong">' + phutTb(x) + '</td></tr>').join('') +
+    '<tr class="tong"><td class="trai">Tổng ' + _bhSo(ch.length) + ' cửa hàng</td><td>' + _bhSo(t.tong) + '</td>' + (coTb ? '<td class="nsb-mt">' + tb(t.tong) + '</td>' : '') + '<td class="nsb-mt">' + _bhSo(t.mua) + '</td><td class="nsb-mt">' + _bhSo(t.chua) + '</td><td>' + thanhTl(t) + '</td><td class="nsb-mt nsb-rong">' + phutTb(t) + '</td></tr></tbody></table></div>' + nutMo('ch', ch.length, BH_DB_DONG, 'cửa hàng') + '</section>';
+
+  _bhDatHtml(el, `<div class="nsb-db">
+    <div class="nsq-so-dai nsb-so-dai">
+      ${oSo('Tổng phiên', _bhSo(t.tong), tbPhu(t.tong) || (t.dangBan + t.ycXoa ? _bhSo(t.dangBan + t.ycXoa) + ' phiên đang mở' : ''))}
+      ${oSo('Đã mua', _bhSo(t.mua), tbPhu(t.mua))}
+      ${oSo('Chưa mua', _bhSo(t.chua), tbPhu(t.chua))}
+      ${oSo('Tỷ lệ mua', tl == null ? '–' : tl + '%', _bhSo(t.mua + t.chua) + ' phiên đã xong')}
+      ${oSo('Phút TB', phutTb(t), 'mỗi phiên')}
+      ${oSo('Cửa hàng', _bhSo(ch.length), ch.length ? 'TB ' + nsGio(t.tong / ch.length) + ' phiên' : '')}
+    </div>
+    ${_bhDbBieuDo(D)}
+    ${bangKv}
+    ${bangCh}
+    <section class="nsh-the nsb-db-the xh" id="bh-db-bxh">${bxhKhoiHtml(_bxhSoDong())}</section>
+    ${thanh('lydo', 'Lý do khách chưa mua', 'Chưa có phiên chưa mua', D.lyDo, 'lý do', k => k, 'phiên chưa mua')}
+    ${thanh('qt', 'Sản phẩm khách quan tâm', 'Chưa có sản phẩm', D.qt, 'sản phẩm', bhTenSP, 'lượt hỏi')}
+    ${thanh('ban', 'Sản phẩm đã bán', 'Chưa có sản phẩm', D.ban, 'sản phẩm', k => _bhSpMua(k).ten, 'sản phẩm')}
+  </div>`);
+  try { if (window._avatarLoadedAll) _patchAvatars(); } catch (e) {}
+}
+// Cột chồng đã mua / chưa mua: 1 ngày → theo giờ · tới 45 ngày → theo ngày · dài hơn → theo tháng
+function _bhDbBieuDo(D) {
+  let cot = [], ten = 'Diễn biến theo ngày';
+  const lay = (x, nhan, day) => ({ nhan, day, mua: x ? x.mua : 0, chua: x ? x.chua : 0 });
+  if (D.soNgay <= 1) {
+    ten = 'Diễn biến theo giờ trong ngày';
+    const g = Object.keys(D.gio).map(Number), a = Math.min(8, ...g), b = Math.max(21, ...g);
+    for (let i = a; i <= b; i++) cot.push(lay(D.gio[i], i + 'h', i + ':00 – ' + (i + 1) + ':00'));
+  } else {
+    const ngay = [];
+    for (let i = 0; i < Math.min(D.soNgay, 1200); i++) ngay.push(_bhCongNgay(D.tu, i));
+    if (D.soNgay <= 45) cot = ngay.map(n => lay(D.ngay[n], _bhNgayGon(n), _bhThu(n) + ', ' + fmtNgay(n)));
+    else {
+      ten = 'Diễn biến theo tháng';
+      const th = {};
+      ngay.forEach(n => { const k = n.slice(0, 7), x = th[k] = th[k] || { mua: 0, chua: 0 }, d = D.ngay[n]; if (d) { x.mua += d.mua; x.chua += d.chua; } });
+      cot = Object.keys(th).map(k => lay(th[k], 'T' + Number(k.slice(5)), 'Tháng ' + k.slice(5) + '/' + k.slice(0, 4)));
+    }
+  }
+  const caoNhat = Math.max(1, ...cot.map(c => c.mua + c.chua)), bac = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].find(b => caoNhat / b <= 4) || Math.ceil(caoNhat / 4), dinh = Math.ceil(caoNhat / bac) * bac;
+  const vach = []; for (let v = 0; v <= dinh; v += bac) vach.push('<i style="bottom:' + v / dinh * 100 + '%"><u>' + _bhSo(v) + '</u></i>');
+  const nhay = Math.ceil(cot.length / 14);
+  return '<section class="nsh-the nsb-db-the bd"><header><h3>' + ten + '</h3><span class="nsb-chu-giai"><i class="m"></i>Đã mua<i class="c"></i>Chưa mua</span></header><div class="nsb-bd" onpointerleave="bhBdTip(null,this)"><div class="nsb-bd-vach">' + vach.join('') + '</div><div class="nsb-bd-ds">' +
+    cot.map((c, i) => { const p = _bhTyLe(c.mua, c.chua); return '<div class="nsb-bd-c" tabindex="0" onpointerenter="bhBdTip(this)" onfocus="bhBdTip(this)" data-t="' + bhEscHtml('<b>' + c.day + '</b><span>' + _bhSo(c.mua + c.chua) + ' phiên đã xong</span><span>Đã mua ' + _bhSo(c.mua) + ' · Chưa mua ' + _bhSo(c.chua) + '</span>' + (p == null ? '' : '<span>Tỷ lệ mua ' + p + '%</span>')) + '"><div>' + (c.chua ? '<i class="c" style="height:' + c.chua / dinh * 100 + '%"></i>' : '') + (c.mua ? '<i class="m" style="height:' + c.mua / dinh * 100 + '%"></i>' : '') + '</div><span' + (i % (nhay * 2) ? ' class="nsb-mt"' : '') + '>' + (i % nhay ? '' : c.nhan) + '</span></div>'; }).join('') +
+    '</div><div class="nsb-bd-tip" hidden></div></div></section>';
+}
+function bhBdTip(cot, khung) {
+  const bd = khung || cot.closest('.nsb-bd'), tip = bd.querySelector('.nsb-bd-tip');
+  if (!cot) { tip.hidden = true; return; }
+  tip.innerHTML = cot.dataset.t; tip.hidden = false;
+  const a = cot.getBoundingClientRect(), b = bd.getBoundingClientRect(), r = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(b.width - r, a.left - b.left + a.width / 2 - r / 2)) + 'px';
+}
+
+// ─── XẾP HẠNG (tab riêng đủ dòng + khối trong Dashboard) ───
+function bxhDoiLoaiQl(loai) { BXH.loaiQl = loai; bxhVeQl(); }
+function _bxhDoanHtml() {
+  const l = BXH.loaiQl || 'NGAY';
+  return '<div class="nsh-doan">' + [['NGAY', 'Hôm nay'], ['TUAN', 'Tuần'], ['THANG', 'Tháng']].map(([k, t]) => '<button type="button" class="' + (k === l ? 'on' : '') + '" onclick="bxhDoiLoaiQl(\'' + k + '\')">' + t + '</button>').join('') + '</div>';
+}
+function _bxhLuc() { const d = BXH.updatedAt ? new Date(BXH.updatedAt) : null; return d && !isNaN(d) ? 'Cập nhật ' + bhPad(d.getHours()) + ':' + bhPad(d.getMinutes()) + ' ngày ' + bhPad(d.getDate()) + '/' + bhPad(d.getMonth() + 1) : ''; }
+function _bxhLop(e) { const toi = SESSION && SESSION.ma && String(e.ma_nv || '').toUpperCase() === String(SESSION.ma).toUpperCase(); return (e.xep_hang <= 3 ? ' h' + e.xep_hang : '') + (toi ? ' on' : ''); }
+function _bxhSoDong() { return 1 + (BH.dbMo && BH.dbMo.ch && BH.db ? BH.db.ch.length : BH_DB_DONG); }   // cao bằng bảng cửa hàng bên cạnh
+function bxhKhoiHtml(n) {
+  const loai = BXH.loaiQl || 'NGAY', ds = BXH.data[loai] || [];
+  return '<header><h3>Bảng xếp hạng</h3>' + _bxhDoanHtml() + '</header>' + (ds.length ? '<div class="nsb-xh-gon">' + ds.slice(0, n).map(e => '<div class="nsb-xh-d' + _bxhLop(e) + '"><i class="nsb-hg">' + e.xep_hang + '</i><div class="nsq-nguoi">' + _renderAvatar(e.ma_nv, e.ten_nv || e.ma_nv, 32) + '<div class="nsq-ten"><b>' + bxhEsc(e.ten_nv || e.ma_nv) + '</b><span>' + bxhEsc(e.ten_ch || '–') + '</span></div></div>' + _bxhRankChangeHtml(loai, e.ma_nv, e.xep_hang) + '<b class="nsq-so">' + _bhSo(e.diem) + '</b></div>').join('') + '</div><button type="button" class="nsq-nut nsb-db-mo" onclick="bhQlSwitchTab(\'bxh\');window.scrollTo({top:0})">Xem đủ ' + _bhSo(ds.length) + ' người</button>' : '<div class="nsb-chua">Chưa có dữ liệu xếp hạng</div>');
+}
+function bxhVeQl() {
+  if (!BXH.lastFetch) return;
+  const loai = BXH.loaiQl || 'NGAY', tatCa = BXH.data[loai] || [], q = BH.qlFilterQ || '';
+  const khoi = document.getElementById('bh-db-bxh'), el = document.getElementById('bh-ql-content-bxh');
+  if (khoi) _bhDatHtml(khoi, bxhKhoiHtml(_bxhSoDong()));
+  const ds = q ? tatCa.filter(e => [e.ten_nv, e.ma_nv, e.ten_ch, e.ma_ch].join(' ').nsCo(q)) : tatCa;
+  _bhDatHtml(document.getElementById('bh-ql-bxh-loai'), _bxhDoanHtml());
+  if (BH.qlTab === 'bxh') _bhDatHtml(document.getElementById('bh-ql-dem'), '<b>' + _bhSo(ds.length) + '</b> người' + (_bxhLuc() ? ' · ' + _bxhLuc() : ''));
+  if (!el) return;
+  _bhDatHtml(el, !ds.length ? bhTrong(q ? 'Không tìm thấy nhân viên nào khớp' : 'Chưa có dữ liệu xếp hạng cho khoảng này') :
+    '<div class="nsq-ds nsb-ds nsb-ds-xh">' + _bhDauCot([['Hạng', '', 'giua'], ['Nhân viên', ''], ['Cửa hàng', ''], ['Điểm', '', 'giua'], ['Cách hạng trên', '', 'giua'], ['Thay đổi', '', 'giua']], '', '') + '<div>' + ds.map(e => {
+      const tren = tatCa.find(x => x.xep_hang === e.xep_hang - 1), cach = tren ? tren.diem - e.diem : 0;
+      return '<div class="nsq-dong nsb-d' + _bxhLop(e) + '"><i class="giua nsb-hg">' + e.xep_hang + '</i><div class="nsq-nguoi nsb-c-ch">' + _renderAvatar(e.ma_nv, e.ten_nv || e.ma_nv, 34) + '<div class="nsq-ten"><b>' + bxhEsc(e.ten_nv || e.ma_nv) + '</b><span>' + bxhEsc(e.ma_nv) + '<i class="nsb-dt"> · ' + bxhEsc(e.ten_ch || '–') + '</i></span></div></div><div class="nsq-ten nsb-c-nv"><span class="t">' + bxhEsc(e.ten_ch || '–') + '</span><span class="nsq-phu">' + bxhEsc(e.ma_ch || '') + '</span></div><b class="giua nsq-so nsb-c-tg">' + _bhSo(e.diem) + '</b><span class="giua nsq-so nsb-c-cach">' + (cach > 0 ? _bhSo(cach) : '–') + '</span><span class="giua nsb-c-tt">' + _bxhRankChangeHtml(loai, e.ma_nv, e.xep_hang) + '</span></div>';
+    }).join('') + '</div></div>');
+  _bxhLuuHang(loai, tatCa);
+  try { if (window._avatarLoadedAll) _patchAvatars(); } catch (e) {}
 }
 
 window.addEventListener('beforeunload', () => {

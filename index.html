@@ -1726,7 +1726,7 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
   <div class="page ns18" id="page-chuongtrinh">
     <div class="nsh-dau">
       <div class="nsh-dau-ten">Tháng 6 Rực Rỡ — Ưu đãi hết cỡ</div>
-      <div class="nsh-dau-mo">Nhập giá các SP KH chọn, HT gợi ý phương án tối ưu</div>
+      <div class="nsh-dau-mo">Nhập giá sản phẩm, máy gợi ý cách lợi nhất</div>
     </div>
     <div class="nsb-ct">
       <section class="nsh-the nsb-ct-nhap">
@@ -1999,7 +1999,8 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
     <!-- [v11.0] Hero card (màn quản lý) -->
     <div class="cc-hero-page nsb-dau-ql">
       <div class="cc-hero-page-title">Quản lý bán hàng</div>
-      <div class="cc-hero-page-sub">Live · Lịch sử · Dashboard · Thống kê</div>
+      <div class="cc-hero-page-sub">Phiên đang mở, lịch sử, tỷ lệ mua, xếp hạng</div>
+      <button type="button" class="nsh-nut kinh" onclick="bhQlTaiLai()" aria-label="Tải lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>Tải lại</span></button>
     </div>
 
     <!-- ═══ VIEW CH: THAO TÁC ĐA PHIÊN ═══ -->
@@ -2039,7 +2040,12 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
         <div class="nsh-trong nsb-trong" id="bh-empty">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
           <b class="bh-empty-title">Chưa có phiên nào</b>
-          <div class="bh-empty-sub">Bấm nút bên trên khi có khách vào</div>
+          <div class="bh-empty-sub">Bấm "Bắt đầu phiên mới" khi có khách vào</div>
+        </div>
+        <div class="nsq-ds nsb-ds nsb-ds-ch" id="bh-ls-ch" style="display:none">
+          <div class="nsq-nhom" id="bh-ls-ch-dau"></div>
+          <div class="nsq-dau"><span class="giua">Phiên</span><span>Nhân viên</span><span class="giua">Thời gian</span><span class="giua">Số phút</span><span>Sản phẩm mua / Lý do</span><span class="giua">Kết quả</span></div>
+          <div id="bh-ls-ch-ds"></div>
         </div>
       </div>
 
@@ -2056,71 +2062,74 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
       </section>
     </div>
 
-    <!-- ═══ VIEW QLBH: GIÁM SÁT ═══ -->
-    <div id="bh-view-qlbh" style="display:none">
+    <!-- ═══ VIEW QUẢN LÝ [v19.5]: khung quản trị .nsq-* (js/admin/01-banhang.js) ═══ -->
+    <div id="bh-view-qlbh" data-tab="live" data-ky="homnay" style="display:none">
       <div class="nsh-tabs nsb-tabs">
         <button type="button" class="nsh-tab active" id="bh-ql-tab-live" onclick="bhQlSwitchTab('live')"><span>LIVE</span><i id="bh-ql-count-live">0</i></button>
         <button type="button" class="nsh-tab" id="bh-ql-tab-history" onclick="bhQlSwitchTab('history')"><span>Lịch sử</span><i id="bh-ql-count-history">0</i></button>
         <button type="button" class="nsh-tab" id="bh-ql-tab-dashboard" onclick="bhQlSwitchTab('dashboard')"><span>Dashboard</span></button>
+        <button type="button" class="nsh-tab" id="bh-ql-tab-bxh" onclick="bhQlSwitchTab('bxh')"><span>Xếp hạng</span></button>
       </div>
 
-      <!-- Bộ lọc -->
-      <div class="nsb-loc">
-        <select class="nsh-o nsb-loc-kv" id="bh-ql-kv" onchange="bhQlReload()" aria-label="Khu vực">
+      <!-- Hàng công cụ: css theo data-tab / data-ky ẩn ô không dùng -->
+      <div class="nsq-cu nsb-cu">
+        <input class="nsh-o tim nsb-loc-tim" type="text" id="bh-ql-q" placeholder="Tìm cửa hàng, nhân viên, sản phẩm" aria-label="Tìm cửa hàng, nhân viên, sản phẩm" oninput="bhQlDebouncedReload()">
+        <select class="nsh-o nsb-loc-kv" id="bh-ql-kv" onchange="BH.qlHien=0;bhQlReload()" aria-label="Khu vực">
           <option value="">Tất cả khu vực</option>
         </select>
-        <input class="nsh-o tim nsb-loc-tim" type="text" id="bh-ql-q" placeholder="Tìm mã CH, tên CH, SP..." oninput="bhQlDebouncedReload()">
-      </div>
-      <div class="nsb-ngay" id="bh-ql-daterange" style="display:none">
-        <input class="nsh-o" type="date" id="bh-ql-tu" onchange="bhQlReload()" aria-label="Từ ngày">
-        <span>đến</span>
-        <input class="nsh-o" type="date" id="bh-ql-den" onchange="bhQlReload()" aria-label="Đến ngày">
-        <!-- [v11.7 BH-7d] Sort dropdown -->
-        <select class="nsh-o nsb-sx" id="bh-ql-sort" onchange="bhQlSetSort(this.value)" aria-label="Sắp xếp">
-          <option value="time_desc">Mới → Cũ</option>
-          <option value="time_asc">Cũ → Mới</option>
-          <option value="stt_asc">STT phiên 1 → ∞</option>
-          <option value="stt_desc">STT phiên ∞ → 1</option>
-          <option value="dur_desc">Thời lượng dài → ngắn</option>
-          <option value="dur_asc">Thời lượng ngắn → dài</option>
-          <option value="value_desc">Giá trị lớn → nhỏ</option>
+        <select class="nsh-o nsb-loc-ky" id="bh-ql-ky" onchange="bhQlDatKy(this.value)" aria-label="Kỳ xem">
+          <option value="homnay">Hôm nay</option>
+          <option value="homqua">Hôm qua</option>
+          <option value="7ngay">7 ngày qua</option>
+          <option value="30ngay">30 ngày qua</option>
+          <option value="thangnay">Tháng này</option>
+          <option value="thangtruoc">Tháng trước</option>
+          <option value="tuy">Tự chọn ngày</option>
         </select>
-        <button type="button" class="nsh-icon nsb-tailai" onclick="bhQlReload()" aria-label="Tải lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+        <div class="nsb-khoang" id="bh-ql-daterange">
+          <input class="nsh-o" type="date" id="bh-ql-tu" onchange="bhQlDoiNgay()" aria-label="Từ ngày">
+          <span>đến</span>
+          <input class="nsh-o" type="date" id="bh-ql-den" onchange="bhQlDoiNgay()" aria-label="Đến ngày">
+        </div>
+        <!-- Sắp xếp: điện thoại dùng ô chọn, máy tính bấm tên cột -->
+        <select class="nsh-o nsb-sx" id="bh-ql-sort" onchange="bhQlSetSort(this.value)" aria-label="Sắp xếp">
+          <option value="time_desc">Mới nhất trước</option>
+          <option value="time_asc">Cũ nhất trước</option>
+          <option value="stt_asc">Số phiên tăng dần</option>
+          <option value="stt_desc">Số phiên giảm dần</option>
+          <option value="dur_desc">Lâu nhất trước</option>
+          <option value="dur_asc">Nhanh nhất trước</option>
+          <option value="value_desc">Giá trị lớn nhất trước</option>
+        </select>
+        <div class="nsb-loai" id="bh-ql-bxh-loai"></div>
+        <span class="nsq-dem day" id="bh-ql-dem"></span>
       </div>
 
-      <!-- [v11.7 BH-7c] Stats tổng quan + clickable filter | [v11.8+] thẻ YC xóa -->
-      <div class="nsb-so-luoi" id="bh-ql-stats">
-        <button type="button" class="nsh-so nsb-so " id="bh-ql-stat-card-live" onclick="bhQlSetStatusFilter('live')"><span>Đang bán</span><b id="bh-ql-stat-live">0</b></button>
-        <button type="button" class="nsh-so nsb-so dat" id="bh-ql-stat-card-bought" onclick="bhQlSetStatusFilter('bought')"><span>Đã mua</span><b id="bh-ql-stat-bought">0</b></button>
-        <button type="button" class="nsh-so nsb-so " id="bh-ql-stat-card-notbought" onclick="bhQlSetStatusFilter('notbought')"><span>Chưa mua</span><b id="bh-ql-stat-notbought">0</b></button>
-        <button type="button" class="nsh-so nsb-so  active" id="bh-ql-stat-card-all" onclick="bhQlSetStatusFilter('all')"><span>Tất cả</span><b id="bh-ql-stat-all">0</b></button>
-        <button type="button" class="nsh-so nsb-so " id="bh-ql-stat-card-yc" onclick="bhQlSetStatusFilter('yc')"><span>YC xóa</span><b id="bh-ql-stat-yc">0</b></button>
-        <div class="nsh-so nsb-so tinh"><span>Tỷ lệ</span><b id="bh-ql-stat-rate">–</b></div>
+      <!-- Dải số liệu: bấm để lọc -->
+      <div class="nsq-so-dai nsb-so-dai" id="bh-ql-stats">
+        <button type="button" class="nsb-chi-ls on" id="bh-ql-stat-card-all" onclick="bhQlSetStatusFilter('all')"><span>Tất cả phiên</span><b id="bh-ql-stat-all">–</b></button>
+        <button type="button" id="bh-ql-stat-card-live" onclick="bhQlSetStatusFilter('live')"><span>Đang bán</span><b id="bh-ql-stat-live">–</b></button>
+        <button type="button" class="nsb-chi-live" id="bh-ql-stat-card-lau" onclick="bhQlSetStatusFilter('lau')"><span>Quá 15 phút</span><b id="bh-ql-stat-lau">–</b></button>
+        <button type="button" id="bh-ql-stat-card-yc" onclick="bhQlSetStatusFilter('yc')"><span>Yêu cầu xóa</span><b id="bh-ql-stat-yc">–</b></button>
+        <button type="button" id="bh-ql-stat-card-bought" onclick="bhQlSetStatusFilter('bought')"><span>Đã mua<i class="nsb-chi-live"> hôm nay</i></span><b id="bh-ql-stat-bought">–</b></button>
+        <button type="button" id="bh-ql-stat-card-notbought" onclick="bhQlSetStatusFilter('notbought')"><span>Chưa mua<i class="nsb-chi-live"> hôm nay</i></span><b id="bh-ql-stat-notbought">–</b></button>
+        <div><span>Tỷ lệ mua</span><b id="bh-ql-stat-rate">–</b></div>
       </div>
 
-      <!-- [v11.8] Thanh hiển thị yêu cầu xóa từ CH + nút xóa hàng loạt -->
+      <!-- [v11.8] Cửa hàng xin xóa phiên + xóa hàng loạt -->
       <div class="nsh-bao cho nsb-yc" id="bh-ql-bulk-bar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h17.67a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <div class="nsb-yc-chu" id="bh-ql-bulk-text">--</div>
-        <button type="button" class="nsh-nut nguy-phu nho" onclick="bhQlXoaHangLoat()">Xóa tất cả</button>
+        <div class="nsq-viec">
+          <button type="button" class="nsq-nut" onclick="bhQlSetStatusFilter('yc')">Xem</button>
+          <button type="button" class="nsq-nut do" onclick="bhQlXoaHangLoat()">Xóa tất cả</button>
+        </div>
       </div>
 
-      <!-- [v9.45] BẢNG XẾP HẠNG MINI cho QLBH -->
-      <section id="bxh-mini-ql" class="nsb-bxh" onclick="bxhOpenModal()">
-        <div class="nsb-bxh-dau">
-          <span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
-          <div class="nsh-dong-chu"><b>Bảng xếp hạng</b><span>Hôm nay <span id="bxh-live-badge-ql" class="nsb-live"><span class="dot"></span>LIVE</span></span></div>
-          <button type="button" class="nsb-bxh-mo" aria-label="Mở bảng xếp hạng tuần, tháng"><span>Tuần / Tháng</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-        </div>
-        <div class="nsb-bxh-ds" id="bxh-mini-list-ql">
-          <div class="nsh-trong">Đang tải bảng xếp hạng...</div>
-        </div>
-      </section>
-
-      <!-- Content area -->
       <div class="nsb-nd" id="bh-ql-content-live"></div>
       <div class="nsb-nd" id="bh-ql-content-history" style="display:none"></div>
       <div class="nsb-nd" id="bh-ql-content-dashboard" style="display:none"></div>
+      <div class="nsb-nd" id="bh-ql-content-bxh" style="display:none"><div class="nsh-trong">Đang tải...</div></div>
     </div>
 
   </div>
@@ -2241,7 +2250,7 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
 
   <!-- ═══ MODAL: CHI TIẾT PHIÊN (cho QLBH) ═══ -->
   <div class="bh-modal-bd nsb-nen" id="bh-md-detail-bd"></div>
-  <div class="bh-modal nsh-hop nsb-hop" id="bh-md-detail" role="dialog" aria-modal="true">
+  <div class="bh-modal nsh-hop nsb-hop nsb-ngan" id="bh-md-detail" role="dialog" aria-modal="true">
     <div class="nsh-hop-dau">
       <div class="nsb-hop-ten"><h3 id="bh-md-detail-title">Chi tiết phiên</h3><div class="nsh-muc-phu" id="bh-md-detail-sub">--</div></div>
       <button type="button" class="nsh-icon" onclick="bhCloseModal('detail')" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>

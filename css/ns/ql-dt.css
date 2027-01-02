@@ -74,15 +74,6 @@ body.ns18-shell .page.ns18.active{animation:none!important}
 /* Tổng quan nhân sự: ô trống gọn */
 #dash-tc .nsh-trong,#dash-diem .nsh-trong,#dash-alerts .nsh-trong{padding:14px 0 4px!important}
 
-/* Quản lý bán hàng */
-@media (max-width:899px){
-  #bh-view-qlbh .nsb-ngay{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
-  #bh-view-qlbh .nsb-sx{grid-column:1/-1!important;grid-row:2!important;width:calc(100% - 54px)!important}
-  #bh-view-qlbh .nsb-tailai{grid-column:1/-1!important;grid-row:2!important;justify-self:end!important;width:44px!important}
-}
-#bh-view-qlbh[data-tab="dashboard"] :is(#bh-ql-stats,#bh-ql-sort,.nsb-loc-tim){display:none!important}
-@media (max-width:899px){#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px!important}#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay > span{display:none!important}#bh-view-qlbh[data-tab="dashboard"] .nsb-tailai{grid-column:3!important;grid-row:1!important}}
-@media (min-width:900px){#bh-view-qlbh[data-tab="dashboard"] .nsb-ngay{grid-template-columns:150px max-content 150px 40px!important;justify-content:start!important}}
 /* bảng xếp hạng: vạch ngăn thẳng mép với bục và dải tab */
 #bxh-modal-body > .nsb-hang-ds{margin:12px 18px!important}
 #bxh-modal-body .nsb-hang{padding-left:0!important;padding-right:0!important}
