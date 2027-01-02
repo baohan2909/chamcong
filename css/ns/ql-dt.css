@@ -66,11 +66,6 @@ body.ns18-shell .page.ns18.active{animation:none!important}
 .nsn-phai > small{padding-right:11px!important;font-size:12.5px!important;line-height:16px!important;color:var(--chu-3)!important;font-variant-numeric:tabular-nums}
 /* hàng ba ô: nhãn vừa một dòng → ba con số thẳng hàng */
 @media (max-width:899px){.nsd-so-luoi.bay > :nth-child(n+5){padding-left:11px!important;padding-right:6px!important}}
-/* Giờ công theo khoảng: hai ô ngày đã nói đủ, bỏ dòng ngày lặp */
-#gcql-nav-range{display:none!important}
-/* hộp giờ công báo lỗi: một khối, không lồng khung */
-#gcql-detail-content:has(> .ns-loi-tc){border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
-#gcql-detail-content > .ns-loi-tc{margin:0!important}
 /* Tổng quan nhân sự: ô trống gọn */
 #dash-tc .nsh-trong,#dash-diem .nsh-trong,#dash-alerts .nsh-trong{padding:14px 0 4px!important}
 

@@ -27,17 +27,6 @@
 :is(#page-giocong,#page-giocong-ql,#page-lichca-ql,#page-lichca,#page-duyetyc,#page-donnghi-acc).active > *{flex:0 0 100%;min-width:0!important;order:9}
 :is(#page-giocong,#page-giocong-ql,#page-lichca-ql,#page-lichca,#page-duyetyc,#page-donnghi-acc).active > .cc-hero-page{order:0}
 
-/* Giờ công cửa hàng: [Theo tháng|Khoảng ngày] [tháng] [tìm] */
-#page-giocong-ql > .gcql-mode-tabs{flex:0 0 auto!important;order:1!important}
-#page-giocong-ql > .gcql-mode-tabs > .nsh-tab{min-width:0!important}
-#page-giocong-ql > #gcql-nav-thang{flex:0 0 250px!important;order:2!important}
-#page-giocong-ql > :is(#gcql-nav-range,#gcql-filter-thang){display:none!important}
-#page-giocong-ql > #gcql-filter-range{flex:0 0 340px!important;order:2!important;margin:0 0 var(--cach)!important}
-#page-giocong-ql > .gcql-filter{flex:1 1 220px!important;order:3!important;margin:0 0 var(--cach)!important}
-#page-giocong-ql :is(.gcql-filter,#gcql-filter-range) .nsh-o{height:46px!important}
-/* Giờ công của tôi: [tháng] ........ [chú giải] */
-#page-giocong > .gc-header{flex:0 0 300px!important;order:1!important}
-#page-giocong > .gcx-chu-giai{flex:1 1 0!important;order:2!important;justify-content:flex-end!important;align-self:center!important;margin:0 0 var(--cach)!important}
 /* Lịch ca hệ thống: [Khu vực|Cửa hàng|Nhân sự] ... [tuần]; dưới số liệu: [tìm] [cập nhật lúc] */
 #page-lichca-ql > .lc-header{display:contents!important}
 #page-lichca-ql > .lcql-mode-tabs{flex:0 0 auto!important;order:1!important}

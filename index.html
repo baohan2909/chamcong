@@ -1151,98 +1151,21 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
 
   <!-- PAGE: GIỜ CÔNG (NV tự xem) -->
   <div class="page ns18" id="page-giocong">
-    <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
-      <div class="cc-hero-page-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      </div>
-      <div class="cc-hero-page-label">GIỜ CÔNG</div>
-      <div class="cc-hero-page-title">Bảng giờ công tháng</div>
-      <div class="cc-hero-page-sub">Đăng ký · Thực tế · Chênh lệch</div>
+      <div class="cc-hero-page-title">Giờ công của tôi</div>
+      <div class="cc-hero-page-sub">Bấm một ngày để xem giờ vào, giờ ra</div>
     </div>
-    <div class="gc-header">
-      <button class="thang-btn nsh-icon" aria-label="Tháng trước" onclick="doiThang(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <div class="thang-label" id="thang-label">--</div>
-      <button class="thang-btn nsh-icon" aria-label="Tháng sau" onclick="doiThang(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    </div>
-    <div class="gc-stats">
-      <div class="stat-card"><div class="stat-val" id="gc-so-ngay">--</div><div class="stat-lbl">Ngày công</div></div>
-      <div class="stat-card"><div class="stat-val" id="gc-tong-gio">--</div><div class="stat-lbl">Tổng giờ</div></div>
-      <div class="stat-card"><div class="stat-val" id="gc-tb-ngay">--</div><div class="stat-lbl">TB / ngày</div></div>
-    </div>
-    <div class="gcx-chu-giai gcx-cg-cong"><span><i class="dat"></i>Hợp lệ</span><span><i class="cho"></i>Chờ duyệt</span><span><i class="loi"></i>Chưa hợp lệ</span></div>
-    <div class="gc-table-wrap">
-      <div id="gc-content"><div class="gc-empty">Chọn tab Giờ công để xem</div></div>
-    </div>
+    <div id="gcn-toi" class="gcn-khung"></div><!-- js/pages/20-giocong.js dựng -->
   </div>
 
   <!-- PAGE: GIỜ CÔNG TOÀN HỆ THỐNG (QLNS) -->
   <div class="page ns18" id="page-giocong-ql">
-    <!-- [v11.0] Hero card -->
     <div class="cc-hero-page">
-      <div class="cc-hero-page-label">GIỜ CÔNG QUẢN LÝ</div>
       <div class="cc-hero-page-title">Thống kê giờ công</div>
-      <div class="cc-hero-page-sub">Báo cáo giờ công theo tháng</div>
+      <div class="cc-hero-page-sub">Theo khu vực, cửa hàng và từng nhân viên</div>
+      <button type="button" class="nsh-nut" id="gcm-xuat" aria-label="Xuất Excel" onclick="gcXuatExcel(this)"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Xuất Excel</span></button>
     </div>
-    <div class="gc-header" id="gcql-nav-thang">
-      <button class="thang-btn nsh-icon" aria-label="Tháng trước" onclick="doiThangQL(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <div class="thang-label" id="thang-label-ql">--</div>
-      <button class="thang-btn nsh-icon" aria-label="Tháng sau" onclick="doiThangQL(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    </div>
-    <div class="gc-header" id="gcql-nav-range" style="display:none">
-      <div class="thang-label" id="thang-label-ql-range">Chọn khoảng ngày bên dưới</div>
-    </div>
-    <!-- Chọn chế độ: tháng hoặc khoảng ngày -->
-    <div class="gcql-mode-tabs nsh-tabs">
-      <button class="gcql-mode-tab nsh-tab active" id="gcqlm-thang" onclick="setGCQLMode('thang')">Theo tháng</button>
-      <button class="gcql-mode-tab nsh-tab" id="gcqlm-range" onclick="setGCQLMode('range')">Khoảng ngày</button>
-    </div>
-    <!-- Lọc tháng (mặc định) -->
-    <div id="gcql-filter-thang">
-      <!-- điều hướng tháng ở gc-header bên trên -->
-    </div>
-    <!-- Lọc khoảng ngày -->
-    <div id="gcql-filter-range" class="gcql-daterange gcx-khoang" style="display:none">
-      <input type="date" class="gcql-date-inp nsh-o" id="gcql-tu" onchange="taiGioCongQLRange()">
-      <span class="gcql-date-sep">→</span>
-      <input type="date" class="gcql-date-inp nsh-o" id="gcql-den" onchange="taiGioCongQLRange()">
-    </div>
-    <div class="gcql-filter">
-      <input type="text" class="gcql-search nsh-o tim" id="gcql-search"
-             placeholder="Lọc tên, mã NV, cửa hàng..."
-             oninput="renderGioCongQL()" autocomplete="off">
-    </div>
-    <div class="gcql-stats">
-      <div class="stat-card"><div class="stat-val" id="gcql-nv">--</div><div class="stat-lbl">Nhân sự</div></div>
-      <div class="stat-card"><div class="stat-val" id="gcql-ngay">--</div><div class="stat-lbl">Ngày công</div></div>
-      <div class="stat-card"><div class="stat-val" id="gcql-gio">--</div><div class="stat-lbl">Tổng giờ</div></div>
-      <div class="stat-card"><div class="stat-val" id="gcql-tb">--</div><div class="stat-lbl">TB giờ / ngày công</div></div>
-    </div>
-    <div class="gc-table-wrap gcx-nhom-ds">
-      <div id="gcql-content"><div class="gc-empty">Đang tải...</div></div>
-    </div>
-  </div>
-
-  <!-- [v8.2] MODAL CHI TIẾT GIỜ CÔNG NV (Admin/QLNS drill-down) -->
-  <div id="gcql-detail-modal" class="ns-hop-phu nsh-nen" onclick="if(event.target===this)_closeGioCongChiTiet()" style="display:none">
-    <div class="nsh-hop gcx-hop-cong" role="dialog" aria-modal="true" aria-labelledby="gcql-detail-title">
-      <div class="nsh-hop-dau">
-        <div>
-          <h3 id="gcql-detail-title">--</h3>
-          <div class="nsh-muc-phu">Chi tiết giờ công · <span id="gcql-detail-thang">--</span></div>
-        </div>
-        <button class="nsh-icon" aria-label="Đóng" onclick="_closeGioCongChiTiet()"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </div>
-      <div class="nsh-hop-than">
-        <div class="nsh-so-luoi">
-          <div class="nsh-so"><span>Ngày công</span><b id="gcql-detail-so-ngay">--</b></div>
-          <div class="nsh-so"><span>Tổng giờ</span><b id="gcql-detail-tong-gio">--</b></div>
-        </div>
-        <div class="gcx-chu-giai gcx-cg-cong"><span><i class="dat"></i>Hợp lệ</span><span><i class="cho"></i>Chờ duyệt</span><span><i class="loi"></i>Chưa hợp lệ</span></div>
-        <!-- Nội dung dùng lại _renderGioCongTable -->
-        <div id="gcql-detail-content"><div class="gc-empty">Đang tải...</div></div>
-      </div>
-    </div>
+    <div id="gcm-ql" class="gcm-khung"></div><!-- js/pages/20-giocong.js dựng; ngăn chi tiết từng người cũng do tệp này tạo -->
   </div>
 
   <!-- PAGE: NHÂN SỰ (QLNS/ADMIN) -->
@@ -2639,5 +2562,6 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
 <script defer src="js/core/15-thong-bao-day.js?v=19.5"></script>
 <script defer src="js/core/17-quay-lai.js?v=19.5"></script>
 <script defer src="js/core/18-bang-trang.js?v=19.5"></script>
+<script defer src="js/pages/20-giocong.js?v=19.5"></script>
 </body>
 </html>
