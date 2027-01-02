@@ -26,7 +26,7 @@ function xkcInit(){
   const root = document.getElementById('xkc-root');
   if (!root) return;
   if (!xkcLaChuHeThong()){
-    root.innerHTML = '<div class="xkc-lock">Khu vực này chỉ dành cho chủ hệ thống (NS00490).</div>';
+    root.innerHTML = adm2Trong('Khu vực này chỉ dành cho chủ hệ thống', 'khoa');
     return;
   }
   xkcChon = new Set();
@@ -36,46 +36,24 @@ function xkcInit(){
 function xkcRender(){
   const root = document.getElementById('xkc-root');
   if (!root) return;
-  const grp = (g, danger) => {
-    const allOn = g.tables.every(t => xkcChon.has(t));
-    return `<div class="xkc-grp${danger?' danger':''}">
-      <div class="xkc-grp-head" onclick="xkcToggleGroup('${g.id}',${danger?1:0})">
-        <span class="xkc-chk ${allOn?'on':''}"></span>
-        <span class="xkc-grp-ten">${g.ten}</span>
-        <span class="xkc-grp-n">${g.tables.length} bảng</span>
+  if (!root.querySelector('.qt-doi')) root.innerHTML = `
+    <div class="qt-doi">
+      <div><div class="nsh-bao loi">${nsIc('canh')}<span>Xóa sạch dữ liệu trong các bảng đã chọn, không khôi phục được. Cấu trúc bảng giữ nguyên.</span></div><div id="xkc-ds"></div></div>
+      <div class="nsh-the qt-cd-the xkc-form">
+        <div class="qt-cd-dau"><h3>Xác nhận xóa</h3><span id="xkc-dem"></span></div>
+        <div class="xkc-o">
+          <div class="nsh-truong"><label for="xkc-secret">Mật khẩu của chủ hệ thống</label><input type="password" id="xkc-secret" class="nsh-o" autocomplete="off" oninput="xkcCheckReady()"></div>
+          <div class="nsh-truong"><label for="xkc-confirm">Gõ đúng: XOA DU LIEU</label><input type="text" id="xkc-confirm" class="nsh-o" autocomplete="off" oninput="xkcCheckReady()"></div>
+          <button type="button" class="nsh-nut nguy" id="xkc-del-btn" disabled onclick="xkcExecute()">Xóa dữ liệu đã chọn</button>
+          <div id="xkc-result"></div>
+        </div>
       </div>
     </div>`;
-  };
-  const tongChon = xkcChon.size;
-  root.innerHTML = `
-    <div class="xkc-warn">
-      <div class="xkc-warn-t">Vùng nguy hiểm — Xóa dữ liệu khẩn cấp</div>
-      <div class="xkc-warn-d">Thao tác này xóa toàn bộ dữ liệu trong các bảng đã chọn và không thể hoàn tác. Cấu trúc bảng được giữ lại (chỉ xóa dữ liệu). Chỉ dùng khi thật sự khẩn cấp.</div>
-    </div>
-    <div class="xkc-sec-t">Nhóm dữ liệu vận hành</div>
-    ${XKC_GROUPS.map(g=>grp(g,false)).join('')}
-    <div class="xkc-sec-t danger">Cực kỳ nguy hiểm — sẽ khóa hệ thống nếu xóa</div>
-    ${grp(XKC_DANGER,true)}
-    <div class="xkc-quick">
-      <button class="xkc-q" onclick="xkcChonTatCaVanHanh()">Chọn hết dữ liệu vận hành</button>
-      <button class="xkc-q ghost" onclick="xkcBoChon()">Bỏ chọn</button>
-    </div>
-    <div class="xkc-form">
-      <div class="xkc-f-row">
-        <label>Đã chọn</label>
-        <div class="xkc-count"><b>${tongChon}</b> bảng sẽ bị xóa sạch dữ liệu</div>
-      </div>
-      <div class="xkc-f-row">
-        <label>Mã bí mật (mật khẩu NS00490)</label>
-        <input type="password" id="xkc-secret" placeholder="Nhập mã bí mật của anh" autocomplete="off">
-      </div>
-      <div class="xkc-f-row">
-        <label>Gõ chính xác: <code>XOA DU LIEU</code></label>
-        <input type="text" id="xkc-confirm" placeholder="XOA DU LIEU" autocomplete="off" oninput="xkcCheckReady()">
-      </div>
-      <button class="xkc-del-btn" id="xkc-del-btn" disabled onclick="xkcExecute()">Xóa dữ liệu đã chọn</button>
-      <div class="xkc-result" id="xkc-result"></div>
-    </div>`;
+  const o = (g, d) => { const n = g.tables.filter(t => xkcChon.has(t)).length, on = n === g.tables.length;
+    return `<label class="nsq-dong bam${on ? ' on' : ''}"><input type="checkbox"${on ? ' checked' : ''} onchange="xkcToggleGroup('${g.id}',${d})"><b>${g.ten}</b><span class="nsq-phu phai">${g.tables.length} bảng</span></label>`; };
+  document.getElementById('xkc-ds').innerHTML = `<div class="nsq-ds qt-bang xkc" style="--cot:18px minmax(0,1fr) 90px"><div class="nsq-nhom">Dữ liệu vận hành<span><button type="button" class="nsq-nut" onclick="xkcChonTatCaVanHanh()">Chọn hết</button> <button type="button" class="nsq-nut" onclick="xkcBoChon()">Bỏ chọn</button></span></div>${XKC_GROUPS.map(g => o(g, 0)).join('')}
+    <div class="nsq-nhom nguy">Dữ liệu gốc: xóa là không ai đăng nhập được</div>${o(XKC_DANGER, 1)}</div>`;
+  document.getElementById('xkc-dem').innerHTML = `<b>${xkcChon.size}</b> bảng đã chọn`;
   xkcCheckReady();
 }
 
@@ -118,12 +96,12 @@ async function xkcExecute(){
       p_ma: SESSION.ma, p_password: secret, p_tables: tables, p_confirm: confirm1
     });
     if (error || (data && data.ok === false)) throw new Error((data && data.error) || (error||{}).message);
-    res.innerHTML = '<div class="xkc-ok">Đã xóa xong: ' + (data.tables||0) + ' bảng · ' + (data.rows||0) + ' dòng. Nên đăng xuất và kiểm tra lại.</div>';
-    xkcChon = new Set();
+    res.innerHTML = '<div class="nsh-bao dat">Đã xóa xong: ' + (data.tables||0) + ' bảng · ' + (data.rows||0) + ' dòng. Nên đăng xuất và kiểm tra lại.</div>';
+    xkcChon = new Set(); xkcRender();
     btn.textContent = 'Xóa dữ liệu đã chọn';
     setTimeout(()=>{ const s=document.getElementById('xkc-secret'); if(s)s.value=''; const c=document.getElementById('xkc-confirm'); if(c)c.value=''; }, 100);
   } catch(e){
-    res.innerHTML = '<div class="xkc-err">Lỗi: ' + (e.message||e) + '</div>';
+    res.innerHTML = '<div class="nsh-bao loi">Lỗi: ' + pqEsc(e.message||e) + '</div>';
     btn.textContent = 'Xóa dữ liệu đã chọn'; btn.disabled = false;
   }
 }

@@ -658,11 +658,12 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
         <div class="hub-ngay" id="hub-ngay"></div>
         <!-- [v18.239] Chưa biết xưng hô → hỏi 1 lần: Anh / Chị (js/core/13-chu-de.js) -->
         <div class="hub-dx" id="hub-dx" style="display:none"></div>
-        <div class="hub-nhanh" id="hub-nhanh"></div>
+        <button type="button" class="hub-moi" onclick="nsBangMoi()" title="Lấy số mới" aria-label="Lấy số mới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg></button>
       </div>
 
-      <!-- [v19] Thẻ phân hệ dựng từ NS_MENU (js/core/12-shell-v18.js · nsVeTrangChu) — cùng một danh mục với thanh bên -->
+      <!-- Điện thoại: thẻ phân hệ dựng từ NS_MENU (js/core/12-shell-v18.js · nsVeTrangChu). Máy tính: bảng việc hôm nay (nsVeNhanh) -->
       <div class="hub-luoi" id="hub-luoi"></div>
+      <div class="hub-bang" id="hub-bang"></div>
 
       <div class="hub-foot">Nón Sơn · Hệ thống nội bộ · v19.5</div>
     </div>
@@ -1470,7 +1471,7 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
       <div id="tk-install-wrap" style="display:none"><div id="tk-install-card"></div></div>
       <button type="button" class="nsh-dong" onclick="forceReloadApp()"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span><span class="nsh-dong-chu"><b>Tải lại ứng dụng</b></span><svg class="nsh-mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <!-- Phiên bản + Kiểm tra cập nhật [v9.45] -->
-      <div class="nsh-dong"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="nsh-dong-chu"><b>Phiên bản</b><span>v19.4 · Bấm để kiểm tra cập nhật mới</span></span><button type="button" class="nsh-nut nho phu" id="btn-check-update" onclick="pwaManualCheckUpdate()">Kiểm tra</button></div>
+      <div class="nsh-dong"><span class="nsh-dong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="nsh-dong-chu"><b>Phiên bản</b><span id="tk-ban"></span></span><button type="button" class="nsh-nut nho phu" id="btn-check-update" onclick="pwaManualCheckUpdate()">Kiểm tra</button></div>
     </div>
     </section>
     <section id="tk-loi-vao">
@@ -1811,184 +1812,107 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
 <!-- [v12] PAGE: ADMIN — quản trị toàn hệ thống                    -->
   <!-- ═══════════════════════════════════════════════════════════ -->
   <div class="page ns18" id="page-admin">
-    <!-- [v11.0] Hero card -->
-    <div class="cc-hero-page">
-      <div class="cc-hero-page-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c4-1 6-2 9-4 3 2 5 3 9 4 0 7-3 12-9 14-6-2-9-7-9-14z"/><circle cx="12" cy="11" r="2"/></svg>
-      </div>
-      <div class="cc-hero-page-label">TRANG QUẢN TRỊ</div>
-      <div class="cc-hero-page-title">Quản trị hệ thống</div>
-      <div class="cc-hero-page-sub">Tổng quan · Tài khoản · Phiên BH · Chấm công · Cài đặt</div>
+    <!-- [v19.5] Khung quản trị: mỗi việc một thẻ, mỗi danh sách là bảng (.nsq-*, css/51 + css/ns/quantri.css) -->
+    <div class="nsh-dau">
+      <div class="nsh-dau-ten">Quản trị hệ thống</div>
+      <div class="nsh-dau-mo">Tài khoản, duyệt, phân quyền, cài đặt</div>
     </div>
     <div class="adm2-wrap">
-      <!-- Tabs -->
       <div class="adm2-tabs nsh-tabs nsd-cuon">
-        <button class="adm2-tab nsh-tab active" data-tab="tongquan" onclick="adm2SwitchTab('tongquan')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-          <span>Tổng quan</span>
-        </button>
-        <button class="adm2-tab nsh-tab" data-tab="taikhoan" onclick="adm2SwitchTab('taikhoan')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>Tài khoản</span>
-        </button>
-        <button class="adm2-tab nsh-tab" data-tab="phienbh" onclick="adm2SwitchTab('phienbh')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          <span>Phiên bán hàng</span>
-        </button>
-        <button class="adm2-tab nsh-tab" data-tab="chamcong" onclick="adm2SwitchTab('chamcong')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span>Chấm công</span>
-        </button>
-        <button class="adm2-tab nsh-tab" data-tab="phanquyen" onclick="adm2SwitchTab('phanquyen')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c4-1 6-2 9-4 3 2 5 3 9 4 0 7-3 12-9 14-6-2-9-7-9-14z"/><path d="M9 12l2 2 4-4"/></svg>
-          <span>Phân quyền</span>
-        </button>
-        <button class="adm2-tab nsh-tab" data-tab="khancap" id="adm2-tab-khancap" style="display:none" onclick="adm2SwitchTab('khancap')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h17.67a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          <span>Khẩn cấp</span>
-        </button>
+        <button type="button" class="adm2-tab nsh-tab active" data-tab="tongquan" onclick="adm2SwitchTab('tongquan')"><span>Tổng quan</span></button>
+        <button type="button" class="adm2-tab nsh-tab" data-tab="taikhoan" onclick="adm2SwitchTab('taikhoan')"><span>Tài khoản</span></button>
+        <button type="button" class="adm2-tab nsh-tab" data-tab="canhbao" onclick="adm2SwitchTab('canhbao')"><span>Cảnh báo</span><i id="adm2-dem-canhbao" hidden></i></button>
+        <button type="button" class="adm2-tab nsh-tab" data-tab="nghiphep" onclick="adm2SwitchTab('nghiphep')"><span>Nghỉ phép</span><i id="adm2-dem-nghiphep" hidden></i></button>
+        <button type="button" class="adm2-tab nsh-tab" data-tab="chamcong" onclick="adm2SwitchTab('chamcong')"><span>Chấm công</span></button>
+        <button type="button" class="adm2-tab nsh-tab" data-tab="phienbh" onclick="adm2SwitchTab('phienbh')"><span>Phiên bán hàng</span></button>
+        <button type="button" class="adm2-tab nsh-tab" data-tab="phanquyen" onclick="adm2SwitchTab('phanquyen')"><span>Phân quyền</span></button>
+        <button type="button" class="adm2-tab nsh-tab" data-tab="caidat" onclick="adm2SwitchTab('caidat')"><span>Cài đặt</span></button>
+        <button type="button" class="adm2-tab nsh-tab" data-tab="khancap" id="adm2-tab-khancap" style="display:none" onclick="adm2SwitchTab('khancap')"><span>Khẩn cấp</span></button>
       </div>
 
-      <!-- Pane: Tổng quan -->
       <div class="adm2-pane active" id="adm2-pane-tongquan">
-        <div class="adm2-section-head">
-          <div>
-            <div class="adm2-section-title">Tổng quan hệ thống</div>
-            <div class="adm2-section-sub">Bấm vào thẻ để xem chi tiết</div>
-          </div>
-          <button class="adm2-btn adm2-btn-ghost adm2-btn-sm" onclick="adm2LoadDashboard()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-            <span>Làm mới</span>
-          </button>
+        <div id="adm2-stats"></div>
+        <div class="qt-tq">
+          <section>
+            <div class="qt-muc"><h3>Cảnh báo chờ duyệt mới nhất</h3><button type="button" class="nsq-nut" onclick="adm2Toi('canhbao')">Xem hết</button></div>
+            <div id="adm2-tq-cb"></div>
+          </section>
+          <section>
+            <div class="qt-muc"><h3>Thao tác quản trị gần đây</h3><button type="button" class="nsq-nut" onclick="adm2Toi('caidat','nhat_ky')">Xem hết</button></div>
+            <div id="adm2-tq-nk"></div>
+          </section>
         </div>
-        <div id="adm2-stats" class="adm2-stats"></div>
-        <div id="adm2-detail-wrap"></div>
       </div>
 
-      <!-- Pane: Tài khoản -->
       <div class="adm2-pane" id="adm2-pane-taikhoan">
-        <div class="adm2-section-head">
-          <div class="adm2-section-title">Quản lý tài khoản</div>
-        </div>
-        <div class="adm2-filter">
-          <select id="adm2-acc-loai" class="adm2-select nsh-o" aria-label="Loại tài khoản" onchange="adm2SearchAcc()">
-            <option value="ALL">Tất cả</option>
-            <option value="NV">Nhân viên</option>
-            <option value="QL">Quản lý</option>
-            <option value="CH">Cửa hàng</option>
-          </select>
-          <input type="text" id="adm2-acc-kw" class="adm2-input-text nsh-o tim" placeholder="Tìm theo mã, tên, SĐT..." oninput="adm2DebounceSearch()" />
-          <button class="adm2-btn adm2-btn-primary adm2-btn-sm" onclick="adm2SearchAcc()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Tìm</span>
-          </button>
+        <div class="nsq-cu">
+          <input type="search" id="adm2-acc-kw" class="nsh-o tim" placeholder="Tìm mã, tên, điện thoại" aria-label="Tìm tài khoản" oninput="adm2DebounceSearch()">
+          <select id="adm2-acc-loai" class="nsh-o" aria-label="Loại tài khoản" onchange="adm2SearchAcc()"><option value="ALL">Mọi tài khoản</option><option value="NV">Nhân viên</option><option value="QL">Quản lý</option><option value="CH">Cửa hàng</option></select>
+          <select id="adm2-acc-vai" class="nsh-o" aria-label="Vai trò" onchange="adm2VeAcc()"><option value="">Mọi vai trò</option></select>
+          <select id="adm2-acc-tt" class="nsh-o" aria-label="Trạng thái" onchange="adm2VeAcc()"><option value="">Mọi trạng thái</option><option value="dung">Đang dùng</option><option value="khoa">Ngừng dùng</option></select>
+          <select id="adm2-acc-mk" class="nsh-o" aria-label="Mật khẩu" onchange="adm2VeAcc()"><option value="">Mọi mật khẩu</option><option value="doi">Đã đổi</option><option value="goc">Còn mặc định</option></select>
+          <span class="nsq-dem day" id="adm2-acc-dem"></span>
         </div>
         <div id="adm2-acc-list"></div>
       </div>
 
-      <!-- Pane: Phiên BH -->
-      <div class="adm2-pane" id="adm2-pane-phienbh">
-        <div class="adm2-section-head">
-          <div>
-            <div class="adm2-section-title">Phiên bán hàng</div>
-            <div class="adm2-section-sub">Giám sát phiên BH toàn hệ thống — giao diện như QLBH</div>
-          </div>
+      <div class="adm2-pane" id="adm2-pane-canhbao">
+        <div class="nsq-cu">
+          <div class="nsh-doan"><button type="button" class="adm2-cb-tab on" data-cb-filter="CHO_DUYET" onclick="adm2SetCBFilter('CHO_DUYET')">Chờ duyệt</button><button type="button" class="adm2-cb-tab" data-cb-filter="DA_DUYET" onclick="adm2SetCBFilter('DA_DUYET')">Đã duyệt</button><button type="button" class="adm2-cb-tab" data-cb-filter="TU_CHOI" onclick="adm2SetCBFilter('TU_CHOI')">Từ chối</button><button type="button" class="adm2-cb-tab" data-cb-filter="ALL" onclick="adm2SetCBFilter('ALL')">Tất cả</button></div>
+          <input type="search" id="adm2-cb-tim" class="nsh-o tim" placeholder="Tìm nhân viên, cửa hàng, nội dung" aria-label="Tìm cảnh báo" oninput="adm2VeCB()">
+          <select id="adm2-cb-loai" class="nsh-o" aria-label="Loại cảnh báo" onchange="adm2VeCB()"><option value="">Mọi loại cảnh báo</option></select>
+          <span class="nsq-dem" id="adm2-cb-dem"></span>
+          <button type="button" class="nsq-nut day" onclick="adm2OpenLichSuDuyet()">Lịch sử duyệt</button>
+          <button type="button" class="nsq-nut" onclick="adm2DuyetAllCanhBao()">Duyệt tất cả</button>
         </div>
-
-        <div class="adm2-action-card nsh-the" >
-          <div class="adm2-action-head">
-            <div class="adm2-action-icon nsh-dong-ic">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-            </div>
-            <div class="adm2-action-title">Giám sát bán hàng — Giao diện QLBH</div>
-          </div>
-          <div class="adm2-action-desc">
-            Xem live phiên đang bán với timer giây, lịch sử hôm nay, dashboard thống kê, lọc theo khu vực/CH, duyệt yêu cầu xóa — đầy đủ chức năng như tài khoản QLBH.
-          </div>
-          <div class="adm2-action-body">
-            <button class="adm2-btn adm2-btn-primary" onclick="adm2OpenQLBHView()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-              <span>Phiên bán hàng</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="adm2-action-card nsh-the">
-          <div class="adm2-action-head">
-            <div class="adm2-action-icon nsh-dong-ic loi">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-            </div>
-            <div class="adm2-action-title">Xóa phiên theo khoảng ngày</div>
-          </div>
-          <div class="adm2-action-desc">Xóa vĩnh viễn. Cần thiết khi cần dọn dữ liệu lỗi.</div>
-          <div class="adm2-action-body">
-            <div class="adm2-khoang">
-              <input type="date" id="adm2-xoa-tu" class="adm2-date nsh-o" />
-              <span class="adm2-khoang-den">đến</span>
-              <input type="date" id="adm2-xoa-den" class="adm2-date nsh-o" />
-            </div>
-            <button class="adm2-btn adm2-btn-danger" onclick="adm2XoaPhienTheoNgay()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-              <span>Xóa trong khoảng</span>
-            </button>
-          </div>
-        </div>
+        <div id="adm2-cb-listbody"></div>
+        <div class="nsq-loat" id="adm2-cb-loat" style="display:none"><span></span><button type="button" class="nsq-nut do" onclick="adm2LoatCB(false)">Từ chối</button><button type="button" class="nsq-nut chinh" onclick="adm2LoatCB(true)">Duyệt</button></div>
       </div>
 
-      <!-- Pane: Chấm công -->
+      <div class="adm2-pane" id="adm2-pane-nghiphep">
+        <div class="nsq-cu">
+          <div class="nsh-doan"><button type="button" class="adm2-dn-tab on" data-dn-filter="CHO_DUYET" onclick="adm2SetDNFilter('CHO_DUYET')">Chờ duyệt</button><button type="button" class="adm2-dn-tab" data-dn-filter="DA_DUYET" onclick="adm2SetDNFilter('DA_DUYET')">Đã duyệt</button><button type="button" class="adm2-dn-tab" data-dn-filter="TU_CHOI" onclick="adm2SetDNFilter('TU_CHOI')">Từ chối</button><button type="button" class="adm2-dn-tab" data-dn-filter="ALL" onclick="adm2SetDNFilter('ALL')">Tất cả</button></div>
+          <input type="search" id="adm2-dn-tim" class="nsh-o tim" placeholder="Tìm nhân viên, cửa hàng, lý do" aria-label="Tìm đơn nghỉ" oninput="adm2VeDN()">
+          <span class="nsq-dem day" id="adm2-dn-dem"></span>
+        </div>
+        <div id="adm2-dn-listbody"></div>
+      </div>
+
       <div class="adm2-pane" id="adm2-pane-chamcong">
-        <div class="adm2-section-head">
-          <div class="adm2-section-title">Quản lý chấm công</div>
+        <div class="nsq-cu">
+          <div class="nsh-doan"><button type="button" class="adm2-cc-tab on" data-man="nay" onclick="adm2CCMan('nay')">Hôm nay</button><button type="button" class="adm2-cc-tab" data-man="dong" onclick="adm2CCMan('dong')">Ca tự đóng</button></div>
+          <input type="search" id="adm2-cc-tim" class="nsh-o tim" placeholder="Tìm nhân viên, cửa hàng" aria-label="Tìm chấm công" oninput="adm2VeCC()">
+          <select id="adm2-cc-loai" class="nsh-o" data-ns-thuong aria-label="Lọc" onchange="adm2VeCC()"></select>
+          <span class="nsq-dem" id="adm2-cc-dem"></span>
+          <button type="button" class="nsq-nut hinh day" title="Tải lại" aria-label="Tải lại" onclick="adm2TaiCC()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg></button>
         </div>
-        <div class="adm2-action-card nsh-the">
-          <div class="adm2-action-head">
-            <div class="adm2-action-icon nsh-dong-ic">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-            <div class="adm2-action-title">Duyệt tất cả cảnh báo chưa xử lý</div>
-          </div>
-          <div class="adm2-action-desc">Duyệt mọi cảnh báo đang chờ: đã giải trình và chưa giải trình.</div>
-          <div class="adm2-action-body">
-            <button class="adm2-btn adm2-btn-primary" onclick="adm2DuyetAllCanhBao()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Duyệt tất cả</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- [v8.1] Lịch sử duyệt - Link sang tab Nhân sự -->
-        <div class="adm2-action-card nsh-the">
-          <div class="adm2-action-head">
-            <div class="adm2-action-icon nsh-dong-ic">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
-            </div>
-            <div class="adm2-action-title">Lịch sử duyệt cảnh báo</div>
-          </div>
-          <div class="adm2-action-desc">Xem toàn bộ giải trình đã duyệt/từ chối, có bộ lọc & sắp xếp.</div>
-          <div class="adm2-action-body">
-            <button class="adm2-btn adm2-btn-secondary" onclick="adm2OpenLichSuDuyet()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              <span>Mở Lịch sử duyệt</span>
-            </button>
-          </div>
-        </div>
+        <div id="adm2-cc-body"></div>
       </div>
 
-      <!-- Pane: Phân quyền [v15.4] -->
+      <div class="adm2-pane" id="adm2-pane-phienbh">
+        <div class="nsq-cu">
+          <div class="nsh-doan"><button type="button" class="adm2-ph-tab on" data-man="mo" onclick="adm2PHMan('mo')">Đang mở</button><button type="button" class="adm2-ph-tab" data-man="nay" onclick="adm2PHMan('nay')">Hôm nay</button></div>
+          <input type="search" id="adm2-ph-tim" class="nsh-o tim" placeholder="Tìm cửa hàng, nhân viên" aria-label="Tìm phiên" oninput="adm2VePhien()">
+          <select id="adm2-ph-kq" class="nsh-o" aria-label="Kết quả" onchange="adm2VePhien()"><option value="">Mọi kết quả</option><option value="MUA">Đã mua</option><option value="CHUA_MUA">Không mua</option><option value="TU_DONG">Tự đóng</option><option value="ADMIN_DONG">Quản trị đóng</option><option value="DANG_MO">Đang mở</option><option value="XOA">Xin xóa</option></select>
+          <span class="nsq-dem" id="adm2-ph-dem"></span>
+          <button type="button" class="nsq-nut day" onclick="adm2OpenQLBHView()">Mở Phiên bán hàng</button>
+          <button type="button" class="nsq-nut do" onclick="adm2MoXoaPhien()">Xóa theo ngày</button>
+        </div>
+        <div id="adm2-ph-body"></div>
+      </div>
+
       <div class="adm2-pane" id="adm2-pane-phanquyen">
         <div id="pq-root"><div class="pq-loading">Đang tải…</div></div>
         <div class="pq-footer" id="pq-footer" style="display:none">
           <div class="pq-footer-info" id="pq-footer-info"></div>
-          <button class="pq-footer-reset" id="pq-footer-reset" onclick="pqResetCaNhan()" style="display:none">Về theo chức danh</button>
-          <button class="pq-footer-save" id="pq-footer-save" onclick="pqSave()">Lưu phân quyền</button>
+          <button type="button" class="nsh-nut phu nho pq-footer-reset" id="pq-footer-reset" onclick="pqResetCaNhan()" style="display:none">Về theo chức danh</button>
+          <button type="button" class="nsh-nut nho pq-footer-save" id="pq-footer-save" onclick="pqSave()">Lưu phân quyền</button>
         </div>
       </div>
 
-      <!-- Pane: Khẩn cấp [v15.9] -->
-      <div class="adm2-pane" id="adm2-pane-khancap">
-        <div id="xkc-root"></div>
-      </div>
+      <div class="adm2-pane" id="adm2-pane-caidat"><div id="adm2-cd"></div></div>
 
+      <div class="adm2-pane" id="adm2-pane-khancap"><div id="xkc-root"></div></div>
     </div>
   </div>
 
