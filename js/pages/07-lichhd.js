@@ -18,21 +18,16 @@ function lhdISOWeek(monday){
   const w=1+Math.round((d-ft)/(7*86400000));
   return d.getUTCFullYear()+'-W'+String(w).padStart(2,'0');
 }
-function lhdRangeLabel(days){ const a=days[0],b=days[6]; const p=n=>String(n).padStart(2,'0'); return `${p(a.ngayNum)}/${p(a.thang)} – ${p(b.ngayNum)}/${p(b.thang)}`; }
 function lhdTuanLabel(tuan){ if(!tuan) return ''; const m=String(tuan).match(/W(\d+)/); return 'Tuần '+(m?parseInt(m[1]):tuan); }
 function lhdFmtDT(t){ if(!t) return ''; const d=new Date(t); const p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`; }
-function lhdRelLabel(monday){ const cur=lhdMondayOf(new Date()); const diff=Math.round((monday-cur)/(7*86400000)); return diff===0?'Tuần này':diff===1?'Tuần kế tiếp':lhdTuanLabel(lhdISOWeek(monday)); }
-function lhdHrShort(t){ if(!t) return ''; const a=String(t).split(':'); const h=parseInt(a[0]||'0'); const m=a[1]||'00'; return (m&&m!=='00')?(h+':'+m):String(h); }
 function lhdDurMin(bd,kt){ if(!bd||!kt) return 0; const a=bd.split(':').map(Number),b=kt.split(':').map(Number); let d=(b[0]*60+b[1])-(a[0]*60+a[1]); if(d<0)d+=1440; return d; }
 
 // ════════════════════════════════════════════════════════════════
 //  CỬA HÀNG
 // ════════════════════════════════════════════════════════════════
 let lhdSelMonday=null, lhdTuan='', lhdEdit={}, lhdData=null, lhdSub='dangky', lhdQuickBd='08:00', lhdQuickKt='22:00';
-// [v19] khuôn dùng chung: nút lùi/tới tuần, trạng thái tải (giữ nội dung cũ, làm mờ → không nháy)
-function _lhdNut(fn,dir,en){ return `<button class="nsh-icon" aria-label="Tuần ${dir<0?'trước':'sau'}" onclick="${fn}(${dir})"${en?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6'}"/></svg></button>`; }
-function _lhdLoi(m){ return `<div class="nsh-bao loi">Lỗi: ${escHtml(m)}</div>`; }
-function _lhdDangTai(cont){ if(cont.querySelector('.gcx-tuan,.nsh-bang')) cont.classList.add('gcx-dang-tai'); else cont.innerHTML='<div class="nsh-trong">Đang tải...</div>'; }
+function _lhdLoi(m,thu){ return nsLoiHtml(m,thu); }
+function _lhdDangTai(cont){ if(cont.querySelector('.lhd-bang,.lcx')) cont.classList.add('gcx-dang-tai'); else cont.innerHTML='<div class="nsh-trong">Đang tải...</div>'; }
 function _lhdDat(cont,html){ cont.classList.remove('gcx-dang-tai'); cont.innerHTML=html; }
 
 function moLichHD(){ goToPage('lichhd-ch'); lhdSub='dangky'; lhdSelMonday=lhdAddDays(lhdMondayOf(new Date()),7); taiLichHD(); }
@@ -48,7 +43,8 @@ function lhdRenderSubtabs(){
   const el=document.getElementById('lhd-subtabs'); if(!el) return;
   el.innerHTML=`<button class="nsh-tab${lhdSub==='dangky'?' on':''}" onclick="lhdSetSub('dangky')">Đăng ký lịch</button><button class="nsh-tab${lhdSub==='lichsu'?' on':''}" onclick="lhdSetSub('lichsu')">Lịch sử</button>`;
 }
-window.lhdSetSub=function(s){ lhdSub=s; taiLichHD(); };
+window.lhdSetSub=function(s){ if(s===lhdSub) return; lhdSub=s; lhdLuot++; const c=document.getElementById('lhd-content'); if(c) c.innerHTML=''; taiLichHD(); };
+let lhdLuot=0;
 
 async function taiLichHD(){
   lhdRenderSubtabs();
@@ -57,9 +53,10 @@ async function taiLichHD(){
   const maCH=SESSION&&SESSION.cuaHangMa;
   if(!maCH){ _lhdDat(cont,'<div class="nsh-trong">Tài khoản này không gắn với cửa hàng nào.</div>'); return; }
   _lhdDangTai(cont);
-  lhdTuan=lhdISOWeek(lhdSelMonday);
+  lhdTuan=lhdISOWeek(lhdSelMonday); const luot=++lhdLuot;
   try{
     const {data,error}=await supa.rpc('fn_get_lich_hd_ch',{p_ma_ch:maCH,p_tuan:lhdTuan});
+    if(luot!==lhdLuot) return;
     if(error) throw error;
     lhdData=data||{};
     const days=lhd7Days(lhdSelMonday);
@@ -68,7 +65,7 @@ async function taiLichHD(){
     days.forEach(dd=>{ const f=saved?saved.find(x=>x.ngay===dd.ngay):null;
       lhdEdit[dd.ngay]=f?{gio_bd:(f.gio_bd||''),gio_kt:(f.gio_kt||'')}:{gio_bd:'08:00',gio_kt:'22:00'}; });
     renderLichHD();
-  }catch(e){ _lhdDat(cont,_lhdLoi(e.message)); }
+  }catch(e){ if(luot===lhdLuot) _lhdDat(cont,_lhdLoi(e.message,'taiLichHD()')); }
 }
 
 function setLHDTime(ngay,field,val){ if(!lhdEdit[ngay])lhdEdit[ngay]={}; lhdEdit[ngay][field]=val; lhdUpdateSummary(); }
@@ -76,14 +73,13 @@ function setLHDTime(ngay,field,val){ if(!lhdEdit[ngay])lhdEdit[ngay]={}; lhdEdit
 function lhdApplyAll(){
   if(!lhdQuickBd||!lhdQuickKt){ showToast('Chọn giờ bắt đầu và kết thúc.','warn'); return; }
   lhd7Days(lhdSelMonday).forEach(dd=>{ lhdEdit[dd.ngay]={gio_bd:lhdQuickBd,gio_kt:lhdQuickKt}; });
-  renderLichHD(); showToast('✓ Đã áp dụng cho cả tuần','ok');
+  renderLichHD(); nsToast('Đã đặt giờ cho cả tuần. Bấm gửi để lưu.','ok');
 }
 
 function lhdUpdateSummary(){
-  const el=document.getElementById('lhd-total'); if(!el) return;
   const days=lhd7Days(lhdSelMonday); let mins=0,filled=0;
-  days.forEach(dd=>{ const e=lhdEdit[dd.ngay]||{}; const m=lhdDurMin(e.gio_bd,e.gio_kt); if(m>0){mins+=m;filled++;} });
-  el.textContent=`${filled}/7 ngày có giờ · ${(mins/60).toFixed(mins%60?1:0)} giờ/tuần`;
+  days.forEach((dd,i)=>{ const e=lhdEdit[dd.ngay]||{}, m=lhdDurMin(e.gio_bd,e.gio_kt), o=document.getElementById('lhd-h'+i); if(m>0){mins+=m;filled++;} if(o) o.textContent=m>0?nsGioPhut(m):'–'; });
+  _lcxSo('lhd-total',[{ten:'Ngày mở cửa',so:filled+'/7'},{ten:'Tổng giờ',so:mins?nsGioPhut(mins):'–'},{ten:'TB/ngày',so:filled?nsGioPhut(mins/filled):'–'}]);
 }
 
 function renderLichHD(){
@@ -91,34 +87,36 @@ function renderLichHD(){
   const days=lhd7Days(lhdSelMonday);
   const submitted=lhdData&&lhdData.submitted_at;
   const cur=lhdMondayOf(new Date()); const next=lhdAddDays(cur,7);
-  const canPrev=lhdSelMonday>cur, canNext=lhdSelMonday<next;
   _lhdDat(cont,`
-    <div class="gcx-nav">${_lhdNut('lhdDoiTuan',-1,canPrev)}<div><b>${lhdRangeLabel(days)}</b><span>${lhdRelLabel(lhdSelMonday)}</span></div>${_lhdNut('lhdDoiTuan',1,canNext)}</div>
-    <div class="nsh-the gcx-nhanh">
-      <div class="nsh-muc-ten">Đặt nhanh cho cả tuần</div>
-      <div class="gcx-gio">
-        <input type="time" class="nsh-o" aria-label="Giờ bắt đầu" value="${lhdQuickBd}" onchange="lhdQuickBd=this.value">
-        <span>đến</span>
-        <input type="time" class="nsh-o" aria-label="Giờ kết thúc" value="${lhdQuickKt}" onchange="lhdQuickKt=this.value">
+    <div class="nsq-cu lcx-cu">
+      <div class="lcx-tuan-cho" id="lhd-tuan"></div>
+      <div class="lcx-han">${submitted?`<span class="nsh-nhan-tt dat">Đã gửi ${lhdFmtDT(lhdData.submitted_at)}</span>`:'<span class="nsh-nhan-tt cho">Chưa gửi</span><span class="nsh-muc-phu">Hạn: trước Chủ nhật</span>'}</div>
+      <div class="lhd-nhanh">
+        <span>Đặt cả tuần</span>
+        <input type="time" class="nsh-o" aria-label="Giờ bắt đầu cả tuần" value="${lhdQuickBd}" onchange="lhdQuickBd=this.value">
+        <i>–</i>
+        <input type="time" class="nsh-o" aria-label="Giờ kết thúc cả tuần" value="${lhdQuickKt}" onchange="lhdQuickKt=this.value">
+        <button class="nsh-nut phu" onclick="lhdApplyAll()">Áp dụng</button>
       </div>
-      <button class="nsh-nut phu" onclick="lhdApplyAll()">Áp dụng</button>
     </div>
-    <div class="gcx-tuan">
-      <div class="gcx-tuan-dau"><span>Ngày</span><span>Bắt đầu</span><span>Kết thúc</span></div>
-      ${days.map(dd=>lhdDayRow(dd)).join('')}
+    <div class="lhd-bang">
+      <div class="lhd-ngay dau"><b>Ngày</b><span>Mở cửa</span><span>Đóng cửa</span><span>Số giờ</span></div>
+      ${days.map((dd,i)=>lhdDayRow(dd,i)).join('')}
     </div>
-    <div class="gcx-tong"><b id="lhd-total"></b>${submitted?`<span class="nsh-nhan-tt dat">Đã gửi ${lhdFmtDT(lhdData.submitted_at)}</span>`:''}</div>
-    <button id="lhd-submit" class="nsh-nut full" onclick="guiLichHD()">${submitted?'Cập nhật lịch tuần':'Gửi lịch tuần'}</button>
-    <div class="gcx-ghi-chu giua">Hoàn tất đăng ký tuần kế tiếp trước Chủ Nhật · có thể chỉnh lại trong tuần khi cần</div>`);
+    <div class="lhd-duoi"><div class="nsq-so-dai lcx-so ba" id="lhd-total"></div>
+    <div class="lhd-gui"><span class="nsh-muc-phu">Gửi lịch tuần kế tiếp trước Chủ nhật. Trong tuần vẫn sửa được khi cần.</span>
+      <button id="lhd-submit" class="nsh-nut full" onclick="guiLichHD()">${submitted?'Cập nhật lịch tuần':'Gửi lịch tuần'}</button></div></div>`);
+  _lcxTuan('lhd-tuan',lhdTuan,{doi:'lhdDoiTuan',lui:lhdSelMonday>cur,toi:lhdSelMonday<next});
   lhdUpdateSummary();
 }
 
-function lhdDayRow(dd){
-  const e=lhdEdit[dd.ngay]||{}; const bd=e.gio_bd||'', kt=e.gio_kt||''; const p=n=>String(n).padStart(2,'0');
-  return `<div class="gcx-tuan-ngay">
-    <div class="gcx-ngay-o"><b>${dd.dow}</b><span>${p(dd.ngayNum)}/${p(dd.thang)}</span></div>
-    <label><span>Bắt đầu</span><input type="time" class="nsh-o" aria-label="${dd.dow} bắt đầu" value="${bd}" onchange="setLHDTime('${dd.ngay}','gio_bd',this.value)"></label>
-    <label><span>Kết thúc</span><input type="time" class="nsh-o" aria-label="${dd.dow} kết thúc" value="${kt}" onchange="setLHDTime('${dd.ngay}','gio_kt',this.value)"></label>
+function lhdDayRow(dd,i){
+  const e=lhdEdit[dd.ngay]||{}, p=n=>String(n).padStart(2,'0');
+  return `<div class="lhd-ngay${dd.ngay===nsHomNayVN()?' nay':''}">
+    <b>${dd.dow}<small>${p(dd.ngayNum)}/${p(dd.thang)}</small></b>
+    <label><span>Mở cửa</span><input type="time" class="nsh-o" aria-label="${dd.dow} mở cửa" value="${e.gio_bd||''}" onchange="setLHDTime('${dd.ngay}','gio_bd',this.value)"></label>
+    <label><span>Đóng cửa</span><input type="time" class="nsh-o" aria-label="${dd.dow} đóng cửa" value="${e.gio_kt||''}" onchange="setLHDTime('${dd.ngay}','gio_kt',this.value)"></label>
+    <div class="gio"><span>Số giờ</span><em id="lhd-h${i}"></em></div>
   </div>`;
 }
 
@@ -134,85 +132,103 @@ async function guiLichHD(){
       p_ma_ch:maCH, p_ten_ch:(SESSION.cuaHangTen||''), p_khu_vuc:(window.SESSION_KV||null),
       p_tuan:lhdTuan, p_lich:lich, p_nguoi_gui_ma:SESSION.ma, p_nguoi_gui_ten:SESSION.ten
     });
-    if(error||!data||!data.success){ showToast((data&&data.error)||(error&&error.message)||'Lỗi gửi lịch.','err'); if(btn){btn.disabled=false;btn.textContent='Gửi lịch tuần';} return; }
-    showToast('✓ Đã gửi lịch hoạt động','ok');
+    if(error||!data||!data.success){ showToast((data&&data.error)||(error&&error.message)||'Lỗi gửi lịch.','err'); if(btn){btn.disabled=false;btn.textContent=lhdData&&lhdData.submitted_at?'Cập nhật lịch tuần':'Gửi lịch tuần';} return; }
+    nsToast('Đã gửi lịch hoạt động','ok');
     taiLichHD();
-  }catch(e){ showToast('Lỗi kết nối.','err'); if(btn){btn.disabled=false;btn.textContent='Gửi lịch tuần';} }
+  }catch(e){ showToast('Lỗi kết nối.','err'); if(btn){btn.disabled=false;btn.textContent=lhdData&&lhdData.submitted_at?'Cập nhật lịch tuần':'Gửi lịch tuần';} }
 }
 
 async function taiLichHDLichSu(){
   const cont=document.getElementById('lhd-content'); if(!cont) return;
   const maCH=SESSION&&SESSION.cuaHangMa;
   if(!maCH){ _lhdDat(cont,'<div class="nsh-trong">Tài khoản không gắn cửa hàng.</div>'); return; }
-  _lhdDangTai(cont);
+  _lhdDangTai(cont); const luot=++lhdLuot;
   try{
     const {data,error}=await supa.rpc('fn_lich_hd_ch_lichsu',{p_ma_ch:maCH,p_limit:30});
+    if(luot!==lhdLuot) return;
     if(error) throw error;
     const arr=Array.isArray(data)?data:[];
-    if(!arr.length){ _lhdDat(cont,'<div class="nsh-trong">Chưa có lịch sử đăng ký.</div>'); return; }
-    _lhdDat(cont,arr.map(w=>lhdHistoryCard(w)).join(''));
-  }catch(e){ _lhdDat(cont,_lhdLoi(e.message)); }
+    if(!arr.length){ _lhdDat(cont,`<div class="nsh-ds"><div class="nsh-trong">${_LCX_IC.lich}<b>Chưa có lịch sử đăng ký</b>Lịch tuần đã gửi sẽ hiện ở đây.</div></div>`); return; }
+    _lhdDat(cont,`<div class="lcx nsq-ds lich-su"><div class="nsq-dau"><div class="ten">Tuần</div>${['T2','T3','T4','T5','T6','T7','CN'].map(n=>`<div class="o">${n}</div>`).join('')}<div class="tg">Tổng giờ<small>TB/ngày</small></div></div>${arr.map(lhdHistoryRow).join('')}</div>`);
+  }catch(e){ if(luot===lhdLuot) _lhdDat(cont,_lhdLoi(e.message,'taiLichHD()')); }
 }
 
-function lhdHistoryCard(w){
-  const lich=Array.isArray(w.lich)?w.lich:[]; const nm=['T2','T3','T4','T5','T6','T7','CN'];
-  return `<div class="nsh-the gcx-tuan-cu">
-    <div class="nsh-dau-hang"><b>${lhdTuanLabel(w.tuan)} <small>(${escHtml(w.tuan||'')})</small></b><span class="nsh-muc-phu">${w.submitted_at?lhdFmtDT(w.submitted_at):''}</span></div>
-    <div class="gcx-7o">${nm.map((n,i)=>{ const d=lich.find(x=>x.thu===i+2)||lich[i]; const bd=d&&d.gio_bd,kt=d&&d.gio_kt; const has=bd&&kt;
-      return `<div class="${has?'co':''}"><span>${n}</span><b>${has?lhdHrShort(bd)+'-<wbr>'+lhdHrShort(kt):'–'}</b></div>`; }).join('')}</div>
-  </div>`;
+// Giờ một ngày của một tuần đã gửi: tìm theo ngày, rồi theo thứ, rồi theo vị trí
+function _lhdNgay(lich,i,ngay){ return lich?((ngay&&lich.find(x=>x.ngay===ngay))||lich.find(x=>x.thu===i+2)||lich[i]||null):null; }
+function _lhdVien(d){ return d&&d.gio_bd&&d.gio_kt?`<span class="lcx-v hd">${_lcxKhungGio(d.gio_bd,d.gio_kt)}</span>`:'<i>–</i>'; }
+function _lhdTong(lich,ngay){ let ph=0,n=0; for(let i=0;i<7;i++){ const d=_lhdNgay(lich,i,ngay&&ngay[i]), m=d?lhdDurMin(d.gio_bd,d.gio_kt):0; if(m>0){ph+=m;n++;} } return {ph,n}; }
+function lhdHistoryRow(w){
+  const lich=Array.isArray(w.lich)?w.lich:[], t=_lhdTong(lich), co=/^\d{4}-W\d+$/.test(w.tuan||''), a=co?_ngayTuan(w.tuan):null;
+  return `<div class="nsq-dong"><div class="ten"><span class="nsq-ten"><b>${lhdTuanLabel(w.tuan)}${a?` · ${_lcxDM(a[0])} – ${_lcxDM(a[6])}`:''}</b><span>${w.submitted_at?'Gửi '+lhdFmtDT(w.submitted_at):''}</span></span></div>${[0,1,2,3,4,5,6].map(i=>`<div class="o d${i}"><small>${['T2','T3','T4','T5','T6','T7','CN'][i]}</small>${_lhdVien(_lhdNgay(lich,i))}</div>`).join('')}${_lcxTong(t.ph,t.n)}</div>`;
 }
 
 // ════════════════════════════════════════════════════════════════
-//  ADMIN / BQL — lưới toàn hệ thống
+//  QUẢN LÝ — lưới toàn hệ thống [v19.5] (cùng khuôn .lcx với Phân lịch ca)
 // ════════════════════════════════════════════════════════════════
-let lhdqlMonday=null, lhdqlTuan='', lhdqlKV='', lhdqlQ='', lhdqlData=[];
+let lhdqlMonday=null, lhdqlTuan='', lhdqlKV='', lhdqlQ='', lhdqlTT='', lhdqlData=[], lhdqlLuot=0, _lhdqlHen=0;
 
-function moLichHDQL(){ goToPage('lichhd-ql'); lhdqlMonday=lhdAddDays(lhdMondayOf(new Date()),7); lhdqlKV=''; lhdqlQ=''; taiLichHDQL(); }
+function moLichHDQL(){
+  goToPage('lichhd-ql'); lhdqlMonday=lhdAddDays(lhdMondayOf(new Date()),7); lhdqlKV=''; lhdqlQ=''; lhdqlTT='';
+  const q=document.getElementById('lhdql-q'); if(q) q.value=''; taiLichHDQL();
+}
 function lhdqlDoiTuan(delta){ lhdqlMonday=lhdAddDays(lhdqlMonday,delta*7); taiLichHDQL(); }
+function lhdqlChonTuan(v){ lhdqlMonday=lhdMondayOf(v?new Date(v+'T12:00:00'):lhdAddDays(new Date(),7)); taiLichHDQL(); }
 window.lhdqlSetKV=function(v){ lhdqlKV=v; renderLichHDQL(); };
+function lhdqlTim(v){ lhdqlQ=v; clearTimeout(_lhdqlHen); _lhdqlHen=setTimeout(renderLichHDQL,140); }
+function lhdqlLoc(v){ lhdqlTT=lhdqlTT===v?'':v; renderLichHDQL(); }
 
 async function taiLichHDQL(){
-  const cont=document.getElementById('lhdql-content'); if(!cont) return;
-  lhdqlTuan=lhdISOWeek(lhdqlMonday);
-  if(cont.querySelector('.nsh-bang')) cont.classList.add('gcx-dang-tai'); else cont.innerHTML=lhdqlFilterBar()+'<div class="nsh-trong">Đang tải...</div>';
+  const bang=document.getElementById('lhdql-bang'); if(!bang) return;
+  if(!lhdqlMonday) lhdqlMonday=lhdAddDays(lhdMondayOf(new Date()),7);
+  lhdqlTuan=lhdISOWeek(lhdqlMonday); const luot=++lhdqlLuot;
+  _lcxTuan('lhdql-tuan',lhdqlTuan,{doi:'lhdqlDoiTuan',chon:'lhdqlChonTuan',goc:lhdISOWeek(lhdAddDays(lhdMondayOf(new Date()),7))});
+  if(bang.querySelector('.lcx')) bang.classList.add('gcx-dang-tai'); else bang.innerHTML='<div class="nsh-trong">Đang tải...</div>';
   try{
     const {data,error}=await supa.rpc('fn_lich_hd_ch_all',{p_tuan:lhdqlTuan,p_khu_vuc:null});
+    if(luot!==lhdqlLuot) return;
     if(error) throw error;
     lhdqlData=Array.isArray(data)?data:[];
+    lhdqlKV=_lcxDoChon('lhdql-kv',[...new Set(lhdqlData.map(r=>r.khu_vuc).filter(Boolean))].sort(_lcxSoKV).map(k=>[k,k]),'Tất cả khu vực',lhdqlKV);
     renderLichHDQL();
-  }catch(e){ _lhdDat(cont,lhdqlFilterBar()+_lhdLoi(e.message)); }
-}
-
-function lhdqlFilterBar(){
-  const days=lhd7Days(lhdqlMonday);
-  const kvs=[...new Set(lhdqlData.map(r=>r.khu_vuc).filter(Boolean))].sort();
-  return `<div class="gcx-nav">${_lhdNut('lhdqlDoiTuan',-1,true)}<div><b>${lhdRangeLabel(days)}</b><span>${lhdRelLabel(lhdqlMonday)}</span></div>${_lhdNut('lhdqlDoiTuan',1,true)}</div>
-    <div class="nsh-loc">
-      <input class="nsh-o tim full" value="${escHtml(lhdqlQ)}" oninput="lhdqlQ=this.value" onkeyup="if(event.key==='Enter')renderLichHDQL()" onchange="renderLichHDQL()" placeholder="Tìm cửa hàng...">
-      <select class="nsh-o full gcx-kv" aria-label="Khu vực" onchange="lhdqlSetKV(this.value)">
-        <option value="">Tất cả khu vực</option>
-        ${kvs.map(k=>`<option value="${escHtml(k)}"${lhdqlKV===k?' selected':''}>${escHtml(k)}</option>`).join('')}
-      </select>
-    </div>`;
+  }catch(e){ if(luot!==lhdqlLuot) return; bang.classList.remove('gcx-dang-tai'); document.getElementById('lhdql-so').innerHTML=''; bang.innerHTML=_lhdLoi(e.message,'taiLichHDQL()'); }
 }
 
 function renderLichHDQL(){
-  const cont=document.getElementById('lhdql-content'); if(!cont) return;
-  const days=lhd7Days(lhdqlMonday); const nm=['T2','T3','T4','T5','T6','T7','CN']; const p=n=>String(n).padStart(2,'0');
-  let rows=lhdqlData;
-  if(lhdqlKV) rows=rows.filter(r=>r.khu_vuc===lhdqlKV);
-  if(lhdqlQ.trim()){ const q=lhdqlQ.trim().toLowerCase(); rows=rows.filter(r=>((r.ten_ch||'')+' '+(r.ma_ch||'')).nsCo(q)); }
-  const daGui=rows.filter(r=>r.submitted_at).length, chuaGui=rows.length-daGui;
-  const bang=rows.length?`<div class="nsh-bang-khung gcx-bang-tuan"><table class="nsh-bang"><thead><tr><th class="trai">Cửa hàng (${rows.length})</th>${days.map((dd,i)=>`<th>${nm[i]}<small>${p(dd.ngayNum)}/${p(dd.thang)}</small></th>`).join('')}</tr></thead><tbody>${rows.map(r=>lhdqlRow(r,days)).join('')}</tbody></table></div>`:'<div class="nsh-trong">Không có cửa hàng phù hợp.</div>';
-  _lhdDat(cont,lhdqlFilterBar()+`<div class="nsh-hang gcx-dem"><span class="nsh-nhan-tt dat">Đã gửi: ${daGui}</span><span class="nsh-nhan-tt cho">Chưa gửi: ${chuaGui}</span></div>${bang}`);
+  const bang=document.getElementById('lhdql-bang'); if(!bang) return;
+  bang.classList.remove('gcx-dang-tai');
+  const ngay=_ngayTuan(lhdqlTuan).map(x=>x.ngay), q=lhdqlQ.trim().toLowerCase();
+  const pv=lhdqlData.filter(r=>(!lhdqlKV||r.khu_vuc===lhdqlKV)&&(!q||((r.ten_ch||'')+' '+(r.ma_ch||'')).nsCo(q)));
+  const tong=pv.map(r=>r.submitted_at?_lhdTong(r.lich,ngay):{ph:0,n:0}), ph=tong.reduce((t,x)=>t+x.ph,0), nm=tong.reduce((t,x)=>t+x.n,0), daGui=pv.filter(r=>r.submitted_at).length;
+  _lcxSo('lhdql-so',[
+    {ten:'Đã gửi',so:daGui,phu:'/ '+pv.length+' cửa hàng',loc:'da'},
+    {ten:'Chưa gửi',so:pv.length-daGui,phu:'cửa hàng',loc:'chua',mau:pv.length-daGui?'loi':''},
+    {ten:'Tổng giờ',so:ph?nsGioPhut(ph):'–',phu:'mở cửa cả tuần'},
+    {ten:'TB/ngày',so:nm?nsGioPhut(ph/nm):'–',phu:'mỗi cửa hàng'}
+  ],lhdqlTT,'lhdqlLoc');
+  const rows=pv.filter(r=>!lhdqlTT||(lhdqlTT==='da')===!!r.submitted_at);
+  if(!rows.length){ bang.innerHTML=`<div class="nsh-ds"><div class="nsh-trong">${_LCX_IC.lich}<b>Không có cửa hàng phù hợp</b>Đổi khu vực, trạng thái hoặc từ khóa tìm.</div></div>`; return; }
+  const nhom={}; rows.forEach(r=>{ const k=r.khu_vuc||'(Chưa phân khu)'; (nhom[k]=nhom[k]||[]).push(r); });
+  const dem=(ds,i)=>ds.filter(r=>{ const d=r.submitted_at&&_lhdNgay(r.lich,i,ngay[i]); return d&&d.gio_bd&&d.gio_kt; }).length;
+  const gop=ds=>ds.reduce((t,r)=>{ const x=r.submitted_at?_lhdTong(r.lich,ngay):{ph:0,n:0}; return {ph:t.ph+x.ph,n:t.n+x.n}; },{ph:0,n:0});
+  const tongO=ds=>{ const t=gop(ds); return _lcxTong(t.ph,t.n); };
+  const I=[0,1,2,3,4,5,6];
+  bang.innerHTML=`<div class="lcx nsq-ds hd" data-d="${_lcxNgayMo('hd',lhdqlTuan)}" onclick="_lhdqlBam(event)">${_lcxDai('hd',lhdqlTuan)}${_lcxDau(lhdqlTuan,'Cửa hàng','','Tổng giờ','TB/ngày')}${
+    Object.keys(nhom).sort(_lcxSoKV).map(k=>{ const ds=nhom[k].sort((a,b)=>String(a.ten_ch||a.ma_ch).localeCompare(String(b.ten_ch||b.ma_ch),'vi')), g=ds.filter(r=>r.submitted_at).length;
+      return `<div class="nsq-nhom"><div class="ten">${escHtml(k)}<small>${g}/${ds.length} đã gửi</small></div>${I.map(i=>`<div class="o d${i}">${dem(ds,i)} mở cửa</div>`).join('')}${tongO(ds)}</div>`+ds.map(r=>{ const t=r.submitted_at?_lhdTong(r.lich,ngay):{ph:0,n:0};
+        return `<div class="nsq-dong${r.submitted_at?'':' chua'}" data-ch="${escHtml(r.ma_ch)}"><button type="button" class="ten"><span class="nsq-ten"><b>${escHtml(r.ten_ch||r.ma_ch)}</b><span>${escHtml(r.ma_ch)}${r.submitted_at?'':' · <em>Chưa gửi</em>'}</span></span></button>${I.map(i=>`<div class="o d${i}">${r.submitted_at?_lhdVien(_lhdNgay(r.lich,i,ngay[i])):'<i>–</i>'}</div>`).join('')}${_lcxTong(t.ph,t.n)}</div>`; }).join(''); }).join('')}
+    <div class="lcx-tong"><div class="ten">Mở cửa theo ngày<small>${rows.length} cửa hàng</small></div>${I.map(i=>`<div class="o d${i}"><b>${dem(rows,i)}</b><small>cửa hàng</small></div>`).join('')}${tongO(rows)}</div></div>`;
 }
-
-function lhdqlRow(r,days){
-  const lich=Array.isArray(r.lich)?r.lich:null; const sent=!!r.submitted_at;
-  return `<tr${sent?'':' class="chua"'}><td class="trai"><b>${escHtml(r.ten_ch||r.ma_ch)}</b><small>${escHtml(r.khu_vuc||'')}${sent?'':' · chưa gửi'}</small></td>${days.map((dd,i)=>{
-      const d=lich?(lich.find(x=>x.ngay===dd.ngay)||lich.find(x=>x.thu===i+2)||lich[i]):null;
-      const bd=d&&d.gio_bd,kt=d&&d.gio_kt; const has=sent&&bd&&kt;
-      return `<td>${has?`<span class="gcx-o-gio">${lhdHrShort(bd)}-${lhdHrShort(kt)}</span>`:'–'}</td>`;
-    }).join('')}</tr>`;
+// Bấm một cửa hàng → hộp nhỏ giờ mở cửa cả tuần
+function _lhdqlBam(e){
+  const h=e.target.closest('.nsq-dong[data-ch]'), r=h&&lhdqlData.find(x=>x.ma_ch===h.dataset.ch); if(!r) return;
+  const a=_ngayTuan(lhdqlTuan), ngay=a.map(x=>x.ngay), t=r.submitted_at?_lhdTong(r.lich,ngay):{ph:0,n:0};
+  lhdqlDong();
+  const n=document.createElement('div'); n.id='lhdql-hop'; n.className='nsh-nen'; n.addEventListener('click',ev=>{ if(ev.target===n) lhdqlDong(); });
+  n.innerHTML=`<div class="nsh-hop lcx-hop" role="dialog" aria-modal="true" aria-label="${escHtml(r.ten_ch||r.ma_ch)}"><div class="nsh-hop-dau"><div><h3>${escHtml(r.ten_ch||r.ma_ch)}</h3><div class="nsh-muc-phu">${[r.ma_ch,r.khu_vuc].filter(Boolean).map(escHtml).join(' · ')}</div></div><button type="button" class="nsh-icon" aria-label="Đóng" onclick="lhdqlDong()">${_LCX_IC.dong}</button></div><div class="nsh-hop-than">
+    <div class="lcx-hop-so"><div><span>Ngày mở cửa</span><b>${t.n}/7</b></div><div><span>Tổng giờ</span><b>${t.ph?nsGioPhut(t.ph):'–'}</b></div><div><span>TB/ngày</span><b>${t.n?nsGioPhut(t.ph/t.n):'–'}</b></div></div>
+    ${r.submitted_at?a.map((d,i)=>{ const x=_lhdNgay(r.lich,i,d.ngay), m=x?lhdDurMin(x.gio_bd,x.gio_kt):0; return `<div class="lcx-hop-ngay"><div class="thu"><b>${d.dow}</b><span>${_lcxDM(d)}</span></div><div class="viec"><div class="dong">${m?_lhdVien(x):'<span class="chua">Không có giờ mở cửa</span>'}<span class="noi"></span>${m?`<b class="nsq-so">${nsGioPhut(m)}</b>`:''}</div></div></div>`; }).join(''):`<div class="nsh-trong">${_LCX_IC.lich}<b>Cửa hàng chưa gửi lịch tuần này</b></div>`}
+    ${r.submitted_at?`<p class="nsh-muc-phu lcx-hop-gui">Gửi lúc ${lhdFmtDT(r.submitted_at)}</p>`:''}</div></div>`;
+  document.body.appendChild(n);
 }
+function lhdqlDong(){ const h=document.getElementById('lhdql-hop'); if(h) h.remove(); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') lhdqlDong(); });
