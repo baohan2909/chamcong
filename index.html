@@ -1491,14 +1491,14 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
     <button type="button" class="nsh-nut nguy-phu tk-thoat" onclick="doLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Đăng xuất</button>
   </div>
 
-  <!-- PAGE: DASHBOARD QLNS [MỚI v9 #12] -->
+  <!-- PAGE: TỔNG QUAN NHÂN SỰ [v19.5] khung tĩnh; số và bảng do js/pages/03-donnghi-bosung.js (_dashVe*) vẽ vào từng ô -->
   <div class="page ns18" id="page-dashboard">
     <div class="nsh-dau">
       <div class="nsh-dau-ten">Tổng quan nhân sự</div>
-      <div class="nsh-dau-mo">Thống kê chấm công · giờ công · nhân sự</div>
+      <div class="nsh-dau-mo">Chấm công · cảnh báo · điểm phong độ · trưởng ca</div>
+      <button type="button" class="nsh-nut kinh" aria-label="Tải lại" onclick="taiDashboard(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span>Tải lại</span></button>
     </div>
-    <div class="nsd-loc-dau">
-      <div class="nsd-tim"><input type="search" id="dash-search" class="nsh-o tim" aria-label="Tìm" placeholder="Tìm khu vực, cửa hàng, nhân viên..." oninput="taiDashboardDebounce()" autocomplete="off"></div>
+    <div class="nsq-cu nsd-cu">
       <div class="nsh-chips nsd-cuon">
         <button type="button" class="nsh-chip dash-time-tab active" data-range="homnay" onclick="setDashRange('homnay')">Hôm nay</button>
         <button type="button" class="nsh-chip dash-time-tab" data-range="homqua" onclick="setDashRange('homqua')">Hôm qua</button>
@@ -1507,25 +1507,30 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
         <button type="button" class="nsh-chip dash-time-tab" data-range="thangnay" onclick="setDashRange('thangnay')">Tháng này</button>
         <button type="button" class="nsh-chip dash-time-tab" data-range="tuy" onclick="setDashRange('tuy')">Tuỳ chọn</button>
       </div>
+      <div class="nsd-khoang" id="dash-date-range" style="display:none">
+        <input type="date" id="dash-tu" class="nsh-o" aria-label="Từ ngày" onchange="taiDashboard()">
+        <span>→</span>
+        <input type="date" id="dash-den" class="nsh-o" aria-label="Đến ngày" onchange="taiDashboard()">
+      </div>
+      <span class="nsq-dem" id="dash-ky"></span>
     </div>
-    <div class="nsd-khoang" id="dash-date-range" style="display:none">
-      <input type="date" id="dash-tu" class="nsh-o" aria-label="Từ ngày" onchange="taiDashboard()">
-      <span>→</span>
-      <input type="date" id="dash-den" class="nsh-o" aria-label="Đến ngày" onchange="taiDashboard()">
-    </div>
-    <div class="nsd-so-luoi bay">
-      <div class="nsh-so nsd-so "><b id="dash-k-tong">--</b><span>Tổng NS</span></div>
-      <div class="nsh-so nsd-so "><b id="dash-k-dilam">--</b><span>Đi làm</span></div>
-      <div class="nsh-so nsd-so "><b id="dash-k-nghi">--</b><span>Nghỉ phép</span></div>
-      <div class="nsh-so nsd-so "><b id="dash-k-khong">--</b><span>Không HĐ</span></div>
-      <div class="nsh-so nsd-so "><b id="dash-k-cb">--</b><span>Cảnh báo</span></div>
-      <div class="nsh-so nsd-so cho"><b id="dash-k-cbcho">--</b><span>Chưa xử lý</span></div>
-      <div class="nsh-so nsd-so cho"><b id="dash-k-dncho">--</b><span>Đơn chờ duyệt</span></div>
-    </div>
-    <div class="nsd-ba">
-      <section class="nsh-the"><h3 class="nsh-muc-ten">Cảnh báo theo loại</h3><div id="dash-alerts"></div></section>
-      <section class="nsh-the"><h3 class="nsh-muc-ten">Điểm phong độ nhân viên</h3><div id="dash-diem"></div></section>
-      <section class="nsh-the"><h3 class="nsh-muc-ten">Độ phủ trưởng ca hôm nay</h3><div id="dash-tc"></div></section>
+    <div class="nsq-so-dai nsd-dai" id="dash-so"></div>
+    <div class="nsd-12" id="dash-luoi">
+      <section class="nsh-the nsd-o o-viec"><div class="nsd-o-dau"><h3 class="nsh-muc-ten">Việc cần xử lý</h3></div><div id="dash-viec"></div></section>
+      <section class="nsh-the nsd-o o-ngay"><div class="nsd-o-dau"><h3 class="nsh-muc-ten">Diễn biến theo ngày</h3><span class="nsh-muc-phu" id="dash-ngay-mo"></span></div><div id="dash-ngay" class="nsd-o-than"></div></section>
+      <section class="nsh-the nsd-o o-cb"><div class="nsd-o-dau"><h3 class="nsh-muc-ten">Cảnh báo theo loại</h3><span class="nsh-muc-phu" id="dash-cb-mo"></span></div><div id="dash-alerts" class="nsd-o-than"></div></section>
+      <section class="nsh-the nsd-o o-nv">
+        <div class="nsd-o-dau"><h3 class="nsh-muc-ten">Nhân viên cần theo dõi</h3>
+          <div class="nsh-doan"><button type="button" class="on" data-che="cb" onclick="dashNvChe('cb')">Nhiều cảnh báo</button><button type="button" data-che="diem" onclick="dashNvChe('diem')">Bị trừ điểm</button></div>
+          <input type="search" id="dash-search" class="nsh-o tim" aria-label="Tìm nhân viên, cửa hàng" placeholder="Tìm tên, cửa hàng" oninput="dashTimNv()" autocomplete="off">
+        </div>
+        <div id="dash-nv" class="nsd-nv-ds"></div>
+      </section>
+      <div class="nsd-chong">
+        <section class="nsh-the nsd-o o-kv"><div class="nsd-o-dau"><h3 class="nsh-muc-ten">Xếp hạng khu vực</h3><span class="nsh-muc-phu" id="dash-kv-mo"></span></div><div id="dash-kv" class="nsd-kv-ds"></div></section>
+        <section class="nsh-the nsd-o o-tc"><div class="nsd-o-dau"><h3 class="nsh-muc-ten">Trưởng ca hôm nay</h3><span class="nsh-muc-phu" id="dash-tc-mo"></span></div><div id="dash-tc" class="nsd-o-than"></div></section>
+      </div>
+      <section class="nsh-the nsd-o o-diem"><div class="nsd-o-dau"><h3 class="nsh-muc-ten">Điểm phong độ</h3><span class="nsh-muc-phu" id="dash-diem-mo"></span></div><div id="dash-diem" class="nsd-o-than"></div></section>
     </div>
   </div>
 
@@ -1591,10 +1596,10 @@ if(navigator.standalone===true){H.classList.add('ios-app');if(m26)H.classList.ad
 
   <!-- [v18.75] KIỂM SOÁT BỔ SUNG & KỶ LUẬT (ADMIN + QLNS — JS render thân trang vào #bsk-root) -->
   <div class="page ns18" id="page-bs-kiemsoat">
-    <div class="cc-hero-page">
-      <div class="cc-hero-page-label">NHÂN SỰ · KIỂM SOÁT</div>
-      <div class="cc-hero-page-title">Kiểm soát bổ sung &amp; kỷ luật</div>
-      <div class="cc-hero-page-sub">Tường trình · biên bản · điểm · trạng thái xử lý</div>
+    <div class="nsh-dau">
+      <div class="nsh-dau-ten">Kiểm soát bổ sung &amp; kỷ luật</div>
+      <div class="nsh-dau-mo">Tường trình · biên bản · điểm · hình thức xử lý</div>
+      <button type="button" class="nsh-nut kinh" aria-label="Tải lại" onclick="bskReload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span>Tải lại</span></button>
     </div>
     <div id="bsk-root"></div>
   </div>

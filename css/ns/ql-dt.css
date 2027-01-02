@@ -45,8 +45,8 @@ body.ns18-shell .page.ns18.active{animation:none!important}
 
 /* vùng chạm ≥44px cho các nút nhỏ riêng của từng màn: lớp trong suốt nới ra, không đổi hình */
 @media (max-width:899px){
-  :is(.nsh-nut:not(.nho),.csq-chon-het,.csq-nghe,.csq-ngay-co button,.csq-cau-nut button,.bgql-hm-exp,.bgn-mk-sl,.bgql-xl-clear,.nsb-bxh-mo,.nsb-bo,.bsk-vien,.mn-sap-ds button,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.tc-gat,.hub-bell){position:relative}
-  :is(.nsh-nut:not(.nho),.csq-chon-het,.csq-nghe,.csq-ngay-co button,.csq-cau-nut button,.bgql-hm-exp,.bgn-mk-sl,.nsb-bxh-mo,.nsb-bo,.bsk-vien,.mn-sap-ds button,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.hub-bell)::after{content:"";position:absolute;inset:-5px 0;background:none}
+  :is(.nsh-nut:not(.nho),.csq-chon-het,.csq-nghe,.csq-ngay-co button,.csq-cau-nut button,.bgql-hm-exp,.bgn-mk-sl,.bgql-xl-clear,.nsb-bxh-mo,.nsb-bo,.mn-sap-ds button,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.tc-gat,.hub-bell){position:relative}
+  :is(.nsh-nut:not(.nho),.csq-chon-het,.csq-nghe,.csq-ngay-co button,.csq-cau-nut button,.bgql-hm-exp,.bgn-mk-sl,.nsb-bxh-mo,.nsb-bo,.mn-sap-ds button,.ns-tab,.adm2-btn-sm,.set-nav-item,.pq-gio-bar button,.pq-icobtn,.pq-addbox-close,.nvai-sess-del,.nvai-mb-btn,.nvai-new-btn,.scf-mini,.scf-x,.hub-bell)::after{content:"";position:absolute;inset:-5px 0;background:none}
   .bgql-xl-clear::after{content:"";position:absolute;inset:-7px;background:none}
   .tc-ten{position:relative}.tc-ten::after{content:"";position:absolute;inset:-5px 0}
   :is(#set-search-input,#pq-tree-search-inp,#pq-ac-inp){height:44px!important}
@@ -64,15 +64,11 @@ body.ns18-shell .page.ns18.active{animation:none!important}
 /* Danh sách nhân sự: giờ chấm gần nhất nằm dưới nhãn trạng thái, không đẩy tên cửa hàng xuống dòng */
 .nsn-phai{flex:none!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important}
 .nsn-phai > small{padding-right:11px!important;font-size:12.5px!important;line-height:16px!important;color:var(--chu-3)!important;font-variant-numeric:tabular-nums}
-/* hàng ba ô: nhãn vừa một dòng → ba con số thẳng hàng */
-@media (max-width:899px){.nsd-so-luoi.bay > :nth-child(n+5){padding-left:11px!important;padding-right:6px!important}}
 /* Giờ công theo khoảng: hai ô ngày đã nói đủ, bỏ dòng ngày lặp */
 #gcql-nav-range{display:none!important}
 /* hộp giờ công báo lỗi: một khối, không lồng khung */
 #gcql-detail-content:has(> .ns-loi-tc){border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
 #gcql-detail-content > .ns-loi-tc{margin:0!important}
-/* Tổng quan nhân sự: ô trống gọn */
-#dash-tc .nsh-trong,#dash-diem .nsh-trong,#dash-alerts .nsh-trong{padding:14px 0 4px!important}
 
 /* Quản lý bán hàng */
 @media (max-width:899px){
