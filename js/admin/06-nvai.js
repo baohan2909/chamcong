@@ -57,7 +57,9 @@ window.nvaiPageInit = async function(){
     const go = vh < window.innerHeight * 0.78 || vh < window.screen.height * 0.6;
     document.body.classList.toggle('nvai-go', go);
     const mh = document.getElementById('main-header');
-    const dau = (!go && mh) ? mh.offsetHeight + (typeof nsBangCao === 'function' ? nsBangCao() : 0) - 1 : 0;
+    const bang = typeof nsBangCao === 'function' ? nsBangCao() : 0;
+    const dau = (!go && mh) ? mh.offsetHeight + (bang ? bang + 10 : -1) : 0;   // thẻ tên trang: lề trên 2 + hở dưới 8
+    page.style.setProperty('--nv-dau', ((!go && mh) ? mh.offsetHeight : 0) + 'px');   // ngăn lịch sử chừa đầu app
     page.style.height = Math.max(220, Math.round(vh) - dau) + 'px';
     page.style.top = ((vv ? Math.round(vv.offsetTop) : 0) + dau) + 'px';
   };
@@ -113,11 +115,15 @@ function nvaiRenderSessionList(){
     box.innerHTML = '<div class="nvai-rong">Chưa có cuộc nào</div>';
     return;
   }
+  let moc = '';   // nhóm theo thời gian: Hôm nay · Hôm qua · 7 ngày qua · Cũ hơn
   box.innerHTML = nvaiSessionList.map(s => {
     const isActive = nvaiCurrentSession && nvaiCurrentSession.id === s.id;
     const t = new Date(s.updated_at);
     const tStr = nvaiFmtAgo(t);
-    return `<div class="nvai-sess-row ${isActive?'active':''}" onclick="nvaiOpenSession('${s.id}')">
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const lui = Math.ceil((d0 - t) / 86400000), m = lui <= 0 ? 'Hôm nay' : lui === 1 ? 'Hôm qua' : lui <= 7 ? '7 ngày qua' : 'Cũ hơn';
+    const dau = m !== moc ? `<div class="nvai-moc">${m}</div>` : ''; moc = m;
+    return dau + `<div class="nvai-sess-row ${isActive?'active':''}" onclick="nvaiOpenSession('${s.id}')">
       <div class="nvai-sess-ttl">${escHtml(s.tieu_de || 'Không tên')}</div>
       <div class="nvai-sess-meta">${tStr} · ${s.message_count||0} tin</div>
       <button class="nvai-sess-del" onclick="event.stopPropagation(); nvaiDeleteSession('${s.id}')" title="Xóa" aria-label="Xóa cuộc hội thoại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
@@ -129,11 +135,11 @@ function nvaiFmtAgo(t){
   const diff = Date.now() - t.getTime();
   const min = Math.floor(diff/60000);
   if (min < 1) return 'Vừa xong';
-  if (min < 60) return min + 'p';
+  if (min < 60) return min + ' phút trước';
   const h = Math.floor(min/60);
-  if (h < 24) return h + ' giờ';
+  if (h < 24) return h + ' giờ trước';
   const d = Math.floor(h/24);
-  if (d < 7) return d + ' ngày';
+  if (d < 7) return d + ' ngày trước';
   return pad(t.getDate())+'/'+pad(t.getMonth()+1);
 }
 
@@ -203,7 +209,7 @@ function nvaiRenderMsg(m){
       <div class="nvai-bubble assistant">
         <div class="nvai-tool-hint">Nhân viên AI</div>
         <div class="nvai-content">${body}</div>
-        ${(model||tokens)?`<div class="nvai-meta-foot">${model}${tokens?' · '+tokens+' tokens out':''}</div>`:''}
+        ${(model||tokens)?`<div class="nvai-meta-foot">${model}${tokens?' · '+tokens+' token':''}</div>`:''}
       </div>
     </div>`;
   }
