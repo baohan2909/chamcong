@@ -6,7 +6,7 @@
 .nsh-dong-ic.loi{background:var(--loi-nen)!important;color:var(--loi)!important}.nsh-dong-ic.dat{background:var(--dat-nen)!important;color:var(--dat)!important}.nsh-dong-ic.cho{background:var(--cho-nen)!important;color:var(--cho)!important}
 .nsh-hop.nho{max-width:440px!important}
 .nsh-hop-mo{margin:0 0 14px!important;font-size:14px!important;line-height:21px!important;color:var(--chu-2)!important}.nsh-hop-mo:last-child{margin:0!important}
-.nsh-hop-dau .nsh-muc-phu{margin-top:2px}.nsh-hop-dau > .nsh-icon{order:9!important;margin-left:auto!important}
+.nsh-hop-dau .nsh-muc-phu{margin-top:2px}.nsh-hop-dau > .nsh-icon:last-child{order:9!important;margin-left:auto!important}
 @media (min-width:900px){:is(#adm2-sua-log-modal,#adm2-edit-phien-modal) .nsh-hop-chan > .nsh-nut.nsh-nut{flex:none!important}}
 
 /* ───── 1. THÔNG BÁO NHỎ (nsToast / showToast / adm2Toast / kiểm tra bản mới) ───── */

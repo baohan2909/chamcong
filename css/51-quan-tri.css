@@ -18,7 +18,7 @@
 .nsq-nut:focus-visible{outline:2px solid var(--n-500)!important;outline-offset:2px!important}
 .nsq-viec{display:flex!important;align-items:center!important;gap:6px!important}
 /* ── danh sách = bảng: --cot đặt trên .nsq-ds (vd style="--cot:32px minmax(0,1.5fr) 140px 190px") ── */
-.nsq-ds{background:var(--mat)!important;border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important;box-shadow:var(--bong)!important;margin:0 0 var(--cach)!important;padding:0!important}
+.nsq-ds{background:var(--mat)!important;border:1px solid var(--vien)!important;border-radius:var(--bo-the)!important;box-shadow:var(--bong)!important;margin:0 0 var(--cach)!important;padding:0!important;overflow:clip!important}
 .nsq-dau{display:none!important}
 .nsq-nhom{display:flex!important;align-items:center!important;gap:8px!important;padding:9px 16px!important;background:var(--n-50)!important;border-bottom:1px solid var(--vien)!important;font-size:13px!important;line-height:18px!important;font-weight:700!important;color:var(--n-800)!important}
 .nsq-nhom > span{margin-left:auto!important;font-weight:400!important;color:var(--chu-3)!important}

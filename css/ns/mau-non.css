@@ -91,7 +91,7 @@
 .mn-nen .nsh-hop{transform:translateY(24px)!important;transition:transform .2s ease!important}.mn-nen.open .nsh-hop{transform:none!important}
 
 /* ─── DẢI SỐ ─── */
-@media (max-width:899px){.nsq-so-dai > :nth-child(2n){border-right:0!important}.nsq-so-dai:not(.mn-so-5) > :nth-last-child(-n+2){border-bottom:0!important}.mn-so-5 > :first-child{grid-column:1/-1!important;border-right:0!important}.mn-so-5 > :nth-child(2n){border-right:1px solid var(--vien)!important}.mn-so-5 > :nth-child(2n+1){border-right:0!important}.mn-so-5 > :nth-last-child(-n+2){border-bottom:0!important}}
+@media (max-width:899px){:where(#page-muanon,#page-muanon-admin,#page-hinhanh,#page-hinhanh-ql) .nsq-so-dai > :nth-child(2n){border-right:0!important}:where(#page-muanon,#page-muanon-admin,#page-hinhanh,#page-hinhanh-ql) .nsq-so-dai:not(.mn-so-5) > :nth-last-child(-n+2){border-bottom:0!important}.mn-so-5 > :first-child{grid-column:1/-1!important;border-right:0!important}.mn-so-5 > :nth-child(2n){border-right:1px solid var(--vien)!important}.mn-so-5 > :nth-child(2n+1){border-right:0!important}.mn-so-5 > :nth-last-child(-n+2){border-bottom:0!important}}
 
 /* ─── BẢNG: đầu cột bấm để sắp xếp, thanh tỷ lệ, dòng tổng ─── */
 .mn-cot-sap{-webkit-appearance:none!important;appearance:none!important;display:inline-flex!important;align-items:center!important;gap:3px!important;width:auto!important;margin:0!important;border:0!important;background:transparent!important;color:var(--chu-2)!important;font-size:12.5px!important;line-height:17px!important;font-weight:600!important;text-align:left!important;cursor:pointer!important}
